@@ -12,7 +12,8 @@ VERBS = {'get','post','put','patch','delete','head','options'}
 
 
 def export(base):
-    with urlopen(base + '/v3/api-docs', timeout=20) as res:
+    # Large explicit DTO schemas can take longer than the application readiness probe.
+    with urlopen(base + '/v3/api-docs', timeout=120) as res:
         spec = json.load(res)
     directory = ROOT / 'contracts'; directory.mkdir(exist_ok=True)
     (directory / 'openapi.json').write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding='utf-8')
@@ -35,7 +36,7 @@ def export(base):
             elif route.startswith('/api/v1'): boundary='PUBLIC'
             rows.append({'method':method.upper(),'path':route,'operationId':op.get('operationId'),'boundary':boundary,'tags':op.get('tags',[])})
     (directory / 'endpoint-matrix.json').write_text(json.dumps({'generatedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'source':'RUNNING_NEW_APPLICATION','paths':len(spec['paths']),'operations':rows,'servicePermissionCandidates':permissions,'permissionNote':'Realm classifications from route contract; exact permissions must be checked in Actors/service methods and negative API tests. Service candidates are not route-level certified grants.'},ensure_ascii=False,indent=2),encoding='utf-8')
-    lines=['# 实际运行接口清单','','来源：新工程完整基座 `/v3/api-docs`，不是旧demo或开工包的计划契约。JSON/YAML为实际运行导出。','','路径域划分不等于逐接口权限证明；实际权限见服务代码与反向权限用例。Map响应未全部强类型化，不能宣称契约完整性已收口。','','|方法|路径|身份边界|','|---|---|---|']
+    lines=['# 实际运行接口清单','','来源：新工程完整基座 `/v3/api-docs`。JSON/YAML为实际运行导出。','','新业务Controller响应使用显式记录模型，内部查询Map在HTTP边界投影为DTO；统一定义见 view-models.json。路径域划分不等于逐接口权限证明，实际权限见服务代码和反向用例。计划差异决策见 route-decisions.json。','','|方法|路径|身份边界|','|---|---|---|']
     lines += [f"|{r['method']}|`{r['path']}`|{r['boundary']}|" for r in rows]
     (directory / 'README.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
     print(f'Actual OpenAPI exported: {len(spec["paths"])} paths, {len(rows)} operations')

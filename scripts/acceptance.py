@@ -10,13 +10,15 @@ from closure_suite import run as closure
 from snapshot_suite import run as snapshots
 from resource_lifecycle_suite import run as resource_lifecycle
 from file_cleanup_suite import run as file_cleanup
+from delivery_closure_suite import run as delivery_closure
+from suboperations_suite import run as suboperations
 from export_contracts import export
 from evidence import fingerprints
 r=LocalRuntime();report={'scope':'FULL_FOUNDATION_INTEGRATION','releaseEligible':False,'startedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'sourceFingerprints':fingerprints(),'cases':[]}
 try:
  r.start_database();r.migrate();r.seed();r.start_redis();r.start_api()
  export(r.url)
- suite=Suite(r);report['cases']=suite.results;suite.run();extended(suite);file_cleanup(suite);notifications(suite);snapshots(suite);resource_lifecycle(suite);closure(suite)
+ suite=Suite(r);report['cases']=suite.results;suite.run();extended(suite);file_cleanup(suite);notifications(suite);snapshots(suite);resource_lifecycle(suite);delivery_closure(suite);suboperations(suite);closure(suite)
 except Exception as e:
  traceback.print_exc();report['fatal']=str(e)
 finally:

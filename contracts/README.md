@@ -1,8 +1,8 @@
 # 实际运行接口清单
 
-来源：新工程完整基座 `/v3/api-docs`，不是旧demo或开工包的计划契约。JSON/YAML为实际运行导出。
+来源：新工程完整基座 `/v3/api-docs`。JSON/YAML为实际运行导出。
 
-路径域划分不等于逐接口权限证明；实际权限见服务代码与反向权限用例。Map响应未全部强类型化，不能宣称契约完整性已收口。
+新业务Controller响应使用显式记录模型，内部查询Map在HTTP边界投影为DTO；统一定义见 view-models.json。路径域划分不等于逐接口权限证明，实际权限见服务代码和反向用例。计划差异决策见 route-decisions.json。
 
 |方法|路径|身份边界|
 |---|---|---|
@@ -19,6 +19,7 @@
 |PUT|`/api/v1/admin/activities/{id}`|STAFF_AND_SERVICE_PERMISSION|
 |GET|`/api/v1/admin/analytics`|STAFF_AND_SERVICE_PERMISSION|
 |POST|`/api/v1/admin/analytics/aggregate`|STAFF_AND_SERVICE_PERMISSION|
+|GET|`/api/v1/admin/analytics/users`|STAFF_AND_SERVICE_PERMISSION|
 |GET|`/api/v1/admin/articles`|STAFF_AND_SERVICE_PERMISSION|
 |POST|`/api/v1/admin/articles`|STAFF_AND_SERVICE_PERMISSION|
 |GET|`/api/v1/admin/articles/{id}`|STAFF_AND_SERVICE_PERMISSION|
@@ -32,6 +33,7 @@
 |POST|`/api/v1/admin/catalog/{kind}`|STAFF_AND_SERVICE_PERMISSION|
 |PUT|`/api/v1/admin/catalog/{kind}/{id}`|STAFF_AND_SERVICE_PERMISSION|
 |DELETE|`/api/v1/admin/catalog/{kind}/{id}`|STAFF_AND_SERVICE_PERMISSION|
+|POST|`/api/v1/admin/exports`|STAFF_AND_SERVICE_PERMISSION|
 |GET|`/api/v1/admin/files`|STAFF_AND_SERVICE_PERMISSION|
 |POST|`/api/v1/admin/files`|STAFF_AND_SERVICE_PERMISSION|
 |POST|`/api/v1/admin/files/cleanup`|STAFF_AND_SERVICE_PERMISSION|
@@ -82,6 +84,7 @@
 |GET|`/api/v1/articles`|PUBLIC|
 |GET|`/api/v1/articles/archive`|PUBLIC|
 |GET|`/api/v1/articles/{id}`|PUBLIC|
+|GET|`/api/v1/articles/{id}/replacement`|PUBLIC|
 |POST|`/api/v1/auth/customer/local`|LOCAL_SECRET_OR_LOCAL_SINGLE_USE_CODE|
 |POST|`/api/v1/auth/customer/logout`|CUSTOMER|
 |POST|`/api/v1/auth/customer/wechat`|PUBLIC|
@@ -102,6 +105,7 @@
 |POST|`/api/v1/me/files`|CUSTOMER|
 |POST|`/api/v1/me/files/{id}/tickets`|CUSTOMER|
 |GET|`/api/v1/me/follows`|CUSTOMER|
+|POST|`/api/v1/me/follows/articles/{id}/replacement`|CUSTOMER|
 |PUT|`/api/v1/me/follows/{type}/{id}`|CUSTOMER|
 |GET|`/api/v1/me/history`|CUSTOMER|
 |DELETE|`/api/v1/me/history`|CUSTOMER|
@@ -284,82 +288,3 @@
 |PUT|`/system/user/resetPwd`|FRAMEWORK|
 |DELETE|`/system/user/{userIds}`|FRAMEWORK|
 |GET|`/system/user/{userId}`|FRAMEWORK|
-|PUT|`/tool/gen`|FRAMEWORK|
-|GET|`/tool/gen/batchGenCode`|FRAMEWORK|
-|GET|`/tool/gen/column/{tableId}`|FRAMEWORK|
-|GET|`/tool/gen/db/list`|FRAMEWORK|
-|GET|`/tool/gen/download/{tableId}`|FRAMEWORK|
-|GET|`/tool/gen/genCode/{tableId}`|FRAMEWORK|
-|GET|`/tool/gen/getDataNames`|FRAMEWORK|
-|POST|`/tool/gen/importTable`|FRAMEWORK|
-|GET|`/tool/gen/list`|FRAMEWORK|
-|GET|`/tool/gen/preview/{tableId}`|FRAMEWORK|
-|GET|`/tool/gen/synchDb/{tableId}`|FRAMEWORK|
-|DELETE|`/tool/gen/{tableIds}`|FRAMEWORK|
-|GET|`/tool/gen/{tableId}`|FRAMEWORK|
-|GET|`/warm-flow-ui/config`|FRAMEWORK|
-|GET|`/warm-flow-ui/token-name`|FRAMEWORK|
-|POST|`/warm-flow/execute/handle`|FRAMEWORK|
-|GET|`/warm-flow/execute/hisLoad/{taskId}`|FRAMEWORK|
-|GET|`/warm-flow/execute/load/{taskId}`|FRAMEWORK|
-|POST|`/warm-flow/form-content`|FRAMEWORK|
-|GET|`/warm-flow/form-content/{id}`|FRAMEWORK|
-|GET|`/warm-flow/handler-dict`|FRAMEWORK|
-|GET|`/warm-flow/handler-result`|FRAMEWORK|
-|GET|`/warm-flow/handler-type`|FRAMEWORK|
-|GET|`/warm-flow/node-ext`|FRAMEWORK|
-|GET|`/warm-flow/published-form`|FRAMEWORK|
-|GET|`/warm-flow/query-def/{id}`|FRAMEWORK|
-|POST|`/warm-flow/save-json`|FRAMEWORK|
-|PUT|`/workflow/category`|FRAMEWORK|
-|POST|`/workflow/category`|FRAMEWORK|
-|GET|`/workflow/category/categoryTree`|FRAMEWORK|
-|POST|`/workflow/category/export`|FRAMEWORK|
-|GET|`/workflow/category/list`|FRAMEWORK|
-|GET|`/workflow/category/{categoryId}`|FRAMEWORK|
-|DELETE|`/workflow/category/{categoryId}`|FRAMEWORK|
-|PUT|`/workflow/definition`|FRAMEWORK|
-|POST|`/workflow/definition`|FRAMEWORK|
-|PUT|`/workflow/definition/active/{id}`|FRAMEWORK|
-|POST|`/workflow/definition/copy/{id}`|FRAMEWORK|
-|POST|`/workflow/definition/exportDef/{id}`|FRAMEWORK|
-|POST|`/workflow/definition/importDef`|FRAMEWORK|
-|GET|`/workflow/definition/list`|FRAMEWORK|
-|PUT|`/workflow/definition/publish/{id}`|FRAMEWORK|
-|PUT|`/workflow/definition/unPublish/{id}`|FRAMEWORK|
-|GET|`/workflow/definition/unPublishList`|FRAMEWORK|
-|GET|`/workflow/definition/xmlString/{id}`|FRAMEWORK|
-|DELETE|`/workflow/definition/{ids}`|FRAMEWORK|
-|GET|`/workflow/definition/{id}`|FRAMEWORK|
-|PUT|`/workflow/instance/active/{id}`|FRAMEWORK|
-|PUT|`/workflow/instance/cancelProcessApply`|FRAMEWORK|
-|DELETE|`/workflow/instance/deleteByBusinessIds/{businessIds}`|FRAMEWORK|
-|DELETE|`/workflow/instance/deleteByInstanceIds/{instanceIds}`|FRAMEWORK|
-|GET|`/workflow/instance/flowImage/{businessId}`|FRAMEWORK|
-|GET|`/workflow/instance/getInfo/{businessId}`|FRAMEWORK|
-|GET|`/workflow/instance/instanceVariable/{instanceId}`|FRAMEWORK|
-|POST|`/workflow/instance/invalid`|FRAMEWORK|
-|GET|`/workflow/instance/pageByCurrent`|FRAMEWORK|
-|GET|`/workflow/instance/pageByFinish`|FRAMEWORK|
-|GET|`/workflow/instance/pageByRunning`|FRAMEWORK|
-|PUT|`/workflow/leave`|FRAMEWORK|
-|POST|`/workflow/leave`|FRAMEWORK|
-|POST|`/workflow/leave/export`|FRAMEWORK|
-|GET|`/workflow/leave/list`|FRAMEWORK|
-|DELETE|`/workflow/leave/{ids}`|FRAMEWORK|
-|GET|`/workflow/leave/{id}`|FRAMEWORK|
-|POST|`/workflow/task/backProcess`|FRAMEWORK|
-|POST|`/workflow/task/completeTask`|FRAMEWORK|
-|GET|`/workflow/task/currentTaskAllUser/{taskId}`|FRAMEWORK|
-|GET|`/workflow/task/getBackTaskNode/{definitionId}/{nowNodeCode}`|FRAMEWORK|
-|POST|`/workflow/task/getNextNodeList`|FRAMEWORK|
-|GET|`/workflow/task/getTask/{taskId}`|FRAMEWORK|
-|GET|`/workflow/task/pageByAllTaskFinish`|FRAMEWORK|
-|GET|`/workflow/task/pageByAllTaskWait`|FRAMEWORK|
-|GET|`/workflow/task/pageByTaskCopy`|FRAMEWORK|
-|GET|`/workflow/task/pageByTaskFinish`|FRAMEWORK|
-|GET|`/workflow/task/pageByTaskWait`|FRAMEWORK|
-|POST|`/workflow/task/startWorkFlow`|FRAMEWORK|
-|POST|`/workflow/task/taskOperation/{taskOperation}`|FRAMEWORK|
-|POST|`/workflow/task/terminationTask`|FRAMEWORK|
-|PUT|`/workflow/task/updateAssignee/{userId}`|FRAMEWORK|

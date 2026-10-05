@@ -88,6 +88,7 @@ def main():
         report['fatal']=str(e)
         import traceback;traceback.print_exc()
     finally:
+        report['completedAt']=datetime.datetime.now(datetime.timezone.utc).isoformat();report['sourceUnchanged']=report['sourceFingerprints']['backend']==application_fingerprints()['backend']
         report['logDirectory']=str(runtime.work);runtime.close()
         report['passed']=sum(c['status']=='PASS' for c in report['cases']);report['failed']=sum(c['status']=='FAIL' for c in report['cases'])+bool(report.get('fatal'))
         (ROOT/'reports/operations.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')

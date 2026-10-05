@@ -1,5 +1,6 @@
 package com.sunshine.yunji.content.article.api;
 
+import com.sunshine.yunji.content.shared.contract.*;
 import com.sunshine.yunji.content.article.application.ArticleQueryService;
 import com.sunshine.yunji.content.article.application.ArticleAccess;
 import com.sunshine.yunji.content.article.domain.*;
@@ -13,7 +14,7 @@ public class ArticleController {
     private final ArticleQueryService service;
     private final ArticleAccess access;
     public ArticleController(ArticleQueryService service,ArticleAccess access) { this.service=service;this.access=access; }
-    @GetMapping("/archive") public ApiResponse<?> archive(){return ApiResponse.ok(access.archive());}
+    @GetMapping("/archive") public ApiResponse<java.util.List<Views.ArchivedView>> archive(){return ApiResponse.ok(ViewMapper.list(access.archive(),Views.ArchivedView.class));}
     @GetMapping public ApiResponse<ArticlePage> page(
         @RequestParam(defaultValue="1") @Min(1) @Max(1000) int pageNum,
         @RequestParam(defaultValue="20") @Min(1) @Max(100) int pageSize,
@@ -25,4 +26,5 @@ public class ArticleController {
         return ApiResponse.ok(service.page(pageNum,pageSize,q,categoryId,organizationId,cursor,snapshotAt));
     }
     @GetMapping("/{id}") public ApiResponse<ArticleDetail> detail(@PathVariable @Positive long id) { return ApiResponse.ok(service.detail(id)); }
+    @GetMapping("/{id}/replacement") public ApiResponse<ReplacementView> replacement(@PathVariable @Positive long id){return ApiResponse.ok(access.replacement(id));}
 }

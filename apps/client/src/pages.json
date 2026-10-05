@@ -71,5 +71,29 @@
     "navigationBarTextStyle": "black",
     "navigationBarBackgroundColor": "#f2f7f3",
     "backgroundColor": "#f2f7f3"
+  },
+  "tabBar": {
+    "color": "#66736b",
+    "selectedColor": "#1c7c54",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "资讯"
+      },
+      {
+        "pagePath": "pages/subscriptions/index",
+        "text": "订阅"
+      },
+      {
+        "pagePath": "pages/services/index",
+        "text": "服务"
+      },
+      {
+        "pagePath": "pages/me/index",
+        "text": "我的"
+      }
+    ]
   }
 }

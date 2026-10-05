@@ -10,6 +10,12 @@ sys.path.insert(0,str(ROOT/'tests'))
 from http_suite import Suite
 from extended_suite import upload
 
+def renew_code(runtime,path):
+    s=Suite(runtime)
+    values=json.loads(path.read_text(encoding='utf-8'))
+    values['code']=s.call('POST','/api/local/login-codes',{'userId':'91000000000000001','appId':'local-client'},headers={'X-Local-Secret':runtime.local_secret})['code']
+    private_write(path,values)
+
 
 def create(runtime):
     s=Suite(runtime);s.login_staff('admin','admin123');s.login_customer('alice',91000000000000001)

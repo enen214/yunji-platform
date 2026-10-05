@@ -19,7 +19,7 @@ export function request<T = any>(method: 'GET'|'POST'|'PUT'|'DELETE', path: stri
   function send(attempt:number){uni.request({url:base+path,method,data:snapshot,header,timeout:15000,success(res){
    const body=res.data as Row
    if(res.statusCode>=200&&res.statusCode<300&&body.code===200){uncertainOperations.delete(signature);resolve(body.data as T)}
-   else{if(res.statusCode===401)setToken('');if(res.statusCode<500)uncertainOperations.delete(signature);reject(new Error(body.msg||'请求失败'))}
+   else{if(res.statusCode===401)setToken('');if(res.statusCode<500)uncertainOperations.delete(signature);reject(Object.assign(new Error(body.msg||'请求失败'),{status:res.statusCode,body}))}
   },fail(){if(replaySafe&&attempt===0){send(1);return}reject(new Error('连接失败，请检查网络后重试'))}})}
   send(0)
  })
@@ -60,5 +60,5 @@ export async function downloadFile(id: string): Promise<void> {
  })
  // #endif
 }
-export function navigate(page: string,query='') { uni.navigateTo({url:'/pages/'+page+'/index'+query}) }
+export function navigate(page: string,query='') { const url='/pages/'+page+'/index'+query;if(!query&&['index','subscriptions','services','me'].includes(page))uni.switchTab({url});else uni.navigateTo({url}) }
 export async function event(type: string,objectId?: string,payload: Row={}) {if(!token())return;try{await request('POST','/api/v1/me/events',{eventId:Date.now().toString(36)+Math.random().toString(36).slice(2),type,objectId,occurredAt:new Date().toISOString(),payload})}catch{}}

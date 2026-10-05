@@ -5,6 +5,7 @@ import com.sunshine.common.core.exception.ServiceException;
 import com.sunshine.common.core.utils.SpringUtils;
 import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.core.task.VirtualThreadTaskExecutor;
 import org.springframework.scheduling.annotation.AsyncConfigurer;
 
@@ -19,6 +20,7 @@ import java.util.concurrent.Executor;
  * @author JHK
  */
 @AutoConfiguration
+@ConditionalOnMissingBean(AsyncConfigurer.class)
 public class AsyncConfig implements AsyncConfigurer {
 
     /**

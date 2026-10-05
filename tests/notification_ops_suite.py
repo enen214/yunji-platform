@@ -53,7 +53,7 @@ def run(s):
  s.check('exposure-event-dedup',['ANA-01'],lambda:s.call('POST','/api/v1/me/events',event,actor='alice'))
  s.check('exposure-does-not-mark-read',['ANA-01'],lambda:equal(s.r.sql(f"SELECT read_version_id={article['latestVersionId']} FROM user_read_state WHERE user_id=91000000000000001 AND article_id={aid}").stdout.strip(),'0'))
  for typ in ['PAGE_VIEW','PAGE_STAY','SEARCH_CLICK','FILTER','BANNER_CLICK','SHARE','DOWNLOAD_INTENT']:
-  s.check('behavior-'+typ,['ENG-05'] if typ=='SHARE' else ['ANA-02','ANA-03'],lambda typ=typ:s.call('POST','/api/v1/me/events',{'eventId':uuid.uuid4().hex,'type':typ,'objectId':aid,'occurredAt':at(0),'payload':{}},actor='alice'))
+  s.check('behavior-'+typ,['ENG-05'] if typ=='SHARE' else ['ANA-02','ANA-03'],lambda typ=typ:s.call('POST','/api/v1/me/events',{'eventId':uuid.uuid4().hex,'type':typ,'objectId':aid,'occurredAt':at(0),'payload':{'durationMs':1500} if typ=='PAGE_STAY' else {}},actor='alice'))
  day=datetime.datetime.now(datetime.timezone.utc).date().isoformat();s.call('POST','/api/v1/admin/analytics/aggregate',{'date':day},actor='admin');before=s.r.sql('SELECT metric_key,value FROM analytics_daily ORDER BY metric_key').stdout
  s.check('analytics-rebuild-idempotent',['ANA-05'],lambda:s.call('POST','/api/v1/admin/analytics/aggregate',{'date':day},actor='admin'))
  s.check('analytics-no-double-count',['ANA-05'],lambda:equal(s.r.sql('SELECT metric_key,value FROM analytics_daily ORDER BY metric_key').stdout,before))

@@ -93,5 +93,21 @@ public class ArticleCommands {
     }
     public List<Map<String,Object>> list(){var a=actors.staff();a.require("yunji:article:read");return a.admin()?db.rows("SELECT * FROM article WHERE tenant_id='000000' AND deleted_at IS NULL ORDER BY updated_at DESC,id DESC LIMIT 200"):db.rows("SELECT a.* FROM article a WHERE a.tenant_id='000000' AND a.deleted_at IS NULL AND (a.created_by=? OR EXISTS(SELECT 1 FROM staff_scope s WHERE s.user_id=? AND s.department_id=a.created_dept_id)) ORDER BY a.updated_at DESC,a.id DESC LIMIT 200",a.id(),a.id());}
     public Map<String,Object> detail(long id){var a=actors.staff();a.require("yunji:article:read");var row=db.one("SELECT * FROM article WHERE id=? AND tenant_id='000000' AND deleted_at IS NULL",id);actors.articleScope(a,row);row.put("versions",db.rows("SELECT * FROM article_version WHERE article_id=? ORDER BY version_no DESC",id));row.put("reviews",db.rows("SELECT * FROM article_review WHERE article_id=? ORDER BY created_at,id",id));return row;}
-    @Transactional public Map<String,Object> replace(long old,long newer){var a=actors.staff();a.require("yunji:article:publish");BusinessException.require(old!=newer,422,"不能替换自身");lock(Math.min(old,newer),a);lock(Math.max(old,newer),a);db.one("SELECT id FROM article WHERE id=? AND status='PUBLISHED'",newer);db.update("INSERT INTO article_replacement(id,old_article_id,new_article_id,status,created_by,resolved_by,resolved_at) VALUES(?,?,?,'RESOLVED',?,?,UTC_TIMESTAMP())",db.id(),old,newer,a.id(),a.id());db.update("UPDATE article SET status='OFFLINE',lock_version=lock_version+1,offline_at=UTC_TIMESTAMP() WHERE id=?",old);db.audit(a.id(),"STAFF","REPLACE","ARTICLE",old,Map.of("newArticleId",Long.toString(newer)));return Map.of("oldArticleId",Long.toString(old),"newArticleId",Long.toString(newer));}
+    @Transactional public Map<String,Object> replace(long old,long newer){
+        var a=actors.staff();a.require("yunji:article:publish");BusinessException.require(old!=newer,422,"不能替换自身");
+        db.one("SELECT tenant_id FROM article_replacement_guard WHERE tenant_id='000000' FOR UPDATE");
+        var source=lock(old,a);lock(newer,a);
+        BusinessException.require(source.get("currentVersionId")!=null,409,"只能替换曾发布的资讯");
+        db.one("SELECT a.id FROM article a WHERE "+ArticleAccess.VISIBLE+" AND a.id=?",newer);
+        BusinessException.require(db.count("SELECT COUNT(*) FROM article_replacement WHERE old_article_id=? AND status='RESOLVED'",old)==0,409,"资讯已有替换目标");
+        long cursor=newer;var seen=new HashSet<Long>();seen.add(old);
+        for(int depth=0;;depth++){
+            BusinessException.require(depth<32&&seen.add(cursor),409,"替换关系不能成环或超过32层");
+            var edges=db.rows("SELECT new_article_id FROM article_replacement WHERE old_article_id=? AND status='RESOLVED'",cursor);
+            if(edges.isEmpty())break;cursor=Db.number(edges.get(0).get("newArticleId"));
+        }
+        db.update("INSERT INTO article_replacement(id,old_article_id,new_article_id,status,created_by,resolved_by,resolved_at) VALUES(?,?,?,'RESOLVED',?,?,UTC_TIMESTAMP())",db.id(),old,newer,a.id(),a.id());
+        db.update("UPDATE article SET status='OFFLINE',lock_version=lock_version+1,offline_at=UTC_TIMESTAMP() WHERE id=?",old);
+        db.audit(a.id(),"STAFF","REPLACE","ARTICLE",old,Map.of("newArticleId",Long.toString(newer)));return Map.of("oldArticleId",Long.toString(old),"newArticleId",Long.toString(newer));
+    }
 }

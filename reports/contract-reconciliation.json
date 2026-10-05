@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-10-05T04:57:52.841851+00:00",
-  "source": "docs/spec/work-items.json + contracts/openapi.json",
-  "actualPaths": 312,
-  "actualOperations": 357,
+  "generatedAt": "2026-10-05T11:02:35.425202+00:00",
+  "source": "docs/spec/work-items.json + contracts/openapi.json + contracts/route-decisions.json",
+  "actualPaths": 241,
+  "actualOperations": 282,
   "rows": [
     {
       "featureId": "AUTH-01",
@@ -63,10 +63,14 @@
         },
         {
           "planned": "PATCH /api/v1/me/profile",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "PUT /api/v1/me/profile"
+          ],
+          "semantics": "完整更新昵称和组织，PUT 请求只接受 ProfileRequest 声明字段。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "AUTH-05",
@@ -76,10 +80,12 @@
       "routes": [
         {
           "planned": "POST /api/v1/me/identity-bindings",
-          "status": "MISSING"
+          "status": "NOT_IN_BASELINE",
+          "actualTargets": [],
+          "semantics": "候选需求未纳入既定重制范围，保持单独确认。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "AUTH-06",
@@ -93,10 +99,15 @@
         },
         {
           "planned": "POST /api/v1/me/closure",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "DELETE /api/v1/me/account",
+            "POST /api/v1/me/consents"
+          ],
+          "semantics": "注销采用 DELETE 和明确 confirmation；同意记录绑定确切页面版本。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "CAT-01",
@@ -110,14 +121,24 @@
         },
         {
           "planned": "POST /api/v1/staff/catalog/categories",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/admin/catalog/{kind}",
+            "PUT /api/v1/admin/catalog/{kind}/{id}"
+          ],
+          "semantics": "kind=categories，维护分类树和锁版本。"
         },
         {
           "planned": "PATCH /api/v1/staff/catalog/categories/{id}",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/admin/catalog/{kind}",
+            "PUT /api/v1/admin/catalog/{kind}/{id}"
+          ],
+          "semantics": "kind=categories，维护分类树和锁版本。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "CAT-02",
@@ -131,14 +152,24 @@
         },
         {
           "planned": "POST /api/v1/staff/catalog/organizations",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/admin/catalog/{kind}",
+            "PUT /api/v1/admin/catalog/{kind}/{id}"
+          ],
+          "semantics": "kind=organizations，维护学校学院树。"
         },
         {
           "planned": "PATCH /api/v1/staff/catalog/organizations/{id}",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/admin/catalog/{kind}",
+            "PUT /api/v1/admin/catalog/{kind}/{id}"
+          ],
+          "semantics": "kind=organizations，维护学校学院树。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "CAT-03",
@@ -152,14 +183,24 @@
         },
         {
           "planned": "POST /api/v1/staff/catalog/keywords",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/admin/catalog/{kind}",
+            "PUT /api/v1/admin/catalog/{kind}/{id}"
+          ],
+          "semantics": "kind=keywords，规范名和展示名由服务校验。"
         },
         {
           "planned": "PATCH /api/v1/staff/catalog/keywords/{id}",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/admin/catalog/{kind}",
+            "PUT /api/v1/admin/catalog/{kind}/{id}"
+          ],
+          "semantics": "kind=keywords，规范名和展示名由服务校验。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "CAT-04",
@@ -182,10 +223,14 @@
       "routes": [
         {
           "planned": "POST /api/v1/staff/catalog/keywords/{id}/aliases",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/admin/catalog/keywords/{id}/aliases"
+          ],
+          "semantics": "别名绑定规范关键词并检查唯一性。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "CAT-06",
@@ -195,14 +240,18 @@
       "routes": [
         {
           "planned": "PUT /api/v1/me/filter-subscriptions",
-          "status": "MISSING"
+          "status": "NOT_IN_BASELINE",
+          "actualTargets": [],
+          "semantics": "候选需求未纳入既定重制范围，保持单独确认。"
         },
         {
           "planned": "DELETE /api/v1/me/filter-subscriptions/{id}",
-          "status": "MISSING"
+          "status": "NOT_IN_BASELINE",
+          "actualTargets": [],
+          "semantics": "候选需求未纳入既定重制范围，保持单独确认。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "ART-01",
@@ -212,10 +261,14 @@
       "routes": [
         {
           "planned": "POST /api/v1/staff/articles",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/admin/articles"
+          ],
+          "semantics": "工作人员域统一命名 admin，服务仍检查编辑权限和内容范围。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "ART-02",
@@ -225,14 +278,24 @@
       "routes": [
         {
           "planned": "PUT /api/v1/staff/articles/{id}",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/admin/articles/{id}/versions",
+            "GET /api/v1/admin/articles/{id}"
+          ],
+          "semantics": "编辑创建不可变版本；详情的 versions 返回全部保留版本，不另加同义路由。"
         },
         {
           "planned": "GET /api/v1/staff/articles/{id}/versions",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/admin/articles/{id}/versions",
+            "GET /api/v1/admin/articles/{id}"
+          ],
+          "semantics": "编辑创建不可变版本；详情的 versions 返回全部保留版本，不另加同义路由。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "ART-03",
@@ -242,14 +305,22 @@
       "routes": [
         {
           "planned": "POST /api/v1/staff/articles/{id}/submit",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/admin/articles/{id}/transitions"
+          ],
+          "semantics": "action=SUBMIT 或 WITHDRAW，绑定 versionId 和 expectedVersion。"
         },
         {
           "planned": "POST /api/v1/staff/articles/{id}/withdraw",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/admin/articles/{id}/transitions"
+          ],
+          "semantics": "action=SUBMIT 或 WITHDRAW，绑定 versionId 和 expectedVersion。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "ART-04",
@@ -259,10 +330,14 @@
       "routes": [
         {
           "planned": "POST /api/v1/staff/articles/{id}/review",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/admin/articles/{id}/transitions"
+          ],
+          "semantics": "action=APPROVE 或 REJECT，审核员权限、范围、版本均校验。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "ART-05",
@@ -272,14 +347,22 @@
       "routes": [
         {
           "planned": "POST /api/v1/staff/articles/{id}/publish",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/admin/articles/{id}/transitions"
+          ],
+          "semantics": "action=PUBLISH 或 OFFLINE；发布只允许已审核的确切版本。"
         },
         {
           "planned": "POST /api/v1/staff/articles/{id}/offline",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/admin/articles/{id}/transitions"
+          ],
+          "semantics": "action=PUBLISH 或 OFFLINE；发布只允许已审核的确切版本。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "ART-06",
@@ -328,14 +411,26 @@
       "routes": [
         {
           "planned": "POST /api/v1/staff/articles/{id}/replacements",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/admin/articles/{id}/replacement",
+            "GET /api/v1/articles/{id}/replacement",
+            "POST /api/v1/me/follows/articles/{id}/replacement"
+          ],
+          "semantics": "后台替换串行检查有向图；公开投影只返回可见最终目标；客户提交 targetId 明确确认转关注。"
         },
         {
           "planned": "POST /api/v1/me/replacement-decisions",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/admin/articles/{id}/replacement",
+            "GET /api/v1/articles/{id}/replacement",
+            "POST /api/v1/me/follows/articles/{id}/replacement"
+          ],
+          "semantics": "后台替换串行检查有向图；公开投影只返回可见最终目标；客户提交 targetId 明确确认转关注。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "ART-10",
@@ -345,14 +440,24 @@
       "routes": [
         {
           "planned": "GET /api/v1/staff/articles",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/admin/articles",
+            "GET /api/v1/articles/archive"
+          ],
+          "semantics": "后台看全部有权限内容；归档投影不泄露已撤下正文。"
         },
         {
           "planned": "GET /api/v1/me/articles/archive",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/admin/articles",
+            "GET /api/v1/articles/archive"
+          ],
+          "semantics": "后台看全部有权限内容；归档投影不泄露已撤下正文。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "SUB-01",
@@ -362,14 +467,22 @@
       "routes": [
         {
           "planned": "PUT /api/v1/me/follows",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "PUT /api/v1/me/follows/{type}/{id}"
+          ],
+          "semantics": "type=KEYWORD，enabled=true/false 分别订阅/取消，保持幂等。"
         },
         {
           "planned": "DELETE /api/v1/me/follows/{targetType}/{targetId}",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "PUT /api/v1/me/follows/{type}/{id}"
+          ],
+          "semantics": "type=KEYWORD，enabled=true/false 分别订阅/取消，保持幂等。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "SUB-02",
@@ -379,14 +492,22 @@
       "routes": [
         {
           "planned": "PUT /api/v1/me/follows",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "PUT /api/v1/me/follows/{type}/{id}"
+          ],
+          "semantics": "type=ARTICLE，enabled=true/false 分别关注/取消；替换不自动转移。"
         },
         {
           "planned": "DELETE /api/v1/me/follows/{targetType}/{targetId}",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "PUT /api/v1/me/follows/{type}/{id}"
+          ],
+          "semantics": "type=ARTICLE，enabled=true/false 分别关注/取消；替换不自动转移。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "SUB-03",
@@ -409,10 +530,14 @@
       "routes": [
         {
           "planned": "GET /api/v1/me/subscription-feed",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "GET /api/v1/me/subscription-boxes"
+          ],
+          "semantics": "盒子同时返回当前可见资讯 items，避免另外维护聚合流。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "SUB-05",
@@ -422,10 +547,14 @@
       "routes": [
         {
           "planned": "PUT /api/v1/me/boxes/{id}/visibility",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "PUT /api/v1/me/subscription-boxes/{id}/hidden"
+          ],
+          "semantics": "hidden 控制盒子偏好，不删除关注。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "SUB-06",
@@ -435,10 +564,14 @@
       "routes": [
         {
           "planned": "GET /api/v1/me/subscription-summary",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "GET /api/v1/me/subscription-boxes"
+          ],
+          "semantics": "items.unread 比较用户已读版本与当前发布版本，unreadCount 返回盒子汇总。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "ENG-01",
@@ -452,10 +585,14 @@
         },
         {
           "planned": "DELETE /api/v1/me/favorites/{id}",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "PUT /api/v1/me/favorites/{id}"
+          ],
+          "semantics": "enabled=false 取消；已有收藏记录按当前可见内容投影。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "ENG-02",
@@ -478,7 +615,11 @@
       "routes": [
         {
           "planned": "POST /api/v1/me/articles/{id}/browse",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/me/history/{id}"
+          ],
+          "semantics": "服务验证资讯当前公开后记浏览；清理采用 DELETE /api/v1/me/history。"
         },
         {
           "planned": "GET /api/v1/me/history",
@@ -489,7 +630,7 @@
           "status": "PRESENT"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "ENG-04",
@@ -499,10 +640,14 @@
       "routes": [
         {
           "planned": "PUT /api/v1/me/articles/{id}/read",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "PUT /api/v1/me/read/{id}"
+          ],
+          "semantics": "请求版本必须与当前发布版本相同；409 由客户端重新加载且再次确认。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "ENG-05",
@@ -512,10 +657,14 @@
       "routes": [
         {
           "planned": "POST /api/v1/events",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/me/events"
+          ],
+          "semantics": "分享等事件类型在 body.type，登录用户、事件ID去重与服务冷却共同校验。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "ENG-06",
@@ -525,14 +674,24 @@
       "routes": [
         {
           "planned": "POST /api/v1/me/reports",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/me/reports/{id}",
+            "POST /api/v1/admin/moderation/{kind}/{id}"
+          ],
+          "semantics": "客户路径 id 是 articleId；处理 kind=reports，决定为 RESOLVED/DISMISSED。"
         },
         {
           "planned": "POST /api/v1/staff/reports/{id}/resolve",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/me/reports/{id}",
+            "POST /api/v1/admin/moderation/{kind}/{id}"
+          ],
+          "semantics": "客户路径 id 是 articleId；处理 kind=reports，决定为 RESOLVED/DISMISSED。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "ENG-07",
@@ -550,10 +709,14 @@
         },
         {
           "planned": "POST /api/v1/staff/feedback/{id}/resolve",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/admin/moderation/{kind}/{id}"
+          ],
+          "semantics": "kind=feedback；客户反馈写入另有已存在的 /api/v1/me/feedback。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "NOT-01",
@@ -571,10 +734,14 @@
         },
         {
           "planned": "PATCH /api/v1/me/notifications/rules/{id}",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "PUT /api/v1/me/notifications/rules/{id}"
+          ],
+          "semantics": "更新整个规则并提交 expectedVersion；本地规则验收与真实平台送达分别判定。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "NOT-02",
@@ -627,14 +794,18 @@
       "routes": [
         {
           "planned": "PATCH /api/v1/me/notifications/rules/{id}",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "PUT /api/v1/me/notifications/rules/{id}"
+          ],
+          "semantics": "enabled=false 暂停；DELETE 明确取消；规则版本变更使待发送任务取消。"
         },
         {
           "planned": "DELETE /api/v1/me/notifications/rules/{id}",
           "status": "PRESENT"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "NOT-06",
@@ -644,10 +815,12 @@
       "routes": [
         {
           "planned": "POST /api/v1/me/notifications/authorizations",
-          "status": "MISSING"
+          "status": "PLATFORM_PENDING",
+          "actualTargets": [],
+          "semantics": "真实平台授权/回调需要独立资源和供应商协议联调；本地合成入口不作为生产替代。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "NOT-07",
@@ -657,14 +830,20 @@
       "routes": [
         {
           "planned": "GET /api/v1/me/notifications/bindings",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/me/notifications/status"
+          ],
+          "semantics": "绑定状态集中在 status.bindings；真正的绑定证明和回调仍待平台资源。"
         },
         {
           "planned": "POST /api/v1/notifications/callbacks/official-account",
-          "status": "MISSING"
+          "status": "PLATFORM_PENDING",
+          "actualTargets": [],
+          "semantics": "真实平台授权/回调需要独立资源和供应商协议联调；本地合成入口不作为生产替代。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "NOT-08",
@@ -674,14 +853,18 @@
       "routes": [
         {
           "planned": "POST /api/v1/me/notifications/wecom-binding",
-          "status": "MISSING"
+          "status": "PLATFORM_PENDING",
+          "actualTargets": [],
+          "semantics": "真实平台授权/回调需要独立资源和供应商协议联调；本地合成入口不作为生产替代。"
         },
         {
           "planned": "POST /api/v1/notifications/callbacks/wecom",
-          "status": "MISSING"
+          "status": "PLATFORM_PENDING",
+          "actualTargets": [],
+          "semantics": "真实平台授权/回调需要独立资源和供应商协议联调；本地合成入口不作为生产替代。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "NOT-09",
@@ -695,10 +878,14 @@
         },
         {
           "planned": "GET /api/v1/me/notifications/quota",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "GET /api/v1/me/notifications/status"
+          ],
+          "semantics": "quotas 与 bindings 合并在 status；本地合成账本已验收，真实配额凭据仍待平台。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "NOT-10",
@@ -742,10 +929,14 @@
       "routes": [
         {
           "planned": "POST /api/v1/activities/{id}/registrations",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/me/activities/{id}/registration"
+          ],
+          "semantics": "登录用户提交最新 formVersionId 和答案；活动表单在公开详情 form。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "ACT-03",
@@ -759,10 +950,14 @@
         },
         {
           "planned": "POST /api/v1/activities/{id}/registrations",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/me/activities/{id}/registration"
+          ],
+          "semantics": "同一操作在行锁内确定确认/候补状态，无需客户选择候补接口。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "ACT-04",
@@ -776,10 +971,14 @@
         },
         {
           "planned": "DELETE /api/v1/me/registrations/{id}",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "DELETE /api/v1/me/activities/{id}/registration"
+          ],
+          "semantics": "路径 id 是活动ID，服务只取消当前用户报名；取消后递补最早候补。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "ACT-05",
@@ -789,18 +988,36 @@
       "routes": [
         {
           "planned": "POST /api/v1/staff/activities",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/admin/activities",
+            "GET /api/v1/admin/activities/{id}",
+            "POST /api/v1/admin/exports"
+          ],
+          "semantics": "详情包含 form 和 registrations；导出 dataset=activity-registrations/activityId 且同时检查管理与导出权限。"
         },
         {
           "planned": "GET /api/v1/staff/activities/{id}/registrations",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/admin/activities",
+            "GET /api/v1/admin/activities/{id}",
+            "POST /api/v1/admin/exports"
+          ],
+          "semantics": "详情包含 form 和 registrations；导出 dataset=activity-registrations/activityId 且同时检查管理与导出权限。"
         },
         {
           "planned": "POST /api/v1/staff/activities/{id}/exports",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/admin/activities",
+            "GET /api/v1/admin/activities/{id}",
+            "POST /api/v1/admin/exports"
+          ],
+          "semantics": "详情包含 form 和 registrations；导出 dataset=activity-registrations/activityId 且同时检查管理与导出权限。"
         }
       ],
-      "missingCount": 3
+      "missingCount": 0
     },
     {
       "featureId": "REV-01",
@@ -810,14 +1027,24 @@
       "routes": [
         {
           "planned": "POST /api/v1/staff/reviews/campaigns",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/admin/review-campaigns",
+            "PUT /api/v1/admin/review-campaigns/{id}"
+          ],
+          "semantics": "requirements 与项目在一个事务保存；产生申报后资格要求冻结，不能更改既有标准。"
         },
         {
           "planned": "PUT /api/v1/staff/reviews/campaigns/{id}/requirements",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/admin/review-campaigns",
+            "PUT /api/v1/admin/review-campaigns/{id}"
+          ],
+          "semantics": "requirements 与项目在一个事务保存；产生申报后资格要求冻结，不能更改既有标准。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "REV-02",
@@ -827,10 +1054,14 @@
       "routes": [
         {
           "planned": "GET /api/v1/reviews/campaigns/{id}/eligibility",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "GET /api/v1/me/review-campaigns/{id}/eligibility"
+          ],
+          "semantics": "资格基于当前登录用户，返回 eligible 与不满足的规则键。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "REV-03",
@@ -840,14 +1071,22 @@
       "routes": [
         {
           "planned": "POST /api/v1/reviews/campaigns/{id}/applications",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/me/review-campaigns/{id}/draft"
+          ],
+          "semantics": "草稿保存生成新提交版本，材料包含在 Materials 请求；不用任意 PATCH 改冻结的历史。"
         },
         {
           "planned": "PATCH /api/v1/me/review-applications/{id}",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/me/review-campaigns/{id}/draft"
+          ],
+          "semantics": "草稿保存生成新提交版本，材料包含在 Materials 请求；不用任意 PATCH 改冻结的历史。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "REV-04",
@@ -857,10 +1096,15 @@
       "routes": [
         {
           "planned": "POST /api/v1/me/review-applications/{id}/materials",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/me/review-campaigns/{id}/draft",
+            "POST /api/v1/me/files"
+          ],
+          "semantics": "先上传私有文件，再按 requirementKey 保存材料清单；提交后的材料不可原地修改。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "REV-05",
@@ -870,14 +1114,22 @@
       "routes": [
         {
           "planned": "POST /api/v1/me/review-applications/{id}/submit",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/me/review-applications/{id}/actions"
+          ],
+          "semantics": "action=SUBMIT/WITHDRAW，submissionId 和 expectedVersion 确保操作确切提交。"
         },
         {
           "planned": "POST /api/v1/me/review-applications/{id}/withdraw",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/me/review-applications/{id}/actions"
+          ],
+          "semantics": "action=SUBMIT/WITHDRAW，submissionId 和 expectedVersion 确保操作确切提交。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "REV-06",
@@ -887,14 +1139,24 @@
       "routes": [
         {
           "planned": "POST /api/v1/staff/reviews/applications/{id}/decisions",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/admin/review-applications/{id}/decisions",
+            "POST /api/v1/admin/files/{id}/tickets"
+          ],
+          "semantics": "审核决定绑定 submissionId；私有票据按评审组织范围校验且只能使用一次。"
         },
         {
           "planned": "POST /api/v1/staff/reviews/materials/{id}/tickets",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/admin/review-applications/{id}/decisions",
+            "POST /api/v1/admin/files/{id}/tickets"
+          ],
+          "semantics": "审核决定绑定 submissionId；私有票据按评审组织范围校验且只能使用一次。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "RES-01",
@@ -921,14 +1183,24 @@
       "routes": [
         {
           "planned": "GET /api/v1/catalog/study-dimensions",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/resources/dimensions",
+            "PUT /api/v1/admin/resources/dimensions/{id}"
+          ],
+          "semantics": "统一 GRADE/MAJOR 维度表，版本冲突返回409。"
         },
         {
           "planned": "PUT /api/v1/staff/catalog/study-dimensions/{id}",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/resources/dimensions",
+            "PUT /api/v1/admin/resources/dimensions/{id}"
+          ],
+          "semantics": "统一 GRADE/MAJOR 维度表，版本冲突返回409。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "RES-03",
@@ -951,14 +1223,24 @@
       "routes": [
         {
           "planned": "POST /api/v1/staff/resources/files",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/admin/files",
+            "GET /api/v1/resources/packages/{id}"
+          ],
+          "semantics": "后台上传独立文件后由资料包 fileIds 建引用；公开详情只投影当前版本 files。"
         },
         {
           "planned": "GET /api/v1/resources/packages/{id}/files",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/admin/files",
+            "GET /api/v1/resources/packages/{id}"
+          ],
+          "semantics": "后台上传独立文件后由资料包 fileIds 建引用；公开详情只投影当前版本 files。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "RES-05",
@@ -968,14 +1250,24 @@
       "routes": [
         {
           "planned": "POST /api/v1/downloads/tickets",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/me/files/{id}/tickets",
+            "GET /api/v1/files/download/{token}"
+          ],
+          "semantics": "票据绑定身份、文件可见性和两分钟期限，成功服务读取记日志且票据只能使用一次。"
         },
         {
           "planned": "GET /api/v1/downloads/{ticketId}",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/me/files/{id}/tickets",
+            "GET /api/v1/files/download/{token}"
+          ],
+          "semantics": "票据绑定身份、文件可见性和两分钟期限，成功服务读取记日志且票据只能使用一次。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "RES-06",
@@ -985,14 +1277,24 @@
       "routes": [
         {
           "planned": "GET /api/v1/plugins",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/resources/artifacts",
+            "POST /api/v1/admin/resources/artifacts/{id}/versions"
+          ],
+          "semantics": "插件统一称 artifact，发布版本冻结附件SHA256和版本名。"
         },
         {
           "planned": "POST /api/v1/staff/plugins/{id}/versions",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/resources/artifacts",
+            "POST /api/v1/admin/resources/artifacts/{id}/versions"
+          ],
+          "semantics": "插件统一称 artifact，发布版本冻结附件SHA256和版本名。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "RES-07",
@@ -1002,14 +1304,24 @@
       "routes": [
         {
           "planned": "GET /api/v1/plugins/{id}/guide",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/resources/artifacts/{id}",
+            "GET /api/v1/articles/{id}"
+          ],
+          "semantics": "guideArticleId 指向 GUIDE 类型资讯；教程复用新资讯模型和公开权限，不复制正文。"
         },
         {
           "planned": "GET /api/v1/resources/guides",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/resources/artifacts/{id}",
+            "GET /api/v1/articles/{id}"
+          ],
+          "semantics": "guideArticleId 指向 GUIDE 类型资讯；教程复用新资讯模型和公开权限，不复制正文。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "OPS-01",
@@ -1019,14 +1331,24 @@
       "routes": [
         {
           "planned": "GET /api/v1/home/banners",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/home",
+            "POST /api/v1/admin/operation/banners"
+          ],
+          "semantics": "首页一次返回 banners；管理接口只接受允许的链接类型和有效时段。"
         },
         {
           "planned": "POST /api/v1/staff/operations/banners",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/home",
+            "POST /api/v1/admin/operation/banners"
+          ],
+          "semantics": "首页一次返回 banners；管理接口只接受允许的链接类型和有效时段。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "OPS-02",
@@ -1036,14 +1358,24 @@
       "routes": [
         {
           "planned": "GET /api/v1/home/recommendations",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/home",
+            "POST /api/v1/admin/operation/recommendations"
+          ],
+          "semantics": "首页 recommendations 只包含当前可见内容；独立显式字段投影。"
         },
         {
           "planned": "POST /api/v1/staff/operations/recommendations",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/home",
+            "POST /api/v1/admin/operation/recommendations"
+          ],
+          "semantics": "首页 recommendations 只包含当前可见内容；独立显式字段投影。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "OPS-03",
@@ -1057,10 +1389,14 @@
         },
         {
           "planned": "POST /api/v1/staff/operations/pages/{key}/versions",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/admin/operation/pages"
+          ],
+          "semantics": "pageKey 位于请求体；同意使用的 pageVersion 不可变。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "OPS-04",
@@ -1070,14 +1406,24 @@
       "routes": [
         {
           "planned": "GET /api/v1/activities/columns",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/home",
+            "POST /api/v1/admin/operation/activity-columns"
+          ],
+          "semantics": "首页 activityColumns 返回有效栏目；保存验证分类。"
         },
         {
           "planned": "POST /api/v1/staff/operations/activity-columns",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/home",
+            "POST /api/v1/admin/operation/activity-columns"
+          ],
+          "semantics": "首页 activityColumns 返回有效栏目；保存验证分类。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "OPS-05",
@@ -1087,18 +1433,32 @@
       "routes": [
         {
           "planned": "POST /api/v1/files/uploads",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/me/files",
+            "POST /api/v1/admin/files",
+            "POST /api/v1/me/files/{id}/tickets",
+            "POST /api/v1/admin/files/{id}/tickets"
+          ],
+          "semantics": "按 CUSTOMER/STAFF 分开上传与授权，后台上传另有业务权限，文件不直接暴露静态路径。"
         },
         {
           "planned": "POST /api/v1/files/{id}/tickets",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "POST /api/v1/me/files",
+            "POST /api/v1/admin/files",
+            "POST /api/v1/me/files/{id}/tickets",
+            "POST /api/v1/admin/files/{id}/tickets"
+          ],
+          "semantics": "按 CUSTOMER/STAFF 分开上传与授权，后台上传另有业务权限，文件不直接暴露静态路径。"
         },
         {
           "planned": "WORKER cleanup-unreferenced-files",
           "status": "NON_HTTP_DELIVERY"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "OPS-06",
@@ -1108,10 +1468,14 @@
       "routes": [
         {
           "planned": "PUT /api/v1/staff/catalog/keyword-blocklist/{id}",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/admin/catalog/blacklist"
+          ],
+          "semantics": "按规范化关键词写黑名单；禁止搜索命中和重新创建。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "ANA-01",
@@ -1121,10 +1485,14 @@
       "routes": [
         {
           "planned": "POST /api/v1/events/exposures",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/me/events"
+          ],
+          "semantics": "type=VISIBLE_EXPOSURE；uni-app 可视比例>=50%持续1秒才提交；后台不把曝光等同已读。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "ANA-02",
@@ -1134,10 +1502,14 @@
       "routes": [
         {
           "planned": "POST /api/v1/events",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/me/events"
+          ],
+          "semantics": "type=PAGE_VIEW/PAGE_STAY；隐藏不累计停留，服务校验时长。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "ANA-03",
@@ -1147,10 +1519,14 @@
       "routes": [
         {
           "planned": "POST /api/v1/events",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "POST /api/v1/me/events"
+          ],
+          "semantics": "type=SEARCH_CLICK/FILTER/BANNER_CLICK，集中校验和幂等采集。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "ANA-04",
@@ -1173,14 +1549,24 @@
       "routes": [
         {
           "planned": "GET /api/v1/staff/analytics/articles",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/admin/analytics",
+            "POST /api/v1/admin/analytics/aggregate"
+          ],
+          "semantics": "概览 content/daily 与日报重建分离，重建整日替换不重复累计。"
         },
         {
           "planned": "GET /api/v1/staff/analytics/daily",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/admin/analytics",
+            "POST /api/v1/admin/analytics/aggregate"
+          ],
+          "semantics": "概览 content/daily 与日报重建分离，重建整日替换不重复累计。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "ANA-06",
@@ -1190,10 +1576,14 @@
       "routes": [
         {
           "planned": "GET /api/v1/staff/analytics/users",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "GET /api/v1/admin/analytics/users"
+          ],
+          "semantics": "只返回全平台总量/UV，不提供任何用户标识或行明细。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "ADM-01",
@@ -1211,10 +1601,14 @@
         },
         {
           "planned": "POST /system/role/authUser",
-          "status": "MISSING"
+          "status": "REPLACED",
+          "actualTargets": [
+            "PUT /system/role/authUser/selectAll"
+          ],
+          "semantics": "使用允许的公司框架授权用户操作；新业务每次请求读取当前角色菜单，已有会话即时撤权。"
         }
       ],
-      "missingCount": 1
+      "missingCount": 0
     },
     {
       "featureId": "ADM-02",
@@ -1224,14 +1618,24 @@
       "routes": [
         {
           "planned": "GET /api/v1/staff/articles",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/admin/articles",
+            "POST /api/v1/admin/articles"
+          ],
+          "semantics": "创作者的读写接口相同，服务通过自身/department scope 过滤；按钮按真实权限显示。"
         },
         {
           "planned": "POST /api/v1/staff/articles",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/admin/articles",
+            "POST /api/v1/admin/articles"
+          ],
+          "semantics": "创作者的读写接口相同，服务通过自身/department scope 过滤；按钮按真实权限显示。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "ADM-03",
@@ -1262,14 +1666,24 @@
       "routes": [
         {
           "planned": "GET /api/v1/staff/audit-events",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/admin/audit",
+            "POST /api/v1/admin/exports"
+          ],
+          "semantics": "独立成功/拒绝写审计；服务端导出有数据集允许列表、领域权限、独立导出权限和内容总量限制。"
         },
         {
           "planned": "POST /api/v1/staff/exports",
-          "status": "MISSING"
+          "status": "COMPOSED",
+          "actualTargets": [
+            "GET /api/v1/admin/audit",
+            "POST /api/v1/admin/exports"
+          ],
+          "semantics": "独立成功/拒绝写审计；服务端导出有数据集允许列表、领域权限、独立导出权限和内容总量限制。"
         }
       ],
-      "missingCount": 2
+      "missingCount": 0
     },
     {
       "featureId": "ADM-05",
@@ -1306,10 +1720,48 @@
       "missingCount": 0
     }
   ],
-  "missingHttpRoutes": 93,
+  "missingHttpRoutes": 0,
+  "decidedDifferences": 93,
+  "platformPendingRoutes": [
+    {
+      "featureId": "NOT-06",
+      "planned": "POST /api/v1/me/notifications/authorizations",
+      "status": "PLATFORM_PENDING",
+      "actualTargets": [],
+      "semantics": "真实平台授权/回调需要独立资源和供应商协议联调；本地合成入口不作为生产替代。"
+    },
+    {
+      "featureId": "NOT-07",
+      "planned": "POST /api/v1/notifications/callbacks/official-account",
+      "status": "PLATFORM_PENDING",
+      "actualTargets": [],
+      "semantics": "真实平台授权/回调需要独立资源和供应商协议联调；本地合成入口不作为生产替代。"
+    },
+    {
+      "featureId": "NOT-08",
+      "planned": "POST /api/v1/me/notifications/wecom-binding",
+      "status": "PLATFORM_PENDING",
+      "actualTargets": [],
+      "semantics": "真实平台授权/回调需要独立资源和供应商协议联调；本地合成入口不作为生产替代。"
+    },
+    {
+      "featureId": "NOT-08",
+      "planned": "POST /api/v1/notifications/callbacks/wecom",
+      "status": "PLATFORM_PENDING",
+      "actualTargets": [],
+      "semantics": "真实平台授权/回调需要独立资源和供应商协议联调；本地合成入口不作为生产替代。"
+    }
+  ],
   "notes": [
     "Planned routes are research identifiers, not compatibility obligations.",
-    "PRESENT means a route string exists in the new contract; it does not certify payload, permission or complete operation behavior.",
-    "NON_HTTP_DELIVERY requires worker or script evidence."
-  ]
+    "PRESENT means a route string exists; REPLACED/COMPOSED document explicit reviewed semantics, not legacy compatibility.",
+    "NON_HTTP_DELIVERY requires worker or script evidence.",
+    "PLATFORM_PENDING is a real blocked operation, not satisfied by local synthetic tests."
+  ],
+  "sourceFingerprints": {
+    "backend": "0b6f91d25b7831fcc0fbcbbcc973a2398c3dfefaa367dd35f71c08f76b3e207e",
+    "admin": "9524137cef07d597b7276d53a1e189a30bc94a824e5ba7afc808d84864fafad3",
+    "client": "ca1c46d6f8e8d0215c9617da58fb8c2b035e890aff351f8e250a8e6d93b47079"
+  },
+  "openapiSha256": "b739d0ce2dc5e20bbde8877415e87e9f89bc4f24a63f8c421afac835747337f9"
 }

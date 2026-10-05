@@ -10,10 +10,18 @@ def fetch(url,body=None):
  for attempt in range(4):
   try:
    with urlopen(req,timeout=90) as response:
+    # Read until EOF instead of assuming a proxy's Content-Length is accurate.
     data=response.read();return json.loads(data)
   except Exception as e:
    last=e
    if attempt<3:time.sleep(2**attempt)
+ # Some local proxies truncate urllib responses. Curl is an independent public-advisory fallback.
+ curl=shutil.which('curl.exe') or shutil.which('curl')
+ if curl:
+  command=[curl,'--http1.1','--silent','--show-error','--fail','--retry','2','--max-time','45','-H','Content-Type: application/json',url]
+  if body is not None:command+=['--data-binary','@-']
+  result=subprocess.run(command,input=json.dumps(body).encode() if body is not None else None,capture_output=True,creationflags=FLAGS,timeout=150)
+  if result.returncode==0:return json.loads(result.stdout)
  raise last
 
 def main():
@@ -28,6 +36,10 @@ def main():
   except Exception as e:report['errors'].append({'scope':'npm-'+app,'error':str(e)})
  try:
   bom=json.loads((ROOT/'reports/sbom/backend-bom.json').read_text(encoding='utf-8'))
+  inventory=json.loads((ROOT/'reports/sbom/inventory.json').read_text(encoding='utf-8'))
+  if inventory['unidentifiedLibraries']:raise RuntimeError('Unidentified runtime libraries: '+', '.join(inventory['unidentifiedLibraries']))
+  props={p['name']:p['value'] for p in bom.get('metadata',{}).get('properties',[])}
+  if props.get('yunji:source-sha256')!=source_hash('backend','database/migrations'):raise RuntimeError('SBOM is stale; run sbom_inventory.py after build')
   packages=sorted({(c.get('group','')+':'+c['name'],c['version']) for c in bom['components'] if c.get('purl','').startswith('pkg:maven/') and c.get('group')!='com.sunshine'})
   rows=[];ids=set()
   for start in range(0,len(packages),10):
@@ -38,7 +50,7 @@ def main():
     rows.append({'package':package[0],'version':package[1],'advisoryIds':found})
   report['maven']={'sourceSha256':source_hash('backend','database/migrations'),'queriedPackages':len(rows),'affectedPackages':sum(bool(r['advisoryIds']) for r in rows),'uniqueAdvisories':len(ids),'packages':rows,'advisories':[],'advisoryDetailsIncomplete':False}
   details=[]
-  with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+  with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
    futures={pool.submit(fetch,'https://api.osv.dev/v1/vulns/'+i):i for i in sorted(ids)}
    for future in concurrent.futures.as_completed(futures):
     try:

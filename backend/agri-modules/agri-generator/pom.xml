@@ -16,6 +16,8 @@
     </description>
 
     <dependencies>
+        <!-- Optional generator is excluded from the deployment reactor. -->
+        <dependency><groupId>com.baomidou</groupId><artifactId>dynamic-datasource-spring-boot3-starter</artifactId></dependency>
         <!-- 通用工具-->
         <dependency>
             <groupId>com.sunshine</groupId>

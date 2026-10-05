@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+from evidence import application_fingerprints
 
 ROOT=Path(__file__).resolve().parents[1]
 SAMPLE=ROOT.parent/'yangben'
@@ -60,6 +61,7 @@ def main():
             else:independent.append(row)
     schema=ROOT/'database/framework-schema.sql'
     report={'generatedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'scope':'EXACT_AND_WHITESPACE_NORMALIZED_SOURCE_FINGERPRINTS','companyInitialCommit':COMMIT,'sampleFilesCompared':sample_count,'newSourceFilesCompared':new_count,'forbiddenMatches':matches,'companyFoundationFiles':foundation,'independentlyChangedOrNewFiles':independent,'officialSchemaSha256':digest(schema.read_bytes()),'limitations':['Fingerprint comparison cannot detect rewritten copies or prove complete functional quality.','Company initial framework files are explicitly authorized; source/license review is separate.','Credentials and dependency/build/cache trees excluded.'],'passed':not matches}
+    report['sourceFingerprints']=application_fingerprints()
     (ROOT/'reports/provenance.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     (ROOT/'docs/decisions/源码来源核查.md').write_text(f"# 源码来源核查\n\n生成时间：{report['generatedAt']}。公司首次框架提交 {COMMIT} 明确允许使用。官方SQL的SHA256：{report['officialSchemaSha256']}。\n\n本轮比较 {sample_count} 个样本中非首次框架文件和 {new_count} 个新工程源文件；忽略空白后的完整文件匹配发现 {len(matches)} 个需要核查的非基座匹配。详细路径与哈希见 `reports/provenance.json`。\n\n此检查不导入/修改样本；排除依赖、构建缓存、密钥。它能发现完全复制或只改空白的文件，不能证明没有经改写的复制，不能代替代码审查、依赖许可审查或功能验收。新业务按独立需求和迁移实现，保留可追踪文件哈希。\n",encoding='utf-8')
     print(json.dumps({'sampleFiles':sample_count,'newFiles':new_count,'companyFrameworkFiles':len(foundation),'nonFoundationMatches':len(matches),'passed':report['passed']}))

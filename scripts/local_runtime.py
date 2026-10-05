@@ -10,9 +10,22 @@ import hashlib
 import base64
 import shutil
 from urllib.request import urlopen
+from build_lock import backend_build_lock
 
 ROOT = Path(__file__).resolve().parents[1]
 FLAGS = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+
+def backend_source_digest():
+    digest = hashlib.sha256()
+    for source in sorted(p for p in (ROOT/'backend').rglob('*') if p.is_file() and not any(x in p.parts for x in ['target','.git']) and p.name != '.flattened-pom.xml'):
+        digest.update(source.relative_to(ROOT).as_posix().encode())
+        digest.update(source.read_bytes())
+    return digest.hexdigest()
+
+def record_verified_build():
+    target=ROOT/'backend/agri-admin/target'
+    (target/'verified-source.sha256').write_text(backend_source_digest())
+    (target/'verified-artifact.sha256').write_text(hashlib.sha256((target/'agri-admin.jar').read_bytes()).hexdigest())
 
 
 class LocalRuntime:
@@ -25,6 +38,8 @@ class LocalRuntime:
         self.local_secret = uuid.uuid4().hex
         self.mysql = Path(os.environ.get('YUNJI_TEST_MYSQL_BIN', r'D:\devenv\mysql\bin'))
         self.maven = Path(os.environ.get('YUNJI_TEST_MAVEN', r'D:\devenv\maven\apache-maven-3.9.16\bin\mvn.cmd'))
+        settings=os.environ.get('YUNJI_TEST_MAVEN_SETTINGS')
+        self.maven_options=['-s',settings] if settings else []
         self.java = Path(os.environ.get('YUNJI_TEST_JAVA', r'C:\Program Files\Java\jdk-21.0.10\bin\java.exe'))
         self.work = ROOT / '.runtime' / ('run-' + uuid.uuid4().hex[:10])
         self.dbproc = self.apiproc = None
@@ -48,25 +63,25 @@ class LocalRuntime:
         return handle
 
     def build(self):
+        with backend_build_lock(ROOT):
+            return self._build_locked()
+
+    def _build_locked(self):
         project = ROOT / 'backend'
-        digest = hashlib.sha256()
-        business = ROOT / 'backend'
-        for source in sorted(p for p in business.rglob('*') if p.is_file() and not any(x in p.parts for x in ['target','.git']) and p.name != '.flattened-pom.xml'):
-            digest.update(source.relative_to(ROOT).as_posix().encode())
-            digest.update(source.read_bytes())
-        self.build_hash = digest.hexdigest()
+        self.build_hash = backend_source_digest()
         jar = project / 'agri-admin/target/agri-admin.jar'
         marker = project / 'agri-admin/target/verified-source.sha256'
-        if jar.is_file() and marker.is_file() and marker.read_text() == self.build_hash:
+        artifact_marker = jar.parent/'verified-artifact.sha256'
+        if jar.is_file() and marker.is_file() and marker.read_text() == self.build_hash and artifact_marker.is_file() and artifact_marker.read_text()==hashlib.sha256(jar.read_bytes()).hexdigest():
             return jar
         env = os.environ.copy()
         env['JAVA_HOME'] = str(self.java.parent.parent)
-        result = subprocess.run([str(self.maven), '-B', '-q', '-pl', 'agri-admin', '-am', 'verify'], cwd=project, env=env,
+        result = subprocess.run([str(self.maven), *self.maven_options, '-B', '-q', '-pl', 'agri-admin', '-am', 'verify'], cwd=project, env=env,
                                 stdout=self._log('maven.log'), stderr=subprocess.STDOUT,
                                 creationflags=FLAGS)
         if result.returncode:
             raise RuntimeError(f'Maven verify 失败；查看 {self.work / "maven.log"}')
-        marker.write_text(self.build_hash)
+        record_verified_build()
         return jar
 
     def start_database(self):

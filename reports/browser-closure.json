@@ -1,0 +1,83 @@
+{
+  "scope": "LOCAL_CLOSURE_UI",
+  "startedAt": "2026-10-05T10:57:43.735Z",
+  "cases": [
+    {
+      "id": "client-visible-exposure-offscreen-behavior",
+      "status": "PASS"
+    },
+    {
+      "id": "client-hidden-stay-time-excluded-h5-lifecycle",
+      "status": "PASS"
+    },
+    {
+      "id": "client-reminder-edit-pause-resume-real-ui",
+      "status": "PASS"
+    },
+    {
+      "id": "client-exact-version-conflict-refresh-real-ui",
+      "status": "PASS"
+    },
+    {
+      "id": "client-replacement-explicit-follow-real-ui",
+      "status": "PASS"
+    },
+    {
+      "id": "creator-page-and-button-permissions-real-ui",
+      "status": "PASS"
+    },
+    {
+      "id": "reviewer-cannot-create-real-ui",
+      "status": "PASS"
+    },
+    {
+      "id": "admin-audit-export-download-real-ui",
+      "status": "PASS"
+    },
+    {
+      "id": "admin-content-replacement-real-ui",
+      "status": "PASS"
+    },
+    {
+      "id": "admin-activity-participant-export-real-ui",
+      "status": "PASS"
+    },
+    {
+      "id": "closure-no-runtime-errors",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "stayObserved": [
+    {
+      "eventId": "muv4ymo0mxd2sju5tle",
+      "type": "PAGE_VIEW",
+      "objectId": "2983248126070193028",
+      "occurredAt": "2026-10-05T10:57:45.792Z",
+      "payload": {}
+    },
+    {
+      "eventId": "muv4yt3pvhg426jjo0k",
+      "type": "PAGE_STAY",
+      "objectId": "2983248126070193028",
+      "occurredAt": "2026-10-05T10:57:54.133Z",
+      "payload": {
+        "durationMs": 3318
+      }
+    },
+    {
+      "eventId": "muv4ytgweoxmdofdq5f",
+      "type": "PAGE_VIEW",
+      "objectId": "2983248126070193028",
+      "occurredAt": "2026-10-05T10:57:54.608Z",
+      "payload": {}
+    }
+  ],
+  "replacementDetail": {
+    "status": 404,
+    "body": "{\"code\":404,\"msg\":\"内容不存在或不可见\",\"data\":null}"
+  },
+  "completedAt": "2026-10-05T10:57:56.899Z",
+  "passed": 11,
+  "failed": 0
+}

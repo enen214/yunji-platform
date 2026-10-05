@@ -9,15 +9,15 @@ spring:
   messages:
     basename: i18n/messages
   datasource:
-    dynamic:
-      primary: master
-      strict: true
-      datasource:
-        master:
-          driver-class-name: com.mysql.cj.jdbc.Driver
-          url: ${YUNJI_DB_URL}
-          username: ${YUNJI_DB_USERNAME}
-          password: ${YUNJI_DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${YUNJI_DB_URL}
+    username: ${YUNJI_DB_USERNAME}
+    password: ${YUNJI_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${YUNJI_DB_POOL_SIZE:20}
+      minimum-idle: 2
+      connection-timeout: 10000
+      validation-timeout: 3000
   data:
     redis:
       host: ${YUNJI_REDIS_HOST:127.0.0.1}

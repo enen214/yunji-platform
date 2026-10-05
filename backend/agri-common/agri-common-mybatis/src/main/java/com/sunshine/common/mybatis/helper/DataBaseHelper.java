@@ -1,7 +1,6 @@
 package com.sunshine.common.mybatis.helper;
 
 import cn.hutool.core.convert.Convert;
-import com.baomidou.dynamic.datasource.DynamicRoutingDataSource;
 import com.sunshine.common.core.exception.ServiceException;
 import com.sunshine.common.core.utils.SpringUtils;
 import lombok.AccessLevel;
@@ -23,14 +22,13 @@ import java.util.List;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class DataBaseHelper {
 
-    private static final DynamicRoutingDataSource DS = SpringUtils.getBean(DynamicRoutingDataSource.class);
+    private static final DataSource DS = SpringUtils.getBean(DataSource.class);
 
     /**
      * 获取当前数据库类型
      */
     public static DataBaseType getDataBaseType() {
-        DataSource dataSource = DS.determineDataSource();
-        try (Connection conn = dataSource.getConnection()) {
+        try (Connection conn = DS.getConnection()) {
             DatabaseMetaData metaData = conn.getMetaData();
             String databaseProductName = metaData.getDatabaseProductName();
             return DataBaseType.find(databaseProductName);
@@ -76,6 +74,6 @@ public class DataBaseHelper {
      * 获取当前加载的数据库名
      */
     public static List<String> getDataSourceNameList() {
-        return new ArrayList<>(DS.getDataSources().keySet());
+        return List.of("master");
     }
 }

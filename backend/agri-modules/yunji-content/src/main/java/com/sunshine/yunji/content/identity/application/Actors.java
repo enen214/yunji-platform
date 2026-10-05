@@ -20,7 +20,12 @@ public class Actors {
             BusinessException.require(user!=null&&"000000".equals(user.getTenantId()),403,"租户不可访问");
             BusinessException.require("sys_user".equals(user.getUserType()),403,"账号主体不可访问后台");
             BusinessException.require(db.count("SELECT COUNT(*) FROM sys_user WHERE user_id=? AND status='0' AND del_flag='0'",user.getUserId())==1,401,"账号已停用");
-            return new Staff(user.getUserId(),user.getDeptId()==null?0:user.getDeptId(),LoginHelper.isSuperAdmin(),user.getMenuPermission()==null?Set.of():user.getMenuPermission());
+            var live=db.one("SELECT dept_id FROM sys_user WHERE user_id=? AND tenant_id='000000' AND status='0' AND del_flag='0'",user.getUserId());
+            Set<String> permissions=new HashSet<>();
+            for(var row:db.rows("SELECT DISTINCT m.perms FROM sys_user_role ur JOIN sys_role r ON r.role_id=ur.role_id JOIN sys_role_menu rm ON rm.role_id=r.role_id JOIN sys_menu m ON m.menu_id=rm.menu_id WHERE ur.user_id=? AND r.tenant_id='000000' AND r.status='0' AND r.del_flag='0' AND m.status='0' AND m.perms IS NOT NULL",user.getUserId())){
+                for(String permission:row.get("perms").toString().split(","))if(!permission.isBlank())permissions.add(permission.strip());
+            }
+            return new Staff(user.getUserId(),live.get("deptId")==null?0:Db.number(live.get("deptId")),LoginHelper.isSuperAdmin(),permissions);
         }catch(BusinessException e){throw e;}catch(Exception e){throw new BusinessException(401,"请先登录后台");}
     }
     public long customer(HttpServletRequest request){

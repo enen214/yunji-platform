@@ -20,7 +20,7 @@ public class IdentityService {
         if(found.isEmpty()){user=db.id();db.update("INSERT INTO app_user(id,nickname) VALUES(?,'新用户')",user);db.update("INSERT INTO app_user_identity(id,user_id,provider,provider_app_id,subject_hash,encrypted_subject,key_version) VALUES(?,?,'WECHAT',?,?,?,1)",db.id(),user,identity.appId(),hash,crypto.encrypt(identity.openid()));}
         else user=Db.number(found.get(0).get("userId"));
         db.one("SELECT id FROM app_user WHERE id=? AND status='ACTIVE' AND deleted_at IS NULL",user);
-        String token=db.token();db.update("INSERT INTO customer_session(token_hash,user_id,expires_at) VALUES(?,?,UTC_TIMESTAMP()+INTERVAL 2 HOUR)",Db.hash(token),user);db.update("UPDATE app_user SET last_login_at=UTC_TIMESTAMP() WHERE id=?",user);return Map.of("accessToken",token,"expiresIn",7200,"userId",Long.toString(user),"realm","CUSTOMER");
+        String token=db.token();db.update("INSERT INTO customer_session(token_hash,user_id,expires_at) VALUES(?,?,UTC_TIMESTAMP()+INTERVAL 2 HOUR)",Db.hash(token),user);db.update("UPDATE app_user SET last_login_at=UTC_TIMESTAMP() WHERE id=?",user);db.audit(user,"CUSTOMER","CUSTOMER_LOGIN","USER",user,Map.of("local",local));return Map.of("accessToken",token,"expiresIn",7200,"userId",Long.toString(user),"realm","CUSTOMER");
     }
     @Transactional public Map<String,Object> localWechat(String code,String app){
         var result=localLogin(code,app);long user=Db.number(result.get("userId"));String hash=crypto.hash("LOCAL_WECHAT",app,Long.toString(user));
@@ -39,7 +39,7 @@ public class IdentityService {
         db.update("UPDATE local_login_code SET used_at=UTC_TIMESTAMP() WHERE code_hash=?",Db.hash(code));
         String token=db.token();db.update("INSERT INTO customer_session(token_hash,user_id,expires_at) VALUES(?,?,UTC_TIMESTAMP()+INTERVAL 2 HOUR)",Db.hash(token),user);
         db.update("UPDATE app_user SET last_login_at=UTC_TIMESTAMP() WHERE id=?",user);
-        return Map.of("accessToken",token,"expiresIn",7200,"userId",Long.toString(user),"realm","CUSTOMER");
+        db.audit(user,"CUSTOMER","CUSTOMER_LOGIN","USER",user,Map.of("local",local));return Map.of("accessToken",token,"expiresIn",7200,"userId",Long.toString(user),"realm","CUSTOMER");
     }
     public Map<String,Object> profile(long user){return db.one("SELECT id,nickname,avatar_url,phone_masked,organization_id,status FROM app_user WHERE id=? AND tenant_id='000000' AND deleted_at IS NULL",user);}
     @Transactional public Map<String,Object> profile(long user,String nickname,Long organization){
@@ -47,11 +47,12 @@ public class IdentityService {
         db.update("UPDATE app_user SET nickname=?,organization_id=? WHERE id=?",Db.text(nickname,100),organization,user);
         db.audit(user,"CUSTOMER","PROFILE_EDIT","USER",user,Map.of("changed",true));return profile(user);
     }
-    public void logout(String token){db.update("DELETE FROM customer_session WHERE token_hash=?",Db.hash(token));}
+    @Transactional public void logout(String token){var session=db.one("SELECT user_id FROM customer_session WHERE token_hash=? FOR UPDATE",Db.hash(token));long user=Db.number(session.get("userId"));db.update("DELETE FROM customer_session WHERE token_hash=?",Db.hash(token));db.audit(user,"CUSTOMER","CUSTOMER_LOGOUT","USER",user,Map.of());}
     @Transactional public void consent(long user,long version,String type){
         db.one("SELECT v.id FROM content_page_version v JOIN content_page p ON p.id=v.page_id WHERE v.id=? AND p.tenant_id='000000'",version);
         BusinessException.require(Set.of("TERMS","PRIVACY").contains(type),422,"协议类型错误");
         db.update("INSERT IGNORE INTO user_consent(user_id,page_version_id,consent_type) VALUES(?,?,?)",user,version,type);
+        db.audit(user,"CUSTOMER","CONSENT_ACCEPT","PAGE_VERSION",version,Map.of("type",type));
     }
     @Transactional public void close(long user,String confirmation){
         BusinessException.require("注销账号".equals(confirmation),422,"需要明确确认注销");

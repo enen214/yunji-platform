@@ -1,12 +1,32 @@
 <script setup lang="ts">
-import { ref } from 'vue';import { onLoad } from '@dcloudio/uni-app';import { request,navigate,event,token,type Row } from '../../api/platform'
-const id=ref(''),detail=ref<Row|null>(null),error=ref(''),busy=ref(false),favorite=ref(false),following=ref(false)
+import { ref } from 'vue';import { onLoad,onShow,onHide,onUnload } from '@dcloudio/uni-app';import { request,navigate,event,token,type Row } from '../../api/platform'
+import { content } from '../../features/content'
+import type { ArticleDetail } from '../../types/api'
+import type { ReplacementHintView } from '../../types/models'
+import { visibleStay } from '../../features/telemetry'
+const id=ref(''),detail=ref<ArticleDetail|null>(null),replacement=ref<ReplacementHintView|null>(null),error=ref(''),busy=ref(false),favorite=ref(false),following=ref(false),updated=ref(false)
+let pageActive=false
+const stay=visibleStay(()=>id.value)
+async function load(){
+ detail.value=null;replacement.value=null
+ try{detail.value=await content.detail(id.value);await event('PAGE_VIEW',id.value);if(pageActive)stay.show();if(token()){
+  await request('POST','/api/v1/me/history/'+id.value)
+  const [follows,favorites]=await Promise.all([content.follows(),content.favorites()])
+  following.value=follows.some(f=>f.targetType==='ARTICLE'&&f.targetId===id.value);favorite.value=favorites.some(f=>f.id===id.value)
+ }}catch(e){if((e as any).status===404){replacement.value=await content.replacement(id.value);if(replacement.value?.status==='NONE')throw e}else throw e}
+}
 async function act(fn:()=>Promise<void>){if(!token()){navigate('login');return}if(busy.value)return;busy.value=true;error.value='';try{await fn()}catch(e){error.value=(e as Error).message}finally{busy.value=false}}
 async function toggleFavorite(){await act(async()=>{await request('PUT','/api/v1/me/favorites/'+id.value,{enabled:!favorite.value});favorite.value=!favorite.value})}
 async function toggleFollow(){await act(async()=>{await request('PUT','/api/v1/me/follows/ARTICLE/'+id.value,{enabled:!following.value});following.value=!following.value})}
-async function read(){await act(async()=>{await request('PUT','/api/v1/me/read/'+id.value,{versionId:detail.value?.versionId});uni.showToast({title:'已标记已读'})})}
+async function read(){await act(async()=>{try{await request('PUT','/api/v1/me/read/'+id.value,{versionId:detail.value?.versionId});updated.value=false;uni.showToast({title:'已标记已读'})}catch(e){if((e as any).status===409){updated.value=true;error.value='内容已有新版本，请先加载并阅读新正文，再确认已读。';return}throw e}})}
+async function refreshVersion(){await act(async()=>{stay.flush();await load();updated.value=false;error.value='已加载新版本，请阅读后重新标记已读。'})}
 async function report(){uni.showModal({title:'举报内容',editable:true,placeholderText:'请说明问题',success:async r=>{if(r.confirm&&r.content)await act(async()=>{await request('POST','/api/v1/me/reports/'+id.value,{type:'OTHER',reason:r.content});uni.showToast({title:'已提交举报'})})}})}
-onLoad(async query=>{id.value=String(query?.id||'');try{detail.value=await request('GET','/api/v1/articles/'+id.value);await event('PAGE_VIEW',id.value);if(token()){await request('POST','/api/v1/me/history/'+id.value);const [follows,favorites]=await Promise.all([request<Row[]>('GET','/api/v1/me/follows'),request<Row[]>('GET','/api/v1/me/favorites')]);following.value=follows.some(f=>f.targetType==='ARTICLE'&&f.targetId===id.value);favorite.value=favorites.some(f=>f.id===id.value)}}catch(e){error.value=(e as Error).message}})
+onLoad(async query=>{id.value=String(query?.id||'');try{await load()}catch(e){error.value=(e as Error).message}})
+onShow(()=>{pageActive=true;if(detail.value)stay.show()});onHide(()=>{pageActive=false;stay.flush()});onUnload(()=>{pageActive=false;stay.flush()})
+// #ifdef H5
+function visibility(){if(document.hidden)stay.hide();else if(pageActive&&detail.value)stay.show()}
+document.addEventListener('visibilitychange',visibility);onUnload(()=>document.removeEventListener('visibilitychange',visibility))
+// #endif
 const platform=uni
 </script>
-<template><view class="page"><text class="error">{{ error }}</text><template v-if="detail"><view class="hero"><text class="badge">{{ detail.article.contentType }}</text><text class="title">{{ detail.article.title }}</text><text class="subtitle">{{ detail.article.sourceName }} · {{ detail.article.publishedAt?.slice(0,10) }}</text></view><view class="card"><text v-if="detail.article.summary" class="muted">{{ detail.article.summary }}</text><rich-text class="body" :nodes="detail.richText" /><view v-if="detail.sourceUrl" class="field"><text class="field-label">原始来源</text><text selectable class="muted">{{ detail.sourceUrl }}</text><button class="quiet" @click="platform.setClipboardData({data:detail.sourceUrl})">复制来源链接</button></view><text v-if="detail.article.effectiveTo" class="muted small">有效至 {{ detail.article.effectiveTo }}</text></view><view class="actions"><button class="secondary" :disabled="busy" @click="toggleFavorite">{{ favorite?'取消收藏':'收藏' }}</button><button :disabled="busy" @click="toggleFollow">{{ following?'取消关注':'关注更新' }}</button><button class="quiet" :disabled="busy" @click="read">标记已读</button><button class="quiet" @click="navigate('notifications','?articleId='+id)">设置提醒</button><button class="quiet" @click="event('SHARE',id);platform.setClipboardData({data:detail.article.title+' · '+id})">分享</button><button class="danger" @click="report">举报</button></view></template></view></template>
+<template><view class="page"><text class="error">{{ error }}</text><view v-if="replacement" class="card"><text class="section-title">原资讯已撤下</text><template v-if="replacement.target"><text class="muted">新的公开资讯：{{ replacement.target.title }}</text><button @click="navigate('article','?id='+replacement.target.id)">查看新资讯</button><text class="muted small">关注关系可在“我的订阅”中由你确认转移。</text></template><text v-else class="muted">替换资讯暂不可见，请稍后再查看。</text></view><template v-if="detail"><view class="hero"><text class="badge">{{ detail.article.contentType }}</text><text class="title">{{ detail.article.title }}</text><text class="subtitle">{{ detail.article.sourceName }} · {{ detail.article.publishedAt?.slice(0,10) }}</text></view><view class="card"><text v-if="detail.article.summary" class="muted">{{ detail.article.summary }}</text><rich-text class="body" :nodes="detail.richText" /><view v-if="detail.sourceUrl" class="field"><text class="field-label">原始来源</text><text selectable class="muted">{{ detail.sourceUrl }}</text><button class="quiet" @click="platform.setClipboardData({data:detail.sourceUrl})">复制来源链接</button></view><text v-if="detail.article.effectiveTo" class="muted small">有效至 {{ detail.article.effectiveTo }}</text></view><view v-if="updated" class="card"><text class="section-title">内容已有更新</text><text class="muted">旧版本不会被记为新版本已读。</text><button :disabled="busy" @click="refreshVersion">加载最新正文</button></view><view class="actions"><button class="secondary" :disabled="busy" @click="toggleFavorite">{{ favorite?'取消收藏':'收藏' }}</button><button :disabled="busy" @click="toggleFollow">{{ following?'取消关注':'关注更新' }}</button><button class="quiet" :disabled="busy||updated" @click="read">标记已读</button><button class="quiet" @click="navigate('notifications','?articleId='+id)">设置提醒</button><button class="quiet" @click="event('SHARE',id);platform.setClipboardData({data:detail.article.title+' · '+id})">分享</button><button class="danger" @click="report">举报</button></view></template></view></template>
