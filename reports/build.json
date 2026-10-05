@@ -1,0 +1,50 @@
+{
+  "startedAt": "2026-10-04T16:35:04.578643+00:00",
+  "sourceFingerprints": {
+    "backend": "514a557f2c3f57fe5ab090f127cdf0941f7dc6868216d587f0250f2af34f7313",
+    "admin": "4d14628ce21fb99705276b124dcabdd828d1e201dd42b0ce47cd1ed4db0feea1",
+    "client": "01cb7675bbf46b03c6b689eff651a7ca83db04bb1622562a49b1b8c6bc789e33"
+  },
+  "cases": [
+    {
+      "id": "backend-verify",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "reports/build/backend-verify.log"
+    },
+    {
+      "id": "admin-typecheck",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "reports/build/admin-typecheck.log"
+    },
+    {
+      "id": "admin-build",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "reports/build/admin-build.log"
+    },
+    {
+      "id": "client-typecheck",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "reports/build/client-typecheck.log"
+    },
+    {
+      "id": "client-build-h5",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "reports/build/client-build-h5.log"
+    },
+    {
+      "id": "client-build-mp-weixin",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "reports/build/client-build-mp-weixin.log"
+    }
+  ],
+  "sourceUnchanged": true,
+  "completedAt": "2026-10-04T16:35:57.622564+00:00",
+  "passed": 6,
+  "failed": 0
+}

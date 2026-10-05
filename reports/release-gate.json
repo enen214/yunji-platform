@@ -1,0 +1,65 @@
+{
+  "generatedAt": "2026-10-05T04:57:53.107951+00:00",
+  "phase": "FINAL_ACCEPTANCE_AND_DELIVERY_PREPARATION",
+  "releaseEligible": false,
+  "localFeatureAcceptanceComplete": false,
+  "localApiSuitePassed": true,
+  "localBrowserCoreFlowPassed": true,
+  "localBrowserExtendedFlowPassed": true,
+  "localBrowserCasesPassed": 58,
+  "localOperationsRehearsalPassed": true,
+  "buildChecksPassed": true,
+  "sourceExecutionUnchanged": true,
+  "securityScanComplete": false,
+  "securityReleaseEligible": false,
+  "contractRoutesCompared": 357,
+  "contractMissingPlannedHttpRoutes": 93,
+  "totalFeatures": 81,
+  "baselineFeatures": 79,
+  "featuresWithPassingApiEvidence": 78,
+  "apiEvidenceCoveragePercent": 98.73,
+  "apiCasesPassed": 189,
+  "apiCasesFailed": 0,
+  "candidateFeatures": [
+    "AUTH-05",
+    "CAT-06"
+  ],
+  "platformPendingFeatures": [
+    "AUTH-02",
+    "NOT-01",
+    "NOT-02",
+    "NOT-03",
+    "NOT-04",
+    "NOT-05",
+    "NOT-06",
+    "NOT-07",
+    "NOT-08",
+    "NOT-09",
+    "NOT-10"
+  ],
+  "localImplementationGaps": [
+    "附件回收的基础生命周期、失败恢复、越界保护、并发互斥和审计已完成本地验收；仍需在目标 Linux 文件系统和真实容量压力下复核。",
+    "资讯替换后的客户跳转/确认、版本更新引导及真实可视曝光/停留事件采集。",
+    "全部写操作的审计核对、角色按钮权限与跨角色完整页面验收。",
+    "Map响应类型化、计划路径的逐项语义决策及全部功能子操作验收。"
+  ],
+  "blockers": [
+    "逐项核对功能子操作、原计划接口、实际契约和全部验收条件；已有测试关联不代表功能完整。",
+    "浏览器已覆盖当前关键用户和管理员闭环；仍需委托方确认产品文案、真实平台登录和非合成业务数据。",
+    "部署、升级回滚、生产配置及运维交接尚未完成验证。",
+    "微信/企微真实通知供应商、调度与授权回调适配尚待实现；真实登录和送达尚未完成平台验收。",
+    "客户端 npm 审计存在 14 low、11 moderate、20 high；Java SBOM/OSV 依赖扫描必须完成并逐项处置。"
+  ],
+  "evidence": [
+    "reports/latest.json",
+    "reports/browser.json",
+    "reports/browser-extended.json",
+    "reports/browser-execution.json",
+    "reports/operations.json",
+    "reports/build.json",
+    "reports/security.json",
+    "reports/contract-reconciliation.json",
+    "reports/provenance.json",
+    "docs/spec/work-items.json"
+  ]
+}

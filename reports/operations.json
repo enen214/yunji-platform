@@ -1,0 +1,95 @@
+{
+  "scope": "NATIVE_WINDOWS_PRODUCTION_CONFIG_AND_DATABASE_REHEARSAL",
+  "linuxRuntimeVerified": false,
+  "startedAt": "2026-10-05T04:15:17.025592+00:00",
+  "sourceFingerprints": {
+    "backend": "514a557f2c3f57fe5ab090f127cdf0941f7dc6868216d587f0250f2af34f7313",
+    "admin": "4d14628ce21fb99705276b124dcabdd828d1e201dd42b0ce47cd1ed4db0feea1",
+    "client": "01cb7675bbf46b03c6b689eff651a7ca83db04bb1622562a49b1b8c6bc789e33"
+  },
+  "cases": [
+    {
+      "id": "new-production-database-initialize-no-fixtures",
+      "status": "PASS"
+    },
+    {
+      "id": "migration-checksum-repeatable",
+      "status": "PASS"
+    },
+    {
+      "id": "initialize-existing-database-refused",
+      "status": "PASS"
+    },
+    {
+      "id": "migration-concurrent-lock-refused",
+      "status": "PASS"
+    },
+    {
+      "id": "migration-checksum-tampering-refused",
+      "status": "PASS"
+    },
+    {
+      "id": "production-default-password-start-refused",
+      "status": "PASS"
+    },
+    {
+      "id": "production-admin-bootstrap",
+      "status": "PASS"
+    },
+    {
+      "id": "production-local-gateway-start-refused",
+      "status": "PASS"
+    },
+    {
+      "id": "production-short-token-start-refused",
+      "status": "PASS"
+    },
+    {
+      "id": "mixed-production-local-profile-refused",
+      "status": "PASS"
+    },
+    {
+      "id": "production-valid-config-start",
+      "status": "PASS"
+    },
+    {
+      "id": "production-local-login-entry-404",
+      "status": "PASS"
+    },
+    {
+      "id": "new-backup-database-and-files-checksums",
+      "status": "PASS"
+    },
+    {
+      "id": "restore-to-new-database-and-directory",
+      "status": "PASS"
+    },
+    {
+      "id": "restored-database-content-digest-matches",
+      "status": "PASS"
+    },
+    {
+      "id": "restored-private-file-digest-matches",
+      "status": "PASS"
+    },
+    {
+      "id": "restore-existing-target-refused",
+      "status": "PASS"
+    },
+    {
+      "id": "restore-tampered-backup-refused",
+      "status": "PASS"
+    },
+    {
+      "id": "restored-database-production-start",
+      "status": "PASS"
+    },
+    {
+      "id": "restored-production-local-login-entry-404",
+      "status": "PASS"
+    }
+  ],
+  "logDirectory": "D:\\yunjiwxCongxie\\yunji-platform\\.runtime\\run-73897006e4",
+  "passed": 20,
+  "failed": 0
+}

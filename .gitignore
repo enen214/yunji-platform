@@ -1,0 +1,15 @@
+**/target/
+**/node_modules/
+**/dist/
+**/.flattened-pom.xml
+**/__pycache__/
+.runtime/
+.env
+*.log
+.workbuddy/
+reports/delivery.json
+reports/base-build.log
+reports/sbom-generation.log
+reports/build/*.log
+reports/browser/*.png
+reports/browser/*.txt

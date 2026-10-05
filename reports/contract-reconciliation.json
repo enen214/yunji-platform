@@ -1,0 +1,1315 @@
+{
+  "generatedAt": "2026-10-05T04:57:52.841851+00:00",
+  "source": "docs/spec/work-items.json + contracts/openapi.json",
+  "actualPaths": 312,
+  "actualOperations": 357,
+  "rows": [
+    {
+      "featureId": "AUTH-01",
+      "feature": "STAFF密码登录与退出",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /auth/login",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "POST /auth/logout",
+          "status": "PRESENT"
+        }
+      ],
+      "missingCount": 0
+    },
+    {
+      "featureId": "AUTH-02",
+      "feature": "CUSTOMER微信登录与退出",
+      "scope": "REWRITE",
+      "external": "PLATFORM_PENDING",
+      "routes": [
+        {
+          "planned": "POST /api/v1/auth/customer/wechat",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "POST /api/v1/auth/customer/logout",
+          "status": "PRESENT"
+        }
+      ],
+      "missingCount": 0
+    },
+    {
+      "featureId": "AUTH-03",
+      "feature": "本地合成用户登录",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/auth/customer/local",
+          "status": "PRESENT"
+        }
+      ],
+      "missingCount": 0
+    },
+    {
+      "featureId": "AUTH-04",
+      "feature": "用户资料编辑",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/me/profile",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "PATCH /api/v1/me/profile",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "AUTH-05",
+      "feature": "手机号/微信身份绑定",
+      "scope": "CANDIDATE_CONFIRM",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/me/identity-bindings",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "AUTH-06",
+      "feature": "协议同意与账号注销",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/me/consents",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "POST /api/v1/me/closure",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "CAT-01",
+      "feature": "分类树与维护",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/catalog/categories",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "POST /api/v1/staff/catalog/categories",
+          "status": "MISSING"
+        },
+        {
+          "planned": "PATCH /api/v1/staff/catalog/categories/{id}",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "CAT-02",
+      "feature": "学校学院部门维护",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/catalog/organizations",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "POST /api/v1/staff/catalog/organizations",
+          "status": "MISSING"
+        },
+        {
+          "planned": "PATCH /api/v1/staff/catalog/organizations/{id}",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "CAT-03",
+      "feature": "关键词搜索与维护",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/catalog/keywords",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "POST /api/v1/staff/catalog/keywords",
+          "status": "MISSING"
+        },
+        {
+          "planned": "PATCH /api/v1/staff/catalog/keywords/{id}",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "CAT-04",
+      "feature": "类型+组织筛选",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/articles",
+          "status": "PRESENT"
+        }
+      ],
+      "missingCount": 0
+    },
+    {
+      "featureId": "CAT-05",
+      "feature": "关键词别名与治理",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/staff/catalog/keywords/{id}/aliases",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "CAT-06",
+      "feature": "可选组合订阅",
+      "scope": "CANDIDATE_CONFIRM",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "PUT /api/v1/me/filter-subscriptions",
+          "status": "MISSING"
+        },
+        {
+          "planned": "DELETE /api/v1/me/filter-subscriptions/{id}",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "ART-01",
+      "feature": "草稿创建",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/staff/articles",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "ART-02",
+      "feature": "草稿编辑与版本",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "PUT /api/v1/staff/articles/{id}",
+          "status": "MISSING"
+        },
+        {
+          "planned": "GET /api/v1/staff/articles/{id}/versions",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "ART-03",
+      "feature": "提交审核/撤回",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/staff/articles/{id}/submit",
+          "status": "MISSING"
+        },
+        {
+          "planned": "POST /api/v1/staff/articles/{id}/withdraw",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "ART-04",
+      "feature": "审核退回/通过",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/staff/articles/{id}/review",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "ART-05",
+      "feature": "发布/下线",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/staff/articles/{id}/publish",
+          "status": "MISSING"
+        },
+        {
+          "planned": "POST /api/v1/staff/articles/{id}/offline",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "ART-06",
+      "feature": "公开列表分页",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/articles",
+          "status": "PRESENT"
+        }
+      ],
+      "missingCount": 0
+    },
+    {
+      "featureId": "ART-07",
+      "feature": "详情与来源",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/articles/{id}",
+          "status": "PRESENT"
+        }
+      ],
+      "missingCount": 0
+    },
+    {
+      "featureId": "ART-08",
+      "feature": "搜索与筛选",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/articles",
+          "status": "PRESENT"
+        }
+      ],
+      "missingCount": 0
+    },
+    {
+      "featureId": "ART-09",
+      "feature": "内容替换追踪",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/staff/articles/{id}/replacements",
+          "status": "MISSING"
+        },
+        {
+          "planned": "POST /api/v1/me/replacement-decisions",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "ART-10",
+      "feature": "有效期/过期视图",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/staff/articles",
+          "status": "MISSING"
+        },
+        {
+          "planned": "GET /api/v1/me/articles/archive",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "SUB-01",
+      "feature": "关键词订阅/取消",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "PUT /api/v1/me/follows",
+          "status": "MISSING"
+        },
+        {
+          "planned": "DELETE /api/v1/me/follows/{targetType}/{targetId}",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "SUB-02",
+      "feature": "内容关注/取消",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "PUT /api/v1/me/follows",
+          "status": "MISSING"
+        },
+        {
+          "planned": "DELETE /api/v1/me/follows/{targetType}/{targetId}",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "SUB-03",
+      "feature": "关注列表",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/me/follows",
+          "status": "PRESENT"
+        }
+      ],
+      "missingCount": 0
+    },
+    {
+      "featureId": "SUB-04",
+      "feature": "订阅聚合盒子",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/me/subscription-feed",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "SUB-05",
+      "feature": "盒子隐藏/取消隐藏",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "PUT /api/v1/me/boxes/{id}/visibility",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "SUB-06",
+      "feature": "更新/未读摘要",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/me/subscription-summary",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "ENG-01",
+      "feature": "收藏与取消",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "PUT /api/v1/me/favorites/{id}",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "DELETE /api/v1/me/favorites/{id}",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "ENG-02",
+      "feature": "收藏列表",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/me/favorites",
+          "status": "PRESENT"
+        }
+      ],
+      "missingCount": 0
+    },
+    {
+      "featureId": "ENG-03",
+      "feature": "浏览上报/历史/清空",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/me/articles/{id}/browse",
+          "status": "MISSING"
+        },
+        {
+          "planned": "GET /api/v1/me/history",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "DELETE /api/v1/me/history",
+          "status": "PRESENT"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "ENG-04",
+      "feature": "明确标记已读",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "PUT /api/v1/me/articles/{id}/read",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "ENG-05",
+      "feature": "分享行为",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/events",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "ENG-06",
+      "feature": "举报与处理",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/me/reports",
+          "status": "MISSING"
+        },
+        {
+          "planned": "POST /api/v1/staff/reports/{id}/resolve",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "ENG-07",
+      "feature": "平台反馈",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/me/feedback",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "GET /api/v1/me/feedback",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "POST /api/v1/staff/feedback/{id}/resolve",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "NOT-01",
+      "feature": "提醒规则CRUD",
+      "scope": "REWRITE",
+      "external": "PLATFORM_PENDING",
+      "routes": [
+        {
+          "planned": "GET /api/v1/me/notifications/rules",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "POST /api/v1/me/notifications/rules",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "PATCH /api/v1/me/notifications/rules/{id}",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "NOT-02",
+      "feature": "具体时间提醒",
+      "scope": "REWRITE",
+      "external": "PLATFORM_PENDING",
+      "routes": [
+        {
+          "planned": "POST /api/v1/me/notifications/rules",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "WORKER due-notifications",
+          "status": "NON_HTTP_DELIVERY"
+        }
+      ],
+      "missingCount": 0
+    },
+    {
+      "featureId": "NOT-03",
+      "feature": "每日摘要",
+      "scope": "REWRITE",
+      "external": "PLATFORM_PENDING",
+      "routes": [
+        {
+          "planned": "WORKER daily-digests",
+          "status": "NON_HTTP_DELIVERY"
+        }
+      ],
+      "missingCount": 0
+    },
+    {
+      "featureId": "NOT-04",
+      "feature": "即时提醒",
+      "scope": "REWRITE",
+      "external": "PLATFORM_PENDING",
+      "routes": [
+        {
+          "planned": "WORKER article-published-consumer",
+          "status": "NON_HTTP_DELIVERY"
+        }
+      ],
+      "missingCount": 0
+    },
+    {
+      "featureId": "NOT-05",
+      "feature": "升降级/取消",
+      "scope": "REWRITE",
+      "external": "PLATFORM_PENDING",
+      "routes": [
+        {
+          "planned": "PATCH /api/v1/me/notifications/rules/{id}",
+          "status": "MISSING"
+        },
+        {
+          "planned": "DELETE /api/v1/me/notifications/rules/{id}",
+          "status": "PRESENT"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "NOT-06",
+      "feature": "微信订阅消息授权",
+      "scope": "REWRITE",
+      "external": "PLATFORM_PENDING",
+      "routes": [
+        {
+          "planned": "POST /api/v1/me/notifications/authorizations",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "NOT-07",
+      "feature": "公众号状态/绑定",
+      "scope": "REWRITE",
+      "external": "PLATFORM_PENDING",
+      "routes": [
+        {
+          "planned": "GET /api/v1/me/notifications/bindings",
+          "status": "MISSING"
+        },
+        {
+          "planned": "POST /api/v1/notifications/callbacks/official-account",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "NOT-08",
+      "feature": "企微绑定/回调",
+      "scope": "REWRITE",
+      "external": "PLATFORM_PENDING",
+      "routes": [
+        {
+          "planned": "POST /api/v1/me/notifications/wecom-binding",
+          "status": "MISSING"
+        },
+        {
+          "planned": "POST /api/v1/notifications/callbacks/wecom",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "NOT-09",
+      "feature": "额度预留结算",
+      "scope": "REWRITE",
+      "external": "PLATFORM_PENDING",
+      "routes": [
+        {
+          "planned": "WORKER reserve-quota",
+          "status": "NON_HTTP_DELIVERY"
+        },
+        {
+          "planned": "GET /api/v1/me/notifications/quota",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "NOT-10",
+      "feature": "通道失败重试与账本",
+      "scope": "REWRITE",
+      "external": "PLATFORM_PENDING",
+      "routes": [
+        {
+          "planned": "GET /api/v1/me/notifications/deliveries",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "WORKER delivery-retry",
+          "status": "NON_HTTP_DELIVERY"
+        }
+      ],
+      "missingCount": 0
+    },
+    {
+      "featureId": "ACT-01",
+      "feature": "活动列表详情",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/activities",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "GET /api/v1/activities/{id}",
+          "status": "PRESENT"
+        }
+      ],
+      "missingCount": 0
+    },
+    {
+      "featureId": "ACT-02",
+      "feature": "活动表单与报名",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/activities/{id}/registrations",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "ACT-03",
+      "feature": "容量/候补",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "WORKER promote-waitlist",
+          "status": "NON_HTTP_DELIVERY"
+        },
+        {
+          "planned": "POST /api/v1/activities/{id}/registrations",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "ACT-04",
+      "feature": "我的报名/取消",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/me/registrations",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "DELETE /api/v1/me/registrations/{id}",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "ACT-05",
+      "feature": "后台配置/参与者/导出",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/staff/activities",
+          "status": "MISSING"
+        },
+        {
+          "planned": "GET /api/v1/staff/activities/{id}/registrations",
+          "status": "MISSING"
+        },
+        {
+          "planned": "POST /api/v1/staff/activities/{id}/exports",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 3
+    },
+    {
+      "featureId": "REV-01",
+      "feature": "项目与要求配置",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/staff/reviews/campaigns",
+          "status": "MISSING"
+        },
+        {
+          "planned": "PUT /api/v1/staff/reviews/campaigns/{id}/requirements",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "REV-02",
+      "feature": "资格检查",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/reviews/campaigns/{id}/eligibility",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "REV-03",
+      "feature": "申请草稿",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/reviews/campaigns/{id}/applications",
+          "status": "MISSING"
+        },
+        {
+          "planned": "PATCH /api/v1/me/review-applications/{id}",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "REV-04",
+      "feature": "材料上传与版本",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/me/review-applications/{id}/materials",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "REV-05",
+      "feature": "提交/补正/撤回",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/me/review-applications/{id}/submit",
+          "status": "MISSING"
+        },
+        {
+          "planned": "POST /api/v1/me/review-applications/{id}/withdraw",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "REV-06",
+      "feature": "评审决定与私有材料权限",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/staff/reviews/applications/{id}/decisions",
+          "status": "MISSING"
+        },
+        {
+          "planned": "POST /api/v1/staff/reviews/materials/{id}/tickets",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "RES-01",
+      "feature": "资料包/科目浏览",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/resources/packages",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "GET /api/v1/resources/subjects",
+          "status": "PRESENT"
+        }
+      ],
+      "missingCount": 0
+    },
+    {
+      "featureId": "RES-02",
+      "feature": "年级/专业字典",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/catalog/study-dimensions",
+          "status": "MISSING"
+        },
+        {
+          "planned": "PUT /api/v1/staff/catalog/study-dimensions/{id}",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "RES-03",
+      "feature": "考试日程与倒计时",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/resources/exams",
+          "status": "PRESENT"
+        }
+      ],
+      "missingCount": 0
+    },
+    {
+      "featureId": "RES-04",
+      "feature": "教材资料文件",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/staff/resources/files",
+          "status": "MISSING"
+        },
+        {
+          "planned": "GET /api/v1/resources/packages/{id}/files",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "RES-05",
+      "feature": "签名下载与日志",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/downloads/tickets",
+          "status": "MISSING"
+        },
+        {
+          "planned": "GET /api/v1/downloads/{ticketId}",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "RES-06",
+      "feature": "插件版本与校验和",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/plugins",
+          "status": "MISSING"
+        },
+        {
+          "planned": "POST /api/v1/staff/plugins/{id}/versions",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "RES-07",
+      "feature": "下载教程/攻略",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/plugins/{id}/guide",
+          "status": "MISSING"
+        },
+        {
+          "planned": "GET /api/v1/resources/guides",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "OPS-01",
+      "feature": "Banner",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/home/banners",
+          "status": "MISSING"
+        },
+        {
+          "planned": "POST /api/v1/staff/operations/banners",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "OPS-02",
+      "feature": "首页推荐位",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/home/recommendations",
+          "status": "MISSING"
+        },
+        {
+          "planned": "POST /api/v1/staff/operations/recommendations",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "OPS-03",
+      "feature": "静态协议与关于我们",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/pages/{key}",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "POST /api/v1/staff/operations/pages/{key}/versions",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "OPS-04",
+      "feature": "活动栏目配置",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/activities/columns",
+          "status": "MISSING"
+        },
+        {
+          "planned": "POST /api/v1/staff/operations/activity-columns",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "OPS-05",
+      "feature": "上传/附件治理",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/files/uploads",
+          "status": "MISSING"
+        },
+        {
+          "planned": "POST /api/v1/files/{id}/tickets",
+          "status": "MISSING"
+        },
+        {
+          "planned": "WORKER cleanup-unreferenced-files",
+          "status": "NON_HTTP_DELIVERY"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "OPS-06",
+      "feature": "关键词黑名单",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "PUT /api/v1/staff/catalog/keyword-blocklist/{id}",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "ANA-01",
+      "feature": "可见曝光/冷却",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/events/exposures",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "ANA-02",
+      "feature": "页面浏览/停留",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/events",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "ANA-03",
+      "feature": "搜索点击/筛选/Banner事件",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "POST /api/v1/events",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "ANA-04",
+      "feature": "下载事件",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "WORKER download-events",
+          "status": "NON_HTTP_DELIVERY"
+        }
+      ],
+      "missingCount": 0
+    },
+    {
+      "featureId": "ANA-05",
+      "feature": "内容效果与日报",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/staff/analytics/articles",
+          "status": "MISSING"
+        },
+        {
+          "planned": "GET /api/v1/staff/analytics/daily",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "ANA-06",
+      "feature": "用户去标识化统计",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/staff/analytics/users",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "ADM-01",
+      "feature": "运营角色权限",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /system/role/list",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "POST /system/role",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "POST /system/role/authUser",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 1
+    },
+    {
+      "featureId": "ADM-02",
+      "feature": "创作者角色与数据范围",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/staff/articles",
+          "status": "MISSING"
+        },
+        {
+          "planned": "POST /api/v1/staff/articles",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "ADM-03",
+      "feature": "部门/菜单/用户框架能力",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /system/user/list",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "GET /system/dept/list",
+          "status": "PRESENT"
+        },
+        {
+          "planned": "GET /system/menu/list",
+          "status": "PRESENT"
+        }
+      ],
+      "missingCount": 0
+    },
+    {
+      "featureId": "ADM-04",
+      "feature": "审计/导出",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "GET /api/v1/staff/audit-events",
+          "status": "MISSING"
+        },
+        {
+          "planned": "POST /api/v1/staff/exports",
+          "status": "MISSING"
+        }
+      ],
+      "missingCount": 2
+    },
+    {
+      "featureId": "ADM-05",
+      "feature": "备份恢复/部署",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "SCRIPT backup-restore-drill",
+          "status": "NON_HTTP_DELIVERY"
+        },
+        {
+          "planned": "SCRIPT rollback-drill",
+          "status": "NON_HTTP_DELIVERY"
+        }
+      ],
+      "missingCount": 0
+    },
+    {
+      "featureId": "ADM-06",
+      "feature": "独立本地验收报告",
+      "scope": "REWRITE",
+      "external": "NONE",
+      "routes": [
+        {
+          "planned": "SCRIPT local_acceptance",
+          "status": "NON_HTTP_DELIVERY"
+        },
+        {
+          "planned": "SCRIPT gate_report",
+          "status": "NON_HTTP_DELIVERY"
+        }
+      ],
+      "missingCount": 0
+    }
+  ],
+  "missingHttpRoutes": 93,
+  "notes": [
+    "Planned routes are research identifiers, not compatibility obligations.",
+    "PRESENT means a route string exists in the new contract; it does not certify payload, permission or complete operation behavior.",
+    "NON_HTTP_DELIVERY requires worker or script evidence."
+  ]
+}

@@ -1,0 +1,1564 @@
+{
+  "scope": "FULL_FOUNDATION_INTEGRATION",
+  "releaseEligible": false,
+  "startedAt": "2026-10-05T04:51:34.340677+00:00",
+  "sourceFingerprints": {
+    "backend": "514a557f2c3f57fe5ab090f127cdf0941f7dc6868216d587f0250f2af34f7313",
+    "admin": "4d14628ce21fb99705276b124dcabdd828d1e201dd42b0ce47cd1ed4db0feea1",
+    "client": "01cb7675bbf46b03c6b689eff651a7ca83db04bb1622562a49b1b8c6bc789e33",
+    "tests": "1aab647ea25a0e38bf80c3728a1db8b364e7189cb121a117d54984d56750fa12",
+    "deploy": "37065d49d068838a75b2d6aef806e470d170536d6722e141b0427748e1cf1cfe"
+  },
+  "cases": [
+    {
+      "id": "framework-password-login",
+      "featureIds": [
+        "AUTH-01"
+      ],
+      "status": "PASS",
+      "durationMs": 782
+    },
+    {
+      "id": "creator-password-login",
+      "featureIds": [
+        "AUTH-01",
+        "ADM-02"
+      ],
+      "status": "PASS",
+      "durationMs": 140
+    },
+    {
+      "id": "reviewer-password-login",
+      "featureIds": [
+        "AUTH-01",
+        "ADM-01"
+      ],
+      "status": "PASS",
+      "durationMs": 94
+    },
+    {
+      "id": "customer-single-use-code",
+      "featureIds": [
+        "AUTH-03"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "local-code-secret",
+      "featureIds": [
+        "AUTH-03"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "anonymous-protected",
+      "featureIds": [
+        "AUTH-04"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "staff-cannot-use-customer-token",
+      "featureIds": [
+        "ADM-01"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "customer-profile",
+      "featureIds": [
+        "AUTH-04"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "profile-invalid-org",
+      "featureIds": [
+        "AUTH-04"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "article-create-dedup",
+      "featureIds": [
+        "ART-01"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "idempotency-body-conflict",
+      "featureIds": [
+        "ART-01"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "draft-not-public",
+      "featureIds": [
+        "ART-06",
+        "ART-07"
+      ],
+      "status": "PASS",
+      "durationMs": 46
+    },
+    {
+      "id": "creator-cannot-publish",
+      "featureIds": [
+        "ADM-02",
+        "ART-05"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "optimistic-conflict",
+      "featureIds": [
+        "ART-02"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "submit-version",
+      "featureIds": [
+        "ART-03"
+      ],
+      "status": "PASS",
+      "durationMs": 46
+    },
+    {
+      "id": "approve-exact-version",
+      "featureIds": [
+        "ART-04"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "publish-approved",
+      "featureIds": [
+        "ART-05"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "public-source",
+      "featureIds": [
+        "ART-07"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "published-html-sanitized",
+      "featureIds": [
+        "ART-07"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "keyword-follow",
+      "featureIds": [
+        "SUB-01"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "article-follow",
+      "featureIds": [
+        "SUB-02"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "subscription-boxes",
+      "featureIds": [
+        "SUB-03",
+        "SUB-04",
+        "SUB-06"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "cross-user-box-denied",
+      "featureIds": [
+        "SUB-05"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "hide-keeps-follow",
+      "featureIds": [
+        "SUB-05"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "favorite",
+      "featureIds": [
+        "ENG-01",
+        "ENG-02"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "browse",
+      "featureIds": [
+        "ENG-03"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "read-exact-version",
+      "featureIds": [
+        "ENG-04"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "revision-keeps-public-v1",
+      "featureIds": [
+        "ART-02"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "revision-submit",
+      "featureIds": [
+        "ART-03"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "revision-keeps-public-during-review",
+      "featureIds": [
+        "ART-02"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "revision-approve",
+      "featureIds": [
+        "ART-04"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "revision-publish",
+      "featureIds": [
+        "ART-05"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "read-old-version-rejected",
+      "featureIds": [
+        "ENG-04"
+      ],
+      "status": "PASS",
+      "durationMs": 46
+    },
+    {
+      "id": "revision-returns-unread",
+      "featureIds": [
+        "SUB-06"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "article-publish-outbox",
+      "featureIds": [
+        "ART-05"
+      ],
+      "status": "PASS",
+      "durationMs": 78
+    },
+    {
+      "id": "article-immutable-revisions",
+      "featureIds": [
+        "ART-02"
+      ],
+      "status": "PASS",
+      "durationMs": 63
+    },
+    {
+      "id": "migrations-rerun",
+      "featureIds": [
+        "ADM-05"
+      ],
+      "status": "PASS",
+      "durationMs": 1109
+    },
+    {
+      "id": "activity-public",
+      "featureIds": [
+        "ACT-01"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "activity-required-answer",
+      "featureIds": [
+        "ACT-02"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "capacity-parallel-no-oversell",
+      "featureIds": [
+        "ACT-02",
+        "ACT-03"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "duplicate-registration-no-capacity-loss",
+      "featureIds": [
+        "ACT-03"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "cancel-promotes-oldest",
+      "featureIds": [
+        "ACT-04"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "promoted-state",
+      "featureIds": [
+        "ACT-03",
+        "ACT-04"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "capacity-ledger-consistent",
+      "featureIds": [
+        "ACT-03"
+      ],
+      "status": "PASS",
+      "durationMs": 62
+    },
+    {
+      "id": "activity-admin-read",
+      "featureIds": [
+        "ACT-05"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "file-magic-reject",
+      "featureIds": [
+        "OPS-05"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "private-file-cross-user",
+      "featureIds": [
+        "REV-04",
+        "RES-05"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "private-ticket-download",
+      "featureIds": [
+        "RES-05"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "download-is-not-client-proof",
+      "featureIds": [
+        "ANA-04"
+      ],
+      "status": "PASS",
+      "durationMs": 62
+    },
+    {
+      "id": "ticket-single-use",
+      "featureIds": [
+        "RES-05"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "review-campaign-admin-detail",
+      "featureIds": [
+        "REV-01"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "review-campaign-update-stale-denied",
+      "featureIds": [
+        "REV-01"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "review-eligibility",
+      "featureIds": [
+        "REV-02"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "review-eligibility-negative",
+      "featureIds": [
+        "REV-02"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "review-campaign-rules-frozen-after-application",
+      "featureIds": [
+        "REV-01",
+        "REV-04"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "review-campaign-rule-order-is-semantic-noop",
+      "featureIds": [
+        "REV-01",
+        "REV-04"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "review-required-material",
+      "featureIds": [
+        "REV-05"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "submitted-material-frozen",
+      "featureIds": [
+        "REV-04",
+        "REV-05"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "application-cross-user",
+      "featureIds": [
+        "REV-03"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "stale-review-version-denied",
+      "featureIds": [
+        "REV-06"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "review-current-decision",
+      "featureIds": [
+        "REV-06"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "resource-published-files",
+      "featureIds": [
+        "RES-01",
+        "RES-04"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "resource-policy-download",
+      "featureIds": [
+        "RES-05"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "referenced-file-delete-denied",
+      "featureIds": [
+        "OPS-05"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "file-cleanup-retention-window",
+      "featureIds": [
+        "OPS-05"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "file-cleanup-dry-run",
+      "featureIds": [
+        "OPS-05"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "file-cleanup-physical-delete",
+      "featureIds": [
+        "OPS-05"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "file-cleanup-staff-permission",
+      "featureIds": [
+        "OPS-05",
+        "ADM-02"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "file-cleanup-repeat-safe",
+      "featureIds": [
+        "OPS-05"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "study-dimension",
+      "featureIds": [
+        "RES-02"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "exam-timezone",
+      "featureIds": [
+        "RES-03"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "exam-invalid-timezone",
+      "featureIds": [
+        "RES-03"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "artifact-frozen-checksum",
+      "featureIds": [
+        "RES-06"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "artifact-duplicate-version",
+      "featureIds": [
+        "RES-06"
+      ],
+      "status": "PASS",
+      "durationMs": 297
+    },
+    {
+      "id": "file-cleanup-io-failure-retained",
+      "featureIds": [
+        "OPS-05"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "file-cleanup-io-failure-keeps-deleted",
+      "featureIds": [
+        "OPS-05"
+      ],
+      "status": "PASS",
+      "durationMs": 63
+    },
+    {
+      "id": "file-cleanup-retries-after-storage-repair",
+      "featureIds": [
+        "OPS-05"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "file-cleanup-already-missing-reconciles",
+      "featureIds": [
+        "OPS-05"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "file-cleanup-invalid-object-key-rejected",
+      "featureIds": [
+        "OPS-05"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "file-cleanup-outside-file-preserved",
+      "featureIds": [
+        "OPS-05"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "file-cleanup-parallel-no-double-delete",
+      "featureIds": [
+        "OPS-05"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "file-cleanup-audit-persists",
+      "featureIds": [
+        "ADM-04",
+        "OPS-05"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "quota-callback-dedup",
+      "featureIds": [
+        "NOT-06",
+        "NOT-09"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "quota-callback-conflict",
+      "featureIds": [
+        "NOT-06"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "quota-cannot-mint-without-secret",
+      "featureIds": [
+        "NOT-06"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "rule-cross-user-denied",
+      "featureIds": [
+        "NOT-01"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "instant-outbox-dispatch",
+      "featureIds": [
+        "NOT-04"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "notification-sent-local",
+      "featureIds": [
+        "NOT-04"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "notification-unknown-freeze",
+      "featureIds": [
+        "NOT-10"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "duplicate-worker-no-double-charge",
+      "featureIds": [
+        "NOT-09"
+      ],
+      "status": "PASS",
+      "durationMs": 46
+    },
+    {
+      "id": "unknown-no-automatic-retry",
+      "featureIds": [
+        "NOT-10"
+      ],
+      "status": "PASS",
+      "durationMs": 63
+    },
+    {
+      "id": "unknown-reconcile-needs-evidence",
+      "featureIds": [
+        "NOT-10"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "unknown-invalid-evidence-keeps-reservation",
+      "featureIds": [
+        "NOT-09",
+        "NOT-10"
+      ],
+      "status": "PASS",
+      "durationMs": 62
+    },
+    {
+      "id": "unknown-evidence-reconcile",
+      "featureIds": [
+        "NOT-10"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "unknown-evidence-audit-persisted",
+      "featureIds": [
+        "ADM-04",
+        "NOT-10"
+      ],
+      "status": "PASS",
+      "durationMs": 63
+    },
+    {
+      "id": "quota-release-consistent",
+      "featureIds": [
+        "NOT-09"
+      ],
+      "status": "PASS",
+      "durationMs": 62
+    },
+    {
+      "id": "time-reminder-dispatch",
+      "featureIds": [
+        "NOT-02"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "time-reminder-only-once",
+      "featureIds": [
+        "NOT-02"
+      ],
+      "status": "PASS",
+      "durationMs": 62
+    },
+    {
+      "id": "daily-summary-snapshot",
+      "featureIds": [
+        "NOT-03"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "daily-next-run-advanced",
+      "featureIds": [
+        "NOT-03"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "cancel-reminder",
+      "featureIds": [
+        "NOT-05"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "channel-bind-status",
+      "featureIds": [
+        "NOT-07",
+        "NOT-08"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "consent-version",
+      "featureIds": [
+        "AUTH-06",
+        "OPS-03"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "consented-body-immutable",
+      "featureIds": [
+        "OPS-03"
+      ],
+      "status": "PASS",
+      "durationMs": 62
+    },
+    {
+      "id": "home-banner",
+      "featureIds": [
+        "OPS-01"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "home-recommendation",
+      "featureIds": [
+        "OPS-02"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "activity-column",
+      "featureIds": [
+        "OPS-04"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "home-visible-projections",
+      "featureIds": [
+        "OPS-01",
+        "OPS-02"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "exposure-event",
+      "featureIds": [
+        "ANA-01"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "exposure-event-dedup",
+      "featureIds": [
+        "ANA-01"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "exposure-does-not-mark-read",
+      "featureIds": [
+        "ANA-01"
+      ],
+      "status": "PASS",
+      "durationMs": 63
+    },
+    {
+      "id": "behavior-PAGE_VIEW",
+      "featureIds": [
+        "ANA-02",
+        "ANA-03"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "behavior-PAGE_STAY",
+      "featureIds": [
+        "ANA-02",
+        "ANA-03"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "behavior-SEARCH_CLICK",
+      "featureIds": [
+        "ANA-02",
+        "ANA-03"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "behavior-FILTER",
+      "featureIds": [
+        "ANA-02",
+        "ANA-03"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "behavior-BANNER_CLICK",
+      "featureIds": [
+        "ANA-02",
+        "ANA-03"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "behavior-SHARE",
+      "featureIds": [
+        "ENG-05"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "behavior-DOWNLOAD_INTENT",
+      "featureIds": [
+        "ANA-02",
+        "ANA-03"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "analytics-rebuild-idempotent",
+      "featureIds": [
+        "ANA-05"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "analytics-no-double-count",
+      "featureIds": [
+        "ANA-05"
+      ],
+      "status": "PASS",
+      "durationMs": 63
+    },
+    {
+      "id": "analytics-no-identity-data",
+      "featureIds": [
+        "ANA-06"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "audit-readable",
+      "featureIds": [
+        "ADM-04"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "snapshot-query-change-rejected",
+      "featureIds": [
+        "DIS-01"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "snapshot-invalid-cursor-rejected",
+      "featureIds": [
+        "DIS-01"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "snapshot-1000-concurrent-publish-revise-offline",
+      "featureIds": [
+        "DIS-01",
+        "DIS-02",
+        "DIS-03"
+      ],
+      "status": "PASS",
+      "durationMs": 719
+    },
+    {
+      "id": "snapshot-expiration-refresh",
+      "featureIds": [
+        "DIS-01"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "subject-edit-and-stale-denial",
+      "featureIds": [
+        "RES-01",
+        "ADM-04"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "dimension-edit",
+      "featureIds": [
+        "RES-02"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "dimension-withdraw",
+      "featureIds": [
+        "RES-02"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "dimension-hidden-public",
+      "featureIds": [
+        "RES-02"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "exam-edit",
+      "featureIds": [
+        "RES-03"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "exam-withdraw",
+      "featureIds": [
+        "RES-03"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "exam-offline-hidden-public",
+      "featureIds": [
+        "RES-03"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "package-current-files-only",
+      "featureIds": [
+        "RES-04",
+        "RES-05"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "package-historical-metadata-retained",
+      "featureIds": [
+        "RES-04"
+      ],
+      "status": "PASS",
+      "durationMs": 63
+    },
+    {
+      "id": "package-removed-file-new-ticket-denied",
+      "featureIds": [
+        "RES-05"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "package-removed-file-issued-ticket-denied",
+      "featureIds": [
+        "RES-05"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "package-stale-edit-denied",
+      "featureIds": [
+        "RES-04"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "package-invalid-file-atomic-rollback",
+      "featureIds": [
+        "RES-04"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "package-failed-edit-preserves-current",
+      "featureIds": [
+        "RES-04"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "package-withdraw",
+      "featureIds": [
+        "RES-04"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "package-offline-detail-hidden",
+      "featureIds": [
+        "RES-04"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "package-offline-file-access-revoked",
+      "featureIds": [
+        "RES-05"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "artifact-meta-edit",
+      "featureIds": [
+        "RES-06"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "artifact-withdraw",
+      "featureIds": [
+        "RES-06"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "artifact-offline-hidden",
+      "featureIds": [
+        "RES-06"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "resource-management-requires-role",
+      "featureIds": [
+        "ADM-02"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "resource-audit-recorded",
+      "featureIds": [
+        "ADM-04"
+      ],
+      "status": "PASS",
+      "durationMs": 63
+    },
+    {
+      "id": "wechat-business-local-exchange",
+      "featureIds": [
+        "AUTH-02"
+      ],
+      "status": "PASS",
+      "durationMs": 46
+    },
+    {
+      "id": "wechat-code-replay-denied",
+      "featureIds": [
+        "AUTH-02"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "identity-subject-encrypted",
+      "featureIds": [
+        "AUTH-02"
+      ],
+      "status": "PASS",
+      "durationMs": 78
+    },
+    {
+      "id": "catalog-cycle-denied",
+      "featureIds": [
+        "CAT-01"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "category-unique-code",
+      "featureIds": [
+        "CAT-01"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "organization-created",
+      "featureIds": [
+        "CAT-02"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "keyword-search",
+      "featureIds": [
+        "CAT-03"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "keyword-alias-search",
+      "featureIds": [
+        "CAT-05"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "keyword-alias-unique",
+      "featureIds": [
+        "CAT-05"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "blacklist-hides-keyword",
+      "featureIds": [
+        "OPS-06"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "blacklist-rejects-recreate",
+      "featureIds": [
+        "OPS-06"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "combined-filter-no-cross-org",
+      "featureIds": [
+        "CAT-04",
+        "ART-08"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "content-search-match",
+      "featureIds": [
+        "ART-08"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "literal-like-escaping",
+      "featureIds": [
+        "ART-08"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "expired-not-current-feed",
+      "featureIds": [
+        "ART-10"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "expired-archive-view",
+      "featureIds": [
+        "ART-10"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "guide-uses-article-model",
+      "featureIds": [
+        "RES-07"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "content-replacement",
+      "featureIds": [
+        "ART-09"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "replacement-old-offline",
+      "featureIds": [
+        "ART-09"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "replacement-self-denied",
+      "featureIds": [
+        "ART-09"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "report-handler",
+      "featureIds": [
+        "ENG-06"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "report-customer-cannot-handle",
+      "featureIds": [
+        "ENG-06"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "feedback-handler",
+      "featureIds": [
+        "ENG-07"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "feedback-owned-list",
+      "featureIds": [
+        "ENG-07"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "review-project-list",
+      "featureIds": [
+        "REV-01"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "review-private-without-token",
+      "featureIds": [
+        "REV-01"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "creator-cannot-manage-catalog",
+      "featureIds": [
+        "ADM-02"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "creator-cannot-read-admin-article",
+      "featureIds": [
+        "ADM-02"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "scope-management-admin-only",
+      "featureIds": [
+        "ADM-01"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "framework-user-list",
+      "featureIds": [
+        "ADM-03"
+      ],
+      "status": "PASS",
+      "durationMs": 94
+    },
+    {
+      "id": "framework-menu-list",
+      "featureIds": [
+        "ADM-03"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "framework-dept-list",
+      "featureIds": [
+        "ADM-03"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "framework-clientid-mismatch",
+      "featureIds": [
+        "ADM-03"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "retryable-not-settled",
+      "featureIds": [
+        "NOT-10"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "retry-success",
+      "featureIds": [
+        "NOT-10"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "retry-reserves-only-once",
+      "featureIds": [
+        "NOT-09"
+      ],
+      "status": "PASS",
+      "durationMs": 78
+    },
+    {
+      "id": "close-explicit-confirmation",
+      "featureIds": [
+        "AUTH-06"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "close-account",
+      "featureIds": [
+        "AUTH-06"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "closed-session-invalid",
+      "featureIds": [
+        "AUTH-06"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "backup-restores-all-tables-and-files",
+      "featureIds": [
+        "ADM-05"
+      ],
+      "status": "PASS",
+      "durationMs": 11719
+    },
+    {
+      "id": "no-password-or-token-in-request-logs",
+      "featureIds": [
+        "ADM-04"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    }
+  ],
+  "logDirectory": "D:\\yunjiwxCongxie\\yunji-platform\\.runtime\\run-d04f289e68",
+  "passed": 189,
+  "failed": 0,
+  "sourceUnchanged": true,
+  "completedAt": "2026-10-05T04:52:52.971035+00:00"
+}

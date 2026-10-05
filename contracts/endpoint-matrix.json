@@ -1,0 +1,2968 @@
+{
+  "generatedAt": "2026-10-05T04:52:19.398367+00:00",
+  "source": "RUNNING_NEW_APPLICATION",
+  "paths": 312,
+  "operations": [
+    {
+      "method": "GET",
+      "path": "/",
+      "operationId": "index",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "首页"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/local/login-codes",
+      "operationId": "code",
+      "boundary": "LOCAL_SECRET_OR_LOCAL_SINGLE_USE_CODE",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/local/notifications/authorization",
+      "operationId": "authorize",
+      "boundary": "LOCAL_SECRET_OR_LOCAL_SINGLE_USE_CODE",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/activities",
+      "operationId": "list_26",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/activities/{id}",
+      "operationId": "detail_3",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/access/users",
+      "operationId": "list_25",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/access/users/{id}/scope",
+      "operationId": "scope",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/activities",
+      "operationId": "adminList_1",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/activities",
+      "operationId": "create_5",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/activities/{id}",
+      "operationId": "adminDetail",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/activities/{id}",
+      "operationId": "edit_20",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/analytics",
+      "operationId": "overview",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/analytics/aggregate",
+      "operationId": "aggregate",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/articles",
+      "operationId": "list_2",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/articles",
+      "operationId": "create_4",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/articles/{id}",
+      "operationId": "detail_2",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/articles/{id}/replacement",
+      "operationId": "replace",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/articles/{id}/transitions",
+      "operationId": "transition",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/articles/{id}/versions",
+      "operationId": "edit_21",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/audit",
+      "operationId": "audit",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/catalog/blacklist",
+      "operationId": "blacklist",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/catalog/keywords/{id}/aliases",
+      "operationId": "alias",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/catalog/{kind}",
+      "operationId": "list_1",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/catalog/{kind}",
+      "operationId": "create_3",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/catalog/{kind}/{id}",
+      "operationId": "edit_19",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/admin/catalog/{kind}/{id}",
+      "operationId": "delete_1",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/files",
+      "operationId": "list",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/files",
+      "operationId": "adminUpload",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/files/cleanup",
+      "operationId": "cleanup",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/admin/files/{id}",
+      "operationId": "delete_2",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/files/{id}/tickets",
+      "operationId": "adminTicket",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/moderation/{kind}",
+      "operationId": "moderation",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/moderation/{kind}/{id}",
+      "operationId": "handle_1",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/notifications/ledger",
+      "operationId": "ledger",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/notifications/tick",
+      "operationId": "tick",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/notifications/{id}/reconcile",
+      "operationId": "reconcile",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/operation/activity-columns",
+      "operationId": "column",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/operation/banners",
+      "operationId": "banners",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/operation/banners",
+      "operationId": "banner",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/operation/banners/{id}",
+      "operationId": "edit_18",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/admin/operation/banners/{id}",
+      "operationId": "delete",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/operation/pages",
+      "operationId": "pages",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/operation/pages",
+      "operationId": "publish_1",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/operation/recommendations",
+      "operationId": "recs",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/operation/recommendations",
+      "operationId": "rec",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/admin/operation/recommendations/{id}",
+      "operationId": "deleteRec",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/resources/artifacts",
+      "operationId": "adminArtifacts",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/resources/artifacts",
+      "operationId": "createArtifact",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/resources/artifacts/{id}",
+      "operationId": "adminArtifact",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/resources/artifacts/{id}",
+      "operationId": "editArtifact",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/resources/artifacts/{id}/versions",
+      "operationId": "release",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/resources/dimensions",
+      "operationId": "adminDimensions",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/resources/dimensions",
+      "operationId": "dimension",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/resources/dimensions/{id}",
+      "operationId": "editDimension",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/resources/exams",
+      "operationId": "adminExams",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/resources/exams",
+      "operationId": "exam",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/resources/exams/{id}",
+      "operationId": "editExam",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/resources/packages",
+      "operationId": "adminPackages",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/resources/packages",
+      "operationId": "create_2",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/resources/packages/{id}",
+      "operationId": "adminResource",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/resources/packages/{id}",
+      "operationId": "edit_17",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/resources/subjects",
+      "operationId": "adminSubjects",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/resources/subjects",
+      "operationId": "subject",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/resources/subjects/{id}",
+      "operationId": "editSubject",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/admin/resources/{kind}/{id}",
+      "operationId": "withdraw",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/review-applications",
+      "operationId": "queue",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/review-applications/{id}",
+      "operationId": "staffDetail",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/review-applications/{id}/decisions",
+      "operationId": "decide",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/review-campaigns",
+      "operationId": "adminList",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/review-campaigns",
+      "operationId": "create_1",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/review-campaigns/{id}",
+      "operationId": "adminCampaign",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/review-campaigns/{id}",
+      "operationId": "editCampaign",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/session",
+      "operationId": "staff",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/articles",
+      "operationId": "page_1",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/articles/archive",
+      "operationId": "archive",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/articles/{id}",
+      "operationId": "detail_1",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/customer/local",
+      "operationId": "login_1",
+      "boundary": "LOCAL_SECRET_OR_LOCAL_SINGLE_USE_CODE",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/customer/logout",
+      "operationId": "logout_1",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/customer/wechat",
+      "operationId": "wechat",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/categories",
+      "operationId": "categories",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/keywords",
+      "operationId": "keywords",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/organizations",
+      "operationId": "organizations",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/files/download/{token}",
+      "operationId": "download_2",
+      "boundary": "PRINCIPAL_BOUND_SINGLE_USE_TICKET",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/home",
+      "operationId": "home",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/me/account",
+      "operationId": "close",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/activities/{id}/registration",
+      "operationId": "register_1",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/me/activities/{id}/registration",
+      "operationId": "cancel_1",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/consents",
+      "operationId": "consent",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/events",
+      "operationId": "event",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/favorites",
+      "operationId": "favorites",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/favorites/{id}",
+      "operationId": "favorite",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/feedback",
+      "operationId": "feedback",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/feedback",
+      "operationId": "feedback_1",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/files",
+      "operationId": "upload_1",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/files/{id}/tickets",
+      "operationId": "ticket",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/follows",
+      "operationId": "list_24",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/follows/{type}/{id}",
+      "operationId": "follow",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/history",
+      "operationId": "history",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/me/history",
+      "operationId": "clear",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/history/{id}",
+      "operationId": "browse",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/notifications/deliveries",
+      "operationId": "deliveries",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/notifications/rules",
+      "operationId": "rules",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/notifications/rules",
+      "operationId": "create",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/notifications/rules/{id}",
+      "operationId": "edit_16",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/me/notifications/rules/{id}",
+      "operationId": "cancel",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/notifications/status",
+      "operationId": "status",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/profile",
+      "operationId": "profile_1",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/profile",
+      "operationId": "profile_2",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/read/{id}",
+      "operationId": "read",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/registrations",
+      "operationId": "mine_1",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/reports/{id}",
+      "operationId": "report",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/review-applications",
+      "operationId": "mine",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/review-applications/{id}",
+      "operationId": "detail",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/review-applications/{id}/actions",
+      "operationId": "action",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/review-campaigns/{id}/draft",
+      "operationId": "draft",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/review-campaigns/{id}/eligibility",
+      "operationId": "eligibility",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/subscription-boxes",
+      "operationId": "boxes",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/subscription-boxes/{id}/hidden",
+      "operationId": "hide",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pages/{key}",
+      "operationId": "page",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/resources/artifacts",
+      "operationId": "artifacts",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/resources/artifacts/{id}",
+      "operationId": "artifact",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/resources/dimensions",
+      "operationId": "dimensions",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/resources/exams",
+      "operationId": "exams",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/resources/packages",
+      "operationId": "packages",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/resources/packages/{id}",
+      "operationId": "resource",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/resources/subjects",
+      "operationId": "subjects",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/review-campaigns",
+      "operationId": "campaigns",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/review-campaigns/{id}",
+      "operationId": "campaign",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/auth/binding/{source}",
+      "operationId": "authBinding",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "认证"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/auth/code",
+      "operationId": "getCode",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "验证码操作处理"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "operationId": "login",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "认证"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "operationId": "logout",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "认证"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "operationId": "register",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "认证"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/auth/social/callback",
+      "operationId": "socialCallback",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "认证"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/auth/tenant/list",
+      "operationId": "tenantList",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "认证"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/auth/unlock/{socialId}",
+      "operationId": "unlockSocial",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "认证"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/monitor/cache",
+      "operationId": "getInfo_21",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "缓存监控"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/monitor/logininfor/clean",
+      "operationId": "clean_1",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "系统访问记录"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/monitor/logininfor/export",
+      "operationId": "export_12",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "系统访问记录"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/monitor/logininfor/list",
+      "operationId": "list_23",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "系统访问记录"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/monitor/logininfor/unlock/{userName}",
+      "operationId": "unlock",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "系统访问记录"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/monitor/logininfor/{infoIds}",
+      "operationId": "remove_20",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "系统访问记录"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/monitor/online",
+      "operationId": "getInfo_20",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "在线用户监控"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/monitor/online/list",
+      "operationId": "list_22",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "在线用户监控"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/monitor/online/myself/{tokenId}",
+      "operationId": "remove_19",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "在线用户监控"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/monitor/online/{tokenId}",
+      "operationId": "forceLogout",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "在线用户监控"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/monitor/operlog/clean",
+      "operationId": "clean",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "操作日志记录"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/monitor/operlog/export",
+      "operationId": "export_11",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "操作日志记录"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/monitor/operlog/list",
+      "operationId": "list_21",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "操作日志记录"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/monitor/operlog/{operIds}",
+      "operationId": "remove_18",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "操作日志记录"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resource/email/code",
+      "operationId": "emailCode",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "验证码操作处理"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/resource/oss/config",
+      "operationId": "edit_15",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "对象存储配置"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/resource/oss/config",
+      "operationId": "add_15",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "对象存储配置"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/resource/oss/config/changeStatus",
+      "operationId": "changeStatus_5",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "对象存储配置"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resource/oss/config/list",
+      "operationId": "list_20",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "对象存储配置"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/resource/oss/config/{ossConfigIds}",
+      "operationId": "remove_17",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "对象存储配置"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resource/oss/config/{ossConfigId}",
+      "operationId": "getInfo_19",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "对象存储配置"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resource/oss/download/{ossId}",
+      "operationId": "download_1",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "文件上传 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resource/oss/list",
+      "operationId": "list_19",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "文件上传 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resource/oss/listByIds/{ossIds}",
+      "operationId": "listByIds",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "文件上传 控制层"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/resource/oss/upload",
+      "operationId": "upload",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "文件上传 控制层"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/resource/oss/{ossIds}",
+      "operationId": "remove_16",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "文件上传 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/resource/sms/code",
+      "operationId": "smsCode",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "验证码操作处理"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/client",
+      "operationId": "edit_14",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "客户端管理"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/client",
+      "operationId": "add_14",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "客户端管理"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/client/changeStatus",
+      "operationId": "changeStatus_4",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "客户端管理"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/client/export",
+      "operationId": "export_10",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "客户端管理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/client/list",
+      "operationId": "list_18",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "客户端管理"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/system/client/{ids}",
+      "operationId": "remove_15",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "客户端管理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/client/{id}",
+      "operationId": "getInfo_18",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "客户端管理"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/config",
+      "operationId": "edit_13",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "参数配置 信息操作处理"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/config",
+      "operationId": "add_13",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "参数配置 信息操作处理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/config/configKey/{configKey}",
+      "operationId": "getConfigKey",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "参数配置 信息操作处理"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/config/export",
+      "operationId": "export_9",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "参数配置 信息操作处理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/config/list",
+      "operationId": "list_17",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "参数配置 信息操作处理"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/system/config/refreshCache",
+      "operationId": "refreshCache_1",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "参数配置 信息操作处理"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/config/updateByKey",
+      "operationId": "updateByKey",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "参数配置 信息操作处理"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/system/config/{configIds}",
+      "operationId": "remove_14",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "参数配置 信息操作处理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/config/{configId}",
+      "operationId": "getInfo_17",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "参数配置 信息操作处理"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/dept",
+      "operationId": "edit_12",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "部门信息"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/dept",
+      "operationId": "add_12",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "部门信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/dept/list",
+      "operationId": "list_16",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "部门信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/dept/list/exclude/{deptId}",
+      "operationId": "excludeChild",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "部门信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/dept/optionselect",
+      "operationId": "optionselect_4",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "部门信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/dept/{deptId}",
+      "operationId": "getInfo_16",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "部门信息"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/system/dept/{deptId}",
+      "operationId": "remove_2",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "部门信息"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/dict/data",
+      "operationId": "edit_11",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "数据字典信息"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/dict/data",
+      "operationId": "add_11",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "数据字典信息"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/dict/data/export",
+      "operationId": "export_8",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "数据字典信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/dict/data/list",
+      "operationId": "list_15",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "数据字典信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/dict/data/type/{dictType}",
+      "operationId": "dictType",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "数据字典信息"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/system/dict/data/{dictCodes}",
+      "operationId": "remove_13",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "数据字典信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/dict/data/{dictCode}",
+      "operationId": "getInfo_15",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "数据字典信息"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/dict/type",
+      "operationId": "edit_10",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "数据字典信息"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/dict/type",
+      "operationId": "add_10",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "数据字典信息"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/dict/type/export",
+      "operationId": "export_7",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "数据字典信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/dict/type/list",
+      "operationId": "list_14",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "数据字典信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/dict/type/optionselect",
+      "operationId": "optionselect_3",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "数据字典信息"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/system/dict/type/refreshCache",
+      "operationId": "refreshCache",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "数据字典信息"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/system/dict/type/{dictIds}",
+      "operationId": "remove_12",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "数据字典信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/dict/type/{dictId}",
+      "operationId": "getInfo_14",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "数据字典信息"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/menu",
+      "operationId": "edit_9",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "菜单信息"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/menu",
+      "operationId": "add_9",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "菜单信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/menu/getRouters",
+      "operationId": "getRouters",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "菜单信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/menu/list",
+      "operationId": "list_13",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "菜单信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/menu/roleMenuTreeselect/{roleId}",
+      "operationId": "roleMenuTreeselect",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "菜单信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/menu/tenantPackageMenuTreeselect/{packageId}",
+      "operationId": "tenantPackageMenuTreeselect",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "菜单信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/menu/treeselect",
+      "operationId": "treeselect",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "菜单信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/menu/{menuId}",
+      "operationId": "getInfo_13",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "菜单信息"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/system/menu/{menuId}",
+      "operationId": "remove_1",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "菜单信息"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/notice",
+      "operationId": "edit_8",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "公告 信息操作处理"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/notice",
+      "operationId": "add_8",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "公告 信息操作处理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/notice/list",
+      "operationId": "list_12",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "公告 信息操作处理"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/system/notice/{noticeIds}",
+      "operationId": "remove_11",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "公告 信息操作处理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/notice/{noticeId}",
+      "operationId": "getInfo_12",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "公告 信息操作处理"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/post",
+      "operationId": "edit_7",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "岗位信息操作处理"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/post",
+      "operationId": "add_7",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "岗位信息操作处理"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/post/export",
+      "operationId": "export_6",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "岗位信息操作处理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/post/list",
+      "operationId": "list_11",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "岗位信息操作处理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/post/optionselect",
+      "operationId": "optionselect_2",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "岗位信息操作处理"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/system/post/{postIds}",
+      "operationId": "remove_10",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "岗位信息操作处理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/post/{postId}",
+      "operationId": "getInfo_11",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "岗位信息操作处理"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/role",
+      "operationId": "edit_6",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "角色信息"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/role",
+      "operationId": "add_6",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "角色信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/role/authUser/allocatedList",
+      "operationId": "allocatedList",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "角色信息"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/role/authUser/cancel",
+      "operationId": "cancelAuthUser",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "角色信息"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/role/authUser/cancelAll",
+      "operationId": "cancelAuthUserAll",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "角色信息"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/role/authUser/selectAll",
+      "operationId": "selectAuthUserAll",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "角色信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/role/authUser/unallocatedList",
+      "operationId": "unallocatedList",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "角色信息"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/role/changeStatus",
+      "operationId": "changeStatus_3",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "角色信息"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/role/dataScope",
+      "operationId": "dataScope",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "角色信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/role/deptTree/{roleId}",
+      "operationId": "roleDeptTreeselect",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "角色信息"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/role/export",
+      "operationId": "export_5",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "角色信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/role/list",
+      "operationId": "list_10",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "角色信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/role/optionselect",
+      "operationId": "optionselect_1",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "角色信息"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/system/role/{roleIds}",
+      "operationId": "remove_9",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "角色信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/role/{roleId}",
+      "operationId": "getInfo_10",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "角色信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/social/list",
+      "operationId": "list_9",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "社会化关系"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/tenant",
+      "operationId": "edit_4",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "租户管理"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/tenant",
+      "operationId": "add_4",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "租户管理"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/tenant/changeStatus",
+      "operationId": "changeStatus_2",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "租户管理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/tenant/dynamic/clear",
+      "operationId": "dynamicClear",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "租户管理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/tenant/dynamic/{tenantId}",
+      "operationId": "dynamicTenant",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "租户管理"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/tenant/export",
+      "operationId": "export_4",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "租户管理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/tenant/list",
+      "operationId": "list_8",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "租户管理"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/tenant/package",
+      "operationId": "edit_5",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "租户套餐管理"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/tenant/package",
+      "operationId": "add_5",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "租户套餐管理"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/tenant/package/changeStatus",
+      "operationId": "changeStatus_1",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "租户套餐管理"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/tenant/package/export",
+      "operationId": "export_3",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "租户套餐管理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/tenant/package/list",
+      "operationId": "list_7",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "租户套餐管理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/tenant/package/selectList",
+      "operationId": "selectList",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "租户套餐管理"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/system/tenant/package/{packageIds}",
+      "operationId": "remove_8",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "租户套餐管理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/tenant/package/{packageId}",
+      "operationId": "getInfo_9",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "租户套餐管理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/tenant/syncTenantDict",
+      "operationId": "syncTenantDict",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "租户管理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/tenant/syncTenantPackage",
+      "operationId": "syncTenantPackage",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "租户管理"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/system/tenant/{ids}",
+      "operationId": "remove_7",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "租户管理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/tenant/{id}",
+      "operationId": "getInfo_8",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "租户管理"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/user",
+      "operationId": "edit_3",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "用户信息"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/user",
+      "operationId": "add_3",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "用户信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/user/",
+      "operationId": "getInfo_7",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "用户信息"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/user/authRole",
+      "operationId": "insertAuthRole",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "用户信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/user/authRole/{userId}",
+      "operationId": "authRole",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "用户信息"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/user/changeStatus",
+      "operationId": "changeStatus",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "用户信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/user/deptTree",
+      "operationId": "deptTree",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "用户信息"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/user/export",
+      "operationId": "export_2",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "用户信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/user/getInfo",
+      "operationId": "getInfo_5",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "用户信息"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/user/importData",
+      "operationId": "importData",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "用户信息"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/user/importTemplate",
+      "operationId": "importTemplate",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "用户信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/user/list",
+      "operationId": "list_6",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "用户信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/user/list/dept/{deptId}",
+      "operationId": "listByDept",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "用户信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/user/optionselect",
+      "operationId": "optionselect",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "用户信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/user/profile",
+      "operationId": "profile",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "个人信息 业务处理"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/user/profile",
+      "operationId": "updateProfile",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "个人信息 业务处理"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/system/user/profile/avatar",
+      "operationId": "avatar",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "个人信息 业务处理"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/user/profile/updatePwd",
+      "operationId": "updatePwd",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "个人信息 业务处理"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/system/user/resetPwd",
+      "operationId": "resetPwd",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "用户信息"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/system/user/{userIds}",
+      "operationId": "remove_6",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "用户信息"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/system/user/{userId}",
+      "operationId": "getInfo_6",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "用户信息"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/tool/gen",
+      "operationId": "editSave",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "代码生成 操作处理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/tool/gen/batchGenCode",
+      "operationId": "batchGenCode",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "代码生成 操作处理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/tool/gen/column/{tableId}",
+      "operationId": "columnList",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "代码生成 操作处理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/tool/gen/db/list",
+      "operationId": "dataList",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "代码生成 操作处理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/tool/gen/download/{tableId}",
+      "operationId": "download",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "代码生成 操作处理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/tool/gen/genCode/{tableId}",
+      "operationId": "genCode",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "代码生成 操作处理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/tool/gen/getDataNames",
+      "operationId": "getCurrentDataSourceNameList",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "代码生成 操作处理"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/tool/gen/importTable",
+      "operationId": "importTableSave",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "代码生成 操作处理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/tool/gen/list",
+      "operationId": "genList",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "代码生成 操作处理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/tool/gen/preview/{tableId}",
+      "operationId": "preview",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "代码生成 操作处理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/tool/gen/synchDb/{tableId}",
+      "operationId": "synchDb",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "代码生成 操作处理"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/tool/gen/{tableIds}",
+      "operationId": "remove_5",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "代码生成 操作处理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/tool/gen/{tableId}",
+      "operationId": "getInfo_4",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "代码生成 操作处理"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/warm-flow-ui/config",
+      "operationId": "config",
+      "boundary": "FRAMEWORK",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/warm-flow-ui/token-name",
+      "operationId": "tokenName",
+      "boundary": "FRAMEWORK",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/warm-flow/execute/handle",
+      "operationId": "handle",
+      "boundary": "FRAMEWORK",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/warm-flow/execute/hisLoad/{taskId}",
+      "operationId": "hisLoad",
+      "boundary": "FRAMEWORK",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/warm-flow/execute/load/{taskId}",
+      "operationId": "load",
+      "boundary": "FRAMEWORK",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/warm-flow/form-content",
+      "operationId": "saveFormContent",
+      "boundary": "FRAMEWORK",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/warm-flow/form-content/{id}",
+      "operationId": "getFormContent",
+      "boundary": "FRAMEWORK",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/warm-flow/handler-dict",
+      "operationId": "handlerDict",
+      "boundary": "FRAMEWORK",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/warm-flow/handler-result",
+      "operationId": "handlerResult",
+      "boundary": "FRAMEWORK",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/warm-flow/handler-type",
+      "operationId": "handlerType",
+      "boundary": "FRAMEWORK",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/warm-flow/node-ext",
+      "operationId": "nodeExt",
+      "boundary": "FRAMEWORK",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/warm-flow/published-form",
+      "operationId": "publishedForm",
+      "boundary": "FRAMEWORK",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/warm-flow/query-def/{id}",
+      "operationId": "queryDef",
+      "boundary": "FRAMEWORK",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/warm-flow/save-json",
+      "operationId": "saveJson",
+      "boundary": "FRAMEWORK",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/workflow/category",
+      "operationId": "edit_2",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程分类"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/workflow/category",
+      "operationId": "add_2",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程分类"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/category/categoryTree",
+      "operationId": "categoryTree",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程分类"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/workflow/category/export",
+      "operationId": "export_1",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程分类"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/category/list",
+      "operationId": "list_5",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程分类"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/category/{categoryId}",
+      "operationId": "getInfo_3",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程分类"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/workflow/category/{categoryId}",
+      "operationId": "remove",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程分类"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/workflow/definition",
+      "operationId": "edit_1",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程定义管理 控制层"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/workflow/definition",
+      "operationId": "add_1",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程定义管理 控制层"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/workflow/definition/active/{id}",
+      "operationId": "active_1",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程定义管理 控制层"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/workflow/definition/copy/{id}",
+      "operationId": "copy",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程定义管理 控制层"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/workflow/definition/exportDef/{id}",
+      "operationId": "exportDef",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程定义管理 控制层"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/workflow/definition/importDef",
+      "operationId": "importDef",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程定义管理 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/definition/list",
+      "operationId": "list_4",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程定义管理 控制层"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/workflow/definition/publish/{id}",
+      "operationId": "publish",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程定义管理 控制层"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/workflow/definition/unPublish/{id}",
+      "operationId": "unPublish",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程定义管理 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/definition/unPublishList",
+      "operationId": "unPublishList",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程定义管理 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/definition/xmlString/{id}",
+      "operationId": "xmlString",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程定义管理 控制层"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/workflow/definition/{ids}",
+      "operationId": "remove_4",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程定义管理 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/definition/{id}",
+      "operationId": "getInfo_2",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程定义管理 控制层"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/workflow/instance/active/{id}",
+      "operationId": "active",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程实例管理 控制层"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/workflow/instance/cancelProcessApply",
+      "operationId": "cancelProcessApply",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程实例管理 控制层"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/workflow/instance/deleteByBusinessIds/{businessIds}",
+      "operationId": "deleteByBusinessIds",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程实例管理 控制层"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/workflow/instance/deleteByInstanceIds/{instanceIds}",
+      "operationId": "deleteByInstanceIds",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程实例管理 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/instance/flowImage/{businessId}",
+      "operationId": "flowImage",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程实例管理 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/instance/getInfo/{businessId}",
+      "operationId": "getInfo_1",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程实例管理 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/instance/instanceVariable/{instanceId}",
+      "operationId": "instanceVariable",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程实例管理 控制层"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/workflow/instance/invalid",
+      "operationId": "invalid",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程实例管理 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/instance/pageByCurrent",
+      "operationId": "selectCurrentInstanceList",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程实例管理 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/instance/pageByFinish",
+      "operationId": "selectFinishInstanceList",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程实例管理 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/instance/pageByRunning",
+      "operationId": "selectRunningInstanceList",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "流程实例管理 控制层"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/workflow/leave",
+      "operationId": "edit",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "请假"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/workflow/leave",
+      "operationId": "add",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "请假"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/workflow/leave/export",
+      "operationId": "export",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "请假"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/leave/list",
+      "operationId": "list_3",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "请假"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/workflow/leave/{ids}",
+      "operationId": "remove_3",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "请假"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/leave/{id}",
+      "operationId": "getInfo",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "请假"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/workflow/task/backProcess",
+      "operationId": "backProcess",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "任务管理 控制层"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/workflow/task/completeTask",
+      "operationId": "completeTask",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "任务管理 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/task/currentTaskAllUser/{taskId}",
+      "operationId": "currentTaskAllUser",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "任务管理 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/task/getBackTaskNode/{definitionId}/{nowNodeCode}",
+      "operationId": "getBackTaskNode",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "任务管理 控制层"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/workflow/task/getNextNodeList",
+      "operationId": "getNextNodeList",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "任务管理 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/task/getTask/{taskId}",
+      "operationId": "getTask",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "任务管理 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/task/pageByAllTaskFinish",
+      "operationId": "pageByAllTaskFinish",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "任务管理 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/task/pageByAllTaskWait",
+      "operationId": "pageByAllTaskWait",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "任务管理 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/task/pageByTaskCopy",
+      "operationId": "pageByTaskCopy",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "任务管理 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/task/pageByTaskFinish",
+      "operationId": "pageByTaskFinish",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "任务管理 控制层"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workflow/task/pageByTaskWait",
+      "operationId": "pageByTaskWait",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "任务管理 控制层"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/workflow/task/startWorkFlow",
+      "operationId": "startWorkFlow",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "任务管理 控制层"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/workflow/task/taskOperation/{taskOperation}",
+      "operationId": "taskOperation",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "任务管理 控制层"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/workflow/task/terminationTask",
+      "operationId": "terminationTask",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "任务管理 控制层"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/workflow/task/updateAssignee/{userId}",
+      "operationId": "updateAssignee",
+      "boundary": "FRAMEWORK",
+      "tags": [
+        "任务管理 控制层"
+      ]
+    }
+  ],
+  "servicePermissionCandidates": {
+    "ActivityService": [
+      "yunji:activity:manage"
+    ],
+    "AnalyticsService": [
+      "yunji:analytics:read"
+    ],
+    "EngagementService": [
+      "yunji:engagement:manage"
+    ],
+    "NotificationService": [
+      "yunji:notification:manage"
+    ],
+    "OperationService": [
+      "yunji:audit:read",
+      "yunji:operation:manage"
+    ],
+    "FileService": [
+      "yunji:file:manage",
+      "yunji:review:decide"
+    ],
+    "ResourceService": [
+      "yunji:resource:manage"
+    ],
+    "ReviewService": [
+      "yunji:review:decide",
+      "yunji:review:manage"
+    ]
+  },
+  "permissionNote": "Realm classifications from route contract; exact permissions must be checked in Actors/service methods and negative API tests. Service candidates are not route-level certified grants."
+}

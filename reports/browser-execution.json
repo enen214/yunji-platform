@@ -1,0 +1,11 @@
+{
+  "startedAt": "2026-10-05T04:11:24.592854+00:00",
+  "sourceFingerprints": {
+    "backend": "514a557f2c3f57fe5ab090f127cdf0941f7dc6868216d587f0250f2af34f7313",
+    "admin": "4d14628ce21fb99705276b124dcabdd828d1e201dd42b0ce47cd1ed4db0feea1",
+    "client": "01cb7675bbf46b03c6b689eff651a7ca83db04bb1622562a49b1b8c6bc789e33"
+  },
+  "completedAt": "2026-10-05T04:12:16.569013+00:00",
+  "sourceUnchanged": true,
+  "logDirectory": "D:\\yunjiwxCongxie\\yunji-platform\\.runtime\\run-ff0d360078"
+}

@@ -1,0 +1,6 @@
+<script setup lang="ts">
+import { ref } from 'vue';import { onShow } from '@dcloudio/uni-app';import { request,navigate,type Row } from '../../api/platform'
+const activities=ref<Row[]>([]),campaigns=ref<Row[]>([]),error=ref('')
+onShow(async()=>{try{[activities.value,campaigns.value]=await Promise.all([request('GET','/api/v1/activities'),request('GET','/api/v1/review-campaigns')])}catch(e){error.value=(e as Error).message}})
+</script>
+<template><view class="page"><view class="hero"><text class="title">校园服务</text><text class="subtitle">活动报名、学生申报、资料与工具。</text></view><view class="card row" @click="navigate('resource')"><text class="card-title">资料、考试与插件</text><text>→</text></view><text class="error">{{ error }}</text><text class="section-title">正在开放的活动</text><view v-for="a in activities" :key="a.id" class="card" @click="navigate('activity','?id='+a.id)"><text class="card-title">{{ a.title }}</text><text class="muted">活动 {{ a.eventStart }}</text><text class="badge">剩余 {{ a.remaining }} 名额</text></view><text class="section-title">学生申报</text><view v-for="c in campaigns" :key="c.id" class="card" @click="navigate('review','?id='+c.id)"><text class="card-title">{{ c.title }}</text><text class="muted">截止 {{ c.closeAt }}</text></view><view v-if="!activities.length&&!campaigns.length" class="empty">暂无开放项目</view></view></template>
