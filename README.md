@@ -2,7 +2,7 @@
 
 当前阶段：核心业务已实现并具备本地执行证据，正在进行完整功能验收与交付收口。**尚未达到最终交付门禁**。查看 `reports/release-gate.json` 和 `docs/当前阶段与验收结果.md`，不要把构建成功或用例关联覆盖率当作全项目完工率。
 
-本工程已建立独立 Git 版本管理；版本规则和只迁数据的旧库迁移边界见 `docs/版本与数据迁移策略.md`。当前不配置远程仓库，接收团队接入公司私有 Git 后再推送。
+本工程已建立独立 Git 版本管理；当前 `main` 已跟踪私有 GitHub 仓库 `qianyue303jiaojie/yunji-platform`。版本规则和只迁数据的旧库迁移边界见 `docs/版本与数据迁移策略.md`。
 
 业务位于 `backend/agri-modules/yunji-content`，管理端位于 `apps/admin`，用户端位于 `apps/client`。公司基座来源记录在 `docs/decisions/framework-source.json`。样本目录 `yangben` 用于需求研究，不作为新业务代码或旧表兼容实现的起点。
 
@@ -23,7 +23,7 @@
 python scripts/acceptance.py
 ```
 
-运行器创建新的 `.runtime/run-*` 目录，启动独立 MySQL（33308）、Redis（16379）和 API（18088），应用基座结构及 V1–V14 迁移，加载合成夹具，执行接口与数据库不变量检查，最后停止自己的进程。占用端口时直接报错，不接管已有实例。结果写入 `reports/latest.json`；数据库、文件和运行日志保留在该次目录中。
+运行器创建新的 `.runtime/run-*` 目录，启动独立 MySQL（33308）、Redis（16379）和 API（18088），应用基座结构及 V1–V15 迁移，加载合成夹具，执行接口与数据库不变量检查，最后停止自己的进程。占用端口时直接报错，不接管已有实例。结果写入 `reports/latest.json`；数据库、文件和运行日志保留在该次目录中。
 
 浏览器验收先安装测试依赖和浏览器，再在根目录运行：
 
