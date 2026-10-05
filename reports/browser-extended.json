@@ -1,6 +1,6 @@
 {
   "scope": "LOCAL_REAL_ADMIN_AND_CUSTOMER_UI",
-  "startedAt": "2026-10-05T10:57:33.869Z",
+  "startedAt": "2026-10-05T12:04:43.254Z",
   "cases": [
     {
       "id": "customer-local-code-login-real-ui",

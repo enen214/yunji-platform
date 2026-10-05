@@ -1,9 +1,9 @@
 {
-  "startedAt": "2026-10-05T10:56:56.291235+00:00",
+  "startedAt": "2026-10-05T12:04:08.164814+00:00",
   "sourceFingerprints": {
     "backend": "0b6f91d25b7831fcc0fbcbbcc973a2398c3dfefaa367dd35f71c08f76b3e207e",
     "admin": "9524137cef07d597b7276d53a1e189a30bc94a824e5ba7afc808d84864fafad3",
-    "client": "ca1c46d6f8e8d0215c9617da58fb8c2b035e890aff351f8e250a8e6d93b47079"
+    "client": "c960ae224ed45932fa2ea81d7601749688b938c7332c4bdd13432740a09ce822"
   },
   "suites": [
     {
@@ -19,12 +19,12 @@
       "exitCode": 0
     }
   ],
-  "completedAt": "2026-10-05T10:57:59.298436+00:00",
+  "completedAt": "2026-10-05T12:05:08.094704+00:00",
   "sourceUnchanged": true,
-  "logDirectory": "D:\\yunjiwxCongxie\\yunji-platform\\.runtime\\run-c60153b5a4",
+  "logDirectory": "D:\\yunjiwxCongxie\\yunji-platform\\.runtime\\run-dd7b7b9def",
   "reportSha256": {
-    "browser": "fc1a35274a9bec254585c5655d140758d3fb6c7695974f4844c674926cef5715",
-    "browser-extended": "deaa6521f55ac123ee930be32216baa97b82e980a14fbf7ed6ff7c28a8e1398c",
-    "browser-closure": "28412bf2283f6e531b070ff85bcd8c0e1d7a0658586eb5b65af7020f2ccc0d71"
+    "browser": "3baaa3b50b83cb9354feac43d50f0598d620f9c63441a08c6ab4aa05754656bd",
+    "browser-extended": "bc855980c66ccfbcc2697638b82692d5aab292eb7e83c888eb26730e1bdd4e94",
+    "browser-closure": "31b8d6ae7a59051d97d7049c8e34985e34ce6cc957c23b12176e98e68022a122"
   }
 }
