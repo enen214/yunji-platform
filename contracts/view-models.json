@@ -198,6 +198,46 @@
       "type": "String",
       "nullable": true,
       "format": "date-time"
+    },
+    {
+      "name": "pinned",
+      "type": "Boolean",
+      "nullable": false
+    },
+    {
+      "name": "contentWeight",
+      "type": "Integer",
+      "nullable": false
+    },
+    {
+      "name": "hotWeight",
+      "type": "Integer",
+      "nullable": false
+    },
+    {
+      "name": "freshnessWeight",
+      "type": "Integer",
+      "nullable": false
+    },
+    {
+      "name": "interpretation",
+      "type": "String",
+      "nullable": true
+    },
+    {
+      "name": "originalText",
+      "type": "String",
+      "nullable": true
+    },
+    {
+      "name": "carrierType",
+      "type": "String",
+      "nullable": false,
+      "enum": [
+        "TEXT_IMAGE",
+        "LONG_IMAGE",
+        "FILE"
+      ]
     }
   ],
   "ArticleReviewView": [
@@ -1040,6 +1080,11 @@
       "name": "hidden",
       "type": "Boolean",
       "nullable": true
+    },
+    {
+      "name": "pushEnabled",
+      "type": "Boolean",
+      "nullable": false
     }
   ],
   "RuleView": [
@@ -1562,6 +1607,21 @@
       "name": "reviews",
       "type": "List<ArticleReviewView>",
       "nullable": true
+    },
+    {
+      "name": "carrierType",
+      "type": "String",
+      "nullable": false,
+      "enum": [
+        "TEXT_IMAGE",
+        "LONG_IMAGE",
+        "FILE"
+      ]
+    },
+    {
+      "name": "abnormal",
+      "type": "Boolean",
+      "nullable": false
     }
   ],
   "ActivityView": [
@@ -2158,6 +2218,21 @@
       "name": "replacement",
       "type": "ReplacementHintView",
       "nullable": true
+    },
+    {
+      "name": "boxKind",
+      "type": "String",
+      "nullable": false,
+      "enum": [
+        "CATEGORY",
+        "FOLLOWING",
+        "REPLACEMENT"
+      ]
+    },
+    {
+      "name": "pushEnabled",
+      "type": "Boolean",
+      "nullable": false
     }
   ],
   "PageView": [
@@ -2281,6 +2356,21 @@
     },
     {
       "name": "events",
+      "type": "Long",
+      "nullable": false
+    },
+    {
+      "name": "viewCount",
+      "type": "Long",
+      "nullable": false
+    },
+    {
+      "name": "viewerCount",
+      "type": "Long",
+      "nullable": false
+    },
+    {
+      "name": "favoriteCount",
       "type": "Long",
       "nullable": false
     }

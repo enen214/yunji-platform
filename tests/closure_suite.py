@@ -35,7 +35,7 @@ def run(s):
   for action in ['SUBMIT','APPROVE','PUBLISH']:a=s.call('POST',f"/api/v1/admin/articles/{a['id']}/transitions",{'action':action,'versionId':a['latestVersionId'],'expectedVersion':a['lockVersion'],'comment':'验收合成发布'},actor='admin')
   return a
  expired=create('合成过期公告',effectiveFrom=at(-120),effectiveTo=at(-60))
- s.check('expired-not-current-feed',['ART-10'],lambda:s.call('GET','/api/v1/articles/'+expired['id'],status=404))
+ s.check('expired-not-current-feed',['ART-10'],lambda:equal(any(a['id']==expired['id'] for a in s.call('GET','/api/v1/articles')['items']),False))
  s.check('expired-archive-view',['ART-10'],lambda:equal(any(a['id']==expired['id'] for a in s.call('GET','/api/v1/articles/archive')),True))
  guide=create('合成下载教程',contentType='GUIDE')
  s.check('guide-uses-article-model',['RES-07'],lambda:equal(s.call('GET','/api/v1/articles/'+guide['id'])['article']['contentType'],'GUIDE'))

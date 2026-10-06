@@ -1,7 +1,27 @@
 {
   "scope": "LOCAL_CLOSURE_UI",
-  "startedAt": "2026-10-05T12:04:53.090Z",
+  "startedAt": "2026-10-06T05:27:15.300Z",
   "cases": [
+    {
+      "id": "client-login-direct-entry-can-return-to-feed",
+      "status": "PASS"
+    },
+    {
+      "id": "client-guest-subscriptions-login-return-does-not-loop",
+      "status": "PASS"
+    },
+    {
+      "id": "client-guest-notifications-login-return-does-not-loop",
+      "status": "PASS"
+    },
+    {
+      "id": "client-organization-filter-uses-maintained-tree-and-sends-id",
+      "status": "PASS"
+    },
+    {
+      "id": "client-organization-filter-desktop-dropdown",
+      "status": "PASS"
+    },
     {
       "id": "client-visible-exposure-offscreen-behavior",
       "status": "PASS"
@@ -19,7 +39,7 @@
       "status": "PASS"
     },
     {
-      "id": "client-replacement-explicit-follow-real-ui",
+      "id": "client-replacement-auto-follow-real-ui",
       "status": "PASS"
     },
     {
@@ -50,26 +70,26 @@
   "errors": [],
   "stayObserved": [
     {
-      "eventId": "muv7czr6h09om62gqzk",
+      "eventId": "muw8ljdnfq0f4xp6ff5",
       "type": "PAGE_VIEW",
-      "objectId": "7045481600804837950",
-      "occurredAt": "2026-10-05T12:04:55.170Z",
+      "objectId": "6352381844211914449",
+      "occurredAt": "2026-10-06T05:27:19.643Z",
       "payload": {}
     },
     {
-      "eventId": "muv7d66o3j3celmokjr",
+      "eventId": "muw8lpt9sqnald3wfm9",
       "type": "PAGE_STAY",
-      "objectId": "7045481600804837950",
-      "occurredAt": "2026-10-05T12:05:03.504Z",
+      "objectId": "6352381844211914449",
+      "occurredAt": "2026-10-06T05:27:27.981Z",
       "payload": {
-        "durationMs": 3314
+        "durationMs": 3313
       }
     },
     {
-      "eventId": "muv7d6jgqqjp1g7k4ui",
+      "eventId": "muw8lq63wmf1xovo76s",
       "type": "PAGE_VIEW",
-      "objectId": "7045481600804837950",
-      "occurredAt": "2026-10-05T12:05:03.964Z",
+      "objectId": "6352381844211914449",
+      "occurredAt": "2026-10-06T05:27:28.443Z",
       "payload": {}
     }
   ],
@@ -77,7 +97,7 @@
     "status": 404,
     "body": "{\"code\":404,\"msg\":\"内容不存在或不可见\",\"data\":null}"
   },
-  "completedAt": "2026-10-05T12:05:06.242Z",
-  "passed": 11,
+  "completedAt": "2026-10-06T05:27:30.904Z",
+  "passed": 16,
   "failed": 0
 }

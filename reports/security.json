@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-05T11:02:38.259612+00:00",
+  "generatedAt": "2026-10-06T05:28:15.249093+00:00",
   "limitations": [
     "Advisory databases do not prove exploitability or detect all vulnerabilities.",
     "SBOM covers resolved Maven dependencies; company modules are not external packages.",
@@ -7,7 +7,7 @@
   ],
   "npm": {
     "admin": {
-      "sourceSha256": "9524137cef07d597b7276d53a1e189a30bc94a824e5ba7afc808d84864fafad3",
+      "sourceSha256": "0b0be8833ccd5631b3877ec2ea6d700ebbad849b77c808d41753c1b1dd86a575",
       "counts": {
         "info": 0,
         "low": 0,
@@ -19,23 +19,23 @@
       "report": "reports/npm-admin-audit.json"
     },
     "client": {
-      "sourceSha256": "ca1c46d6f8e8d0215c9617da58fb8c2b035e890aff351f8e250a8e6d93b47079",
+      "sourceSha256": "9fe96b555b0a9c6f341d423dd89c64d63fd7fd2fae9cfae55c992b7f33dd161e",
       "counts": {
         "info": 0,
         "low": 0,
-        "moderate": 0,
-        "high": 17,
+        "moderate": 1,
+        "high": 21,
         "critical": 0,
-        "total": 17
+        "total": 22
       },
       "report": "reports/npm-client-audit.json"
     }
   },
   "maven": {
-    "sourceSha256": "0b6f91d25b7831fcc0fbcbbcc973a2398c3dfefaa367dd35f71c08f76b3e207e",
+    "sourceSha256": "7b4539af5bd264037b147b9fe06c4bb517a675f5c88a558a1292fbbff84a9e18",
     "queriedPackages": 204,
-    "affectedPackages": 0,
-    "uniqueAdvisories": 0,
+    "affectedPackages": 2,
+    "uniqueAdvisories": 2,
     "packages": [
       {
         "package": "ch.qos.logback:logback-classic",
@@ -695,7 +695,9 @@
       {
         "package": "org.jsoup:jsoup",
         "version": "1.23.1",
-        "advisoryIds": []
+        "advisoryIds": [
+          "GHSA-65r4-943x-97jj"
+        ]
       },
       {
         "package": "org.jspecify:jspecify",
@@ -890,7 +892,9 @@
       {
         "package": "org.springframework:spring-webmvc",
         "version": "6.2.19",
-        "advisoryIds": []
+        "advisoryIds": [
+          "GHSA-pc63-qcmh-9cmg"
+        ]
       },
       {
         "package": "org.springframework:spring-websocket",
@@ -1058,7 +1062,642 @@
         "advisoryIds": []
       }
     ],
-    "advisories": [],
+    "advisories": [
+      {
+        "id": "GHSA-65r4-943x-97jj",
+        "aliases": [
+          "CVE-2026-75140"
+        ],
+        "summary": "jsoup XmlTreeBuilder vulnerable to memory exhaustion through deeply nested namespace declarations",
+        "severity": [
+          {
+            "type": "CVSS_V3",
+            "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          },
+          {
+            "type": "CVSS_V4",
+            "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N"
+          }
+        ],
+        "references": [
+          {
+            "type": "ADVISORY",
+            "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-75140"
+          },
+          {
+            "type": "WEB",
+            "url": "https://github.com/jhy/jsoup/pull/2556"
+          },
+          {
+            "type": "WEB",
+            "url": "https://github.com/jhy/jsoup/commit/862ba2f1d48ee95609183dbcfc848c9fd7afc76a"
+          },
+          {
+            "type": "PACKAGE",
+            "url": "https://github.com/jhy/jsoup"
+          },
+          {
+            "type": "WEB",
+            "url": "https://github.com/jhy/jsoup/releases/tag/jsoup-1.23.2"
+          },
+          {
+            "type": "WEB",
+            "url": "https://www.vulncheck.com/advisories/jsoup-uncontrolled-resource-consumption-in-xmltreebuilder"
+          }
+        ],
+        "affected": [
+          {
+            "package": {
+              "name": "org.jsoup:jsoup",
+              "ecosystem": "Maven",
+              "purl": "pkg:maven/org.jsoup/jsoup"
+            },
+            "ranges": [
+              {
+                "type": "ECOSYSTEM",
+                "events": [
+                  {
+                    "introduced": "0"
+                  },
+                  {
+                    "fixed": "1.23.2"
+                  }
+                ]
+              }
+            ],
+            "versions": [
+              "0.2.1b",
+              "0.2.2",
+              "0.3.1",
+              "1.1.1",
+              "1.10.1",
+              "1.10.2",
+              "1.10.3",
+              "1.11.1",
+              "1.11.2",
+              "1.11.3",
+              "1.12.1",
+              "1.12.2",
+              "1.13.1",
+              "1.14.1",
+              "1.14.2",
+              "1.14.3",
+              "1.15.1",
+              "1.15.2",
+              "1.15.3",
+              "1.15.4",
+              "1.16.1",
+              "1.16.2",
+              "1.17.1",
+              "1.17.2",
+              "1.18.1",
+              "1.18.2",
+              "1.18.3",
+              "1.19.1",
+              "1.2.1",
+              "1.2.2",
+              "1.2.3",
+              "1.20.1",
+              "1.21.1",
+              "1.21.2",
+              "1.22.1",
+              "1.22.2",
+              "1.23.1",
+              "1.3.1",
+              "1.3.2",
+              "1.3.3",
+              "1.4.1",
+              "1.5.1",
+              "1.5.2",
+              "1.6.0",
+              "1.6.1",
+              "1.6.2",
+              "1.6.3",
+              "1.7.1",
+              "1.7.2",
+              "1.7.3",
+              "1.8.1",
+              "1.8.2",
+              "1.8.3",
+              "1.9.1",
+              "1.9.2"
+            ],
+            "database_specific": {
+              "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-65r4-943x-97jj/GHSA-65r4-943x-97jj.json"
+            }
+          }
+        ]
+      },
+      {
+        "id": "GHSA-pc63-qcmh-9cmg",
+        "aliases": [
+          "CVE-2026-47884"
+        ],
+        "summary": "Spring Framework Improper Path Limitation in XsltView",
+        "severity": [
+          {
+            "type": "CVSS_V3",
+            "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+          }
+        ],
+        "references": [
+          {
+            "type": "ADVISORY",
+            "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-47884"
+          },
+          {
+            "type": "WEB",
+            "url": "https://github.com/spring-projects/spring-framework/commit/692dbc9160de3b5de50ccedeee014716d0cedb7b"
+          },
+          {
+            "type": "PACKAGE",
+            "url": "https://github.com/spring-projects/spring-framework"
+          },
+          {
+            "type": "WEB",
+            "url": "https://spring.io/security/cve-2026-47884"
+          }
+        ],
+        "affected": [
+          {
+            "package": {
+              "name": "org.springframework:spring-webmvc",
+              "ecosystem": "Maven",
+              "purl": "pkg:maven/org.springframework/spring-webmvc"
+            },
+            "ranges": [
+              {
+                "type": "ECOSYSTEM",
+                "events": [
+                  {
+                    "introduced": "0"
+                  },
+                  {
+                    "last_affected": "5.2.25.RELEASE"
+                  }
+                ]
+              }
+            ],
+            "versions": [
+              "1.0",
+              "1.0-rc1",
+              "1.0.1",
+              "1.1",
+              "1.1-rc1",
+              "1.1-rc2",
+              "1.1.1",
+              "1.1.2",
+              "1.1.3",
+              "1.1.4",
+              "1.1.5",
+              "1.2",
+              "1.2-rc1",
+              "1.2-rc2",
+              "1.2.1",
+              "1.2.2",
+              "1.2.3",
+              "1.2.4",
+              "1.2.5",
+              "1.2.6",
+              "1.2.7",
+              "1.2.8",
+              "1.2.9",
+              "2.0",
+              "2.0-m1",
+              "2.0-m2",
+              "2.0-m3",
+              "2.0-m4",
+              "2.0-m5",
+              "2.0-rc1",
+              "2.0-rc2",
+              "2.0.1",
+              "2.0.2",
+              "2.0.3",
+              "2.0.4",
+              "2.0.5",
+              "2.0.6",
+              "2.0.7",
+              "2.0.8",
+              "2.5",
+              "2.5.1",
+              "2.5.2",
+              "2.5.3",
+              "2.5.4",
+              "2.5.5",
+              "2.5.6",
+              "2.5.6.SEC01",
+              "2.5.6.SEC02",
+              "2.5.6.SEC03",
+              "3.0.0.RELEASE",
+              "3.0.1.RELEASE",
+              "3.0.2.RELEASE",
+              "3.0.3.RELEASE",
+              "3.0.4.RELEASE",
+              "3.0.5.RELEASE",
+              "3.0.6.RELEASE",
+              "3.0.7.RELEASE",
+              "3.1.0.RELEASE",
+              "3.1.1.RELEASE",
+              "3.1.2.RELEASE",
+              "3.1.3.RELEASE",
+              "3.1.4.RELEASE",
+              "3.2.0.RELEASE",
+              "3.2.1.RELEASE",
+              "3.2.10.RELEASE",
+              "3.2.11.RELEASE",
+              "3.2.12.RELEASE",
+              "3.2.13.RELEASE",
+              "3.2.14.RELEASE",
+              "3.2.15.RELEASE",
+              "3.2.16.RELEASE",
+              "3.2.17.RELEASE",
+              "3.2.18.RELEASE",
+              "3.2.2.RELEASE",
+              "3.2.3.RELEASE",
+              "3.2.4.RELEASE",
+              "3.2.5.RELEASE",
+              "3.2.6.RELEASE",
+              "3.2.7.RELEASE",
+              "3.2.8.RELEASE",
+              "3.2.9.RELEASE",
+              "4.0.0.RELEASE",
+              "4.0.1.RELEASE",
+              "4.0.2.RELEASE",
+              "4.0.3.RELEASE",
+              "4.0.4.RELEASE",
+              "4.0.5.RELEASE",
+              "4.0.6.RELEASE",
+              "4.0.7.RELEASE",
+              "4.0.8.RELEASE",
+              "4.0.9.RELEASE",
+              "4.1.0.RELEASE",
+              "4.1.1.RELEASE",
+              "4.1.2.RELEASE",
+              "4.1.3.RELEASE",
+              "4.1.4.RELEASE",
+              "4.1.5.RELEASE",
+              "4.1.6.RELEASE",
+              "4.1.7.RELEASE",
+              "4.1.8.RELEASE",
+              "4.1.9.RELEASE",
+              "4.2.0.RELEASE",
+              "4.2.1.RELEASE",
+              "4.2.2.RELEASE",
+              "4.2.3.RELEASE",
+              "4.2.4.RELEASE",
+              "4.2.5.RELEASE",
+              "4.2.6.RELEASE",
+              "4.2.7.RELEASE",
+              "4.2.8.RELEASE",
+              "4.2.9.RELEASE",
+              "4.3.0.RELEASE",
+              "4.3.1.RELEASE",
+              "4.3.10.RELEASE",
+              "4.3.11.RELEASE",
+              "4.3.12.RELEASE",
+              "4.3.13.RELEASE",
+              "4.3.14.RELEASE",
+              "4.3.15.RELEASE",
+              "4.3.16.RELEASE",
+              "4.3.17.RELEASE",
+              "4.3.18.RELEASE",
+              "4.3.19.RELEASE",
+              "4.3.2.RELEASE",
+              "4.3.20.RELEASE",
+              "4.3.21.RELEASE",
+              "4.3.22.RELEASE",
+              "4.3.23.RELEASE",
+              "4.3.24.RELEASE",
+              "4.3.25.RELEASE",
+              "4.3.26.RELEASE",
+              "4.3.27.RELEASE",
+              "4.3.28.RELEASE",
+              "4.3.29.RELEASE",
+              "4.3.3.RELEASE",
+              "4.3.30.RELEASE",
+              "4.3.4.RELEASE",
+              "4.3.5.RELEASE",
+              "4.3.6.RELEASE",
+              "4.3.7.RELEASE",
+              "4.3.8.RELEASE",
+              "4.3.9.RELEASE",
+              "5.0.0.RELEASE",
+              "5.0.1.RELEASE",
+              "5.0.10.RELEASE",
+              "5.0.11.RELEASE",
+              "5.0.12.RELEASE",
+              "5.0.13.RELEASE",
+              "5.0.14.RELEASE",
+              "5.0.15.RELEASE",
+              "5.0.16.RELEASE",
+              "5.0.17.RELEASE",
+              "5.0.18.RELEASE",
+              "5.0.19.RELEASE",
+              "5.0.2.RELEASE",
+              "5.0.20.RELEASE",
+              "5.0.3.RELEASE",
+              "5.0.4.RELEASE",
+              "5.0.5.RELEASE",
+              "5.0.6.RELEASE",
+              "5.0.7.RELEASE",
+              "5.0.8.RELEASE",
+              "5.0.9.RELEASE",
+              "5.1.0.RELEASE",
+              "5.1.1.RELEASE",
+              "5.1.10.RELEASE",
+              "5.1.11.RELEASE",
+              "5.1.12.RELEASE",
+              "5.1.13.RELEASE",
+              "5.1.14.RELEASE",
+              "5.1.15.RELEASE",
+              "5.1.16.RELEASE",
+              "5.1.17.RELEASE",
+              "5.1.18.RELEASE",
+              "5.1.19.RELEASE",
+              "5.1.2.RELEASE",
+              "5.1.20.RELEASE",
+              "5.1.3.RELEASE",
+              "5.1.4.RELEASE",
+              "5.1.5.RELEASE",
+              "5.1.6.RELEASE",
+              "5.1.7.RELEASE",
+              "5.1.8.RELEASE",
+              "5.1.9.RELEASE",
+              "5.2.0.RELEASE",
+              "5.2.1.RELEASE",
+              "5.2.10.RELEASE",
+              "5.2.11.RELEASE",
+              "5.2.12.RELEASE",
+              "5.2.13.RELEASE",
+              "5.2.14.RELEASE",
+              "5.2.15.RELEASE",
+              "5.2.16.RELEASE",
+              "5.2.17.RELEASE",
+              "5.2.18.RELEASE",
+              "5.2.19.RELEASE",
+              "5.2.2.RELEASE",
+              "5.2.20.RELEASE",
+              "5.2.21.RELEASE",
+              "5.2.22.RELEASE",
+              "5.2.23.RELEASE",
+              "5.2.24.RELEASE",
+              "5.2.25.RELEASE",
+              "5.2.3.RELEASE",
+              "5.2.4.RELEASE",
+              "5.2.5.RELEASE",
+              "5.2.6.RELEASE",
+              "5.2.7.RELEASE",
+              "5.2.8.RELEASE",
+              "5.2.9.RELEASE"
+            ],
+            "database_specific": {
+              "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-pc63-qcmh-9cmg/GHSA-pc63-qcmh-9cmg.json"
+            }
+          },
+          {
+            "package": {
+              "name": "org.springframework:spring-webmvc",
+              "ecosystem": "Maven",
+              "purl": "pkg:maven/org.springframework/spring-webmvc"
+            },
+            "ranges": [
+              {
+                "type": "ECOSYSTEM",
+                "events": [
+                  {
+                    "introduced": "5.3.0"
+                  },
+                  {
+                    "last_affected": "5.3.49"
+                  }
+                ]
+              }
+            ],
+            "versions": [
+              "5.3.0",
+              "5.3.1",
+              "5.3.10",
+              "5.3.11",
+              "5.3.12",
+              "5.3.13",
+              "5.3.14",
+              "5.3.15",
+              "5.3.16",
+              "5.3.17",
+              "5.3.18",
+              "5.3.19",
+              "5.3.2",
+              "5.3.20",
+              "5.3.21",
+              "5.3.22",
+              "5.3.23",
+              "5.3.24",
+              "5.3.25",
+              "5.3.26",
+              "5.3.27",
+              "5.3.28",
+              "5.3.29",
+              "5.3.3",
+              "5.3.30",
+              "5.3.31",
+              "5.3.32",
+              "5.3.33",
+              "5.3.34",
+              "5.3.35",
+              "5.3.36",
+              "5.3.37",
+              "5.3.38",
+              "5.3.39",
+              "5.3.4",
+              "5.3.5",
+              "5.3.6",
+              "5.3.7",
+              "5.3.8",
+              "5.3.9"
+            ],
+            "database_specific": {
+              "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-pc63-qcmh-9cmg/GHSA-pc63-qcmh-9cmg.json"
+            }
+          },
+          {
+            "package": {
+              "name": "org.springframework:spring-webmvc",
+              "ecosystem": "Maven",
+              "purl": "pkg:maven/org.springframework/spring-webmvc"
+            },
+            "ranges": [
+              {
+                "type": "ECOSYSTEM",
+                "events": [
+                  {
+                    "introduced": "6.0.0"
+                  },
+                  {
+                    "last_affected": "6.0.30"
+                  }
+                ]
+              }
+            ],
+            "versions": [
+              "6.0.0",
+              "6.0.1",
+              "6.0.10",
+              "6.0.11",
+              "6.0.12",
+              "6.0.13",
+              "6.0.14",
+              "6.0.15",
+              "6.0.16",
+              "6.0.17",
+              "6.0.18",
+              "6.0.19",
+              "6.0.2",
+              "6.0.20",
+              "6.0.21",
+              "6.0.22",
+              "6.0.23",
+              "6.0.3",
+              "6.0.4",
+              "6.0.5",
+              "6.0.6",
+              "6.0.7",
+              "6.0.8",
+              "6.0.9"
+            ],
+            "database_specific": {
+              "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-pc63-qcmh-9cmg/GHSA-pc63-qcmh-9cmg.json"
+            }
+          },
+          {
+            "package": {
+              "name": "org.springframework:spring-webmvc",
+              "ecosystem": "Maven",
+              "purl": "pkg:maven/org.springframework/spring-webmvc"
+            },
+            "ranges": [
+              {
+                "type": "ECOSYSTEM",
+                "events": [
+                  {
+                    "introduced": "6.1.0"
+                  },
+                  {
+                    "last_affected": "6.1.28"
+                  }
+                ]
+              }
+            ],
+            "versions": [
+              "6.1.0",
+              "6.1.1",
+              "6.1.10",
+              "6.1.11",
+              "6.1.12",
+              "6.1.13",
+              "6.1.14",
+              "6.1.15",
+              "6.1.16",
+              "6.1.17",
+              "6.1.18",
+              "6.1.19",
+              "6.1.2",
+              "6.1.20",
+              "6.1.21",
+              "6.1.3",
+              "6.1.4",
+              "6.1.5",
+              "6.1.6",
+              "6.1.7",
+              "6.1.8",
+              "6.1.9"
+            ],
+            "database_specific": {
+              "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-pc63-qcmh-9cmg/GHSA-pc63-qcmh-9cmg.json"
+            }
+          },
+          {
+            "package": {
+              "name": "org.springframework:spring-webmvc",
+              "ecosystem": "Maven",
+              "purl": "pkg:maven/org.springframework/spring-webmvc"
+            },
+            "ranges": [
+              {
+                "type": "ECOSYSTEM",
+                "events": [
+                  {
+                    "introduced": "6.2.0"
+                  },
+                  {
+                    "last_affected": "6.2.19"
+                  }
+                ]
+              }
+            ],
+            "versions": [
+              "6.2.0",
+              "6.2.1",
+              "6.2.10",
+              "6.2.11",
+              "6.2.12",
+              "6.2.13",
+              "6.2.14",
+              "6.2.15",
+              "6.2.16",
+              "6.2.17",
+              "6.2.18",
+              "6.2.19",
+              "6.2.2",
+              "6.2.3",
+              "6.2.4",
+              "6.2.5",
+              "6.2.6",
+              "6.2.7",
+              "6.2.8",
+              "6.2.9"
+            ],
+            "database_specific": {
+              "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-pc63-qcmh-9cmg/GHSA-pc63-qcmh-9cmg.json"
+            }
+          },
+          {
+            "package": {
+              "name": "org.springframework:spring-webmvc",
+              "ecosystem": "Maven",
+              "purl": "pkg:maven/org.springframework/spring-webmvc"
+            },
+            "ranges": [
+              {
+                "type": "ECOSYSTEM",
+                "events": [
+                  {
+                    "introduced": "7.0.0"
+                  },
+                  {
+                    "fixed": "7.0.9"
+                  }
+                ]
+              }
+            ],
+            "versions": [
+              "7.0.0",
+              "7.0.1",
+              "7.0.2",
+              "7.0.3",
+              "7.0.4",
+              "7.0.5",
+              "7.0.6",
+              "7.0.7",
+              "7.0.8"
+            ],
+            "database_specific": {
+              "last_known_affected_version_range": "<= 7.0.8",
+              "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-pc63-qcmh-9cmg/GHSA-pc63-qcmh-9cmg.json"
+            }
+          }
+        ]
+      }
+    ],
     "advisoryDetailsIncomplete": false
   },
   "errors": [],

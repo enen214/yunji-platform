@@ -16,9 +16,16 @@ export function visibleStay(articleId:()=>string) {
 }
 
 export function visibleExposure(scope:any) {
- let active=false,observer:any=null
+ let active=false,observer:any=null,mutations:any=null,generation=0
  const pending=new Map<string,ReturnType<typeof setTimeout>>(),sent=new Set<string>()
- function cancel(){for(const timer of pending.values())clearTimeout(timer);pending.clear();observer?.disconnect();observer=null}
+ function cancel(){generation++;for(const timer of pending.values())clearTimeout(timer);pending.clear();observer?.disconnect();observer=null;mutations?.disconnect();mutations=null}
+ function observeResult(id:string,ratio:number){
+  if(!active||!id||sent.has(id))return
+  if(ratio<0.5){const timer=pending.get(id);if(timer)clearTimeout(timer);pending.delete(id);return}
+  if(pending.has(id))return
+  const current=generation
+  pending.set(id,setTimeout(()=>{pending.delete(id);if(active&&generation===current){sent.add(id);void event('VISIBLE_EXPOSURE',id,{visibleRatio:0.5,durationMs:1000})}},1000))
+ }
  return {
   show(){active=true
    // #ifdef H5
@@ -29,13 +36,16 @@ export function visibleExposure(scope:any) {
   reset(){sent.clear();cancel()},
   observe(){
    cancel();if(!active)return
+   // #ifdef H5
+   const observed=new Set<Element>(),current=generation
+   observer=new IntersectionObserver(entries=>entries.forEach(entry=>observeResult(String((entry.target as HTMLElement).dataset.articleId||''),entry.intersectionRatio)),{threshold:[0,0.5,1]})
+   const attach=()=>{if(!active||generation!==current)return;document.querySelectorAll('.exposure-card').forEach(card=>{if(!observed.has(card)){observed.add(card);observer.observe(card)}})}
+   mutations=new MutationObserver(attach);mutations.observe(document.body,{childList:true,subtree:true});attach()
+   // #endif
+   // #ifdef MP-WEIXIN
    observer=uni.createIntersectionObserver(scope,{observeAll:true,thresholds:[0,0.5,1]})
-   observer.relativeToViewport().observe('.exposure-card',(result:any)=>{
-    const id=String(result.dataset?.articleId||'');if(!id||sent.has(id))return
-    if(result.intersectionRatio<0.5){const t=pending.get(id);if(t)clearTimeout(t);pending.delete(id);return}
-    if(pending.has(id))return
-    pending.set(id,setTimeout(()=>{pending.delete(id);if(active){sent.add(id);void event('VISIBLE_EXPOSURE',id,{visibleRatio:0.5,durationMs:1000})}},1000))
-   })
+   observer.relativeToViewport().observe('.exposure-card',(result:any)=>observeResult(String(result.dataset?.articleId||''),result.intersectionRatio))
+   // #endif
   }
  }
 }

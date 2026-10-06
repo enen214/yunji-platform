@@ -31,8 +31,9 @@ const path = require('node:path');
       await admin.getByLabel('摘要', { exact: true }).fill('通过真实页面创建并审核发布');
       await admin.getByLabel('正文', { exact: true }).fill('<p>浏览器验收正文</p>');
       await admin.getByLabel('来源名称', { exact: true }).fill('合成验收来源');
-      const category = admin.locator('select[multiple]').first();
-      const value = await category.locator('option').first().getAttribute('value');
+      await admin.getByLabel('热点 0-10', { exact: true }).fill('1');
+      const category = admin.getByLabel('分类', { exact: true });
+      const value = await category.locator('option:not([value=""])').first().getAttribute('value');
       await category.selectOption(value);
       await admin.getByRole('button', { name: '保存草稿', exact: true }).click();
       await expect(admin.getByRole('heading', { name: title, exact: true })).toBeVisible();
@@ -50,11 +51,11 @@ const path = require('node:path');
     client.on('pageerror', e => report.errors.push({ page: 'client', error: e.message }));
     await check('customer-list-ui', async () => {
       await client.goto('http://127.0.0.1:5173/');
-      await expect(client.getByText(title, { exact: true })).toBeVisible();
+      await expect(client.locator('.feed-card-title').filter({ hasText: title })).toBeVisible();
       await client.screenshot({ path: path.join(out, 'client-list.png'), fullPage: true });
     });
     await check('customer-detail-ui', async () => {
-      await client.getByText(title, { exact: true }).click();
+      await client.locator('.feed-card-title').filter({ hasText: title }).click();
       await expect(client.getByText('浏览器验收正文', { exact: true })).toBeVisible();
       await expect(client.getByText('关注更新', { exact: true })).toBeVisible();
       await client.screenshot({ path: path.join(out, 'client-detail.png'), fullPage: true });

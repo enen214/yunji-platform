@@ -19,7 +19,7 @@ import java.util.*;
 public class JdbcArticleRepository implements ArticleRepository {
     private final NamedParameterJdbcTemplate jdbc;
     private final ObjectMapper mapper;
-    private static final String VISIBLE = " a.tenant_id=:tenant AND a.deleted_at IS NULL AND a.status='PUBLISHED' AND a.visibility='PUBLIC' AND a.published_at <= UTC_TIMESTAMP() AND (a.effective_from IS NULL OR a.effective_from<=UTC_TIMESTAMP()) AND (a.effective_to IS NULL OR a.effective_to>UTC_TIMESTAMP()) AND a.current_version_id IS NOT NULL ";
+    private static final String VISIBLE = " a.tenant_id=:tenant AND a.deleted_at IS NULL AND a.status='PUBLISHED' AND a.visibility='PUBLIC' AND a.published_at <= UTC_TIMESTAMP() AND (a.effective_to IS NULL OR a.effective_to>UTC_TIMESTAMP()) AND a.current_version_id IS NOT NULL ";
     private static final RowMapper<ArticleCard> CARD = (r,i) -> card(r);
     public JdbcArticleRepository(NamedParameterJdbcTemplate jdbc,ObjectMapper mapper) { this.jdbc=jdbc;this.mapper=mapper; }
     private static Instant time(ResultSet r,String name) throws SQLException {
@@ -27,10 +27,11 @@ public class JdbcArticleRepository implements ArticleRepository {
         return t==null?null:t.toInstant();
     }
     private static ArticleCard card(ResultSet r) throws SQLException {
-        return new ArticleCard(r.getString("id"),r.getString("title"),r.getString("summary"),r.getString("cover_url"),r.getString("content_type"),r.getString("source_name"),time(r,"published_at"),time(r,"effective_to"),r.getInt("score"));
+        return new ArticleCard(r.getString("id"),r.getString("title"),r.getString("summary"),r.getString("cover_url"),r.getString("content_type"),r.getString("source_name"),time(r,"published_at"),time(r,"effective_to"),r.getInt("score"),time(r,"effective_from"),r.getString("carrier_type"),r.getBoolean("abnormal"),r.getTimestamp("effective_to")!=null&&time(r,"effective_to").isBefore(Instant.now())?"EXPIRED":r.getTimestamp("effective_from")!=null&&time(r,"effective_from").isAfter(Instant.now())?"UPCOMING":"ACTIVE");
     }
-    private String where(MapSqlParameterSource p,String q,Long categoryId,Long organizationId) {
-        String where=VISIBLE;
+    private String where(MapSqlParameterSource p,String q,Long categoryId,Long organizationId,Long customerId,boolean hotOnly) {
+        String where=(q!=null&&!q.isBlank()&&!hotOnly)?VISIBLE.replace(" AND (a.effective_to IS NULL OR a.effective_to>UTC_TIMESTAMP())",""):VISIBLE;
+        if(hotOnly)where+=" AND a.hot_weight>0";
         if(q!=null&&!q.isBlank()) {
             where+=" AND (a.title LIKE :q ESCAPE '!' OR a.summary LIKE :q ESCAPE '!' OR a.source_name LIKE :q ESCAPE '!')";
             p.addValue("q","%"+q.replace("!","!!").replace("%","!%").replace("_","!_")+"%");
@@ -43,17 +44,23 @@ public class JdbcArticleRepository implements ArticleRepository {
             where+=" AND EXISTS (SELECT 1 FROM article_organization_rel r JOIN organization o ON o.id=r.organization_id WHERE r.article_id=a.id AND r.organization_id=:organization AND o.tenant_id=:tenant AND o.deleted_at IS NULL AND o.status='ENABLED')";
             p.addValue("organization",organizationId);
         }
+        if(customerId!=null&&(q==null||q.isBlank())) {
+            p.addValue("customer",customerId);
+            where+=" AND NOT EXISTS (SELECT 1 FROM user_exposure ue WHERE ue.user_id=:customer AND ue.article_id=a.id AND ue.window_key=UTC_DATE() AND ue.visible_count>=3)";
+        }
         return where;
     }
-    @Override @Transactional public ArticlePage page(String tenantId,int pageNum,int pageSize,String q,Long categoryId,Long organizationId,String cursor,String snapshotAt) {
+    @Override @Transactional public ArticlePage page(String tenantId,int pageNum,int pageSize,String q,Long categoryId,Long organizationId,Long customerId,boolean hotOnly,String cursor,String snapshotAt) {
         var p=new MapSqlParameterSource("tenant",tenantId);
-        String fingerprint=Db.hash(tenantId+"|"+Objects.toString(q,"")+"|"+categoryId+"|"+organizationId+"|"+pageSize);
+        String fingerprint=Db.hash(tenantId+"|"+Objects.toString(q,"")+"|"+categoryId+"|"+organizationId+"|"+customerId+"|"+hotOnly+"|"+pageSize);
         List<ArticleCard> frozen;
         String token; Instant issued; int offset=(pageNum-1)*pageSize;
         try {
+            if(customerId!=null)p.addValue("customer",customerId);
             if(cursor==null||cursor.isBlank()) {
                 BusinessException.require(snapshotAt==null||snapshotAt.isBlank(),400,"重新查询请清除旧快照");
-                frozen=jdbc.query("SELECT a.*,0 score FROM article a WHERE "+where(p,q,categoryId,organizationId)+" ORDER BY a.published_at DESC,a.id DESC LIMIT 10001",p,CARD);
+                String followed=customerId==null?"0":"CASE WHEN EXISTS (SELECT 1 FROM user_follow uf WHERE uf.user_id=:customer AND uf.deleted_at IS NULL AND ((uf.target_type='ARTICLE' AND uf.target_id=a.id) OR (uf.target_type='CATEGORY' AND EXISTS (SELECT 1 FROM article_category_rel afc WHERE afc.article_id=a.id AND afc.category_id=uf.target_id)) OR (uf.target_type='KEYWORD' AND EXISTS (SELECT 1 FROM article_keyword_rel afk WHERE afk.article_id=a.id AND afk.keyword_id=uf.target_id)))) THEN 50 ELSE 0 END";
+                frozen=jdbc.query("SELECT a.*,("+followed+"+CASE WHEN a.pinned=1 THEN 100 ELSE 0 END+a.content_weight+a.hot_weight+a.freshness_weight*2+CASE WHEN a.effective_from>UTC_TIMESTAMP() THEN GREATEST(0,20-FLOOR(TIMESTAMPDIFF(HOUR,UTC_TIMESTAMP(),a.effective_from)/12)) ELSE 0 END) score FROM article a WHERE "+where(p,q,categoryId,organizationId,customerId,hotOnly)+" ORDER BY score DESC,a.published_at DESC,a.id DESC LIMIT 10001",p,CARD);
                 BusinessException.require(frozen.size()<=10000,422,"结果超过10000条，请按分类或组织缩小查询");
                 token=UUID.randomUUID().toString(); issued=Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS);
                 p.addValue("token",Db.hash(token)).addValue("fingerprint",fingerprint).addValue("issued",Timestamp.from(issued))
@@ -79,7 +86,9 @@ public class JdbcArticleRepository implements ArticleRepository {
         Set<String> visible=new HashSet<>();
         if(!frozen.isEmpty()) {
             p.addValue("ids",frozen.stream().map(ArticleCard::id).toList());
-            visible.addAll(jdbc.query("SELECT a.id FROM article a WHERE "+where(p,q,categoryId,organizationId)+" AND a.id IN (:ids)",p,(r,i)->r.getString(1)));
+            // Exposure membership is frozen with ranking at query start. Only content
+            // revocation/expiry changes membership while a cursor is being consumed.
+            visible.addAll(jdbc.query("SELECT a.id FROM article a WHERE "+where(p,q,categoryId,organizationId,null,hotOnly)+" AND a.id IN (:ids)",p,(r,i)->r.getString(1)));
         }
         List<ArticleCard> items=new ArrayList<>();int next=offset;
         while(next<frozen.size()&&items.size()<pageSize) { ArticleCard item=frozen.get(next++);if(visible.contains(item.id()))items.add(item); }
@@ -88,7 +97,7 @@ public class JdbcArticleRepository implements ArticleRepository {
     }
     @Override public Optional<ArticleDetail> detail(String tenantId,long id) {
         var p=new MapSqlParameterSource("tenant",tenantId).addValue("id",id);
-        List<ArticleDetail> rows=jdbc.query("SELECT a.*,0 score,v.rich_text FROM article a JOIN article_version v ON v.id=a.current_version_id AND v.article_id=a.id WHERE "+VISIBLE+" AND a.id=:id",p,(r,i)->new ArticleDetail(card(r),r.getString("rich_text"),r.getString("source_url"),r.getString("current_version_id")));
+        List<ArticleDetail> rows=jdbc.query("SELECT a.*,(CASE WHEN a.pinned=1 THEN 100 ELSE 0 END+a.content_weight+a.hot_weight+a.freshness_weight*2+CASE WHEN a.effective_from>UTC_TIMESTAMP() THEN GREATEST(0,20-FLOOR(TIMESTAMPDIFF(HOUR,UTC_TIMESTAMP(),a.effective_from)/12)) ELSE 0 END) score,v.rich_text,v.interpretation,v.original_text FROM article a JOIN article_version v ON v.id=a.current_version_id AND v.article_id=a.id WHERE "+VISIBLE.replace(" AND (a.effective_to IS NULL OR a.effective_to>UTC_TIMESTAMP())","")+" AND a.id=:id",p,(r,i)->new ArticleDetail(card(r),r.getString("rich_text"),r.getString("source_url"),r.getString("current_version_id"),r.getString("interpretation"),r.getString("original_text")));
         return rows.stream().findFirst();
     }
 }

@@ -128,6 +128,7 @@
 |GET|`/api/v1/me/review-campaigns/{id}/eligibility`|CUSTOMER|
 |GET|`/api/v1/me/subscription-boxes`|CUSTOMER|
 |PUT|`/api/v1/me/subscription-boxes/{id}/hidden`|CUSTOMER|
+|PUT|`/api/v1/me/subscription-boxes/{id}/push`|CUSTOMER|
 |GET|`/api/v1/pages/{key}`|PUBLIC|
 |GET|`/api/v1/resources/artifacts`|PUBLIC|
 |GET|`/api/v1/resources/artifacts/{id}`|PUBLIC|

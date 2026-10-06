@@ -1,9 +1,9 @@
 {
-  "startedAt": "2026-10-05T12:05:48.376975+00:00",
+  "startedAt": "2026-10-06T05:24:44.865135+00:00",
   "sourceFingerprints": {
-    "backend": "0b6f91d25b7831fcc0fbcbbcc973a2398c3dfefaa367dd35f71c08f76b3e207e",
-    "admin": "9524137cef07d597b7276d53a1e189a30bc94a824e5ba7afc808d84864fafad3",
-    "client": "c960ae224ed45932fa2ea81d7601749688b938c7332c4bdd13432740a09ce822"
+    "backend": "7b4539af5bd264037b147b9fe06c4bb517a675f5c88a558a1292fbbff84a9e18",
+    "admin": "0b0be8833ccd5631b3877ec2ea6d700ebbad849b77c808d41753c1b1dd86a575",
+    "client": "9fe96b555b0a9c6f341d423dd89c64d63fd7fd2fae9cfae55c992b7f33dd161e"
   },
   "cases": [
     {
@@ -45,12 +45,12 @@
   ],
   "sourceUnchanged": true,
   "artifactFingerprints": {
-    "backend": "a651a6811443c6da085390be902c535e130cfd9f989291ba5ecd52709d7fced0",
-    "admin": "35088f48754b6a406cae2573d587d05f2fb50cc3eeb8d2b35cbab78ee8954070",
-    "client-h5": "28864c6dc42ef2c42575bec959d901d9b56422da04e11dc2d0da2dbea76fb75c",
-    "client-mp-weixin": "11530bd27cbc3c1fd8b597c0b8f683dbf57bb83006cd457bfea58c9b3b6676b0"
+    "backend": "0dd6ed3991c1f40d1b1890c3a805dd4d48bc51d79a572e6bb20583df5a79a968",
+    "admin": "69e9abc6691d284d691165d97662c4bcc24caed231b6e32c17a9395e35d42993",
+    "client-h5": "985eb6eedca514478107a95e69bf6bd130abd8a4b437efc1dd3400cd8fdb24f2",
+    "client-mp-weixin": "0c0c039c1f897037f5bfbd902561df4509026cc875588cab57bd8eb5d40a9310"
   },
-  "completedAt": "2026-10-05T12:06:49.089342+00:00",
+  "completedAt": "2026-10-06T05:25:44.253159+00:00",
   "passed": 6,
   "failed": 0
 }

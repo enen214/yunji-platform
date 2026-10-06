@@ -44,6 +44,13 @@ export interface ArticleVersionView {
  reviewState: string;
  submittedAt: string | null;
  decidedAt: string | null;
+ pinned: boolean;
+ contentWeight: number;
+ hotWeight: number;
+ freshnessWeight: number;
+ interpretation: string | null;
+ originalText: string | null;
+ carrierType: 'TEXT_IMAGE' | 'LONG_IMAGE' | 'FILE';
 }
 export interface ArticleReviewView {
  id: string;
@@ -237,6 +244,7 @@ export interface FollowView {
  deletedAt: string | null;
  name: string | null;
  hidden: boolean | null;
+ pushEnabled: boolean;
 }
 export interface RuleView {
  id: string;
@@ -345,6 +353,8 @@ export interface ArticleAdminView {
  submittedVersionId: string | null;
  versions: ArticleVersionView[] | null;
  reviews: ArticleReviewView[] | null;
+ carrierType: 'TEXT_IMAGE' | 'LONG_IMAGE' | 'FILE';
+ abnormal: boolean;
 }
 export interface ActivityView {
  id: string;
@@ -482,6 +492,8 @@ export interface BoxView {
  items: BoxItemView[];
  unreadCount: number;
  replacement: ReplacementHintView | null;
+ boxKind: 'CATEGORY' | 'FOLLOWING' | 'REPLACEMENT';
+ pushEnabled: boolean;
 }
 export interface PageView {
  versionId: string;
@@ -515,6 +527,9 @@ export interface ContentMetricView {
  id: string;
  title: string;
  events: number;
+ viewCount: number;
+ viewerCount: number;
+ favoriteCount: number;
 }
 export interface AnalyticsView {
  publicationCount: number;

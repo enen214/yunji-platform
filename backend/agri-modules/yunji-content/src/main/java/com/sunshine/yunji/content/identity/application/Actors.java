@@ -34,6 +34,10 @@ public class Actors {
         BusinessException.require(!rows.isEmpty(),401,"会话已过期或账号已注销");var row=rows.get(0);
         return Db.number(row.get("userId"));
     }
+    public Long optionalCustomer(HttpServletRequest request){
+        String header=request.getHeader("Authorization");
+        return header==null||header.isBlank()?null:customer(request);
+    }
     public void articleScope(Staff actor,Map<String,Object> article){
         if(actor.admin())return;
         BusinessException.require(Objects.equals(String.valueOf(article.get("createdBy")),Long.toString(actor.id()))||db.count("SELECT COUNT(*) FROM staff_scope WHERE user_id=? AND department_id=?",actor.id(),article.get("createdDeptId"))>0,404,"对象不存在或不可访问");

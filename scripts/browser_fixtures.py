@@ -20,7 +20,7 @@ def renew_code(runtime,path):
 def create(runtime):
     s=Suite(runtime);s.login_staff('admin','admin123');s.login_customer('alice',91000000000000001)
     cat=s.call('GET','/api/v1/catalog/categories')[0]['id']
-    draft={'title':'页面验收合成资讯','summary':'页面验收摘要','richText':'<p>页面验收正文</p>','contentType':'BASIC','sourceName':'合成来源','categoryIds':[cat],'organizationIds':['902'],'keywordIds':['911']}
+    draft={'title':'页面验收合成资讯','summary':'页面验收摘要','richText':'<p>页面验收正文</p>','contentType':'BASIC','sourceName':'合成来源','categoryIds':[cat],'organizationIds':['902'],'keywordIds':['911'],'hotWeight':1}
     article=s.call('POST','/api/v1/admin/articles',draft,actor='admin')
     for action in ['SUBMIT','APPROVE','PUBLISH']:
         article=s.call('POST',f"/api/v1/admin/articles/{article['id']}/transitions",{'action':action,'versionId':article['latestVersionId'],'expectedVersion':article['lockVersion']},actor='admin')

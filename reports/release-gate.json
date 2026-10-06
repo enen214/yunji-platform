@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-10-05T11:04:37.615091+00:00",
+  "generatedAt": "2026-10-06T05:28:33.757683+00:00",
   "sourceFingerprints": {
-    "backend": "0b6f91d25b7831fcc0fbcbbcc973a2398c3dfefaa367dd35f71c08f76b3e207e",
-    "admin": "9524137cef07d597b7276d53a1e189a30bc94a824e5ba7afc808d84864fafad3",
-    "client": "ca1c46d6f8e8d0215c9617da58fb8c2b035e890aff351f8e250a8e6d93b47079"
+    "backend": "7b4539af5bd264037b147b9fe06c4bb517a675f5c88a558a1292fbbff84a9e18",
+    "admin": "0b0be8833ccd5631b3877ec2ea6d700ebbad849b77c808d41753c1b1dd86a575",
+    "client": "9fe96b555b0a9c6f341d423dd89c64d63fd7fd2fae9cfae55c992b7f33dd161e"
   },
   "phase": "LOCAL_BASELINE_VERIFIED_EXTERNAL_GATES_PENDING",
   "localStandaloneAcceptanceComplete": true,
@@ -18,12 +18,12 @@
   "contractDecisionsResolved": true,
   "versionedLocalScenariosPassed": true,
   "sourceProvenancePassed": true,
-  "localBrowserCasesPassed": 69,
-  "apiCasesPassed": 249,
+  "localBrowserCasesPassed": 74,
+  "apiCasesPassed": 251,
   "apiCasesFailed": 0,
   "operationsCasesPassed": 20,
   "sourceExecutionUnchanged": true,
-  "securityScanComplete": true,
+  "securityScanComplete": false,
   "securityReleaseEligible": false,
   "platformVerified": false,
   "linuxVerified": false,
@@ -46,7 +46,7 @@
     "AUTH-05",
     "CAT-06"
   ],
-  "contractRoutesCompared": 282,
+  "contractRoutesCompared": 283,
   "contractMissingPlannedHttpRoutes": 0,
   "localImplementationGaps": [],
   "blockers": [

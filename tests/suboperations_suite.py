@@ -4,6 +4,7 @@ import datetime
 
 
 def run(s):
+    cat=s.call('GET','/api/v1/catalog/categories')[0]['id']
     for kind,feature in [('categories','CAT-01'),('organizations','CAT-02'),('keywords','CAT-03')]:
         body={'name':'子操作验收-'+kind,'code':'branch-'+kind,'type':'SCHOOL','status':'ENABLED','parentId':None,'sortOrder':0,'expectedVersion':0}
         entry=s.call('POST','/api/v1/admin/catalog/'+kind,body,actor='admin')
@@ -14,7 +15,7 @@ def run(s):
         def hidden():
             assert not any(e['id']==entry['id'] for e in s.call('GET','/api/v1/catalog/'+kind))
         s.check(kind+'-deleted-hidden-public',[feature],hidden)
-    a=s.call('POST','/api/v1/admin/articles',{'title':'独立状态分支验收','richText':'<p>synthetic branch fixture</p>','contentType':'BASIC'},actor='admin')
+    a=s.call('POST','/api/v1/admin/articles',{'title':'独立状态分支验收','richText':'<p>synthetic branch fixture</p>','contentType':'BASIC','categoryIds':[cat]},actor='admin')
     def transition(action,comment='合成状态操作',status=200,expected=None):
         nonlocal a
         result=s.call('POST',f"/api/v1/admin/articles/{a['id']}/transitions",{'action':action,'versionId':a['latestVersionId'],'expectedVersion':a['lockVersion'] if expected is None else expected,'comment':comment},actor='admin',status=status)
@@ -27,7 +28,7 @@ def run(s):
     s.check('article-reject-requires-reason',['ART-04'],lambda:transition('REJECT',comment='',status=422))
     s.check('article-reject-submitted',['ART-04'],lambda:transition('REJECT'))
     s.check('article-rejected-version-cannot-resubmit',['ART-03','ART-04'],lambda:transition('SUBMIT',status=409))
-    a=s.call('POST',f"/api/v1/admin/articles/{a['id']}/versions",{'title':'退回后新修订','richText':'<p>new immutable revision</p>','contentType':'BASIC','expectedVersion':a['lockVersion']},actor='admin')
+    a=s.call('POST',f"/api/v1/admin/articles/{a['id']}/versions",{'title':'退回后新修订','richText':'<p>new immutable revision</p>','contentType':'BASIC','categoryIds':[cat],'expectedVersion':a['lockVersion']},actor='admin')
     for action in ['SUBMIT','APPROVE','PUBLISH']:transition(action)
     s.check('article-offline-published',['ART-05'],lambda:transition('OFFLINE'))
     s.check('article-offline-body-inaccessible',['ART-05','ART-07'],lambda:s.call('GET','/api/v1/articles/'+a['id'],status=404))

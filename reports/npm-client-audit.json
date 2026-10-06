@@ -26,19 +26,20 @@
       "severity": "high",
       "isDirect": false,
       "via": [
+        "@vue/server-renderer",
         "chokidar",
-        "fast-glob"
+        "fast-glob",
+        "postcss-selector-parser",
+        "source-map-js"
       ],
       "effects": [
         "@dcloudio/uni-cloud",
         "@dcloudio/uni-console",
-        "@dcloudio/uni-h5-vite",
         "@dcloudio/uni-mp-compiler",
         "@dcloudio/uni-mp-vite",
         "@dcloudio/uni-mp-weixin",
         "@dcloudio/uni-push",
-        "@dcloudio/uni-stat",
-        "@dcloudio/vite-plugin-uni"
+        "@dcloudio/uni-stat"
       ],
       "range": "<=0.0.1-nvue3.3040020220301001 || >=2.0.1-32920211122002",
       "nodes": [
@@ -58,17 +59,12 @@
         "@dcloudio/uni-cli-shared",
         "fast-glob"
       ],
-      "effects": [
-        "@dcloudio/uni-app",
-        "@dcloudio/uni-components"
-      ],
+      "effects": [],
       "range": "*",
       "nodes": [
         "node_modules/@dcloudio/uni-cloud"
       ],
-      "fixAvailable": {
-        "isSemVerMajor": true
-      }
+      "fixAvailable": true
     },
     "@dcloudio/uni-components": {
       "name": "@dcloudio/uni-components",
@@ -78,7 +74,9 @@
         "@dcloudio/uni-cloud",
         "@dcloudio/uni-h5"
       ],
-      "effects": [],
+      "effects": [
+        "@dcloudio/uni-app"
+      ],
       "range": "*",
       "nodes": [
         "node_modules/@dcloudio/uni-components"
@@ -106,9 +104,14 @@
       "severity": "high",
       "isDirect": true,
       "via": [
-        "@dcloudio/uni-h5-vite"
+        "@dcloudio/uni-h5-vite",
+        "@dcloudio/uni-h5-vue",
+        "@vue/server-renderer",
+        "postcss-selector-parser"
       ],
-      "effects": [],
+      "effects": [
+        "@dcloudio/uni-components"
+      ],
       "range": "<=0.0.1-nvue3.3040020220301001 || >=2.0.1-32920211122002",
       "nodes": [
         "node_modules/@dcloudio/uni-h5"
@@ -124,20 +127,29 @@
       "severity": "high",
       "isDirect": false,
       "via": [
-        "@dcloudio/uni-cli-shared"
+        "@dcloudio/uni-cli-shared",
+        "@vue/server-renderer"
       ],
-      "effects": [
-        "@dcloudio/uni-h5"
-      ],
+      "effects": [],
       "range": "*",
       "nodes": [
         "node_modules/@dcloudio/uni-h5-vite"
       ],
-      "fixAvailable": {
-        "name": "@dcloudio/uni-h5",
-        "version": "0.9.0",
-        "isSemVerMajor": true
-      }
+      "fixAvailable": true
+    },
+    "@dcloudio/uni-h5-vue": {
+      "name": "@dcloudio/uni-h5-vue",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@vue/server-renderer"
+      ],
+      "effects": [],
+      "range": "*",
+      "nodes": [
+        "node_modules/@dcloudio/uni-h5-vue"
+      ],
+      "fixAvailable": true
     },
     "@dcloudio/uni-mp-compiler": {
       "name": "@dcloudio/uni-mp-compiler",
@@ -228,7 +240,8 @@
       "isDirect": true,
       "via": [
         "@dcloudio/uni-cli-shared",
-        "fast-glob"
+        "fast-glob",
+        "source-map-js"
       ],
       "effects": [],
       "range": "*",
@@ -236,6 +249,47 @@
         "node_modules/@dcloudio/vite-plugin-uni"
       ],
       "fixAvailable": {
+        "isSemVerMajor": true
+      }
+    },
+    "@vue/server-renderer": {
+      "name": "@vue/server-renderer",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1241259,
+          "name": "@vue/server-renderer",
+          "dependency": "@vue/server-renderer",
+          "title": "@vue/server-renderer: XSS via missing CR in attribute-name blacklist",
+          "url": "https://github.com/advisories/GHSA-g2v6-rqmx-r4w6",
+          "severity": "high",
+          "cwe": [
+            "CWE-79",
+            "CWE-116"
+          ],
+          "cvss": {
+            "score": 7.2,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:L/I:L/A:N"
+          },
+          "range": "<3.5.42"
+        },
+        "vue"
+      ],
+      "effects": [
+        "@dcloudio/uni-cli-shared",
+        "@dcloudio/uni-h5",
+        "@dcloudio/uni-h5-vite",
+        "@dcloudio/uni-h5-vue",
+        "vue"
+      ],
+      "range": "<=3.5.41",
+      "nodes": [
+        "node_modules/@vue/server-renderer"
+      ],
+      "fixAvailable": {
+        "name": "@dcloudio/uni-h5",
+        "version": "0.9.0",
         "isSemVerMajor": true
       }
     },
@@ -269,11 +323,7 @@
       "nodes": [
         "node_modules/braces"
       ],
-      "fixAvailable": {
-        "name": "@dcloudio/uni-mp-weixin",
-        "version": "0.0.973",
-        "isSemVerMajor": true
-      }
+      "fixAvailable": true
     },
     "chokidar": {
       "name": "chokidar",
@@ -282,18 +332,12 @@
       "via": [
         "braces"
       ],
-      "effects": [
-        "@dcloudio/uni-cli-shared"
-      ],
+      "effects": [],
       "range": "2.0.0 - 3.6.0",
       "nodes": [
         "node_modules/chokidar"
       ],
-      "fixAvailable": {
-        "name": "@dcloudio/uni-mp-weixin",
-        "version": "0.0.973",
-        "isSemVerMajor": true
-      }
+      "fixAvailable": true
     },
     "fast-glob": {
       "name": "fast-glob",
@@ -324,16 +368,106 @@
         "node_modules/micromatch"
       ],
       "fixAvailable": true
+    },
+    "postcss-selector-parser": {
+      "name": "postcss-selector-parser",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1241232,
+          "name": "postcss-selector-parser",
+          "dependency": "postcss-selector-parser",
+          "title": "PostCSS: Quadratic complexity in flat selector parsing allows CPU exhaustion",
+          "url": "https://github.com/advisories/GHSA-rj75-hqrm-r3gf",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-400",
+            "CWE-407"
+          ],
+          "cvss": {
+            "score": 5.9,
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          },
+          "range": "<7.1.6"
+        }
+      ],
+      "effects": [
+        "@dcloudio/uni-h5"
+      ],
+      "range": "<7.1.6",
+      "nodes": [
+        "node_modules/postcss-selector-parser"
+      ],
+      "fixAvailable": {
+        "name": "@dcloudio/uni-h5",
+        "version": "0.9.0",
+        "isSemVerMajor": true
+      }
+    },
+    "source-map-js": {
+      "name": "source-map-js",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1241209,
+          "name": "source-map-js",
+          "dependency": "source-map-js",
+          "title": "source-map-js allows event-loop denial of service through indexed source-map section offsets",
+          "url": "https://github.com/advisories/GHSA-68fv-2mgg-jv7q",
+          "severity": "high",
+          "cwe": [
+            "CWE-1284"
+          ],
+          "cvss": {
+            "score": 7.5,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          },
+          "range": ">=1.0.0 <1.2.2"
+        }
+      ],
+      "effects": [
+        "@dcloudio/uni-cli-shared",
+        "@dcloudio/vite-plugin-uni"
+      ],
+      "range": "1.0.0 - 1.2.1",
+      "nodes": [
+        "node_modules/source-map-js"
+      ],
+      "fixAvailable": {
+        "isSemVerMajor": true
+      }
+    },
+    "vue": {
+      "name": "vue",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@vue/server-renderer"
+      ],
+      "effects": [
+        "@vue/server-renderer"
+      ],
+      "range": "3.2.13 - 3.5.41",
+      "nodes": [
+        "node_modules/vue"
+      ],
+      "fixAvailable": {
+        "name": "@dcloudio/uni-h5",
+        "version": "0.9.0",
+        "isSemVerMajor": true
+      }
     }
   },
   "metadata": {
     "vulnerabilities": {
       "info": 0,
       "low": 0,
-      "moderate": 0,
-      "high": 17,
+      "moderate": 1,
+      "high": 21,
       "critical": 0,
-      "total": 17
+      "total": 22
     },
     "dependencies": {
       "prod": 329,

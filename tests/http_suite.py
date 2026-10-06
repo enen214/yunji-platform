@@ -47,6 +47,9 @@ class Suite:
   draft={'title':'合成通知V1','summary':'合成摘要','richText':'<p>正文</p><script>alert(1)</script>','sourceName':'合成来源','sourceUrl':'https://example.invalid/source','contentType':'BASIC','categoryIds':[101],'organizationIds':[902],'keywordIds':[911],'expectedVersion':0}
   # Determine category ID from fresh migration instead of assuming demo IDs.
   draft['categoryIds']=[self.call('GET','/api/v1/catalog/categories')[0]['id']]
+  categories=self.call('GET','/api/v1/catalog/categories')
+  self.check('article-requires-one-category',['CAT-01','ART-01'],lambda:self.call('POST','/api/v1/admin/articles',{**draft,'categoryIds':[]},actor='test1',status=422))
+  self.check('article-rejects-multiple-categories',['CAT-01','ART-01'],lambda:self.call('POST','/api/v1/admin/articles',{**draft,'categoryIds':[categories[0]['id'],categories[1]['id']]},actor='test1',status=422))
   key=uuid.uuid4().hex
   article=self.call('POST','/api/v1/admin/articles',draft,actor='test1',key=key);aid=article['id'];v1=article['latestVersionId']
   self.check('article-create-dedup',['ART-01'],lambda:equal(self.call('POST','/api/v1/admin/articles',draft,actor='test1',key=key)['id'],aid))

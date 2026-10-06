@@ -15,5 +15,6 @@ public class SubscriptionController {
  @PutMapping("/follows/{type}/{id}") public ApiResponse<Void> follow(HttpServletRequest r,@PathVariable String type,@PathVariable long id,@RequestBody State b){s.follow(actors.customer(r),type,id,b.enabled);return ApiResponse.ok(null);}
  @GetMapping("/follows") public ApiResponse<java.util.List<Views.FollowView>> list(HttpServletRequest r){return ApiResponse.ok(ViewMapper.list(s.follows(actors.customer(r)),Views.FollowView.class));}
  @GetMapping("/subscription-boxes") public ApiResponse<java.util.List<Views.BoxView>> boxes(HttpServletRequest r){return ApiResponse.ok(ViewMapper.list(s.boxes(actors.customer(r)),Views.BoxView.class));}
+ @PutMapping("/subscription-boxes/{id}/push") public ApiResponse<Void> push(HttpServletRequest r,@PathVariable long id,@RequestBody State b){s.push(actors.customer(r),id,b.enabled);return ApiResponse.ok(null);}
  @PutMapping("/subscription-boxes/{id}/hidden") public ApiResponse<Void> hide(HttpServletRequest r,@PathVariable long id,@RequestBody Hidden b){s.hide(actors.customer(r),id,b.hidden);return ApiResponse.ok(null);}
 }

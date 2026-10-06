@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-10-05T11:00:10.729201+00:00",
+  "generatedAt": "2026-10-06T04:56:39.376937+00:00",
   "source": "RUNNING_NEW_APPLICATION",
-  "paths": 241,
+  "paths": 242,
   "operations": [
     {
       "method": "GET",
@@ -856,6 +856,13 @@
       "method": "PUT",
       "path": "/api/v1/me/subscription-boxes/{id}/hidden",
       "operationId": "hide",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/subscription-boxes/{id}/push",
+      "operationId": "push",
       "boundary": "CUSTOMER",
       "tags": []
     },

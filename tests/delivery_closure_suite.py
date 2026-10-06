@@ -17,7 +17,7 @@ def run(s):
  replace(a,b);replace(b,c)
  s.check('replacement-chain-final-target',['ART-09'],lambda:equal(s.call('GET',f"/api/v1/articles/{a['id']}/replacement")['target']['id'],c['id']))
  s.check('replacement-withdrawn-body-denied',['ART-09'],lambda:s.call('GET',f"/api/v1/articles/{a['id']}",status=404))
- s.check('replacement-no-auto-follow',['ART-09','SUB-02'],lambda:equal(s.r.sql(f"SELECT COUNT(*) FROM user_follow WHERE user_id=91000000000000001 AND target_id={c['id']} AND deleted_at IS NULL").stdout.strip(),'0'))
+ s.check('replacement-follow-auto-migrated',['ART-09','SUB-02'],lambda:equal(s.r.sql(f"SELECT COUNT(*) FROM user_follow WHERE user_id=91000000000000001 AND target_type='ARTICLE' AND target_id={c['id']} AND deleted_at IS NULL").stdout.strip(),'1'))
  s.check('replacement-stale-confirmation',['ART-09'],lambda:s.call('POST',f"/api/v1/me/follows/articles/{a['id']}/replacement",{'targetId':b['id']},actor='alice',status=409))
  s.check('replacement-other-customer-denied',['ART-09','SUB-02'],lambda:s.call('POST',f"/api/v1/me/follows/articles/{a['id']}/replacement",{'targetId':c['id']},actor='bob',status=404))
  key=uuid.uuid4().hex
@@ -28,7 +28,7 @@ def run(s):
  s.check('replacement-hidden-original-target',['ART-09'],lambda:s.call('POST',f"/api/v1/admin/articles/{c['id']}/replacement",{'newArticleId':a['id']},actor='admin',status=404))
  # Republish A (allowed content operation); then the graph must still reject C -> A.
  av=s.call('GET','/api/v1/admin/articles/'+a['id'],actor='admin')
- av=s.call('POST',f"/api/v1/admin/articles/{a['id']}/versions",{'title':'republished A','richText':'<p>A</p>','contentType':'BASIC','expectedVersion':av['lockVersion']},actor='admin')
+ av=s.call('POST',f"/api/v1/admin/articles/{a['id']}/versions",{'title':'republished A','richText':'<p>A</p>','contentType':'BASIC','categoryIds':[cat],'organizationIds':['902'],'keywordIds':['911'],'expectedVersion':av['lockVersion']},actor='admin')
  for action in ['SUBMIT','APPROVE','PUBLISH']:
   av=s.call('POST',f"/api/v1/admin/articles/{a['id']}/transitions",{'action':action,'versionId':av['latestVersionId'],'expectedVersion':av['lockVersion']},actor='admin')
  s.check('replacement-cycle-denied',['ART-09'],lambda:s.call('POST',f"/api/v1/admin/articles/{c['id']}/replacement",{'newArticleId':a['id']},actor='admin',status=409))

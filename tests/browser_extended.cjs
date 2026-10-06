@@ -18,7 +18,7 @@ const path = require('node:path');
   async function enter(locator,value){await locator.fill(value);await locator.blur();await client.waitForTimeout(200)}
   await check('customer-local-code-login-real-ui',async()=>{
    await customer('login');const loginInput=client.locator('input:visible').first();await enter(loginInput,fixtures.code);await expect(loginInput).toHaveValue(fixtures.code);await click('登录合成用户');
-   await expect(client.getByText('校园信息，一处找到',{exact:true})).toBeVisible();
+   await expect(client.locator('[data-testid="feed-title"]')).toBeVisible();
   });
   await check('customer-profile-edit-real-ui',async()=>{
    await customer('me');await expect(client.getByText('保存资料',{exact:true})).toBeVisible();
@@ -31,7 +31,7 @@ const path = require('node:path');
    await click('关注更新');await expect(client.getByText('取消关注',{exact:true})).toBeVisible();await click('标记已读');
   });
   await check('customer-subscription-hide-unhide-real-ui',async()=>{
-   await customer('subscriptions');await expect(client.getByText('页面验收合成资讯',{exact:true}).first()).toBeVisible();
+   await customer('subscriptions');await client.getByText('关注更新',{exact:true}).click();await expect(client.getByText('页面验收合成资讯',{exact:true}).first()).toBeVisible();
    await click('隐藏盒子');await expect(client.getByText('取消隐藏',{exact:true})).toHaveCount(0);
    await click('显示隐藏盒子');await click('取消隐藏');await expect(client.getByText('隐藏盒子',{exact:true})).toBeVisible();
   });

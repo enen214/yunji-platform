@@ -803,7 +803,7 @@
       "replacement-hidden-original-target",
       "replacement-hidden-target-redacted",
       "replacement-history-preserved",
-      "replacement-no-auto-follow",
+      "replacement-follow-auto-migrated",
       "replacement-old-offline",
       "replacement-original-follow-ended",
       "replacement-other-customer-denied",
@@ -924,7 +924,7 @@
     "executedCaseIds": [
       "article-follow",
       "replacement-explicit-confirmation",
-      "replacement-no-auto-follow",
+      "replacement-follow-auto-migrated",
       "replacement-original-follow-ended",
       "replacement-other-customer-denied"
     ],

@@ -5,16 +5,21 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import jakarta.servlet.http.HttpServletRequest;
+import com.sunshine.yunji.content.identity.application.Actors;
 
 @Service
 public class ArticleQueryService {
     private final ArticleRepository repository;
-    private final String tenantId;
-    public ArticleQueryService(ArticleRepository repository, @Value("${yunji.public-tenant-id:000000}") String tenantId) {
-        this.repository = repository; this.tenantId = tenantId;
+    private final String tenantId; private final Actors actors;
+    public ArticleQueryService(ArticleRepository repository, @Value("${yunji.public-tenant-id:000000}") String tenantId, Actors actors) {
+        this.repository = repository; this.tenantId = tenantId; this.actors=actors;
     }
     public ArticlePage page(int pageNum,int pageSize,String q,Long categoryId,Long organizationId,String cursor,String snapshotAt) {
-        return repository.page(tenantId,pageNum,pageSize,q,categoryId,organizationId,cursor,snapshotAt);
+        return repository.page(tenantId,pageNum,pageSize,q,categoryId,organizationId,null,false,cursor,snapshotAt);
+    }
+    public ArticlePage page(HttpServletRequest request,int pageNum,int pageSize,String q,Long categoryId,Long organizationId,boolean hotOnly,String cursor,String snapshotAt) {
+        return repository.page(tenantId,pageNum,pageSize,q,categoryId,organizationId,actors.optionalCustomer(request),hotOnly,cursor,snapshotAt);
     }
     public ArticleDetail detail(long id) {
         return repository.detail(tenantId,id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"内容不存在或不可见"));

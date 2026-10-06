@@ -183,7 +183,7 @@
       "featureId": "ART-01",
       "scope": "REWRITE",
       "external": "NONE",
-      "decision": "不可变版本和公开指针；提交、撤回、退回、通过、发布、下线显式转换。替换串行保护、防环、用户主动转关注；不保留撤下正文公开入口。",
+      "decision": "不可变版本和公开指针；提交、撤回、退回、通过、发布、下线显式转换。替换串行保护、防环；更替后自动迁移关注与强提醒，用户可在信息盒子管理；不保留撤下正文公开入口。",
       "requiredApiCaseIds": [
         "article-create-dedup",
         "idempotency-body-conflict"
@@ -196,7 +196,7 @@
       "featureId": "ART-02",
       "scope": "REWRITE",
       "external": "NONE",
-      "decision": "不可变版本和公开指针；提交、撤回、退回、通过、发布、下线显式转换。替换串行保护、防环、用户主动转关注；不保留撤下正文公开入口。",
+      "decision": "不可变版本和公开指针；提交、撤回、退回、通过、发布、下线显式转换。替换串行保护、防环、更替后自动迁移关注与强提醒，用户可在信息盒子管理；不保留撤下正文公开入口。",
       "requiredApiCaseIds": [
         "article-immutable-revisions",
         "optimistic-conflict",
@@ -211,7 +211,7 @@
       "featureId": "ART-03",
       "scope": "REWRITE",
       "external": "NONE",
-      "decision": "不可变版本和公开指针；提交、撤回、退回、通过、发布、下线显式转换。替换串行保护、防环、用户主动转关注；不保留撤下正文公开入口。",
+      "decision": "不可变版本和公开指针；提交、撤回、退回、通过、发布、下线显式转换。替换串行保护、防环、更替后自动迁移关注与强提醒，用户可在信息盒子管理；不保留撤下正文公开入口。",
       "requiredApiCaseIds": [
         "article-rejected-version-cannot-resubmit",
         "article-withdraw-clears-review-pointer",
@@ -227,7 +227,7 @@
       "featureId": "ART-04",
       "scope": "REWRITE",
       "external": "NONE",
-      "decision": "不可变版本和公开指针；提交、撤回、退回、通过、发布、下线显式转换。替换串行保护、防环、用户主动转关注；不保留撤下正文公开入口。",
+      "decision": "不可变版本和公开指针；提交、撤回、退回、通过、发布、下线显式转换。替换串行保护、防环、更替后自动迁移关注与强提醒，用户可在信息盒子管理；不保留撤下正文公开入口。",
       "requiredApiCaseIds": [
         "approve-exact-version",
         "article-reject-requires-reason",
@@ -243,7 +243,7 @@
       "featureId": "ART-05",
       "scope": "REWRITE",
       "external": "NONE",
-      "decision": "不可变版本和公开指针；提交、撤回、退回、通过、发布、下线显式转换。替换串行保护、防环、用户主动转关注；不保留撤下正文公开入口。",
+      "decision": "不可变版本和公开指针；提交、撤回、退回、通过、发布、下线显式转换。替换串行保护、防环、更替后自动迁移关注与强提醒，用户可在信息盒子管理；不保留撤下正文公开入口。",
       "requiredApiCaseIds": [
         "article-offline-body-inaccessible",
         "article-offline-published",
@@ -262,7 +262,7 @@
       "featureId": "ART-06",
       "scope": "REWRITE",
       "external": "NONE",
-      "decision": "不可变版本和公开指针；提交、撤回、退回、通过、发布、下线显式转换。替换串行保护、防环、用户主动转关注；不保留撤下正文公开入口。",
+      "decision": "不可变版本和公开指针；提交、撤回、退回、通过、发布、下线显式转换。替换串行保护、防环、更替后自动迁移关注与强提醒，用户可在信息盒子管理；不保留撤下正文公开入口。",
       "requiredApiCaseIds": [
         "draft-not-public"
       ],
@@ -274,7 +274,7 @@
       "featureId": "ART-07",
       "scope": "REWRITE",
       "external": "NONE",
-      "decision": "不可变版本和公开指针；提交、撤回、退回、通过、发布、下线显式转换。替换串行保护、防环、用户主动转关注；不保留撤下正文公开入口。",
+      "decision": "不可变版本和公开指针；提交、撤回、退回、通过、发布、下线显式转换。替换串行保护、防环、更替后自动迁移关注与强提醒，用户可在信息盒子管理；不保留撤下正文公开入口。",
       "requiredApiCaseIds": [
         "article-offline-body-inaccessible",
         "draft-not-public",
@@ -289,7 +289,7 @@
       "featureId": "ART-08",
       "scope": "REWRITE",
       "external": "NONE",
-      "decision": "不可变版本和公开指针；提交、撤回、退回、通过、发布、下线显式转换。替换串行保护、防环、用户主动转关注；不保留撤下正文公开入口。",
+      "decision": "不可变版本和公开指针；提交、撤回、退回、通过、发布、下线显式转换。替换串行保护、防环、更替后自动迁移关注与强提醒，用户可在信息盒子管理；不保留撤下正文公开入口。",
       "requiredApiCaseIds": [
         "combined-filter-no-cross-org",
         "content-search-match",
@@ -303,7 +303,7 @@
       "featureId": "ART-09",
       "scope": "REWRITE",
       "external": "NONE",
-      "decision": "不可变版本和公开指针；提交、撤回、退回、通过、发布、下线显式转换。替换串行保护、防环、用户主动转关注；不保留撤下正文公开入口。",
+      "decision": "不可变版本和公开指针；提交、撤回、退回、通过、发布、下线显式转换。替换串行保护、防环、更替后自动迁移关注与强提醒，用户可在信息盒子管理；不保留撤下正文公开入口。",
       "requiredApiCaseIds": [
         "content-replacement",
         "replacement-chain-final-target",
@@ -313,7 +313,7 @@
         "replacement-hidden-original-target",
         "replacement-hidden-target-redacted",
         "replacement-history-preserved",
-        "replacement-no-auto-follow",
+        "replacement-follow-auto-migrated",
         "replacement-old-offline",
         "replacement-original-follow-ended",
         "replacement-other-customer-denied",
@@ -324,7 +324,7 @@
         "replacement-withdrawn-body-denied"
       ],
       "requiredBrowserCaseIds": [
-        "client-replacement-explicit-follow-real-ui",
+        "client-replacement-auto-follow-real-ui",
         "admin-content-replacement-real-ui"
       ],
       "specialEvidence": null,
@@ -334,7 +334,7 @@
       "featureId": "ART-10",
       "scope": "REWRITE",
       "external": "NONE",
-      "decision": "不可变版本和公开指针；提交、撤回、退回、通过、发布、下线显式转换。替换串行保护、防环、用户主动转关注；不保留撤下正文公开入口。",
+      "decision": "不可变版本和公开指针；提交、撤回、退回、通过、发布、下线显式转换。替换串行保护、防环、更替后自动迁移关注与强提醒，用户可在信息盒子管理；不保留撤下正文公开入口。",
       "requiredApiCaseIds": [
         "expired-archive-view",
         "expired-not-current-feed"
@@ -363,7 +363,7 @@
       "requiredApiCaseIds": [
         "article-follow",
         "replacement-explicit-confirmation",
-        "replacement-no-auto-follow",
+        "replacement-follow-auto-migrated",
         "replacement-original-follow-ended",
         "replacement-other-customer-denied"
       ],

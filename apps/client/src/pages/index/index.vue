@@ -1,20 +1,118 @@
 <script setup lang="ts">
-import { ref,nextTick,getCurrentInstance } from 'vue';import { onShow,onHide,onUnload } from '@dcloudio/uni-app';import { request,navigate,event, type Row } from '../../api/platform'
+let statusBarHeight = 0
+// #ifdef MP-WEIXIN
+statusBarHeight = uni.getSystemInfoSync().statusBarHeight || 0
+// #endif
+import { ref, computed, nextTick, getCurrentInstance } from 'vue'
+import { onShow, onHide, onUnload } from '@dcloudio/uni-app'
+import { navigate, event, type Row } from '../../api/platform'
 import { content } from '../../features/content'
+import { catalogOptions, contentLabel } from '../../features/catalog'
 import type { ArticleCard, CatalogItem } from '../../types/api'
 import type { HomeView } from '../../types/models'
 import { visibleExposure } from '../../features/telemetry'
-let pageActive=false
-const exposure=visibleExposure(getCurrentInstance()?.proxy)
-const items=ref<ArticleCard[]>([]),home=ref<HomeView>({banners:[],recommendations:[],activityColumns:[]}),categories=ref<CatalogItem[]>([]),organizations=ref<CatalogItem[]>([]),q=ref(''),category=ref(-1),organization=ref(-1),snapshot=ref(''),cursor=ref(''),more=ref(true),error=ref(''),busy=ref(false)
-async function load(reset=true){if(busy.value)return;busy.value=true;error.value='';try{if(reset){exposure.reset();snapshot.value='';cursor.value='';items.value=[]}let query='q='+encodeURIComponent(q.value)+'&pageSize=20';if(snapshot.value)query+='&snapshotAt='+encodeURIComponent(snapshot.value);if(cursor.value)query+='&cursor='+encodeURIComponent(cursor.value);if(category.value>=0)query+='&categoryId='+categories.value[category.value].id;if(organization.value>=0)query+='&organizationId='+organizations.value[organization.value].id;const result=await content.page(query);snapshot.value=result.snapshotAt;cursor.value=result.nextCursor||'';items.value.push(...result.items);more.value=Boolean(result.nextCursor);await nextTick();exposure.observe()}catch(e){error.value=(e as Error).message}finally{busy.value=false}}
-async function open(item:Row){await event('SEARCH_CLICK',item.id);navigate('article','?id='+item.id)}
-async function filter(){await event('FILTER',undefined,{q:q.value});await load()}
-onShow(async()=>{pageActive=true;exposure.show();try{[home.value,categories.value,organizations.value]=await Promise.all([content.home(),content.categories(),content.organizations()]);await load()}catch(e){error.value=(e as Error).message}})
-onHide(()=>{pageActive=false;exposure.hide()});onUnload(()=>{pageActive=false;exposure.hide()})
+
+let pageActive = false
+const exposure = visibleExposure(getCurrentInstance()?.proxy)
+const items = ref<ArticleCard[]>([])
+const home = ref<HomeView>({ banners: [], recommendations: [], activityColumns: [] })
+const categories = ref<CatalogItem[]>([]), organizations = ref<CatalogItem[]>([])
+const q = ref(''), categoryId = ref(''), organizationId = ref('')
+const snapshot = ref(''), cursor = ref(''), more = ref(true), error = ref(''), busy = ref(false)
+const organizationOptions = computed(() => catalogOptions(organizations.value))
+const organizationLabel = computed(() => organizationOptions.value.find(o => o.item.id === organizationId.value)?.label || '全部学校与组织')
+const hasFilter = computed(() => Boolean(q.value || categoryId.value || organizationId.value))
+const brokenCovers = ref<Record<string, boolean>>({})
+
+async function load(reset = true) {
+  if (busy.value) return
+  busy.value = true; error.value = ''
+  try {
+    if (reset) { exposure.reset(); snapshot.value = ''; cursor.value = ''; items.value = [] }
+    let query = 'q=' + encodeURIComponent(q.value) + '&pageSize=20&hotOnly=' + !hasFilter.value
+    if (snapshot.value) query += '&snapshotAt=' + encodeURIComponent(snapshot.value)
+    if (cursor.value) query += '&cursor=' + encodeURIComponent(cursor.value)
+    if (categoryId.value) query += '&categoryId=' + encodeURIComponent(categoryId.value)
+    if (organizationId.value) query += '&organizationId=' + encodeURIComponent(organizationId.value)
+    const result = await content.page(query)
+    snapshot.value = result.snapshotAt; cursor.value = result.nextCursor || ''
+    items.value.push(...result.items); more.value = Boolean(result.nextCursor)
+    await nextTick(); exposure.observe()
+  } catch (e) { error.value = (e as Error).message }
+  finally { busy.value = false }
+}
+async function open(item: Row) { await event('SEARCH_CLICK', item.id); navigate('article', '?id=' + item.id) }
+async function filter() { await event('FILTER', undefined, { q: q.value, categoryId: categoryId.value || null, organizationId: organizationId.value || null }); await load() }
+function selectOrganization(index: number) { organizationId.value = organizationOptions.value[index - 1]?.item.id || ''; void filter() }
+function selectCategory(id: string) { categoryId.value = id; void filter() }
+function clearFilters() { q.value = ''; categoryId.value = ''; organizationId.value = ''; void filter() }
+onShow(async () => {
+  pageActive = true; exposure.show()
+  try {
+    [home.value, categories.value, organizations.value] = await Promise.all([content.home(), content.categories(), content.organizations()])
+    if (!categories.value.some(c => c.id === categoryId.value)) categoryId.value = ''
+    if (!organizations.value.some(o => o.id === organizationId.value)) organizationId.value = ''
+    await load()
+  } catch (e) { error.value = (e as Error).message }
+})
+onHide(() => { pageActive = false; exposure.hide() })
+onUnload(() => { pageActive = false; exposure.hide() })
 // #ifdef H5
-function visibility(){if(document.hidden)exposure.hide();else if(pageActive){exposure.show();exposure.observe()}}
-document.addEventListener('visibilitychange',visibility);onUnload(()=>document.removeEventListener('visibilitychange',visibility))
+function visibility() { if (document.hidden) exposure.hide(); else if (pageActive) { exposure.show(); exposure.observe() } }
+document.addEventListener('visibilitychange', visibility)
+onUnload(() => document.removeEventListener('visibilitychange', visibility))
 // #endif
 </script>
-<template><view class="page"><view class="hero-panel"><view class="hero home-hero"><text class="eyebrow">YUNJI · CAMPUS</text><text class="title">校园信息，一处找到</text><text class="subtitle">把重要通知、活动和服务，整理成你的校园日程。</text><view class="meta-line" style="margin-top:16px"><text>今日校园简报</text><text>·</text><text>随时更新</text></view></view></view><view class="search-card"><view class="search-row"><input v-model="q" placeholder="搜索资讯、通知或关键词" confirm-type="search" @confirm="filter" /><button @click="filter" :disabled="busy">搜索</button></view><view class="filter-row"><picker :range="['全部分类',...categories.map(c=>c.name)]" @change="category=Number($event.detail.value)-1;filter()"><view class="picker">{{ category<0?'全部分类':categories[category]?.name }}</view></picker><picker :range="['全部学校与组织',...organizations.map(o=>o.name)]" @change="organization=Number($event.detail.value)-1;filter()"><view class="picker">{{ organization<0?'全部学校与组织':organizations[organization]?.name }}</view></picker></view></view><view v-for="banner in home.banners" :key="banner.id" class="card feature-banner" @click="event('BANNER_CLICK',banner.id);navigate(banner.linkType==='ARTICLE'?'article':'page',banner.linkType==='ARTICLE'?'?id='+banner.linkValue:'?key='+banner.linkValue)"><image :src="banner.imageUrl" mode="widthFix" /><view class="banner-copy"><text class="card-title">{{ banner.title }}</text><text class="muted">点击查看详情 →</text></view></view><view v-if="home.recommendations?.length" class="section-head"><text class="section-title">为你推荐</text><text class="section-link">编辑精选</text></view><view v-for="item in home.recommendations" :key="item.id" class="card recommendation-card" @click="navigate('article','?id='+item.articleId)"><text class="card-title">{{ item.title }}</text><text class="muted">{{ item.summary }}</text><text class="section-link" style="display:block;margin-top:12px">阅读推荐 →</text></view><view class="section-head"><text class="section-title">最新资讯</text><text class="section-link">共 {{ items.length }} 条</text></view><text class="error" role="alert">{{ error }}</text><view v-for="item in items" :key="item.id" class="card article-card exposure-card" :data-article-id="item.id" @click="open(item)"><view class="meta-line"><text class="badge">{{ item.contentType }}</text><text class="source">{{ item.sourceName||'云迹校园' }}</text><text class="small">{{ item.publishedAt?.slice(0,10) }}</text></view><text class="card-title">{{ item.title }}</text><text class="muted">{{ item.summary||'点击查看详情' }}</text><text class="section-link" style="display:block;margin-top:11px">查看全文 →</text></view><view v-if="!items.length&&!busy" class="empty">没有符合条件的资讯</view><button v-if="more" class="secondary" :disabled="busy" @click="load(false)">{{ busy?'加载中…':'加载更多资讯' }}</button></view></template>
+<template>
+  <view class="page feed-page" :style="{paddingTop: statusBarHeight + 'px'}">
+    <view class="feed-toolbar">
+      <text class="feed-brand" data-testid="feed-title">云迹</text>
+      <view class="feed-search">
+        <text class="search-symbol" aria-hidden="true"></text>
+        <input v-model="q" placeholder="搜索资讯" confirm-type="search" @confirm="filter" />
+        <button class="quiet search-submit" :disabled="busy" @click="filter">搜索</button>
+      </view>
+      <button class="quiet toolbar-profile" aria-label="我的" @click="navigate('me')"><text class="profile-symbol" aria-hidden="true"></text></button>
+    </view>
+    <scroll-view scroll-x class="channel-scroll">
+      <view class="channel-list">
+        <button class="channel" :class="{ active: !categoryId }" :disabled="busy" @click="selectCategory('')">全部</button>
+        <button v-for="c in categories" :key="c.id" class="channel" :class="{ active: categoryId === c.id }" :disabled="busy" @click="selectCategory(c.id)">{{ c.name }}</button>
+      </view>
+    </scroll-view>
+    <view class="filter-row">
+      <picker data-testid="organization-filter" :range="['全部学校与组织', ...organizationOptions.map(o => o.label)]" :value="organizationOptions.findIndex(o => o.item.id === organizationId) + 1" :disabled="busy" @change="selectOrganization(Number($event.detail.value))">
+        <view class="filter-chip" :class="{ selected: organizationId }">{{ organizationLabel }}<text class="chevron">⌄</text></view>
+      </picker>
+      <button v-if="hasFilter" class="quiet clear-filter" :disabled="busy" @click="clearFilters">重置</button>
+    </view>
+    <text class="error" role="alert">{{ error }}</text>
+    <template v-if="!hasFilter">
+      <view v-for="banner in home.banners" :key="banner.id" class="feature-banner" @click="event('BANNER_CLICK', banner.id); navigate(banner.linkType === 'ARTICLE' ? 'article' : 'page', banner.linkType === 'ARTICLE' ? '?id=' + banner.linkValue : '?key=' + banner.linkValue)">
+        <image :src="banner.imageUrl" mode="aspectFill" class="banner-image" />
+        <view class="banner-caption"><text>{{ banner.title }}</text><text class="banner-arrow">›</text></view>
+      </view>
+      <view v-if="home.recommendations?.length" class="section-head"><text class="section-title">为你推荐</text><text class="muted small">精选</text></view>
+      <view class="feed-grid">
+        <view v-for="item in home.recommendations" :key="item.id" class="feed-card" @click="navigate('article', '?id=' + item.articleId)">
+          <view class="feed-cover cover-featured"><text class="cover-kicker">精选资讯</text><text class="cover-title">{{ item.title }}</text><view class="cover-lines"></view></view>
+          <text class="feed-card-title">{{ item.title }}</text><text class="feed-card-meta">{{ item.summary || '查看详情' }}</text>
+        </view>
+      </view>
+    </template>
+    <view class="section-head"><text class="section-title">{{ hasFilter ? '筛选结果' : '最新资讯' }}</text><text class="muted small">{{ busy ? '加载中' : '已加载 ' + items.length + ' 条' }}</text></view>
+    <view class="feed-grid">
+      <view v-for="(item, index) in items" :key="item.id" class="feed-card exposure-card" :data-article-id="item.id" @click="open(item)">
+        <view class="feed-cover" :class="'cover-tone-' + index % 3">
+          <image v-if="item.coverUrl && !brokenCovers[item.id]" :src="item.coverUrl" mode="aspectFill" class="feed-cover-image" @error="brokenCovers[item.id] = true" />
+          <template v-else><text class="cover-kicker">{{ contentLabel(item.contentType) }}</text><text class="cover-title">{{ item.title }}</text><view class="cover-lines"></view></template>
+          <view class="cover-footer"><text>{{ contentLabel(item.contentType) }}</text><text>{{ item.publishedAt?.slice(5, 10) }}</text></view>
+        </view>
+        <text class="feed-card-title">{{ item.title }}</text>
+        <view class="feed-card-meta"><text class="source-symbol" aria-hidden="true"></text><text class="feed-source">{{ item.sourceName || '云迹' }}</text></view>
+      </view>
+    </view>
+    <view v-if="!items.length && !busy" class="empty"><text>没有符合条件的资讯</text><button v-if="hasFilter" class="quiet" @click="clearFilters">清除筛选</button></view>
+    <button v-if="more" class="secondary load-more" :disabled="busy" @click="load(false)">{{ busy ? '加载中…' : '加载更多资讯' }}</button>
+  </view>
+</template>

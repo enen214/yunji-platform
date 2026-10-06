@@ -3,7 +3,8 @@
     {
       "path": "pages/index/index",
       "style": {
-        "navigationBarTitleText": "云迹 · 校园资讯"
+        "navigationBarTitleText": "资讯",
+        "navigationStyle": "custom"
       }
     },
     {
@@ -57,7 +58,8 @@
     {
       "path": "pages/login/index",
       "style": {
-        "navigationBarTitleText": "登录"
+        "navigationBarTitleText": "登录",
+        "navigationStyle": "custom"
       }
     },
     {
@@ -69,12 +71,12 @@
   ],
   "globalStyle": {
     "navigationBarTextStyle": "black",
-    "navigationBarBackgroundColor": "#f2f7f3",
+    "navigationBarBackgroundColor": "#f6f8f4",
     "backgroundColor": "#f2f7f3"
   },
   "tabBar": {
-    "color": "#66736b",
-    "selectedColor": "#1c7c54",
+    "color": "#71847d",
+    "selectedColor": "#126b51",
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [
