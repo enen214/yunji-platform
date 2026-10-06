@@ -26,7 +26,7 @@ def main():
  for name in ['README.md','.gitignore']:
   if (ROOT/name).is_file():shutil.copyfile(ROOT/name,source/name)
  reports=source/'reports';reports.mkdir()
- for name in ['latest.json','browser.json','browser-extended.json','browser-execution.json','operations.json','build.json','release-gate.json','security.json','npm-admin-audit.json','npm-client-audit.json','provenance.json','contract-reconciliation.json']:
+ for name in ['latest.json','browser.json','browser-extended.json','browser-closure.json','browser-execution.json','operations.json','build.json','feature-review.json','security.json','npm-admin-audit.json','npm-client-audit.json','provenance.json','contract-reconciliation.json']:
   if (ROOT/'reports'/name).is_file():shutil.copyfile(ROOT/'reports'/name,reports/name)
  if (ROOT/'reports/sbom').exists():shutil.copytree(ROOT/'reports/sbom',reports/'sbom')
  builds=json.loads((ROOT/'reports/build.json').read_text(encoding='utf-8'))

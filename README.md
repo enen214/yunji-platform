@@ -1,100 +1,72 @@
 # 云迹重制工程
 
-当前阶段：核心业务已实现并具备本地执行证据，正在进行完整功能验收与交付收口。**尚未达到最终交付门禁**。查看 `reports/release-gate.json` 和 `docs/当前阶段与验收结果.md`，不要把构建成功或用例关联覆盖率当作全项目完工率。
+核心业务和本地回环已收口，当前是本地验收候选版。**尚未达到生产发布门禁**；真实微信/企微、目标 Linux、安全整改和接收团队确认分别验收。机器状态以 [reports/release-gate.json](reports/release-gate.json) 为准。
 
-本工程已建立独立 Git 版本管理；当前 `main` 已跟踪私有 GitHub 仓库 `qianyue303jiaojie/yunji-platform`。版本规则和只迁数据的旧库迁移边界见 `docs/版本与数据迁移策略.md`。
+本工程从授权的公司 `cis4j` 首次框架基座重制业务；`yangben` 仅用于需求研究和来源核查，不引入旧 demo 的业务代码、旧表兼容层或部署脚本。本期使用全新库，不迁旧数据。
 
-业务位于 `backend/agri-modules/yunji-content`，管理端位于 `apps/admin`，用户端位于 `apps/client`。公司基座来源记录在 `docs/decisions/framework-source.json`。样本目录 `yangben` 用于需求研究，不作为新业务代码或旧表兼容实现的起点。
+后端业务模块位于 `backend/agri-modules/yunji-content`，管理端位于 `apps/admin`，C 端位于 `apps/client`（uni-app 单一源代码，同时构建 H5 和微信小程序）。公司基座来源记录在 `docs/decisions/framework-source.json`；新业务边界和实际门禁见项目总说明书。
 
-## 从空库执行本地验收
+## 交接文档入口
 
-环境：Python 3、JDK 21、Maven 3.9、MySQL 8、Redis、Node.js/npm。默认工具位置与本机一致；换电脑时设置对应变量：
-
-| 变量 | 内容 |
+| 读者/目的 | 文档 |
 | --- | --- |
-| `YUNJI_TEST_MYSQL_BIN` | 包含 mysql.exe、mysqld.exe、mysqladmin.exe、mysqldump.exe 的目录 |
-| `YUNJI_TEST_MAVEN` | mvn.cmd 完整路径 |
-| `YUNJI_TEST_JAVA` | java.exe 完整路径 |
-| `YUNJI_REDIS_SERVER` | redis-server.exe 完整路径 |
+| 项目负责人、整体架构与交付范围 | [项目总说明书](docs/云迹重制项目总说明书.md) |
+| 研发人员、接口与状态规则 | [开发与维护手册](docs/开发与维护手册.md) |
+| 本地安装、启动、构建和验收 | [本地开发与验收使用说明](docs/本地开发与验收使用说明.md) |
+| 客户、内容编辑、审核员、运营人员 | [C 端与管理后台操作手册](docs/C端与管理后台操作手册.md) |
+| 部署团队、升级、备份与恢复 | [部署团队交接操作书](docs/部署团队交接操作书.md)、[试验部署交接清单](docs/试验部署交接清单.md) |
+| Git 版本和将来只迁数据 | [版本与数据迁移策略](docs/版本与数据迁移策略.md) |
+| 需求决策、证据与剩余工作 | [纯净需求实现决策](docs/spec/纯净需求实现决策-20261006.md)、[当前阶段与验收结果](docs/当前阶段与验收结果.md)、[交付与剩余门禁](docs/交付与剩余门禁.md) |
+| 接收签字 | [接收团队验收记录模板](docs/接收团队验收记录模板.md) |
 
-在项目根目录执行：
+## 获取当前交接分支
+
+私有仓库成员在空目录执行：
 
 ```powershell
-python scripts/acceptance.py
+git clone --branch feature/brand-yunji --single-branch https://github.com/qianyue303jiaojie/yunji-platform.git
+Set-Location yunji-platform
 ```
 
-运行器创建新的 `.runtime/run-*` 目录，启动独立 MySQL（33308）、Redis（16379）和 API（18088），应用基座结构及 V1–V15 迁移，加载合成夹具，执行接口与数据库不变量检查，最后停止自己的进程。占用端口时直接报错，不接管已有实例。结果写入 `reports/latest.json`；数据库、文件和运行日志保留在该次目录中。
+已有仓库：`git fetch origin` → `git switch feature/brand-yunji` → `git pull --ff-only origin feature/brand-yunji`。当前文档和本轮改动只交到此分支，不自动合并 `main`。接收时记录 `git rev-parse HEAD`，不要仅记录可移动的分支名。私有仓库权限由所有者邀请，密钥不要发聊天或写进 Git。
 
-浏览器验收先安装测试依赖和浏览器，再在根目录运行：
+## 本地启动速查
+
+当前本地运行器仅验证过 Windows。需要 Python 3.10+、JDK 21、Maven 3.9、MySQL 8 服务端与客户端、Redis、Node.js/npm。完整安装与工具路径见 [本地说明](docs/本地开发与验收使用说明.md)。在仓库根目录执行：
 
 ```powershell
-Set-Location tests
-npm ci
-npx playwright install chromium
-Set-Location ../apps/admin
+python -m pip install -r scripts/requirements.txt
+Set-Location apps/admin
 npm ci
 Set-Location ../client
 npm ci
-Set-Location ../..
-python scripts/browser_acceptance.py
-python scripts/gate_report.py
-```
-
-浏览器脚本启动真实管理端（5174）和 H5（5173），执行登录、草稿创建、审核发布、用户列表及详情，写入 `reports/browser.json` 和 `reports/browser/*.png`。浏览器脚本覆盖核心资讯、用户写操作、资料、评审、提醒和系统管理页面；结果写入 `reports/browser.json`、`reports/browser-extended.json` 与 `reports/browser-execution.json`。
-
-## 本地人工工作台
-
-项目根目录执行：
-
-```powershell
+Set-Location ../../tests
+npm ci
+npx playwright install chromium
+Set-Location ..
+python scripts/build_acceptance.py
 python scripts/workbench.py start
 ```
 
-另一终端执行：
+另一终端在仓库根目录执行：
 
 ```powershell
 python scripts/workbench.py code alice
 python scripts/workbench.py authorize alice --quota 5
 python scripts/workbench.py status
-# 验证完成后停止自己启动的服务
+# 人工验证完成后
 python scripts/workbench.py stop
 ```
 
-管理端打开 `http://127.0.0.1:5174/#/login`。仅隔离夹具环境使用 admin/admin123、test1/666666（创作者）、test/666666（审核员）；真实环境不得使用这些夹具账号。H5 打开 `http://127.0.0.1:5173/`。合成客户单次登录码由测试运行器持有的本地密钥签发；自动化和人工工作台均可签发合成客户登录码；`python scripts/workbench.py start` 启动完整本地工作台，`code alice` 获取短时单次码。
+- C 端 H5：`http://127.0.0.1:5173/#/`
+- 管理端：`http://127.0.0.1:5174/#/login`
+- API：`http://127.0.0.1:18088`
 
-每次启动本地运行器都是新数据库，不会沿用上一次人工操作的数据。Ctrl+C 结束后运行器停止自己的服务，旧证据目录保留。
+隔离夹具管理员 `admin/admin123`、创作者 `test1/666666`、审核员 `test/666666` 仅用于此本地环境。C 端在开发登录页使用 `local-client` 和短时单次合成码。每次启动创建新库，不延续上次手工数据；不会接管已占用的 33308/16379/18088/5173/5174 端口。生产配置不能使用夹具或本地网关。
 
-## 构建
+## 验收与构建速查
 
-```powershell
-# backend，已配置 JDK 21 和 Maven
-mvn -B -pl agri-admin -am verify
-```
-
-```powershell
-# apps/admin
-npm run typecheck
-npm run build
-```
-
-```powershell
-# apps/client
-npm run typecheck
-npm run build:h5
-npm run build:mp-weixin
-```
-
-小程序编译产物位于 `apps/client/dist/build/mp-weixin`。编译通过不能代替微信开发者工具、体验版和真机验收；实际 AppID 和 HTTPS 合法域名尚未完成配置验证。
-
-## 迁移、生产配置与外部平台
-
-迁移历史保存每个文件 SHA256；已应用迁移改写时拒绝继续。升级新增迁移，不修改旧迁移；本地 `framework-schema.sql` 和 fixtures 包含初始账号资料，不能直接作为生产初始化方案。`deploy/` 与 `scripts/database_ops.py` 提供生产初始化、备份恢复和 Windows 等价演练；目标 Linux 仍需在接收机实测。
-
-后端环境变量清单见 `docs/当前阶段与验收结果.md`。默认 profile 为 prod，默认关闭本地网关。生产必须关闭 `yunji.local-enabled`，不得导入测试夹具；身份 HMAC/加密密钥须持久保管，不能像一次性验收实例一样每次随机生成。
-
-微信 code 登录具有真实 HTTP 适配代码，本地只验收合成交换。通知账本、额度预占、重试、UNKNOWN 冻结目前采用 LOCAL_FAKE；真实微信订阅消息、公众号、企微授权/绑定/回调/发送适配与送达验收仍待完成；没有平台资源时生产任务保持拒绝，不把填写凭据当作上线。
-
-## 可重复验收与研发打包
+先停止手工工作台，按顺序执行，勿并发抢占固定端口：
 
 ```powershell
 python scripts/build_acceptance.py
@@ -102,10 +74,22 @@ python scripts/acceptance.py
 python scripts/browser_acceptance.py
 python scripts/operations_acceptance.py
 python scripts/contract_reconciliation.py
-python scripts/provenance_audit.py
+python scripts/sbom_inventory.py
 python scripts/security_inventory.py
+python scripts/feature_review.py
 python scripts/gate_report.py
-python scripts/delivery_bundle.py --destination D:/yunjiwxCongxie/deliveries
 ```
 
-后端构建与启动验收按上面的顺序执行。每次运行拥有独立 JAR 副本和隔离进程。在线漏洞数据库失败会记录失败，不把不可达当作零漏洞；依赖整改和真实平台/目标 Linux 验收是生产发布门禁。打包产物用于研发接收，完整剩余工作见 `docs/交付与剩余门禁.md`。
+研发侧另执行 `python scripts/provenance_audit.py`；它依赖工程外授权样本与基座提交，干净 GitHub 接收机不应为运行它而复制旧 demo。来源证据已在 [reports/provenance.json](reports/provenance.json) 和 [来源核查说明](docs/decisions/源码来源核查.md) 中记录。
+
+当前参考证据：API 251/251、浏览器 6+52+16=74、构建 6/6、Windows 运维 20/20。报告需核对时间和源码指纹，退出码为 0 不等于安全风险解除。浏览器报告包括 `browser.json`、`browser-extended.json`、`browser-closure.json` 和 `browser-execution.json`。
+
+后端构建从 `backend/` 执行 `mvn -B -pl agri-admin -am verify`；管理端从 `apps/admin/` 执行 `npm run typecheck`、`npm run build -- --base=/admin/`；C 端从 `apps/client/` 执行 `npm run typecheck`、`npm run build:h5`、`npm run build:mp-weixin`。微信小程序编译产物为 `apps/client/dist/build/mp-weixin`，真实 AppID 和 HTTPS API 地址必须在构建前配置。
+
+## 服务器交接
+
+在受控构建机使用 `python scripts/delivery_bundle.py --destination <工程外目录>` 生成研发接收包。Git 仓库不包含运行依赖缓存，拉取源码后需要安装依赖和构建。交付包包含源码、部署模板、迁移、文档、报告和构建产物；生成时须重新核对 manifest 和源码指纹，旧 ZIP 不自动随 Git 更新。
+
+生产配置入口是 [deploy/api.env.example](deploy/api.env.example) 和部署手册第 5 节。数据库迁移到 V19，只增不改；首次 `bootstrap` 替换管理员密码并停用框架初始账号，不在每次升级重跑。身份 HMAC、加密密钥和 token secret 应稳定保管。
+
+无微信资源的服务器只能验后台、公开 H5 和基础运维；生产 H5 当前没有独立客户登录方案，客户写操作和真实通知仍需平台联调。不得使用 `LOCAL_FAKE` 或合成登录代替正式平台能力。
