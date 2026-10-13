@@ -1,7 +1,7 @@
 # 云迹重制工程
 
-> 2026-10-13 接手重制：当前本地分支 `feature/reminder-admin-rebuild`，新增后台工作区和变更型强提醒。操作与交接见 [本轮说明](docs/强提醒与后台重制开发交接-20261013.md)。真实平台发送和目标环境验收仍有独立门禁。
-> 2026-10-12 三端改造：先读 [本轮交接与使用说明](docs/三端改造交接与使用说明-20261012.md)、[当前验收结果](docs/当前阶段与验收结果.md) 和 [逐项核实对照](docs/spec/三端改造逐项验收对照.md)。2026-10-13 按用户指令将本轮源码、文档和报告归档至 `feature/brand-yunji`；接收时拉取该分支最新提交。旧交付 ZIP 不含这些更新。
+> 2026-10-13 接手重制：本轮接收分支 `release/test-handoff-20261013`，新增后台工作区和变更型强提醒。操作与交接见 [本轮说明](docs/强提醒与后台重制开发交接-20261013.md)。真实平台发送和目标环境验收仍有独立门禁。
+> 2026-10-12 三端改造：先读 [本轮交接与使用说明](docs/三端改造交接与使用说明-20261012.md)、[当前验收结果](docs/当前阶段与验收结果.md) 和 [逐项核实对照](docs/spec/三端改造逐项验收对照.md)。2026-10-13 按用户指令将本轮源码、文档和报告归档至 `feature/brand-yunji`；该分支现为历史快照，本轮请使用下方新接收分支。旧交付 ZIP 不自动更新。
 
 当前是研发候选版；本轮补齐变更型强提醒的本地业务语义，最终验收状态见本轮报告。**尚未达到生产发布门禁**；真实微信/企微、目标 Linux、安全整改和接收团队确认分别验收。机器状态以 [reports/release-gate.json](reports/release-gate.json) 为准。
 
@@ -26,16 +26,19 @@
 
 接手开发先读 [二次开发详细教程](docs/二次开发详细教程与注意事项.md) 和 [强提醒逻辑专项核查](docs/强提醒逻辑核查与后续开发说明-20261012.md)。本轮已重新实现已读抑制、用户级汇总/设置、更替触发及即时成功降级，详见 [当前开发交接](docs/强提醒与后台重制开发交接-20261013.md)。旧专项核查保留为历史决策，真实平台授权与发送仍单独交接。
 
-## 获取上次已推送的交接分支
+## 获取本轮测试交接分支
 
-以下是上次已推送的 `feature/brand-yunji`。本轮 `feature/reminder-admin-rebuild` 为本地工作分支，尚未推送；运行以下命令不会取得本轮改动。私有仓库成员在空目录执行：
+私有仓库成员在空目录执行：
 
 ```powershell
-git clone --branch feature/brand-yunji --single-branch https://github.com/qianyue303jiaojie/yunji-platform.git
+git clone --branch release/test-handoff-20261013 --single-branch https://github.com/qianyue303jiaojie/yunji-platform.git
 Set-Location yunji-platform
+git rev-parse HEAD
 ```
 
-已有仓库：`git fetch origin` → `git switch feature/brand-yunji` → `git pull --ff-only origin feature/brand-yunji`。上述命令只更新上次交接分支；本轮新分支推送后才能交接本轮内容，不自动合并 `main`。接收时记录 `git rev-parse HEAD`，不要仅记录可移动的分支名。私有仓库权限由所有者邀请，密钥不要发聊天或写进 Git。
+已有仓库先保存自己的改动，再执行 `git fetch origin`、`git switch release/test-handoff-20261013`、`git pull --ff-only origin release/test-handoff-20261013`。记录实际提交 SHA；不要从旧分支取本轮功能，不自动合并 main。
+
+先读 [测试与生产接力清单](docs/测试与生产接力清单-20261013.md)。这是研发测试候选版，真实平台、安全与目标环境门禁仍未通过。仓库包含源码、文档和报告，构建产物需按下文重新生成。私有仓库访问由所有者授权。
 
 ## 本地启动速查
 
@@ -92,7 +95,7 @@ python scripts/gate_report.py
 
 研发侧另执行 `python scripts/provenance_audit.py`；它依赖工程外授权样本与基座提交，干净 GitHub 接收机不应为运行它而复制旧 demo。来源证据已在 [reports/provenance.json](reports/provenance.json) 和 [来源核查说明](docs/decisions/源码来源核查.md) 中记录。
 
-当前参考证据：API 251/251、浏览器 6+52+16=74、构建 6/6、Windows 运维 20/20。报告需核对时间和源码指纹，退出码为 0 不等于安全风险解除。浏览器报告包括 `browser.json`、`browser-extended.json`、`browser-closure.json` 和 `browser-execution.json`。
+当前参考证据：原 API 282/282、新提醒 57/57、浏览器 6+81+16+12=115/115、构建 6/6、Windows 运维 20/20。报告需核对时间和源码指纹，退出码为 0 不等于安全风险解除。浏览器报告包括 `browser.json`、`browser-extended.json`、`browser-closure.json` 和 `browser-execution.json`。
 
 后端构建从 `backend/` 执行 `mvn -B -pl agri-admin -am verify`；管理端从 `apps/admin/` 执行 `npm run typecheck`、`npm run build -- --base=/admin/`；C 端从 `apps/client/` 执行 `npm run typecheck`、`npm run build:h5`、`npm run build:mp-weixin`。微信小程序编译产物为 `apps/client/dist/build/mp-weixin`，真实 AppID 和 HTTPS API 地址必须在构建前配置。
 
@@ -100,6 +103,6 @@ python scripts/gate_report.py
 
 在受控构建机使用 `python scripts/delivery_bundle.py --destination <工程外目录>` 生成研发接收包。Git 仓库不包含运行依赖缓存，拉取源码后需要安装依赖和构建。交付包包含源码、部署模板、迁移、文档、报告和构建产物；生成时须重新核对 manifest 和源码指纹，旧 ZIP 不自动随 Git 更新。
 
-生产配置入口是 [deploy/api.env.example](deploy/api.env.example) 和部署手册第 5 节。数据库迁移到 V19，只增不改；首次 `bootstrap` 替换管理员密码并停用框架初始账号，不在每次升级重跑。身份 HMAC、加密密钥和 token secret 应稳定保管。
+生产配置入口是 [deploy/api.env.example](deploy/api.env.example) 和部署手册第 5 节。数据库迁移到 V22，只增不改；首次 `bootstrap` 替换管理员密码并停用框架初始账号，不在每次升级重跑。身份 HMAC、加密密钥和 token secret 应稳定保管。
 
 无微信资源的服务器只能验后台、公开 H5 和基础运维；生产 H5 当前没有独立客户登录方案，客户写操作和真实通知仍需平台联调。不得使用 `LOCAL_FAKE` 或合成登录代替正式平台能力。
