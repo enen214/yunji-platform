@@ -26,7 +26,7 @@ docker compose -f deploy/docker/compose.yaml build
 ## 部署团队接收步骤
 
 1. 检查 `uname -m` 为 x86_64，确认 Docker Compose v2；确认数据库、Redis访问地址、目录权限和容量。附件目录 UID/GID 为 10001:10001，权限 0700，配置文件 0600。
-2. 按原 `deploy/README.md` 执行数据库初始化或停写备份后的增量迁移。本版新增 V20，V1–V19 不得改写。不导入合成验收 fixtures。
+2. 按原 `deploy/README.md` 执行数据库初始化或停写备份后的增量迁移。本轮从 V20 增量增加 V21/V22；V1–V22 不得改写。不导入合成验收 fixtures。
 3. 首次初始化管理员并停用基座初始测试账号；运行时数据库用户与迁移用户分离。
 4. `docker compose -f deploy/docker/compose.yaml up -d`。查看 `logs --tail=100 api`，检查回环 `http://127.0.0.1:8080/api/v1/catalog/categories`、H5 首页与 `/admin/`，完成登录、资讯发布、附件下载的实际回环。
 5. 确认回环 `/api/local/login-codes`、`/v3/api-docs` 返回 404。API 无宿主机公开端口，文件目录不经 Nginx 发布。
@@ -35,3 +35,7 @@ docker compose -f deploy/docker/compose.yaml build
 升级使用新的镜像版本标签，保留旧镜像和同时间点数据库/附件备份。数据库回滚遵守原交接书，不执行未经验证的 schema 降级。禁止 `docker compose down -v` 作为常规升级操作。
 
 此文件不代表真实微信/企微、Linux、TLS、容器镜像或生产负载验收完成。
+
+## 2026-10-13 提醒重制说明
+
+当前新增跟踪和批次域及自动调度；正式真实发送仍关闭，不以 Docker 启动成功证明企微/微信可用。执行迁移前停写、备份，新版 API 与两端应成套替换。使用 V22 库降回旧程序不能当作新提醒功能回滚成功；需要保留新库快照并按既有恢复流程评估，禁止直接删除新表。详见 `docs/强提醒与后台重制开发交接-20261013.md`。

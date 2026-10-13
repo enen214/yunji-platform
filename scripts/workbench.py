@@ -123,6 +123,8 @@ def main():
                     result = api(data, '/api/local/notifications/authorization',
                                  {'provider': 'WECHAT_SUBSCRIBE', 'appId': 'local-app', 'callbackKey': uuid.uuid4().hex,
                                   'amount': args.quota, 'outcome': 'SENT'}, login['accessToken'], True)
+                    result['changeReminders'] = api(data, '/api/local/reminders/authorization',
+                        {'receiptKey': uuid.uuid4().hex, 'wecomBound': True, 'amount': args.quota, 'outcome': 'SUCCESS'}, login['accessToken'], True)
                     print(json.dumps(result, ensure_ascii=False))
                 finally:
                     api(data, '/api/v1/auth/customer/logout', {}, login['accessToken'])
@@ -130,7 +132,7 @@ def main():
     runtime = LocalRuntime()
     frontends = Frontends(runtime.work)
     try:
-        runtime.start_database(); runtime.migrate(); runtime.seed(); runtime.start_redis(); runtime.start_api()
+        runtime.start_database(); runtime.migrate(); runtime.seed(); runtime.start_redis(); runtime.start_api(extra_args=['--yunji.reminder.scheduler-enabled=true'])
         frontends.start()
         private_write(runtime.work / 'workbench-private.json', {
             'api': runtime.url, 'admin': 'http://127.0.0.1:5174', 'client': 'http://127.0.0.1:5173',

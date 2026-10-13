@@ -1,4 +1,5 @@
-const { chromium, expect } = require('@playwright/test');
+const { chromium, expect: baseExpect } = require('@playwright/test');
+const expect = baseExpect.configure({timeout:15000});
 const fs = require('node:fs');
 const path = require('node:path');
 

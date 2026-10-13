@@ -1,17 +1,19 @@
 {
-  "generatedAt": "2026-10-12T10:27:45.580122+00:00",
+  "generatedAt": "2026-10-13T13:09:01.416495+00:00",
   "sourceFingerprints": {
-    "backend": "ba00a58e1531e4d1cf4df1c21bec9f68fb2e88d1e942c30b288f184be03b46dd",
-    "admin": "f94c36ca3a7664780000ef7b88b488b1b1e96d1ac0fb9671f76c3621a22752d7",
-    "client": "7d95808d859f13f888a5f0a1af5bfc1a067991d4856c0ec1b763cfce752c6f23"
+    "backend": "e8c191c6264a3b761fb634498184b8a618fd65f49a59fc9131cd93cec8f54b53",
+    "admin": "885a83ecb7daa40f6e25cbb8d38073187eda4c74deee142d7d8ea8f4f232dfe3",
+    "client": "ab42f4b0f4e347b1a3a21ce189fa19bea6033e14cfce5d13b6d38f7823e3727f"
   },
-  "testSourceSha256": "72d87e94e9a6716f9fae77b4a790fc92fb47e72d309f7ebe7e531661eaa5d3fe",
-  "requirementsSha256": "f7223738100f9ebb4eb8b65d6018201ba393ceedccf707404b35450573be88de",
+  "testSourceSha256": "9cc5065280a41165035da0896104882d1f86ef0d790b448fc228064d992070b2",
+  "requirementsSha256": "e7a9eb82d1e1b19b56381bba1ddd79b8af952113a880eb8d7a6abbd59518438f",
   "evidenceSha256": {
-    "latest": "b03e7ac52305a917103e0596bfd44392612db683c8d08087e7280a96dfa72515",
-    "browser": "723b4b37794e90192c348f615e5b48c123b0c2352cfb23fbc782c6c2a23abd01",
-    "browser-extended": "940d896d16fd892ee0c1e87813b2292a8c4ca60e369d9ed3bc8f31c63a54d8ec",
-    "browser-closure": "58e070c8986d31dbac70eb86aae10724da0b9f4db5f7d4e6e9c71d4f15c1379f"
+    "latest": "23e8d9b3f3362ae76e26944355eb870bf3d66c25dd9ac62f1a3b0f8ea617680e",
+    "browser": "c51e02ebb175cce1c8a4629d85727ed61230c22830ab5ebe9742df4e64fafe9f",
+    "browser-extended": "b01cb4d33f21c16fd55fb0af19f7b9abfd1084e7b975df5ae113e82cb056864c",
+    "browser-closure": "22547163bd80ea3604c8048732c952cff29ab7db91a40cffb23d6796df295b18",
+    "reminder-rebuild": "17b6ae7cec2f4d671b77bfd16ebdba3cb42e97ed5df6b52e2efd35d6c9596857",
+    "browser-reminder-rebuild": "52f637f790de05c1ce43cb93644de46106a7a7269ebfea1bd03e3488c0bb4335"
   },
   "localScenariosPassed": true,
   "rows": [
@@ -103,12 +105,18 @@
     },
     {
       "requirement": "1.8 强提醒",
-      "decision": "已拆多页/双 Tab 并验证现有规则操作；旧语义的已读抑制、用户级汇总/时间、更替即时触发及成功降级尚缺；真实平台仍待接入。见专项核查，不等价于完整恢复",
+      "decision": "V21/V22 新变更模型：已读抑制、用户级设置与冻结批次、更替触发、即时成功降级、失败补提、自动本地调度；真实平台身份/授权/模板与发送接线仍待资源及联调。保留原日程接口和兼容入口。",
       "caseIds": [
         "client-reminder-independent-subpages",
         "client-reminder-edit-pause-resume-real-ui",
-        "customer-reminder-create-cancel-real-ui",
-        "notification-capabilities-honest"
+        "customer-reminder-create-pause-real-ui",
+        "notification-capabilities-honest",
+        "reminder-read-suppresses-pending",
+        "reminder-no-empty-daily",
+        "reminder-new-change-outside-frozen-batch",
+        "reminder-instant-success-downgrades",
+        "reminder-scheduler-runs-without-admin-click",
+        "rebuild-operator-result-proof-ui"
       ],
       "missingEvidence": [],
       "localScenarioStatus": "PASS"

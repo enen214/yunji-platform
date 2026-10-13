@@ -10,10 +10,11 @@ import com.sunshine.yunji.content.identity.infrastructure.*;
 @Service
 public class IdentityService {
     private final Db db;
+    private final com.sunshine.yunji.content.notification.application.ReminderTrackingService reminders;
     private final boolean local;
     private final String secret;
     private final IdentityCrypto crypto;
-    public IdentityService(Db db,IdentityCrypto crypto,@Value("${yunji.local-enabled:false}") boolean local,@Value("${yunji.local-secret:}") String secret){this.db=db;this.crypto=crypto;this.local=local;this.secret=secret;}
+    public IdentityService(Db db,com.sunshine.yunji.content.notification.application.ReminderTrackingService reminders,IdentityCrypto crypto,@Value("${yunji.local-enabled:false}") boolean local,@Value("${yunji.local-secret:}") String secret){this.db=db;this.reminders=reminders;this.crypto=crypto;this.local=local;this.secret=secret;}
     public boolean isLocal(){return local;}
     @Transactional public Map<String,Object> providerLogin(WechatGateway.Identity identity){
         String hash=crypto.hash("WECHAT",identity.appId(),identity.openid());var found=db.rows("SELECT user_id FROM app_user_identity WHERE tenant_id='000000' AND provider='WECHAT' AND provider_app_id=? AND subject_hash=?",identity.appId(),hash);long user;
@@ -55,6 +56,7 @@ public class IdentityService {
         db.audit(user,"CUSTOMER","CONSENT_ACCEPT","PAGE_VERSION",version,Map.of("type",type));
     }
     @Transactional public void close(long user,String confirmation){
+        reminders.lock();
         BusinessException.require("注销账号".equals(confirmation),422,"需要明确确认注销");
         db.update("UPDATE app_user SET status='CLOSED',nickname=NULL,avatar_url=NULL,phone_masked=NULL,deleted_at=UTC_TIMESTAMP() WHERE id=?",user);
         db.update("DELETE FROM customer_session WHERE user_id=?",user);
@@ -62,6 +64,7 @@ public class IdentityService {
         db.update("DELETE FROM activity_favorite WHERE user_id=?",user);
         db.update("UPDATE user_follow SET deleted_at=UTC_TIMESTAMP() WHERE user_id=?",user);
         db.update("UPDATE notification_rule SET enabled=0 WHERE user_id=?",user);
+        reminders.close(user);
         db.update("UPDATE notification_binding SET binding_state='CLOSED' WHERE user_id=?",user);
         db.audit(user,"CUSTOMER","ACCOUNT_CLOSE","USER",user,Map.of("closed",true));db.event("USER",user,"ACCOUNT_CLOSED",Map.of("userId",Long.toString(user)));
     }

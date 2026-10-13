@@ -175,6 +175,12 @@
       "style": {
         "navigationBarTitleText": "活动总览"
       }
+    },
+    {
+      "path": "pages/notification-legacy/index",
+      "style": {
+        "navigationBarTitleText": "兼容日程提醒"
+      }
     }
   ],
   "globalStyle": {

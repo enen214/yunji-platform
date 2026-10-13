@@ -6,7 +6,7 @@
   },
   "servers": [
     {
-      "url": "http://127.0.0.1:18088",
+      "url": "http://127.0.0.1:18090",
       "description": "Generated server url"
     }
   ],
@@ -67,6 +67,10 @@
     {
       "name": "对象存储配置",
       "description": "对象存储配置"
+    },
+    {
+      "name": "Explicit editorial associations; the legacy article-derived discovery endpoint is unchanged.",
+      "description": "Explicit editorial associations; the legacy article-derived discovery endpoint is unchanged."
     },
     {
       "name": "文件上传 控制层",
@@ -2414,6 +2418,194 @@
         }
       }
     },
+    "/api/v1/me/reminders/settings": {
+      "get": {
+        "operationId": "settings",
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseSettings"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "preference",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Preference"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseSettings"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/reminders/rules/{id}": {
+      "get": {
+        "operationId": "detail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "exclusiveMinimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTracking"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "edit_13",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "exclusiveMinimum": 0
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Tracking"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTracking"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/read/{id}": {
       "put": {
         "operationId": "read",
@@ -2556,7 +2748,7 @@
     },
     "/api/v1/me/notifications/rules/{id}": {
       "put": {
-        "operationId": "edit_13",
+        "operationId": "edit_14",
         "parameters": [
           {
             "name": "id",
@@ -3051,7 +3243,7 @@
         }
       },
       "put": {
-        "operationId": "edit_14",
+        "operationId": "edit_15",
         "parameters": [
           {
             "name": "id",
@@ -3327,9 +3519,91 @@
         }
       }
     },
+    "/api/v1/admin/reminders/settings": {
+      "get": {
+        "operationId": "control",
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseControl"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "configure",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Control"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseControl"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/operation/banners/{id}": {
       "put": {
-        "operationId": "edit_15",
+        "operationId": "edit_16",
         "parameters": [
           {
             "name": "id",
@@ -3433,7 +3707,7 @@
     },
     "/api/v1/admin/catalog/{kind}/{id}": {
       "put": {
-        "operationId": "edit_16",
+        "operationId": "edit_17",
         "parameters": [
           {
             "name": "kind",
@@ -3553,7 +3827,7 @@
     },
     "/api/v1/admin/catalog/labels/{id}": {
       "put": {
-        "operationId": "edit_17",
+        "operationId": "edit_18",
         "parameters": [
           {
             "name": "id",
@@ -3609,6 +3883,68 @@
         }
       }
     },
+    "/api/v1/admin/catalog/labels/{id}/keywords": {
+      "put": {
+        "tags": [
+          "Explicit editorial associations; the legacy article-derived discovery endpoint is unchanged."
+        ],
+        "operationId": "save",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "exclusiveMinimum": 0
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Selection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseSaved"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/activities/{id}": {
       "get": {
         "operationId": "adminDetail",
@@ -3657,7 +3993,7 @@
         }
       },
       "put": {
-        "operationId": "edit_18",
+        "operationId": "edit_19",
         "parameters": [
           {
             "name": "id",
@@ -4982,9 +5318,126 @@
         }
       }
     },
-    "/api/v1/me/notifications/rules": {
+    "/api/v1/me/reminders/rules": {
       "get": {
         "operationId": "rules",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1,
+              "maximum": 100000,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseRules"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Tracking"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTracking"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/notifications/rules": {
+      "get": {
+        "operationId": "rules_1",
         "responses": {
           "403": {
             "description": "Forbidden",
@@ -5019,7 +5472,7 @@
         }
       },
       "post": {
-        "operationId": "create",
+        "operationId": "create_1",
         "requestBody": {
           "content": {
             "application/json": {
@@ -5779,7 +6232,7 @@
         }
       },
       "post": {
-        "operationId": "create_1",
+        "operationId": "create_2",
         "requestBody": {
           "content": {
             "application/json": {
@@ -6001,7 +6454,7 @@
         }
       },
       "post": {
-        "operationId": "create_2",
+        "operationId": "create_3",
         "requestBody": {
           "content": {
             "application/json": {
@@ -6350,6 +6803,161 @@
         }
       }
     },
+    "/api/v1/admin/reminders/tick": {
+      "post": {
+        "operationId": "tick",
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTick"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reminders/batches/{id}/retry": {
+      "post": {
+        "operationId": "retry",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "exclusiveMinimum": 0
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Evidence"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reminders/batches/{id}/reconcile": {
+      "post": {
+        "operationId": "reconcile",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "exclusiveMinimum": 0
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reconcile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseBatch"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/operation/recommendations": {
       "get": {
         "operationId": "recs",
@@ -6645,7 +7253,7 @@
     },
     "/api/v1/admin/notifications/{id}/reconcile": {
       "post": {
-        "operationId": "reconcile",
+        "operationId": "reconcile_1",
         "parameters": [
           {
             "name": "id",
@@ -6703,7 +7311,7 @@
     },
     "/api/v1/admin/notifications/tick": {
       "post": {
-        "operationId": "tick",
+        "operationId": "tick_1",
         "responses": {
           "403": {
             "description": "Forbidden",
@@ -7106,7 +7714,7 @@
         }
       },
       "post": {
-        "operationId": "create_3",
+        "operationId": "create_4",
         "parameters": [
           {
             "name": "kind",
@@ -7198,7 +7806,7 @@
         }
       },
       "post": {
-        "operationId": "create_4",
+        "operationId": "create_5",
         "requestBody": {
           "content": {
             "application/json": {
@@ -7385,7 +7993,7 @@
         }
       },
       "post": {
-        "operationId": "create_5",
+        "operationId": "create_6",
         "requestBody": {
           "content": {
             "application/json": {
@@ -7432,7 +8040,7 @@
     },
     "/api/v1/admin/articles/{id}/versions": {
       "post": {
-        "operationId": "edit_19",
+        "operationId": "edit_20",
         "parameters": [
           {
             "name": "id",
@@ -7688,7 +8296,7 @@
         }
       },
       "post": {
-        "operationId": "create_6",
+        "operationId": "create_7",
         "requestBody": {
           "content": {
             "application/json": {
@@ -7733,9 +8341,66 @@
         }
       }
     },
-    "/api/local/notifications/authorization": {
+    "/api/local/reminders/authorization": {
       "post": {
         "operationId": "authorize",
+        "parameters": [
+          {
+            "name": "X-Local-Secret",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Authorization"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseSettings"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/local/notifications/authorization": {
+      "post": {
+        "operationId": "authorize_1",
         "parameters": [
           {
             "name": "X-Local-Secret",
@@ -12097,7 +12762,7 @@
     },
     "/api/v1/me/review-applications/{id}": {
       "get": {
-        "operationId": "detail",
+        "operationId": "detail_1",
         "parameters": [
           {
             "name": "id",
@@ -12136,6 +12801,132 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseApplicationView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/reminders/changes": {
+      "get": {
+        "operationId": "changes",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1,
+              "maximum": 100000,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseChanges"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/reminders/batches": {
+      "get": {
+        "operationId": "batches",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1,
+              "maximum": 100000,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseBatches"
                 }
               }
             }
@@ -12717,6 +13508,58 @@
         }
       }
     },
+    "/api/v1/catalog/labels/{id}/curated-keywords": {
+      "get": {
+        "tags": [
+          "Explicit editorial associations; the legacy article-derived discovery endpoint is unchanged."
+        ],
+        "operationId": "publicKeywords",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "exclusiveMinimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListKeyword"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/catalog/keywords": {
       "get": {
         "operationId": "keywords_1",
@@ -12978,7 +13821,7 @@
     },
     "/api/v1/articles/{id}": {
       "get": {
-        "operationId": "detail_1",
+        "operationId": "detail_2",
         "parameters": [
           {
             "name": "id",
@@ -13389,9 +14232,194 @@
         }
       }
     },
-    "/api/v1/admin/notifications/rules": {
+    "/api/v1/admin/reminders/statistics": {
+      "get": {
+        "operationId": "statistics",
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseStatistics"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reminders/rules": {
       "get": {
         "operationId": "adminRules",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1,
+              "maximum": 100000,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseRules"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reminders/batches": {
+      "get": {
+        "operationId": "adminBatches",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1,
+              "maximum": 100000,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "maxLength": 30,
+              "minLength": 0
+            }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "maxLength": 30,
+              "minLength": 0
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseBatches"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/notifications/rules": {
+      "get": {
+        "operationId": "adminRules_1",
         "responses": {
           "403": {
             "description": "Forbidden",
@@ -13621,6 +14649,46 @@
         }
       }
     },
+    "/api/v1/admin/catalog/curation": {
+      "get": {
+        "tags": [
+          "Explicit editorial associations; the legacy article-derived discovery endpoint is unchanged."
+        ],
+        "operationId": "tree",
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTree"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/audit": {
       "get": {
         "operationId": "audit",
@@ -13660,7 +14728,7 @@
     },
     "/api/v1/admin/articles/{id}": {
       "get": {
-        "operationId": "detail_2",
+        "operationId": "detail_3",
         "parameters": [
           {
             "name": "id",
@@ -13856,7 +14924,7 @@
     },
     "/api/v1/activities/{id}": {
       "get": {
-        "operationId": "detail_3",
+        "operationId": "detail_4",
         "parameters": [
           {
             "name": "id",
@@ -15063,6 +16131,55 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/reminders/changes/{id}": {
+      "delete": {
+        "operationId": "dismiss",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "exclusiveMinimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
                 }
               }
             }
@@ -16615,6 +17732,144 @@
           }
         }
       },
+      "Preference": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "slot": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "ApiResponseSettings": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Settings"
+          }
+        }
+      },
+      "Permission": {
+        "type": "object",
+        "properties": {
+          "wecomBound": {
+            "type": "boolean"
+          },
+          "available": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reserved": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "consumed": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Settings": {
+        "type": "object",
+        "properties": {
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "slot": {
+            "type": "string"
+          },
+          "lockVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "localSimulation": {
+            "type": "boolean"
+          },
+          "realProviderReady": {
+            "type": "boolean"
+          },
+          "instantTemplate": {
+            "type": "string"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Permission"
+            }
+          }
+        }
+      },
+      "Tracking": {
+        "type": "object",
+        "properties": {
+          "targetType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "targetId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "mode",
+          "targetType"
+        ]
+      },
+      "ApiResponseTracking": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Tracking"
+          }
+        }
+      },
       "Read": {
         "type": "object",
         "properties": {
@@ -17594,6 +18849,62 @@
           "tenantId"
         ]
       },
+      "Control": {
+        "type": "object",
+        "properties": {
+          "dailyEnabled": {
+            "type": "boolean"
+          },
+          "instantEnabled": {
+            "type": "boolean"
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 1
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 3
+          },
+          "dailyTemplate": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 0
+          },
+          "instantTemplate": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 0
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "timezone"
+        ]
+      },
+      "ApiResponseControl": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Control"
+          }
+        }
+      },
       "Banner": {
         "type": "object",
         "properties": {
@@ -17965,6 +19276,55 @@
           "sortOrder": {
             "type": "integer",
             "format": "int32"
+          },
+          "lockVersion": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Selection": {
+        "type": "object",
+        "properties": {
+          "keywordIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "maxItems": 100,
+            "minItems": 0
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "keywordIds"
+        ]
+      },
+      "ApiResponseSaved": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Saved"
+          }
+        }
+      },
+      "Saved": {
+        "type": "object",
+        "properties": {
+          "labelId": {
+            "type": "string"
           },
           "lockVersion": {
             "type": "integer",
@@ -19361,6 +20721,123 @@
           }
         }
       },
+      "ApiResponseTick": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Tick"
+          }
+        }
+      },
+      "Tick": {
+        "type": "object",
+        "properties": {
+          "planned": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "processed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "localSimulation": {
+            "type": "boolean"
+          },
+          "realProviderReady": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Evidence": {
+        "type": "object",
+        "properties": {
+          "evidence": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 10
+          }
+        },
+        "required": [
+          "evidence"
+        ]
+      },
+      "Reconcile": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 10
+          }
+        },
+        "required": [
+          "evidence",
+          "state"
+        ]
+      },
+      "ApiResponseBatch": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Batch"
+          }
+        }
+      },
+      "Batch": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "attempts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "providerTaskId": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "completedAt": {
+            "type": "string"
+          },
+          "itemCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "Recommend": {
         "type": "object",
         "properties": {
@@ -19584,17 +21061,6 @@
           "status",
           "tenantId"
         ]
-      },
-      "Reconcile": {
-        "type": "object",
-        "properties": {
-          "outcome": {
-            "type": "string"
-          },
-          "evidence": {
-            "type": "string"
-          }
-        }
       },
       "ApiResponseDeliveryView": {
         "type": "object",
@@ -20615,23 +22081,29 @@
       "Authorization": {
         "type": "object",
         "properties": {
-          "provider": {
-            "type": "string"
+          "receiptKey": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
           },
-          "appId": {
-            "type": "string"
-          },
-          "callbackKey": {
-            "type": "string"
+          "wecomBound": {
+            "type": "boolean"
           },
           "amount": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "maximum": 10,
+            "minimum": 0
           },
           "outcome": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
-        }
+        },
+        "required": [
+          "outcome",
+          "receiptKey"
+        ]
       },
       "ApiResponseNotificationStatusView": {
         "type": "object",
@@ -21121,10 +22593,10 @@
             "type": "integer",
             "format": "int64"
           },
-          "weight": {},
           "config": {
             "$ref": "#/components/schemas/TreeNodeConfig"
           },
+          "weight": {},
           "empty": {
             "type": "boolean"
           }
@@ -22475,13 +23947,13 @@
               "$ref": "#/components/schemas/SysMenu"
             }
           },
-          "routeName": {
-            "type": "string",
-            "description": "获取路由名称"
-          },
           "routerPath": {
             "type": "string",
             "description": "获取路由地址"
+          },
+          "menuFrame": {
+            "type": "boolean",
+            "description": "是否为菜单内部跳转"
           },
           "componentInfo": {
             "type": "string",
@@ -22491,9 +23963,9 @@
             "type": "boolean",
             "description": "是否为内链组件"
           },
-          "menuFrame": {
-            "type": "boolean",
-            "description": "是否为菜单内部跳转"
+          "routeName": {
+            "type": "string",
+            "description": "获取路由名称"
           },
           "parentView": {
             "type": "boolean",
@@ -24070,6 +25542,149 @@
           }
         }
       },
+      "ApiResponseRules": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Rules"
+          }
+        }
+      },
+      "Rules": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tracking"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ApiResponseChanges": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Changes"
+          }
+        }
+      },
+      "Change": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "articleId": {
+            "type": "string"
+          },
+          "versionId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        }
+      },
+      "Changes": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Change"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ApiResponseBatches": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Batches"
+          }
+        }
+      },
+      "Batches": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Batch"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "localSimulation": {
+            "type": "boolean"
+          }
+        }
+      },
       "ApiResponseListRegistrationView": {
         "type": "object",
         "properties": {
@@ -25058,6 +26673,58 @@
           }
         }
       },
+      "ApiResponseStatistics": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Statistics"
+          }
+        }
+      },
+      "Count": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Statistics": {
+        "type": "object",
+        "properties": {
+          "states": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Count"
+            }
+          },
+          "pendingChanges": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "activeRules": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "localSimulation": {
+            "type": "boolean"
+          }
+        }
+      },
       "ApiResponseListRecommendationView": {
         "type": "object",
         "properties": {
@@ -25372,6 +27039,89 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CatalogEntryView"
+            }
+          }
+        }
+      },
+      "ApiResponseTree": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Tree"
+          }
+        }
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "labelId": {
+            "type": "string"
+          },
+          "keywordId": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Node": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "lockVersion": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Tree": {
+        "type": "object",
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Node"
+            }
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Node"
+            }
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Node"
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Link"
             }
           }
         }

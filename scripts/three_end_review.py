@@ -12,7 +12,7 @@ def read(path):
 def main():
     spec_path = 'docs/spec/three-end-requirements.json'
     spec = read(spec_path)
-    names = ['latest', 'browser', 'browser-extended', 'browser-closure']
+    names = ['latest', 'browser', 'browser-extended', 'browser-closure', 'reminder-rebuild', 'browser-reminder-rebuild']
     reports = {name: read('reports/' + name + '.json') for name in names}
     cases = {c['id']: c for r in reports.values() for c in r.get('cases', [])}
     rows = []

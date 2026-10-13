@@ -13,8 +13,8 @@ import java.util.*;
 
 @Service
 public class ArticleCommands {
-    private final Db db;private final Actors actors;
-    public ArticleCommands(Db db,Actors actors){this.db=db;this.actors=actors;}
+    private final Db db;private final Actors actors;private final com.sunshine.yunji.content.notification.application.ReminderTrackingService reminders;
+    public ArticleCommands(Db db,Actors actors,com.sunshine.yunji.content.notification.application.ReminderTrackingService reminders){this.db=db;this.actors=actors;this.reminders=reminders;}
     public record Draft(@NotBlank @Size(max=255) String title,@Size(max=1000) String summary,@NotBlank @Size(max=100000) String richText,@Size(max=150) String sourceName,@Size(max=500) String sourceUrl,@NotBlank String contentType,Instant effectiveFrom,Instant effectiveTo,List<Long> categoryIds,List<Long> organizationIds,List<Long> keywordIds,@Size(max=500) String changeSummary,Boolean pinned,Integer contentWeight,Integer hotWeight,Integer freshnessWeight,@Size(max=30000) String interpretation,@Size(max=100000) String originalText,String carrierType,int expectedVersion,List<Long> labelIds){}
     public record Transition(@Positive long versionId,@Min(0) int expectedVersion,@NotBlank String action,@Size(max=1000) String comment){}
     private Timestamp time(Instant t){return t==null?null:Timestamp.from(t);}
@@ -58,7 +58,7 @@ public class ArticleCommands {
     @Transactional public Map<String,Object> transition(long id,Transition b){
         var a=actors.staff();String action=b.action.toUpperCase(Locale.ROOT);
         a.require(switch(action){case "APPROVE","REJECT"->"yunji:article:review";case "PUBLISH","OFFLINE"->"yunji:article:publish";default->"yunji:article:write";});
-        var row=lock(id,a);expected(row,b.expectedVersion);var version=db.one("SELECT * FROM article_version WHERE article_id=? AND id=? FOR UPDATE",id,b.versionId);String state=version.get("reviewState").toString();
+        reminders.lock();var row=lock(id,a);expected(row,b.expectedVersion);var version=db.one("SELECT * FROM article_version WHERE article_id=? AND id=? FOR UPDATE",id,b.versionId);String state=version.get("reviewState").toString();
         switch(action){
             case "SUBMIT" -> {
                 BusinessException.require(Objects.equals(row.get("latestVersionId"),Long.toString(b.versionId))&&Set.of("DRAFT","WITHDRAWN").contains(state)&&row.get("submittedVersionId")==null,409,"只能提交最新待编辑版本");
@@ -76,7 +76,7 @@ public class ArticleCommands {
                 if(action.equals("REJECT"))db.update("UPDATE article SET submitted_version_id=NULL WHERE id=?",id);
             }
             case "PUBLISH" -> {
-                exact(row,b,state,"APPROVED");publish(id,version);
+                exact(row,b,state,"APPROVED");publish(id,version);reminders.published(id,b.versionId,row.get("currentVersionId")==null);
                 db.event("ARTICLE",id,"ARTICLE_PUBLISHED",Map.of("articleId",Long.toString(id),"versionId",Long.toString(b.versionId)));
             }
             case "OFFLINE" -> {
@@ -132,7 +132,7 @@ public class ArticleCommands {
     @Transactional public Map<String,Object> replace(long old,long newer){
         var a=actors.staff();a.require("yunji:article:publish");BusinessException.require(old!=newer,422,"不能替换自身");
         db.one("SELECT tenant_id FROM article_replacement_guard WHERE tenant_id='000000' FOR UPDATE");
-        var source=lock(old,a);lock(newer,a);
+        reminders.lock();var source=lock(old,a);lock(newer,a);
         BusinessException.require(source.get("currentVersionId")!=null,409,"只能替换曾发布的资讯");
         db.one("SELECT a.id FROM article a WHERE "+ArticleAccess.VISIBLE+" AND a.id=?",newer);
         BusinessException.require(db.count("SELECT COUNT(*) FROM article_replacement WHERE old_article_id=? AND status='RESOLVED'",old)==0,409,"资讯已有替换目标");
@@ -144,6 +144,7 @@ public class ArticleCommands {
         }
         db.update("INSERT INTO article_replacement(id,old_article_id,new_article_id,status,created_by,resolved_by,resolved_at) VALUES(?,?,?,'RESOLVED',?,?,UTC_TIMESTAMP())",db.id(),old,newer,a.id(),a.id());
         migrateSubscriptions(old,newer,a);
+        reminders.replaced(old,newer,Db.number(db.one("SELECT current_version_id FROM article WHERE id=?",newer).get("currentVersionId")));
         db.update("UPDATE article SET status='OFFLINE',lock_version=lock_version+1,offline_at=UTC_TIMESTAMP() WHERE id=?",old);
         db.audit(a.id(),"STAFF","REPLACE","ARTICLE",old,Map.of("newArticleId",Long.toString(newer)));return Map.of("oldArticleId",Long.toString(old),"newArticleId",Long.toString(newer));
     }

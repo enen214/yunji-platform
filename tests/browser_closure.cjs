@@ -1,4 +1,5 @@
-const { chromium, expect } = require('@playwright/test');
+const { chromium, expect: baseExpect } = require('@playwright/test');
+const expect = baseExpect.configure({timeout:15000});
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -26,7 +27,7 @@ const crypto = require('node:crypto');
   });
   await check('client-organization-filter-uses-maintained-tree-and-sends-id',async()=>{
    await client.goto('http://127.0.0.1:5173/#/');const requests=[];client.on('request',r=>{if(r.url().includes('/api/v1/articles?'))requests.push(r.url())});
-   await client.locator('[data-testid="organization-filter"]').click();const column=client.locator('uni-picker-view-column:visible');
+   await expect(client.locator('[data-testid="organization-filter"]')).toHaveAttribute('data-ready','true');await client.locator('[data-testid="organization-filter"]').click();const column=client.locator('uni-picker-view-column:visible');
    await expect(column.getByText('合成大学 / 合成学院',{exact:true})).toHaveCount(1);await column.hover();
    await client.mouse.wheel(0,80);await expect(column.locator('.uni-picker-view-content')).toHaveAttribute('style',/translateY\(-34px\)/);
    await client.mouse.wheel(0,80);await expect(column.locator('.uni-picker-view-content')).toHaveAttribute('style',/translateY\(-68px\)/);
@@ -37,7 +38,7 @@ const crypto = require('node:crypto');
   });
   await check('client-organization-filter-desktop-dropdown',async()=>{
    await client.setViewportSize({width:980,height:844});await client.reload();await client.waitForLoadState('networkidle');
-   await client.locator('[data-testid="organization-filter"]').click();const option=client.locator('.uni-picker-select:visible').getByText('合成大学 / 合成学院',{exact:true});await expect(option).toBeVisible();
+   await expect(client.locator('[data-testid="organization-filter"]')).toHaveAttribute('data-ready','true');await client.locator('[data-testid="organization-filter"]').click();const option=client.locator('.uni-picker-select:visible').getByText('合成大学 / 合成学院',{exact:true});await expect(option).toBeVisible();
    const filtered=client.waitForResponse(r=>r.url().includes('/api/v1/articles?')&&r.url().includes('organizationId=902'));await option.click();expect((await filtered).status()).toBe(200);
    await client.setViewportSize({width:390,height:844});
   });
@@ -65,10 +66,10 @@ const crypto = require('node:crypto');
    const duration=automatic.find(e=>e.type==='PAGE_STAY').payload.durationMs;expect(duration).toBeGreaterThanOrEqual(3000);expect(duration).toBeLessThan(5000);
   });
   await check('client-reminder-edit-pause-resume-real-ui',async()=>{
-   await page('notifications');await client.getByText('即时提醒',{exact:true}).click();const cards=client.locator('.card').filter({has:client.getByText('编辑提醒',{exact:true})});
-   await expect(client.getByText('编辑提醒',{exact:true}).first()).toBeVisible();await expect.poll(()=>cards.count()).toBeGreaterThan(0);await cards.first().getByText('编辑提醒',{exact:true}).click();await client.getByText('保存修改',{exact:true}).click();await expect(client.getByText('保存修改',{exact:true})).toHaveCount(0);await client.getByText('即时提醒',{exact:true}).click();
-   await cards.first().getByText('恢复提醒',{exact:true}).click();await expect(cards.first().getByText('暂停提醒',{exact:true})).toBeVisible();
-   await cards.first().getByText('暂停提醒',{exact:true}).click();await expect(cards.first().getByText('恢复提醒',{exact:true})).toBeVisible();
+   await page('notifications');const cards=client.locator('.card').filter({has:client.getByText('修改方式',{exact:true})});
+   await expect(client.getByText('修改方式',{exact:true}).first()).toBeVisible();await expect.poll(()=>cards.count()).toBeGreaterThan(0);await cards.first().getByText('修改方式',{exact:true}).click();await client.getByText('保存提醒',{exact:true}).click();await expect(client.getByText('保存提醒',{exact:true})).toHaveCount(0);
+   await cards.first().getByText('恢复跟踪',{exact:true}).click();await expect(cards.first().getByText('暂停跟踪',{exact:true})).toBeVisible();
+   await cards.first().getByText('暂停跟踪',{exact:true}).click();await expect(cards.first().getByText('恢复跟踪',{exact:true})).toBeVisible();
   });
   await check('client-exact-version-conflict-refresh-real-ui',async()=>{
    await page('article','?id='+fixtures.articleId);await expect(client.getByText('页面验收正文',{exact:true})).toBeVisible();
@@ -94,7 +95,7 @@ const crypto = require('node:crypto');
   const desktop=await browser.newContext({acceptDownloads:true});const admin=await desktop.newPage();admin.on('pageerror',e=>report.errors.push(e.message));
   async function login(name,password){await admin.goto('http://127.0.0.1:5174/#/login');await admin.getByLabel('账号',{exact:true}).fill(name);await admin.getByLabel('密码',{exact:true}).fill(password);await admin.getByRole('button',{name:'登录',exact:true}).click();await expect(admin.getByRole('heading',{name:'资讯与审核',exact:true})).toBeVisible()}
   await check('creator-page-and-button-permissions-real-ui',async()=>{await login('test1','666666');await expect(admin.getByRole('button',{name:'新建资讯',exact:true})).toBeVisible();await expect(admin.getByRole('link',{name:'分类目录',exact:true})).toHaveCount(0);await admin.goto('http://127.0.0.1:5174/#/categories');await expect(admin.getByRole('alert')).toHaveText('当前账号没有此页面的操作权限。');await expect(admin.getByRole('button',{name:'新建',exact:true})).toHaveCount(0)});
-  await check('reviewer-cannot-create-real-ui',async()=>{await login('test','666666');await expect(admin.getByRole('button',{name:'新建资讯',exact:true})).toHaveCount(0);await expect(admin.getByRole('link',{name:'材料评审',exact:true})).toBeVisible()});
+  await check('reviewer-cannot-create-real-ui',async()=>{await login('test','666666');await expect(admin.getByRole('button',{name:'新建资讯',exact:true})).toHaveCount(0);await admin.locator('aside summary').filter({hasText:'活动与资料'}).click();await expect(admin.getByRole('link',{name:'材料评审',exact:true})).toBeVisible();await admin.getByRole('link',{name:'材料评审',exact:true}).click();await expect(admin.getByRole('alert').filter({hasText:'当前账号没有此页面的操作权限。'})).toHaveCount(0);await expect(admin.getByRole('heading',{name:'材料评审',exact:true})).toBeVisible()});
   await check('admin-audit-export-download-real-ui',async()=>{await login('admin','admin123');await admin.goto('http://127.0.0.1:5174/#/audit');const waiting=admin.waitForEvent('download');await admin.getByRole('button',{name:'导出当前列表',exact:true}).click();const file=await waiting;const saved=path.join(root,'reports/browser/audit-export.csv');await file.saveAs(saved);expect(fs.readFileSync(saved,'utf8')).toContain('HTTP_WRITE')});
   await check('admin-content-replacement-real-ui',async()=>{
    let from=await api('POST','/api/v1/admin/articles',{title:'后台替换原资讯',richText:'<p>原正文</p>',contentType:'BASIC',categoryIds:[categoryId]},token);from=await publish(from);

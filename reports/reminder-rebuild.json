@@ -1,0 +1,477 @@
+{
+  "scope": "REMINDER_REBUILD_LOCAL",
+  "releaseEligible": false,
+  "startedAt": "2026-10-13T13:06:50.448532+00:00",
+  "sourceFingerprints": {
+    "backend": "e8c191c6264a3b761fb634498184b8a618fd65f49a59fc9131cd93cec8f54b53",
+    "admin": "885a83ecb7daa40f6e25cbb8d38073187eda4c74deee142d7d8ea8f4f232dfe3",
+    "client": "ab42f4b0f4e347b1a3a21ce189fa19bea6033e14cfce5d13b6d38f7823e3727f",
+    "tests": "9cc5065280a41165035da0896104882d1f86ef0d790b448fc228064d992070b2",
+    "deploy": "78d5a003638239ee8378af5a85cc089ff1b61a1a2232a8a8f1921fb83fba59b4"
+  },
+  "cases": [
+    {
+      "id": "reminder-anonymous-denied",
+      "featureIds": [
+        "SR-01"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "reminder-admin-permission",
+      "featureIds": [
+        "SR-01"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "reminder-authorization-receipt-idempotent",
+      "featureIds": [
+        "SR-07"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "reminder-authorization-receipt-conflict",
+      "featureIds": [
+        "SR-07"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "reminder-authorize-no-client-mint",
+      "featureIds": [
+        "SR-07"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "reminder-no-retroactive-changes",
+      "featureIds": [
+        "SR-03"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "reminder-rule-cross-user",
+      "featureIds": [
+        "SR-01"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "reminder-settings-save",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "reminder-settings-stale",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "reminder-revision-article-only",
+      "featureIds": [
+        "SR-03"
+      ],
+      "status": "PASS",
+      "durationMs": 62
+    },
+    {
+      "id": "reminder-ignore-cross-user",
+      "featureIds": [
+        "SR-04"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "reminder-read-suppresses-pending",
+      "featureIds": [
+        "SR-04"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "reminder-read-keeps-tracking",
+      "featureIds": [
+        "SR-04"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "reminder-no-empty-daily",
+      "featureIds": [
+        "SR-05"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "reminder-old-read-does-not-suppress-new",
+      "featureIds": [
+        "SR-04"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "reminder-wecom-task-awaits-staff",
+      "featureIds": [
+        "SR-07"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "reminder-wecom-does-not-consume-wechat-quota",
+      "featureIds": [
+        "SR-07"
+      ],
+      "status": "PASS",
+      "durationMs": 63
+    },
+    {
+      "id": "reminder-unexecuted-task-not-recreated",
+      "featureIds": [
+        "SR-05"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "reminder-new-change-outside-frozen-batch",
+      "featureIds": [
+        "SR-05"
+      ],
+      "status": "PASS",
+      "durationMs": 63
+    },
+    {
+      "id": "reminder-reconcile-needs-proof",
+      "featureIds": [
+        "SR-07"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "reminder-completion-keeps-later-changes",
+      "featureIds": [
+        "SR-05"
+      ],
+      "status": "PASS",
+      "durationMs": 62
+    },
+    {
+      "id": "reminder-dismiss-keeps-rule",
+      "featureIds": [
+        "SR-04"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "reminder-instant-local-send",
+      "featureIds": [
+        "SR-07"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "reminder-instant-success-downgrades",
+      "featureIds": [
+        "SR-05"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "reminder-instant-quota-once",
+      "featureIds": [
+        "SR-07"
+      ],
+      "status": "PASS",
+      "durationMs": 78
+    },
+    {
+      "id": "reminder-unknown-frozen",
+      "featureIds": [
+        "SR-07"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "reminder-unknown-keeps-instant",
+      "featureIds": [
+        "SR-05"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "reminder-unknown-no-retry",
+      "featureIds": [
+        "SR-07"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "reminder-failure-restores-reservation",
+      "featureIds": [
+        "SR-07"
+      ],
+      "status": "PASS",
+      "durationMs": 78
+    },
+    {
+      "id": "reminder-replacement-migrates-rule",
+      "featureIds": [
+        "SR-03"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "reminder-replacement-emits-change",
+      "featureIds": [
+        "SR-03"
+      ],
+      "status": "PASS",
+      "durationMs": 63
+    },
+    {
+      "id": "reminder-concurrent-worker-single-membership",
+      "featureIds": [
+        "SR-05"
+      ],
+      "status": "PASS",
+      "durationMs": 63
+    },
+    {
+      "id": "curation-write",
+      "featureIds": [
+        "CAT-06"
+      ],
+      "status": "PASS",
+      "durationMs": 46
+    },
+    {
+      "id": "curation-public-explicit-keyword",
+      "featureIds": [
+        "CAT-06"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "curation-stale-rejected",
+      "featureIds": [
+        "CAT-06"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "reminder-statistics-not-sample",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
+      "durationMs": 109
+    },
+    {
+      "id": "reminder-expired-lease-freezes",
+      "featureIds": [
+        "SR-07"
+      ],
+      "status": "PASS",
+      "durationMs": 62
+    },
+    {
+      "id": "reminder-expired-lease-auditable",
+      "featureIds": [
+        "SR-07"
+      ],
+      "status": "PASS",
+      "durationMs": 63
+    },
+    {
+      "id": "reminder-customer-cannot-tick",
+      "featureIds": [
+        "SR-01"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "reminder-rules-page-bound",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "reminder-control-persist",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
+      "durationMs": 63
+    },
+    {
+      "id": "reminder-control-stale",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "reminder-control-duplicate-slots",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "reminder-multiple-keywords-one-change",
+      "featureIds": [
+        "SR-03"
+      ],
+      "status": "PASS",
+      "durationMs": 63
+    },
+    {
+      "id": "reminder-multiple-keywords-keep-sources",
+      "featureIds": [
+        "SR-03"
+      ],
+      "status": "PASS",
+      "durationMs": 62
+    },
+    {
+      "id": "reminder-read-worker-race-consistent",
+      "featureIds": [
+        "SR-04"
+      ],
+      "status": "PASS",
+      "durationMs": 62
+    },
+    {
+      "id": "reminder-wecom-channel-filter",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "reminder-unknown-cannot-retry",
+      "featureIds": [
+        "SR-07"
+      ],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "reminder-definite-failure-retry",
+      "featureIds": [
+        "SR-07"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "reminder-retry-request-dedup",
+      "featureIds": [
+        "SR-07"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "reminder-retry-success-one-quota",
+      "featureIds": [
+        "SR-07"
+      ],
+      "status": "PASS",
+      "durationMs": 93
+    },
+    {
+      "id": "reminder-retry-success-downgrades",
+      "featureIds": [
+        "SR-05"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "reminder-future-effective-keeps-pending",
+      "featureIds": [
+        "SR-03"
+      ],
+      "status": "PASS",
+      "durationMs": 62
+    },
+    {
+      "id": "reminder-effective-now-plans",
+      "featureIds": [
+        "SR-03"
+      ],
+      "status": "PASS",
+      "durationMs": 62
+    },
+    {
+      "id": "reminder-planner-does-not-starve-later-users",
+      "featureIds": [
+        "SR-05"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "reminder-can-pause-offline-article",
+      "featureIds": [
+        "SR-04"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "reminder-scheduler-runs-without-admin-click",
+      "featureIds": [
+        "SR-05",
+        "SR-07"
+      ],
+      "status": "PASS",
+      "durationMs": 29750
+    }
+  ],
+  "upgradeFromV20": true,
+  "logDirectory": "D:\\yunjiwxCongxie\\yunji-platform\\.runtime\\run-e1802861b2",
+  "completedAt": "2026-10-13T13:08:18.608733+00:00",
+  "passed": 57,
+  "failed": 0,
+  "sourceUnchanged": true
+}

@@ -1,8 +1,9 @@
 # 云迹重制工程
 
+> 2026-10-13 接手重制：当前本地分支 `feature/reminder-admin-rebuild`，新增后台工作区和变更型强提醒。操作与交接见 [本轮说明](docs/强提醒与后台重制开发交接-20261013.md)。真实平台发送和目标环境验收仍有独立门禁。
 > 2026-10-12 三端改造：先读 [本轮交接与使用说明](docs/三端改造交接与使用说明-20261012.md)、[当前验收结果](docs/当前阶段与验收结果.md) 和 [逐项核实对照](docs/spec/三端改造逐项验收对照.md)。2026-10-13 按用户指令将本轮源码、文档和报告归档至 `feature/brand-yunji`；接收时拉取该分支最新提交。旧交付 ZIP 不含这些更新。
 
-已实现范围通过本地回环，当前是研发候选版；强提醒专项核查发现的业务语义仍需补齐。**尚未达到生产发布门禁**；真实微信/企微、目标 Linux、安全整改和接收团队确认分别验收。机器状态以 [reports/release-gate.json](reports/release-gate.json) 为准。
+当前是研发候选版；本轮补齐变更型强提醒的本地业务语义，最终验收状态见本轮报告。**尚未达到生产发布门禁**；真实微信/企微、目标 Linux、安全整改和接收团队确认分别验收。机器状态以 [reports/release-gate.json](reports/release-gate.json) 为准。
 
 本工程从授权的公司 `cis4j` 首次框架基座重制业务；`yangben` 仅用于需求研究和来源核查，不引入旧 demo 的业务代码、旧表兼容层或部署脚本。本期使用全新库，不迁旧数据。
 
@@ -23,18 +24,18 @@
 
 ## 二次开发与强提醒
 
-接手开发先读 [二次开发详细教程](docs/二次开发详细教程与注意事项.md) 和 [强提醒逻辑专项核查](docs/强提醒逻辑核查与后续开发说明-20261012.md)。强提醒目前与旧样本不完全等价：已读抑制、用户级汇总/设置、更替即时触发及成功降级仍需后续实现。规则/页面验收不等于这些业务已经补齐。
+接手开发先读 [二次开发详细教程](docs/二次开发详细教程与注意事项.md) 和 [强提醒逻辑专项核查](docs/强提醒逻辑核查与后续开发说明-20261012.md)。本轮已重新实现已读抑制、用户级汇总/设置、更替触发及即时成功降级，详见 [当前开发交接](docs/强提醒与后台重制开发交接-20261013.md)。旧专项核查保留为历史决策，真实平台授权与发送仍单独交接。
 
-## 获取当前交接分支
+## 获取上次已推送的交接分支
 
-私有仓库成员在空目录执行：
+以下是上次已推送的 `feature/brand-yunji`。本轮 `feature/reminder-admin-rebuild` 为本地工作分支，尚未推送；运行以下命令不会取得本轮改动。私有仓库成员在空目录执行：
 
 ```powershell
 git clone --branch feature/brand-yunji --single-branch https://github.com/qianyue303jiaojie/yunji-platform.git
 Set-Location yunji-platform
 ```
 
-已有仓库：`git fetch origin` → `git switch feature/brand-yunji` → `git pull --ff-only origin feature/brand-yunji`。当前文档和本轮改动只交到此分支，不自动合并 `main`。接收时记录 `git rev-parse HEAD`，不要仅记录可移动的分支名。私有仓库权限由所有者邀请，密钥不要发聊天或写进 Git。
+已有仓库：`git fetch origin` → `git switch feature/brand-yunji` → `git pull --ff-only origin feature/brand-yunji`。上述命令只更新上次交接分支；本轮新分支推送后才能交接本轮内容，不自动合并 `main`。接收时记录 `git rev-parse HEAD`，不要仅记录可移动的分支名。私有仓库权限由所有者邀请，密钥不要发聊天或写进 Git。
 
 ## 本地启动速查
 
@@ -76,13 +77,16 @@ python scripts/workbench.py stop
 
 ```powershell
 python scripts/build_acceptance.py
+python scripts/reminder_acceptance.py
 python scripts/acceptance.py
 python scripts/browser_acceptance.py
 python scripts/operations_acceptance.py
 python scripts/contract_reconciliation.py
 python scripts/sbom_inventory.py
 python scripts/security_inventory.py
+python scripts/three_end_review.py
 python scripts/feature_review.py
+python scripts/docker_static.py
 python scripts/gate_report.py
 ```
 

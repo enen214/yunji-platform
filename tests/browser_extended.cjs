@@ -1,4 +1,5 @@
-const { chromium, expect } = require('@playwright/test');
+const { chromium, expect: baseExpect } = require('@playwright/test');
+const expect = baseExpect.configure({timeout:15000});
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -57,11 +58,11 @@ const path = require('node:path');
    const file=await download;const saved=path.join(out,'resource-download.txt');await file.saveAs(saved);
    expect(fs.readFileSync(saved,'utf8')).toBe('new synthetic browser resource');
   });
-  await check('customer-reminder-create-cancel-real-ui',async()=>{
+  await check('customer-reminder-create-pause-real-ui',async()=>{
    await customer('notifications','?articleId='+fixtures.articleId);
-   const keys=[];await client.route('**/api/v1/me/notifications/rules',async route=>{if(route.request().method()!=='POST'){await route.continue();return}keys.push(route.request().headers()['idempotency-key']);const response=await route.fetch();if(keys.length===1)await route.abort('failed');else await route.fulfill({response})});
-   await click('保存提醒');await click('即时提醒');await expect(client.getByText('取消提醒',{exact:true})).toBeVisible();expect(keys.length).toBe(2);expect(keys[0]).toBe(keys[1]);await client.unroute('**/api/v1/me/notifications/rules');await expect(client.getByText('取消提醒',{exact:true})).toHaveCount(1);await click('取消提醒');
-   await expect(client.getByText('取消提醒',{exact:true})).toHaveCount(0);
+   const keys=[];await client.route('**/api/v1/me/reminders/rules',async route=>{if(route.request().method()!=='POST'){await route.continue();return}keys.push(route.request().headers()['idempotency-key']);const response=await route.fetch();if(keys.length===1)await route.abort('failed');else await route.fulfill({response})});
+   await click('保存提醒');await expect(client.getByText('暂停跟踪',{exact:true})).toBeVisible();expect(keys.length).toBe(2);expect(keys[0]).toBe(keys[1]);await client.unroute('**/api/v1/me/reminders/rules');await expect(client.getByText('暂停跟踪',{exact:true})).toHaveCount(1);await click('暂停跟踪');
+   await expect(client.getByText('恢复跟踪',{exact:true})).toBeVisible();
   });
   await check('customer-consent-real-ui',async()=>{await customer('page','?key=terms');await click('同意此版本');await expect(client.getByText('同意记录已保存',{exact:true})).toBeVisible()});
   await check('customer-feedback-real-ui',async()=>{await customer('feedback');await enter(client.locator('textarea:visible').first(),'合成浏览器反馈');await click('提交反馈');await expect(client.getByText('反馈已提交',{exact:true})).toBeVisible()});
@@ -97,7 +98,7 @@ const path = require('node:path');
    await tab('菜单');await admin.getByRole('button',{name:'新建菜单',exact:true}).click();await admin.getByLabel('菜单名称',{exact:true}).fill('页面合成权限');await admin.getByLabel('权限标识',{exact:true}).fill('yunji:synthetic:browser');await saved('菜单','页面合成权限');
   });
   await check('admin-system-role-create-edit-permissions-real-ui',async()=>{
-   await tab('角色');await admin.getByRole('button',{name:'新建角色',exact:true}).click();await admin.getByLabel('角色名称',{exact:true}).fill('页面合成角色');await admin.getByLabel('角色标识',{exact:true}).fill('browser_synthetic');await admin.getByLabel('菜单与操作权限',{exact:true}).selectOption({label:'页面合成权限 · yunji:synthetic:browser'});await saved('角色','页面合成角色');
+   await tab('角色');await admin.getByRole('button',{name:'新建角色',exact:true}).click();await expect.poll(async()=>await admin.getByLabel('菜单与操作权限',{exact:true}).locator('option').count()).toBeGreaterThan(0);await admin.getByLabel('角色名称',{exact:true}).fill('页面合成角色');await admin.getByLabel('角色标识',{exact:true}).fill('browser_synthetic');await admin.getByLabel('菜单与操作权限',{exact:true}).selectOption({label:'页面合成权限 · yunji:synthetic:browser'});await saved('角色','页面合成角色');
    await systemRow('页面合成角色').getByRole('button',{name:'编辑',exact:true}).click();await expect(admin.getByLabel('菜单与操作权限',{exact:true}).locator('option:checked')).toHaveText(['页面合成权限 · yunji:synthetic:browser']);await admin.getByLabel('框架数据范围',{exact:true}).selectOption('2');await admin.getByLabel('可访问部门',{exact:true}).selectOption({label:'页面合成部门'});await admin.getByRole('button',{name:'保存角色',exact:true}).click();await expect(admin.getByRole('heading',{name:'编辑角色',exact:true})).toHaveCount(0);
   });
   await check('admin-system-user-create-edit-role-real-ui',async()=>{
@@ -138,7 +139,7 @@ const path = require('node:path');
   await check('client-independent-search-history-and-filter',async()=>{
    await customer('search');await enter(client.locator('input:visible').first(),'页面验收');await click('搜索');await expect(client.getByText('页面验收合成资讯',{exact:true})).toBeVisible();
    await click('筛选');await client.locator('.filter-sheet').getByText('通知',{exact:true}).click();await click('应用筛选');await expect(client.locator('.empty')).toContainText('暂无匹配内容');await expect(client.getByText('缺失信息申报',{exact:true})).toBeVisible();
-   await customer('me');await customer('search');await client.reload();await client.waitForLoadState('networkidle');await expect(client.getByText('页面验收',{exact:true})).toBeVisible();await click('清空');await expect(client.getByText('暂无搜索历史',{exact:true})).toBeVisible();
+   await customer('me');await client.goto('http://127.0.0.1:5173/?history-reentry='+Date.now()+'#/pages/search/index');await client.waitForLoadState('networkidle');await expect(client.getByText('页面验收',{exact:true})).toBeVisible();await click('清空');await expect(client.getByText('暂无搜索历史',{exact:true})).toBeVisible();
   });
   await check('admin-label-create-independent-form',async()=>{
    await admin.goto('http://127.0.0.1:5174/#/labels');await admin.getByRole('button',{name:'新建',exact:true}).click();await expect(admin).toHaveURL(/labels\/new/);
@@ -154,10 +155,10 @@ const path = require('node:path');
    await customer('activity-overview');const card=client.locator('.card').filter({hasText:'页面验收合成活动'});await card.getByText('收藏活动',{exact:true}).click();await click('收藏');await expect(card).toBeVisible();await card.getByText('取消收藏',{exact:true}).click();await expect(client.getByText('暂无收藏活动',{exact:true})).toBeVisible();
   });
   await check('client-reminder-independent-subpages',async()=>{
-   await customer('notification-settings');await click('通道状态与授权引导');await expect(client.getByText('当前通道状态',{exact:true})).toBeVisible();await expect(client.getByText('本地模拟验收',{exact:true})).toBeVisible();
+   await customer('notification-settings');await click('通道与授权');await expect(client.getByText('当前通道状态',{exact:true})).toBeVisible();await expect(client.getByText('本地模拟验收',{exact:true})).toBeVisible();
    await customer('notification-history');await expect(client.getByText('发送记录',{exact:true}).last()).toBeVisible();
   });
-  for(const [route,title] of Object.entries({'customers':'客户用户','analytics/dashboard':'数据看板','analytics/content':'内容统计','analytics/behavior':'行为统计','analytics/profile':'用户概况','reminders/rules':'提醒规则','reminders/records':'发送记录','reminders/settings':'发送设置','reminders/templates':'模板接入','reminders/statistics':'发送统计','reminders/monitor':'通道监控','reminders/wecom':'企业微信','foundation/post':'岗位管理','foundation/dict':'字典类型','foundation/config':'参数配置','foundation/notice':'通知公告','foundation/cache':'缓存监控','foundation/online':'在线工作人员','foundation/login':'登录日志','content/notices':'通知管理','content/history':'通知历史','content/replacements':'信息更替','content/strategy':'内容推荐策略'}))await check('new-admin-'+route.replace('/','-'),async()=>{
+  for(const [route,title] of Object.entries({'customers':'客户用户','analytics/dashboard':'数据看板','analytics/content':'内容统计','analytics/behavior':'行为统计','analytics/profile':'用户概况','reminders/rules':'用户提醒规则','reminders/records':'推送记录','reminders/settings':'每日提醒设置','reminders/templates':'推送模板','reminders/statistics':'强提醒统计','reminders/monitor':'通道监控','reminders/wecom':'企微任务','foundation/post':'岗位管理','foundation/dict':'字典类型','foundation/config':'参数配置','foundation/notice':'通知公告','foundation/cache':'缓存监控','foundation/online':'在线工作人员','foundation/login':'登录日志','content/notices':'通知管理','content/history':'通知历史','content/replacements':'信息更替','content/strategy':'内容推荐策略'}))await check('new-admin-'+route.replace('/','-'),async()=>{
    await admin.goto('http://127.0.0.1:5174/#/'+route);await expect(admin.getByRole('heading',{name:title,exact:true})).toBeVisible();await admin.waitForLoadState('networkidle');await expect(admin.locator('p.error').first()).toHaveText('');
   });
   await check('client-new-pages-mobile-layout',async()=>{

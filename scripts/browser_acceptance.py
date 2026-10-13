@@ -39,6 +39,10 @@ def main():
         renew_code(runtime,path)
         result=subprocess.run([node,'browser_closure.cjs'],cwd=ROOT/'tests',env=env,creationflags=FLAGS)
         evidence['suites'].append({'name':'browser-closure','exitCode':result.returncode})
+        if result.returncode:return result.returncode
+        renew_code(runtime,path)
+        result=subprocess.run([node,'browser_reminder_rebuild.cjs'],cwd=ROOT/'tests',env=env,creationflags=FLAGS)
+        evidence['suites'].append({'name':'browser-reminder-rebuild','exitCode':result.returncode})
         path.unlink(missing_ok=True)
         return result.returncode
     except Exception as e:
@@ -49,7 +53,7 @@ def main():
         runtime.close()
         (runtime.work/'browser-fixtures-private.json').unlink(missing_ok=True)
         evidence.update(completedAt=datetime.datetime.now(datetime.timezone.utc).isoformat(),sourceUnchanged=evidence['sourceFingerprints']==application_fingerprints(),logDirectory=str(runtime.work))
-        evidence['reportSha256']={name:hashlib.sha256((ROOT/'reports'/f'{name}.json').read_bytes()).hexdigest() for name in ['browser','browser-extended','browser-closure'] if (ROOT/'reports'/f'{name}.json').exists()}
+        evidence['reportSha256']={name:hashlib.sha256((ROOT/'reports'/f'{name}.json').read_bytes()).hexdigest() for name in ['browser','browser-extended','browser-closure','browser-reminder-rebuild'] if (ROOT/'reports'/f'{name}.json').exists()}
         (ROOT/'reports/browser-execution.json').write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 
 

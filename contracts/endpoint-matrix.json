@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-10-12T09:31:04.116028+00:00",
+  "generatedAt": "2026-10-13T12:50:23.084252+00:00",
   "source": "RUNNING_NEW_APPLICATION",
-  "paths": 256,
+  "paths": 273,
   "operations": [
     {
       "method": "GET",
@@ -22,6 +22,13 @@
     {
       "method": "POST",
       "path": "/api/local/notifications/authorization",
+      "operationId": "authorize_1",
+      "boundary": "LOCAL_SECRET_OR_LOCAL_SINGLE_USE_CODE",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/local/reminders/authorization",
       "operationId": "authorize",
       "boundary": "LOCAL_SECRET_OR_LOCAL_SINGLE_USE_CODE",
       "tags": []
@@ -36,7 +43,7 @@
     {
       "method": "GET",
       "path": "/api/v1/activities/{id}",
-      "operationId": "detail_3",
+      "operationId": "detail_4",
       "boundary": "PUBLIC",
       "tags": []
     },
@@ -64,7 +71,7 @@
     {
       "method": "POST",
       "path": "/api/v1/admin/activities",
-      "operationId": "create_6",
+      "operationId": "create_7",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
@@ -78,7 +85,7 @@
     {
       "method": "PUT",
       "path": "/api/v1/admin/activities/{id}",
-      "operationId": "edit_18",
+      "operationId": "edit_19",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
@@ -113,14 +120,14 @@
     {
       "method": "POST",
       "path": "/api/v1/admin/articles",
-      "operationId": "create_5",
+      "operationId": "create_6",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/articles/{id}",
-      "operationId": "detail_2",
+      "operationId": "detail_3",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
@@ -141,7 +148,7 @@
     {
       "method": "POST",
       "path": "/api/v1/admin/articles/{id}/versions",
-      "operationId": "edit_19",
+      "operationId": "edit_20",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
@@ -160,6 +167,15 @@
       "tags": []
     },
     {
+      "method": "GET",
+      "path": "/api/v1/admin/catalog/curation",
+      "operationId": "tree",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": [
+        "Explicit editorial associations; the legacy article-derived discovery endpoint is unchanged."
+      ]
+    },
+    {
       "method": "POST",
       "path": "/api/v1/admin/catalog/keywords/{id}/aliases",
       "operationId": "alias",
@@ -176,16 +192,25 @@
     {
       "method": "POST",
       "path": "/api/v1/admin/catalog/labels",
-      "operationId": "create_4",
+      "operationId": "create_5",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
     {
       "method": "PUT",
       "path": "/api/v1/admin/catalog/labels/{id}",
-      "operationId": "edit_17",
+      "operationId": "edit_18",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/catalog/labels/{id}/keywords",
+      "operationId": "save",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": [
+        "Explicit editorial associations; the legacy article-derived discovery endpoint is unchanged."
+      ]
     },
     {
       "method": "GET",
@@ -197,14 +222,14 @@
     {
       "method": "POST",
       "path": "/api/v1/admin/catalog/{kind}",
-      "operationId": "create_3",
+      "operationId": "create_4",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
     {
       "method": "PUT",
       "path": "/api/v1/admin/catalog/{kind}/{id}",
-      "operationId": "edit_16",
+      "operationId": "edit_17",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
@@ -295,21 +320,21 @@
     {
       "method": "GET",
       "path": "/api/v1/admin/notifications/rules",
-      "operationId": "adminRules",
+      "operationId": "adminRules_1",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/notifications/tick",
-      "operationId": "tick",
+      "operationId": "tick_1",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/notifications/{id}/reconcile",
-      "operationId": "reconcile",
+      "operationId": "reconcile_1",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
@@ -337,7 +362,7 @@
     {
       "method": "PUT",
       "path": "/api/v1/admin/operation/banners/{id}",
-      "operationId": "edit_15",
+      "operationId": "edit_16",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
@@ -380,6 +405,62 @@
       "method": "DELETE",
       "path": "/api/v1/admin/operation/recommendations/{id}",
       "operationId": "deleteRec",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/reminders/batches",
+      "operationId": "adminBatches",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/reminders/batches/{id}/reconcile",
+      "operationId": "reconcile",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/reminders/batches/{id}/retry",
+      "operationId": "retry",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/reminders/rules",
+      "operationId": "adminRules",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/reminders/settings",
+      "operationId": "control",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/reminders/settings",
+      "operationId": "configure",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/reminders/statistics",
+      "operationId": "statistics",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/reminders/tick",
+      "operationId": "tick",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
@@ -470,7 +551,7 @@
     {
       "method": "POST",
       "path": "/api/v1/admin/resources/packages",
-      "operationId": "create_2",
+      "operationId": "create_3",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
@@ -484,7 +565,7 @@
     {
       "method": "PUT",
       "path": "/api/v1/admin/resources/packages/{id}",
-      "operationId": "edit_14",
+      "operationId": "edit_15",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
@@ -547,7 +628,7 @@
     {
       "method": "POST",
       "path": "/api/v1/admin/review-campaigns",
-      "operationId": "create_1",
+      "operationId": "create_2",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
@@ -596,7 +677,7 @@
     {
       "method": "GET",
       "path": "/api/v1/articles/{id}",
-      "operationId": "detail_1",
+      "operationId": "detail_2",
       "boundary": "PUBLIC",
       "tags": []
     },
@@ -655,6 +736,15 @@
       "operationId": "list_22",
       "boundary": "PUBLIC",
       "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/labels/{id}/curated-keywords",
+      "operationId": "publicKeywords",
+      "boundary": "PUBLIC",
+      "tags": [
+        "Explicit editorial associations; the legacy article-derived discovery endpoint is unchanged."
+      ]
     },
     {
       "method": "GET",
@@ -848,21 +938,21 @@
     {
       "method": "GET",
       "path": "/api/v1/me/notifications/rules",
-      "operationId": "rules",
+      "operationId": "rules_1",
       "boundary": "CUSTOMER",
       "tags": []
     },
     {
       "method": "POST",
       "path": "/api/v1/me/notifications/rules",
-      "operationId": "create",
+      "operationId": "create_1",
       "boundary": "CUSTOMER",
       "tags": []
     },
     {
       "method": "PUT",
       "path": "/api/v1/me/notifications/rules/{id}",
-      "operationId": "edit_13",
+      "operationId": "edit_14",
       "boundary": "CUSTOMER",
       "tags": []
     },
@@ -909,6 +999,69 @@
       "tags": []
     },
     {
+      "method": "GET",
+      "path": "/api/v1/me/reminders/batches",
+      "operationId": "batches",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/reminders/changes",
+      "operationId": "changes",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/me/reminders/changes/{id}",
+      "operationId": "dismiss",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/reminders/rules",
+      "operationId": "rules",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/reminders/rules",
+      "operationId": "create",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/reminders/rules/{id}",
+      "operationId": "detail",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/reminders/rules/{id}",
+      "operationId": "edit_13",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/reminders/settings",
+      "operationId": "settings",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/reminders/settings",
+      "operationId": "preference",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
       "method": "POST",
       "path": "/api/v1/me/reports/{id}",
       "operationId": "report",
@@ -925,7 +1078,7 @@
     {
       "method": "GET",
       "path": "/api/v1/me/review-applications/{id}",
-      "operationId": "detail",
+      "operationId": "detail_1",
       "boundary": "CUSTOMER",
       "tags": []
     },
@@ -2434,6 +2587,12 @@
       "yunji:engagement:manage"
     ],
     "NotificationService": [
+      "yunji:notification:manage"
+    ],
+    "ReminderBatchService": [
+      "yunji:notification:manage"
+    ],
+    "ReminderTrackingService": [
       "yunji:notification:manage"
     ],
     "ExportService": [

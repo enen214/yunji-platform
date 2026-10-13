@@ -1,6 +1,6 @@
 {
   "scope": "LOCAL_REAL_ADMIN_AND_CUSTOMER_UI",
-  "startedAt": "2026-10-12T09:50:42.799Z",
+  "startedAt": "2026-10-13T13:06:29.235Z",
   "cases": [
     {
       "id": "customer-local-code-login-real-ui",
@@ -35,7 +35,7 @@
       "status": "PASS"
     },
     {
-      "id": "customer-reminder-create-cancel-real-ui",
+      "id": "customer-reminder-create-pause-real-ui",
       "status": "PASS"
     },
     {

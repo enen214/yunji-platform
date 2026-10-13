@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-10-12T09:53:15.922841+00:00",
+  "generatedAt": "2026-10-13T13:09:01.701080+00:00",
   "scope": "STATIC_ONLY_NO_DOCKER_ENGINE",
-  "deploySha256": "32f3acd20d48f24b7cea5821ace66dcb6193033c9403d1a23dd20d4dcfb7c1ad",
+  "deploySha256": "78d5a003638239ee8378af5a85cc089ff1b61a1a2232a8a8f1921fb83fba59b4",
   "cases": [
     {
       "id": "compose-amd64",
@@ -28,8 +28,8 @@
       "status": "PASS"
     }
   ],
-  "passed": 6,
-  "failed": 0,
   "dockerImageBuilt": false,
-  "linuxRuntimeVerified": false
+  "linuxRuntimeVerified": false,
+  "passed": 6,
+  "failed": 0
 }

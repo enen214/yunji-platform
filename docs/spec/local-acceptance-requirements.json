@@ -599,7 +599,7 @@
         "rule-resume-current-version"
       ],
       "requiredBrowserCaseIds": [
-        "customer-reminder-create-cancel-real-ui",
+        "customer-reminder-create-pause-real-ui",
         "client-reminder-edit-pause-resume-real-ui"
       ],
       "specialEvidence": null,

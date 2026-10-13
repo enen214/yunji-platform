@@ -17,6 +17,7 @@ let pageActive = false
 const exposure = visibleExposure(getCurrentInstance()?.proxy)
 const items = ref<ArticleCard[]>([])
 const home = ref<HomeView>({ banners: [], recommendations: [], activityColumns: [] })
+const catalogReady=ref(false)
 const categories = ref<CatalogItem[]>([]), organizations = ref<CatalogItem[]>([])
 const q = ref(''), categoryId = ref(''), organizationId = ref('')
 const snapshot = ref(''), cursor = ref(''), more = ref(true), error = ref(''), busy = ref(false)
@@ -52,6 +53,7 @@ onShow(async () => {
   pageActive = true; exposure.show()
   try {
     [home.value, categories.value, organizations.value] = await Promise.all([content.home(), content.categories(), content.organizations()])
+    catalogReady.value=true
     if (!categories.value.some(c => c.id === categoryId.value)) categoryId.value = ''
     if (!organizations.value.some(o => o.id === organizationId.value)) organizationId.value = ''
     summary.value=token()?await request('GET','/api/v1/me/discovery-summary'):null
@@ -85,7 +87,7 @@ onUnload(() => document.removeEventListener('visibilitychange', visibility))
       </view>
     </scroll-view>
     <view class="filter-row">
-      <picker data-testid="organization-filter" :range="['全部学校与组织', ...organizationOptions.map(o => o.label)]" :value="organizationOptions.findIndex(o => o.item.id === organizationId) + 1" :disabled="busy" @change="selectOrganization(Number($event.detail.value))">
+      <picker data-testid="organization-filter" :data-ready="catalogReady&&!busy" :range="['全部学校与组织', ...organizationOptions.map(o => o.label)]" :value="organizationOptions.findIndex(o => o.item.id === organizationId) + 1" :disabled="busy||!catalogReady" @change="selectOrganization(Number($event.detail.value))">
         <view class="filter-chip" :class="{ selected: organizationId }">{{ organizationLabel }}<text class="chevron">⌄</text></view>
       </picker>
       <button v-if="hasFilter" class="quiet clear-filter" :disabled="busy" @click="clearFilters">重置</button>

@@ -75,12 +75,18 @@
     },
     {
       "requirement": "1.8 强提醒",
-      "decision": "已拆多页/双 Tab 并验证现有规则操作；旧语义的已读抑制、用户级汇总/时间、更替即时触发及成功降级尚缺；真实平台仍待接入。见专项核查，不等价于完整恢复",
+      "decision": "V21/V22 新变更模型：已读抑制、用户级设置与冻结批次、更替触发、即时成功降级、失败补提、自动本地调度；真实平台身份/授权/模板与发送接线仍待资源及联调。保留原日程接口和兼容入口。",
       "caseIds": [
         "client-reminder-independent-subpages",
         "client-reminder-edit-pause-resume-real-ui",
-        "customer-reminder-create-cancel-real-ui",
-        "notification-capabilities-honest"
+        "customer-reminder-create-pause-real-ui",
+        "notification-capabilities-honest",
+        "reminder-read-suppresses-pending",
+        "reminder-no-empty-daily",
+        "reminder-new-change-outside-frozen-batch",
+        "reminder-instant-success-downgrades",
+        "reminder-scheduler-runs-without-admin-click",
+        "rebuild-operator-result-proof-ui"
       ]
     },
     {

@@ -33,6 +33,7 @@ def create(runtime):
     package=s.call('POST','/api/v1/admin/resources/packages',{'organizationId':'902','subjectId':subject['id'],'title':'页面验收合成资料包','type':'GENERAL','status':'PUBLISHED','fileIds':[file['id']]},actor='admin')
     s.call('POST','/api/v1/admin/operation/pages',{'pageKey':'terms','title':'合成验收使用协议','content':'合成验收协议正文，不是实际法律文本'},actor='admin')
     s.call('POST','/api/local/notifications/authorization',{'provider':'WECHAT_SUBSCRIBE','appId':'local-app','callbackKey':uuid.uuid4().hex,'amount':5,'outcome':'SENT'},actor='alice',headers={'X-Local-Secret':runtime.local_secret})
+    s.call('POST','/api/local/reminders/authorization',{'receiptKey':uuid.uuid4().hex,'wecomBound':True,'amount':5,'outcome':'SUCCESS'},actor='alice',headers={'X-Local-Secret':runtime.local_secret})
     code=s.call('POST','/api/local/login-codes',{'userId':'91000000000000001','appId':'local-client'},headers={'X-Local-Secret':runtime.local_secret})['code']
     path=runtime.work/'browser-fixtures-private.json'
     private_write(path,{'code':code,'articleId':article['id'],'activityId':activity['id'],'campaignId':campaign['id'],'packageId':package['id'],'fileId':file['id']})

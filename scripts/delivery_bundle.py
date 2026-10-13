@@ -1,7 +1,7 @@
 """Create a reviewable development handover bundle; never label blocked artifacts production releases."""
 import argparse,datetime,hashlib,json,os,shutil,zipfile
 from pathlib import Path
-from evidence import ROOT,fingerprints,application_fingerprints,SKIP
+from evidence import ROOT,fingerprints,application_fingerprints,artifact_fingerprints,SKIP
 
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def write(path,value):path.write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
@@ -21,16 +21,17 @@ def main():
  if destination==ROOT or destination.is_relative_to(ROOT):raise RuntimeError('交付目录必须在工程之外')
  stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ');folder=destination/('yunji-development-'+stamp);folder.mkdir(parents=True,exist_ok=False)
  source=folder/'source';source.mkdir()
- for name in ['backend','apps','database','scripts','deploy','tests','docs','contracts']:
+ for name in ['backend','apps','database','scripts','deploy','tests','docs','contracts','.github']:
   copy_source(ROOT/name,source)
  for name in ['README.md','.gitignore','.dockerignore']:
   if (ROOT/name).is_file():shutil.copyfile(ROOT/name,source/name)
  reports=source/'reports';reports.mkdir()
- for name in ['release-gate.json','docker-static.json','three-end-acceptance.json','latest.json','browser.json','browser-extended.json','browser-closure.json','browser-execution.json','operations.json','build.json','feature-review.json','security.json','npm-admin-audit.json','npm-client-audit.json','provenance.json','contract-reconciliation.json']:
+ for name in ['release-gate.json','docker-static.json','three-end-acceptance.json','reminder-rebuild.json','browser-reminder-rebuild.json','latest.json','browser.json','browser-extended.json','browser-closure.json','browser-execution.json','operations.json','build.json','feature-review.json','security.json','npm-admin-audit.json','npm-client-audit.json','provenance.json','contract-reconciliation.json']:
   if (ROOT/'reports'/name).is_file():shutil.copyfile(ROOT/'reports'/name,reports/name)
  if (ROOT/'reports/sbom').exists():shutil.copytree(ROOT/'reports/sbom',reports/'sbom')
  builds=json.loads((ROOT/'reports/build.json').read_text(encoding='utf-8'))
  if builds.get('failed')!=0 or not all(builds.get('sourceFingerprints',{}).get(k)==v for k,v in application_fingerprints().items()):raise RuntimeError('构建证据过时或失败；先执行 build_acceptance.py')
+ if not builds.get('sourceUnchanged') or builds.get('artifactFingerprints')!=artifact_fingerprints():raise RuntimeError('构建产物已变化，请重新构建验收')
  artifacts=folder/'artifacts';(artifacts/'backend').mkdir(parents=True)
  shutil.copyfile(ROOT/'backend/agri-admin/target/agri-admin.jar',artifacts/'backend/agri-admin.jar')
  for name,path in [('admin','apps/admin/dist'),('client-h5','apps/client/dist/build/h5'),('client-mp-weixin','apps/client/dist/build/mp-weixin')]:shutil.copytree(ROOT/path,artifacts/name)
