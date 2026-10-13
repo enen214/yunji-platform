@@ -23,10 +23,10 @@ def main():
  source=folder/'source';source.mkdir()
  for name in ['backend','apps','database','scripts','deploy','tests','docs','contracts']:
   copy_source(ROOT/name,source)
- for name in ['README.md','.gitignore']:
+ for name in ['README.md','.gitignore','.dockerignore']:
   if (ROOT/name).is_file():shutil.copyfile(ROOT/name,source/name)
  reports=source/'reports';reports.mkdir()
- for name in ['latest.json','browser.json','browser-extended.json','browser-closure.json','browser-execution.json','operations.json','build.json','feature-review.json','security.json','npm-admin-audit.json','npm-client-audit.json','provenance.json','contract-reconciliation.json']:
+ for name in ['release-gate.json','docker-static.json','three-end-acceptance.json','latest.json','browser.json','browser-extended.json','browser-closure.json','browser-execution.json','operations.json','build.json','feature-review.json','security.json','npm-admin-audit.json','npm-client-audit.json','provenance.json','contract-reconciliation.json']:
   if (ROOT/'reports'/name).is_file():shutil.copyfile(ROOT/'reports'/name,reports/name)
  if (ROOT/'reports/sbom').exists():shutil.copytree(ROOT/'reports/sbom',reports/'sbom')
  builds=json.loads((ROOT/'reports/build.json').read_text(encoding='utf-8'))
@@ -35,7 +35,7 @@ def main():
  shutil.copyfile(ROOT/'backend/agri-admin/target/agri-admin.jar',artifacts/'backend/agri-admin.jar')
  for name,path in [('admin','apps/admin/dist'),('client-h5','apps/client/dist/build/h5'),('client-mp-weixin','apps/client/dist/build/mp-weixin')]:shutil.copytree(ROOT/path,artifacts/name)
  gate=json.loads((ROOT/'reports/release-gate.json').read_text(encoding='utf-8'))
- (folder/'先读我.md').write_text('# 云迹本地基线验收交接包\n\n本包用于本地基线验收、代码审查和接收团队接手；本地需求场景已完成，当前仍不具备生产发布资格。\n\n源码在 source；构建产物在 artifacts；先读 source/README.md、source/docs/当前阶段与验收结果.md、source/docs/交付与剩余门禁.md。部署选择由新工程独立设计，禁止接入旧库和旧脚本。无旧数据迁移；合成数据仅用于 local。真实通知供应商、平台资源、Linux 验证和安全整改仍按门禁处理。\n\n运行 python scripts/delivery_bundle.py --destination <新目录> 可以重建本包。本包不含 .runtime、密钥、数据库备份、依赖缓存和旧样本。外部运行环境和 npm/Maven 依赖需要由接收团队安装。\n',encoding='utf-8')
+ (folder/'先读我.md').write_text('# 云迹本地基线验收交接包\n\n本包用于本地基线验收、代码审查和接收团队接手；本地验收状态以 reports/release-gate.json 和三端改造验收报告为准；当前不具备生产发布资格。\n\n源码在 source；构建产物在 artifacts；先读 source/README.md、source/docs/当前阶段与验收结果.md、source/docs/交付与剩余门禁.md。部署选择由新工程独立设计，禁止接入旧库和旧脚本。无旧数据迁移；合成数据仅用于 local。真实通知供应商、平台资源、Linux 验证和安全整改仍按门禁处理。\n\n运行 python scripts/delivery_bundle.py --destination <新目录> 可以重建本包。本包不含 .runtime、密钥、数据库备份、依赖缓存和旧样本。外部运行环境和 npm/Maven 依赖需要由接收团队安装。\n',encoding='utf-8')
  manifest={'scope':'LOCAL_BASELINE_HANDOVER_NOT_PRODUCTION_RELEASE','createdAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'sourceFingerprints':fingerprints(),'localStandaloneAcceptanceComplete':gate.get('localStandaloneAcceptanceComplete',False),'localFeatureAcceptanceComplete':gate.get('localFeatureAcceptanceComplete',False),'releaseEligible':gate['releaseEligible'],'excluded':['yangben','.runtime','node_modules','target except verified API jar','dist except verified frontends','.env','logs','private workbench files'],'files':[]}
  for p in sorted(folder.rglob('*')):
   if p.is_file():manifest['files'].append({'path':p.relative_to(folder).as_posix(),'bytes':p.stat().st_size,'sha256':sha(p)})

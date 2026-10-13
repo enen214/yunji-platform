@@ -23,7 +23,7 @@ public class NotificationService {
  }
  @Transactional public Map<String,Object> rule(long user,Long id,Rule b){
   db.one("SELECT tenant_id FROM article_replacement_guard WHERE tenant_id='000000' FOR UPDATE");
-  BusinessException.require(Set.of("ARTICLE","KEYWORD").contains(b.targetType)&&Set.of("INSTANT","AT_TIME","DAILY").contains(b.mode)&&Set.of("WECHAT_SUBSCRIBE","WECom","WECHAT_OFFICIAL").contains(b.channel),422,"提醒目标、模式或通道错误");
+  BusinessException.require(Set.of("ARTICLE","KEYWORD").contains(b.targetType)&&Set.of("INSTANT","AT_TIME","DAILY").contains(b.mode)&&Set.of("WECHAT_SUBSCRIBE","WECom").contains(b.channel),422,"提醒目标、模式或通道错误");
   if(b.targetType.equals("ARTICLE"))articles.readable(b.targetId);else db.one("SELECT id FROM keyword WHERE id=? AND tenant_id='000000' AND status='ENABLED' AND deleted_at IS NULL",b.targetId);
   ZoneId zone;try{zone=ZoneId.of(b.timezone);}catch(Exception e){throw new BusinessException(422,"时区错误");}LocalTime send=time(b.localSendTime),quietStart=time(b.quietStart),quietEnd=time(b.quietEnd);
   BusinessException.require((quietStart==null)==(quietEnd==null)&&(quietStart==null||!quietStart.equals(quietEnd)),422,"静默时段需要不同的起止时间");Instant next=null;
@@ -38,7 +38,7 @@ public class NotificationService {
  @Transactional public void cancel(long user,long id){db.one("SELECT id FROM notification_rule WHERE id=? AND user_id=? FOR UPDATE",id,user);db.update("UPDATE notification_rule SET enabled=0,lock_version=lock_version+1 WHERE id=?",id);db.audit(user,"CUSTOMER","REMINDER_CANCEL","NOTIFICATION_RULE",id,Map.of());}
  public Map<String,Object> status(long user){return Map.of("bindings",db.rows("SELECT provider,app_id,binding_state FROM notification_binding WHERE user_id=?",user),"quotas",db.rows("SELECT id,app_id,channel,template_key,available,reserved,consumed FROM notification_quota WHERE user_id=?",user),"platformStatus",local?"LOCAL_FAKE":"PLATFORM_PENDING");}
  @Transactional public Map<String,Object> authorizeLocal(long user,Authorization b,String supplied){
-  localSecret(supplied);BusinessException.require(Set.of("WECHAT_SUBSCRIBE","WECom","WECHAT_OFFICIAL").contains(b.provider)&&b.appId.equals("local-app")&&b.amount>=0&&b.amount<=10,422,"本地授权参数错误");BusinessException.require(Set.of("SENT","PERMANENT_FAILURE","RETRYABLE_FAILURE","UNKNOWN").contains(b.outcome),422,"模拟结果错误");
+  localSecret(supplied);BusinessException.require(Set.of("WECHAT_SUBSCRIBE","WECom").contains(b.provider)&&b.appId.equals("local-app")&&b.amount>=0&&b.amount<=10,422,"本地授权参数错误");BusinessException.require(Set.of("SENT","PERMANENT_FAILURE","RETRYABLE_FAILURE","UNKNOWN").contains(b.outcome),422,"模拟结果错误");
   String key=Db.text(b.callbackKey,100),hash=Db.hash(user+":"+db.json(b));var old=db.rows("SELECT payload_hash FROM notification_callback_receipt WHERE provider=? AND callback_key=? FOR UPDATE",b.provider,key);
   if(!old.isEmpty()){BusinessException.require(hash.equals(old.get(0).get("payloadHash")),409,"回调键内容冲突");return status(user);}
   db.update("INSERT INTO notification_callback_receipt(provider,callback_key,payload_hash) VALUES(?,?,?)",b.provider,key,hash);
@@ -87,4 +87,6 @@ public class NotificationService {
  }
  @Transactional public Map<String,Object> reconcile(long id,String outcome,String evidence){actors.staff().require("yunji:notification:manage");BusinessException.require(Set.of("SENT","PERMANENT_FAILURE").contains(outcome),422,"只允许有证据的终态");String proof=Db.text(evidence,1000);BusinessException.require(proof.length()>=10,422,"核实证据需要至少10字符");var d=db.one("SELECT * FROM notification_delivery WHERE id=? AND status='UNKNOWN' FOR UPDATE",id);settle(d,outcome.equals("SENT")?"COMMIT":"RELEASE");db.update("UPDATE notification_delivery SET status=?,sent_at=IF(?='SENT',UTC_TIMESTAMP(),NULL) WHERE id=?",outcome,outcome,id);db.audit(actors.staff().id(),"STAFF","NOTIFICATION_RECONCILE","DELIVERY",id,Map.of("outcome",outcome,"evidence",proof));return db.one("SELECT * FROM notification_delivery WHERE id=?",id);}
  public List<Map<String,Object>> ledger(){actors.staff().require("yunji:notification:manage");return db.rows("SELECT d.*,q.operation,q.amount FROM notification_delivery d LEFT JOIN notification_quota_ledger q ON q.delivery_id=d.id ORDER BY d.created_at DESC,d.id DESC LIMIT 500");}
+ public List<Map<String,Object>> adminRules(){actors.staff().require("yunji:notification:manage");return db.rows("SELECT * FROM notification_rule WHERE tenant_id='000000' ORDER BY updated_at DESC,id DESC LIMIT 200");}
+ public Map<String,Object> capabilities(){actors.staff().require("yunji:notification:manage");return Map.of("localSimulation",local,"realProviderReady",false);}
 }

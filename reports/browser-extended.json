@@ -1,6 +1,6 @@
 {
   "scope": "LOCAL_REAL_ADMIN_AND_CUSTOMER_UI",
-  "startedAt": "2026-10-06T05:27:05.126Z",
+  "startedAt": "2026-10-12T09:50:42.799Z",
   "cases": [
     {
       "id": "customer-local-code-login-real-ui",
@@ -203,6 +203,122 @@
       "status": "PASS"
     },
     {
+      "id": "client-independent-search-history-and-filter",
+      "status": "PASS"
+    },
+    {
+      "id": "admin-label-create-independent-form",
+      "status": "PASS"
+    },
+    {
+      "id": "client-native-tabs-boards-label-tree",
+      "status": "PASS"
+    },
+    {
+      "id": "client-activity-favorite-overview",
+      "status": "PASS"
+    },
+    {
+      "id": "client-reminder-independent-subpages",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-customers",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-analytics-dashboard",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-analytics-content",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-analytics-behavior",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-analytics-profile",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-reminders-rules",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-reminders-records",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-reminders-settings",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-reminders-templates",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-reminders-statistics",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-reminders-monitor",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-reminders-wecom",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-foundation-post",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-foundation-dict",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-foundation-config",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-foundation-notice",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-foundation-cache",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-foundation-online",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-foundation-login",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-content-notices",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-content-history",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-content-replacements",
+      "status": "PASS"
+    },
+    {
+      "id": "new-admin-content-strategy",
+      "status": "PASS"
+    },
+    {
+      "id": "client-new-pages-mobile-layout",
+      "status": "PASS"
+    },
+    {
       "id": "customer-logout-relogin-navigation",
       "status": "PASS"
     },
@@ -218,6 +334,6 @@
     "expectedLength": 43,
     "appId": "local-client"
   },
-  "passed": 52,
+  "passed": 81,
   "failed": 0
 }

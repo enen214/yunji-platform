@@ -2,6 +2,10 @@
 
 来源判断与边界见 `../docs/decisions/部署环境反推与选型.md`。这里的配置与工具为新编写，无旧 demo 脚本。目标是 Linux LTS + JDK21 + MySQL8 + Redis7 + Nginx；当前机器只有 Windows 原生运行环境，Linux/systemd/Nginx 尚待目标机实测。没有真实平台资源时不启用通知发送，不伪装成生产已就绪。
 
+## Docker 适配（2026-10-12）
+
+用户已确认 Linux x86_64/amd64 与 Docker 可用。容器交付操作见 [docker/README.md](docker/README.md)，沿用同一套后端配置和数据库工具，不默认替换现有 MySQL/Redis。本机未装 Docker，目标机运行结论仍待接收团队验证。
+
 ## 拓扑和目录
 
 Nginx 443 → 静态客户 H5 / 管理端 `/admin/` → 回环 API18088 → 私网 MySQL3306、Redis6379、私有文件目录。小程序由微信平台发布，接口访问同一个 HTTPS 域名。仅公开80/443；数据库、Redis、API不向公网开放。

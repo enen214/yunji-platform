@@ -19,6 +19,8 @@ public class EngagementController {
  @PostMapping("/api/v1/me/history/{id}") public ApiResponse<Void> browse(HttpServletRequest r,@PathVariable long id){s.browse(actors.customer(r),id);return ApiResponse.ok(null);}
  @GetMapping("/api/v1/me/history") public ApiResponse<java.util.List<Views.HistoryView>> history(HttpServletRequest r){return ApiResponse.ok(ViewMapper.list(s.history(actors.customer(r)),Views.HistoryView.class));}
  @DeleteMapping("/api/v1/me/history") public ApiResponse<Void> clear(HttpServletRequest r){s.clearHistory(actors.customer(r));return ApiResponse.ok(null);}
+ @DeleteMapping("/api/v1/me/history/{id}") public ApiResponse<Void> remove(HttpServletRequest r,@PathVariable long id){s.removeHistory(actors.customer(r),id);return ApiResponse.ok(null);}
+ @DeleteMapping("/api/v1/me/favorites") public ApiResponse<Void> clearFavorites(HttpServletRequest r){s.clearFavorites(actors.customer(r));return ApiResponse.ok(null);}
  @PutMapping("/api/v1/me/read/{id}") public ApiResponse<Void> read(HttpServletRequest r,@PathVariable long id,@Valid @RequestBody Read b){s.read(actors.customer(r),id,b.versionId);return ApiResponse.ok(null);}
  @PostMapping("/api/v1/me/reports/{id}") public ApiResponse<Views.RequestView> report(HttpServletRequest r,@PathVariable long id,@Valid @RequestBody Report b){return ApiResponse.ok(ViewMapper.of(s.report(actors.customer(r),id,b.type,b.reason),Views.RequestView.class));}
  @PostMapping("/api/v1/me/feedback") public ApiResponse<Views.RequestView> feedback(HttpServletRequest r,@Valid @RequestBody Feedback b){return ApiResponse.ok(ViewMapper.of(s.feedback(actors.customer(r),b.description),Views.RequestView.class));}

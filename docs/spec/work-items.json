@@ -247,7 +247,10 @@
       "categories-edit-current-version",
       "categories-soft-delete",
       "categories-stale-edit-denied",
-      "category-unique-code"
+      "category-unique-code",
+      "label-reject-cycle",
+      "label-reject-cross-board-parent",
+      "article-reject-cross-board-label"
     ],
     "evidenceReport": "reports/latest.json",
     "localVerification": "PASS",
@@ -757,7 +760,11 @@
     "executedCaseIds": [
       "combined-filter-no-cross-org",
       "content-search-match",
-      "literal-like-escaping"
+      "literal-like-escaping",
+      "search-filter-and-paginate",
+      "search-pages-do-not-repeat",
+      "search-cursor-binds-filter",
+      "search-reject-unknown-type"
     ],
     "evidenceReport": "reports/latest.json",
     "localVerification": "PASS",
@@ -961,7 +968,9 @@
       "SUB-03-LOCAL-CON"
     ],
     "executedCaseIds": [
-      "subscription-boxes"
+      "subscription-boxes",
+      "label-box-unread-exact-membership",
+      "label-read-decrements-box"
     ],
     "evidenceReport": "reports/latest.json",
     "localVerification": "PASS",
@@ -1143,7 +1152,8 @@
       "ENG-02-LOCAL-CON"
     ],
     "executedCaseIds": [
-      "favorite"
+      "favorite",
+      "favorites-clear"
     ],
     "evidenceReport": "reports/latest.json",
     "localVerification": "PASS",
@@ -1183,7 +1193,8 @@
     ],
     "executedCaseIds": [
       "browse",
-      "replacement-history-preserved"
+      "replacement-history-preserved",
+      "history-individual-delete"
     ],
     "evidenceReport": "reports/latest.json",
     "localVerification": "PASS",
@@ -1383,7 +1394,8 @@
       "rule-pause-keeps-settings",
       "rule-pause-persists-and-is-boolean",
       "rule-resume-current-version",
-      "rule-stale-edit-denied"
+      "rule-stale-edit-denied",
+      "retired-official-channel-rejected"
     ],
     "evidenceReport": "reports/latest.json",
     "localVerification": "PASS",
@@ -3025,7 +3037,8 @@
       "existing-session-grant-revoked",
       "reviewer-password-login",
       "scope-management-admin-only",
-      "staff-cannot-use-customer-token"
+      "staff-cannot-use-customer-token",
+      "customers-reject-customer-token"
     ],
     "evidenceReport": "reports/latest.json",
     "localVerification": "PASS",

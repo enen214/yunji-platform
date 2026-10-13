@@ -1,0 +1,6 @@
+<script setup lang="ts">
+import {ref,onMounted} from 'vue';import {get} from '../api/client'
+const rows=ref<any[]>([]),total=ref(0),page=ref(1),q=ref(''),error=ref(''),busy=ref(false)
+async function load(){busy.value=true;error.value='';try{const data=await get('/api/v1/admin/customers',{page:page.value,size:20,q:q.value});rows.value=data.items;total.value=data.total}catch(e){error.value=(e as Error).message}finally{busy.value=false}}
+onMounted(load)
+</script><template><section><h1>客户用户</h1><p class="muted">只读目录，仅超级管理员可访问。显示业务编号、昵称与组织，不显示平台身份和令牌。</p><form class="panel actions" @submit.prevent="page=1;load()"><input v-model="q" placeholder="按昵称搜索" maxlength="100"/><button :disabled="busy">搜索</button></form><p class="error" role="alert">{{ error }}</p><div class="panel scroll"><table><thead><tr><th>用户编号</th><th>昵称</th><th>组织编号</th><th>状态</th><th>最近登录</th></tr></thead><tbody><tr v-for="u in rows" :key="u.id"><td>{{ u.id }}</td><td>{{ u.nickname||'未设置' }}</td><td>{{ u.organizationId||'未选择' }}</td><td>{{ u.status }}</td><td>{{ u.lastLoginAt||'暂无' }}</td></tr></tbody></table><p v-if="!rows.length">暂无匹配账号</p><div class="actions"><button :disabled="busy||page===1" @click="page--;load()">上一页</button><span>第 {{ page }} 页 · 共 {{ total }} 条</span><button :disabled="busy||page*20>=total" @click="page++;load()">下一页</button></div></div></section></template>

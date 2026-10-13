@@ -58,6 +58,8 @@ public class IdentityService {
         BusinessException.require("注销账号".equals(confirmation),422,"需要明确确认注销");
         db.update("UPDATE app_user SET status='CLOSED',nickname=NULL,avatar_url=NULL,phone_masked=NULL,deleted_at=UTC_TIMESTAMP() WHERE id=?",user);
         db.update("DELETE FROM customer_session WHERE user_id=?",user);
+        db.update("DELETE FROM customer_search_history WHERE user_id=?",user);
+        db.update("DELETE FROM activity_favorite WHERE user_id=?",user);
         db.update("UPDATE user_follow SET deleted_at=UTC_TIMESTAMP() WHERE user_id=?",user);
         db.update("UPDATE notification_rule SET enabled=0 WHERE user_id=?",user);
         db.update("UPDATE notification_binding SET binding_state='CLOSED' WHERE user_id=?",user);

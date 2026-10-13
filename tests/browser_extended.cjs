@@ -21,9 +21,9 @@ const path = require('node:path');
    await expect(client.locator('[data-testid="feed-title"]')).toBeVisible();
   });
   await check('customer-profile-edit-real-ui',async()=>{
-   await customer('me');await expect(client.getByText('保存资料',{exact:true})).toBeVisible();
-   await enter(client.locator('input:visible').first(),'页面验收用户');await click('保存资料');
-   await customer('me');await expect(client.locator('input:visible').first()).toHaveValue('页面验收用户');
+   await customer('profile');await expect(client.getByText('保存资料',{exact:true})).toBeVisible();
+   await enter(client.locator('input:visible').first(),'页面验收用户');await click('保存资料');await expect(client.getByText('资料已保存',{exact:true})).toBeVisible();
+   await customer('profile');await expect(client.locator('input:visible').first()).toHaveValue('页面验收用户');
   });
   await check('customer-article-favorite-follow-read-real-ui',async()=>{
    await customer('article','?id='+fixtures.articleId);await expect(client.getByText('页面验收正文',{exact:true})).toBeVisible();
@@ -36,8 +36,8 @@ const path = require('node:path');
    await click('显示隐藏盒子');await click('取消隐藏');await expect(client.getByText('隐藏盒子',{exact:true})).toBeVisible();
   });
   await check('customer-favorites-and-history-real-ui',async()=>{
-   await customer('me');await expect(client.getByText('页面验收合成资讯',{exact:true})).toBeVisible();
-   await click('历史');await expect(client.getByText('页面验收合成资讯',{exact:true})).toBeVisible();await click('清空历史');
+   await customer('favorites');await expect(client.getByText('页面验收合成资讯',{exact:true})).toBeVisible();
+   await customer('history');await expect(client.getByText('页面验收合成资讯',{exact:true})).toBeVisible();await click('清空浏览历史');await click('确定');
    await expect(client.getByText('页面验收合成资讯',{exact:true})).toHaveCount(0);
   });
   await check('customer-activity-register-cancel-real-ui',async()=>{
@@ -60,11 +60,11 @@ const path = require('node:path');
   await check('customer-reminder-create-cancel-real-ui',async()=>{
    await customer('notifications','?articleId='+fixtures.articleId);
    const keys=[];await client.route('**/api/v1/me/notifications/rules',async route=>{if(route.request().method()!=='POST'){await route.continue();return}keys.push(route.request().headers()['idempotency-key']);const response=await route.fetch();if(keys.length===1)await route.abort('failed');else await route.fulfill({response})});
-   await click('保存提醒');await expect(client.getByText('取消提醒',{exact:true})).toBeVisible();expect(keys.length).toBe(2);expect(keys[0]).toBe(keys[1]);await client.unroute('**/api/v1/me/notifications/rules');await expect(client.getByText('取消提醒',{exact:true})).toHaveCount(1);await click('取消提醒');
+   await click('保存提醒');await click('即时提醒');await expect(client.getByText('取消提醒',{exact:true})).toBeVisible();expect(keys.length).toBe(2);expect(keys[0]).toBe(keys[1]);await client.unroute('**/api/v1/me/notifications/rules');await expect(client.getByText('取消提醒',{exact:true})).toHaveCount(1);await click('取消提醒');
    await expect(client.getByText('取消提醒',{exact:true})).toHaveCount(0);
   });
   await check('customer-consent-real-ui',async()=>{await customer('page','?key=terms');await click('同意此版本');await expect(client.getByText('同意记录已保存',{exact:true})).toBeVisible()});
-  await check('customer-feedback-real-ui',async()=>{await customer('me');await enter(client.locator('textarea:visible').first(),'合成浏览器反馈');await click('提交反馈');await expect(client.getByText('反馈已提交',{exact:true})).toBeVisible()});
+  await check('customer-feedback-real-ui',async()=>{await customer('feedback');await enter(client.locator('textarea:visible').first(),'合成浏览器反馈');await click('提交反馈');await expect(client.getByText('反馈已提交',{exact:true})).toBeVisible()});
   await check('customer-mobile-no-horizontal-overflow',async()=>{
    for(const page of ['index','subscriptions','services','resource','me']){await customer(page);expect(await client.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true)}
    await client.screenshot({path:path.join(out,'client-mobile-me.png'),fullPage:true});
@@ -72,7 +72,7 @@ const path = require('node:path');
   const desktop=await browser.newContext({acceptDownloads:true});const admin=await desktop.newPage();
   admin.on('pageerror',e=>report.errors.push({page:'admin',error:e.message}));
   await check('admin-login-extended-real-ui',async()=>{await admin.goto('http://127.0.0.1:5174/#/login');await admin.getByLabel('账号',{exact:true}).fill('admin');await admin.getByLabel('密码',{exact:true}).fill('admin123');await admin.getByRole('button',{name:'登录',exact:true}).click();await expect(admin.getByRole('heading',{name:'资讯与审核',exact:true})).toBeVisible()});
-  const sections={categories:'分类目录',organizations:'学校与组织',keywords:'关键词治理',activities:'活动与报名','review-campaigns':'评审项目','review-applications':'材料评审',packages:'资料包',subjects:'科目',dimensions:'年级与专业',exams:'考试日程',artifacts:'插件发布',files:'文件治理',notifications:'提醒账本',banners:'首页轮播',recommendations:'首页推荐位',pages:'协议与关于',columns:'活动栏目',reports:'内容举报',feedback:'用户反馈',analytics:'内容效果',audit:'操作审计',system:'系统管理'};
+  const sections={categories:'板块管理',organizations:'学校与组织',keywords:'关键词治理',activities:'活动与报名','review-campaigns':'评审项目','review-applications':'材料评审',packages:'资料包',subjects:'科目',dimensions:'年级与专业',exams:'考试日程',artifacts:'插件发布',files:'文件治理',notifications:'提醒账本',banners:'首页轮播',recommendations:'首页推荐位',pages:'协议与关于',columns:'活动栏目',reports:'内容举报',feedback:'用户反馈',analytics:'内容效果',audit:'操作审计',system:'系统管理'};
   for(const [section,title] of Object.entries(sections))await check('admin-'+section+'-page-real-api',async()=>{
    const response=admin.waitForResponse(r=>r.url().includes(section==='system'?'/system/user/list':section==='columns'?'/api/v1/home':section==='reports'?'/api/v1/admin/moderation/reports':section==='feedback'?'/api/v1/admin/moderation/feedback':section==='subjects'?'/api/v1/admin/resources/subjects':section==='dimensions'?'/api/v1/admin/resources/dimensions':section==='exams'?'/api/v1/admin/resources/exams':section==='pages'?'/api/v1/admin/operation/pages':section==='banners'?'/api/v1/admin/operation/banners':section==='recommendations'?'/api/v1/admin/operation/recommendations':'/api/v1/admin/')&&r.request().method()==='GET'&&r.url().includes('5174'));
    await admin.goto('http://127.0.0.1:5174/#/'+section);await expect(admin.getByRole('heading',{name:title,exact:true})).toBeVisible();expect((await response).status()).toBe(200);await expect(admin.locator('p.error').first()).toHaveText('');
@@ -128,14 +128,43 @@ const path = require('node:path');
    await systemRow('页面合成考试来源').getByRole('button',{name:'编辑',exact:true}).click();await expect(admin.getByLabel('考试时间',{exact:true})).toHaveValue('2027-01-01T09:00');await admin.getByLabel('来源',{exact:true}).fill('页面合成考试来源更新');await admin.getByRole('button',{name:'保存',exact:true}).click();await expect(systemRow('页面合成考试来源更新')).toBeVisible();await systemRow('页面合成考试来源更新').getByRole('button',{name:'撤下',exact:true}).click();await systemRow('页面合成考试来源更新').getByRole('button',{name:'编辑',exact:true}).click();await expect(admin.getByLabel('状态',{exact:true})).toHaveValue('OFFLINE');await admin.getByRole('button',{name:'关闭',exact:true}).click();
   });
   await check('admin-resource-artifact-create-edit-withdraw-real-ui',async()=>{
-   await admin.goto('http://127.0.0.1:5174/#/artifacts');await admin.getByRole('button',{name:'新建',exact:true}).click();await admin.getByLabel('名称',{exact:true}).fill('页面合成插件维护');await admin.getByRole('button',{name:'保存',exact:true}).click();await expect(systemRow('页面合成插件维护')).toBeVisible();await systemRow('页面合成插件维护').getByRole('button',{name:'编辑',exact:true}).click();await admin.getByLabel('名称',{exact:true}).fill('页面合成插件维护更新');await admin.getByRole('button',{name:'保存',exact:true}).click();await expect(systemRow('页面合成插件维护更新')).toBeVisible();await systemRow('页面合成插件维护更新').getByRole('button',{name:'撤下',exact:true}).click();await systemRow('页面合成插件维护更新').getByRole('button',{name:'编辑',exact:true}).click();await expect(admin.getByLabel('状态',{exact:true})).toHaveValue('OFFLINE');await admin.getByRole('button',{name:'关闭',exact:true}).click();
+   await admin.goto('http://127.0.0.1:5174/#/artifacts');await admin.getByRole('button',{name:'新建',exact:true}).click();await admin.getByLabel('名称',{exact:true}).fill('页面合成插件维护');await admin.getByRole('button',{name:'保存',exact:true}).click();await expect(systemRow('页面合成插件维护')).toBeVisible();await systemRow('页面合成插件维护').getByRole('button',{name:'编辑',exact:true}).click();await admin.getByLabel('名称',{exact:true}).fill('页面合成插件维护更新');await admin.getByRole('button',{name:'保存',exact:true}).click();await expect(systemRow('页面合成插件维护更新')).toBeVisible();await systemRow('页面合成插件维护更新').getByRole('button',{name:'撤下',exact:true}).click();await expect(systemRow('页面合成插件维护更新')).toContainText('OFFLINE');await systemRow('页面合成插件维护更新').getByRole('button',{name:'编辑',exact:true}).click();await expect(admin.getByLabel('状态',{exact:true})).toHaveValue('OFFLINE');await admin.getByRole('button',{name:'关闭',exact:true}).click();
   });
   await check('admin-review-decision-real-ui',async()=>{
    await admin.goto('http://127.0.0.1:5174/#/review-applications');await admin.getByRole('row').filter({hasText:'页面验收合成评审'}).getByRole('button',{name:'查看',exact:true}).click();
    await admin.getByLabel('决定',{exact:true}).selectOption('APPROVED');await admin.getByLabel('意见',{exact:true}).fill('已核实合成材料');await admin.getByRole('button',{name:'提交评审决定',exact:true}).click();await expect(admin.getByText('APPROVED · 已核实合成材料',{exact:true})).toBeVisible();
   });
   await check('customer-review-decision-visible-real-ui',async()=>{await customer('review','?id='+fixtures.campaignId);await expect(client.getByText('APPROVED',{exact:true}).first()).toBeVisible();await expect(client.getByText('已核实合成材料',{exact:true})).toBeVisible()});
-  await check('customer-logout-relogin-navigation',async()=>{await customer('me');await click('退出登录');await expect(client.getByText('登录',{exact:true})).toBeVisible();await click('登录');await expect(client.getByText('登录云迹',{exact:true})).toBeVisible()});
+  await check('client-independent-search-history-and-filter',async()=>{
+   await customer('search');await enter(client.locator('input:visible').first(),'页面验收');await click('搜索');await expect(client.getByText('页面验收合成资讯',{exact:true})).toBeVisible();
+   await click('筛选');await client.locator('.filter-sheet').getByText('通知',{exact:true}).click();await click('应用筛选');await expect(client.locator('.empty')).toContainText('暂无匹配内容');await expect(client.getByText('缺失信息申报',{exact:true})).toBeVisible();
+   await customer('me');await customer('search');await client.reload();await client.waitForLoadState('networkidle');await expect(client.getByText('页面验收',{exact:true})).toBeVisible();await click('清空');await expect(client.getByText('暂无搜索历史',{exact:true})).toBeVisible();
+  });
+  await check('admin-label-create-independent-form',async()=>{
+   await admin.goto('http://127.0.0.1:5174/#/labels');await admin.getByRole('button',{name:'新建',exact:true}).click();await expect(admin).toHaveURL(/labels\/new/);
+   await admin.getByLabel('名称',{exact:true}).fill('页面验收标签');const category=admin.getByLabel('归属板块',{exact:true});await category.selectOption(await category.locator('option').filter({hasNotText:'请选择'}).last().getAttribute('value'));
+   await admin.getByRole('button',{name:'保存',exact:true}).click();await expect(admin.getByRole('row').filter({hasText:'页面验收标签'})).toBeVisible();
+  });
+  await check('client-native-tabs-boards-label-tree',async()=>{
+   await customer('boards');await expect(client.locator('.uni-tabbar__label').filter({hasText:'板块'})).toBeVisible();await expect(client.getByText('发现板块',{exact:true})).toBeVisible();
+   await customer('tag-tree');await expect(client.getByText('页面验收标签',{exact:true})).toBeVisible();const row=client.locator('.list-item').filter({hasText:'页面验收标签'});await row.getByText('选择',{exact:true}).click();await expect(row.getByText('已选择',{exact:true})).toBeVisible();
+   await customer('follows');await expect(client.getByText('页面验收标签',{exact:true})).toBeVisible();
+  });
+  await check('client-activity-favorite-overview',async()=>{
+   await customer('activity-overview');const card=client.locator('.card').filter({hasText:'页面验收合成活动'});await card.getByText('收藏活动',{exact:true}).click();await click('收藏');await expect(card).toBeVisible();await card.getByText('取消收藏',{exact:true}).click();await expect(client.getByText('暂无收藏活动',{exact:true})).toBeVisible();
+  });
+  await check('client-reminder-independent-subpages',async()=>{
+   await customer('notification-settings');await click('通道状态与授权引导');await expect(client.getByText('当前通道状态',{exact:true})).toBeVisible();await expect(client.getByText('本地模拟验收',{exact:true})).toBeVisible();
+   await customer('notification-history');await expect(client.getByText('发送记录',{exact:true}).last()).toBeVisible();
+  });
+  for(const [route,title] of Object.entries({'customers':'客户用户','analytics/dashboard':'数据看板','analytics/content':'内容统计','analytics/behavior':'行为统计','analytics/profile':'用户概况','reminders/rules':'提醒规则','reminders/records':'发送记录','reminders/settings':'发送设置','reminders/templates':'模板接入','reminders/statistics':'发送统计','reminders/monitor':'通道监控','reminders/wecom':'企业微信','foundation/post':'岗位管理','foundation/dict':'字典类型','foundation/config':'参数配置','foundation/notice':'通知公告','foundation/cache':'缓存监控','foundation/online':'在线工作人员','foundation/login':'登录日志','content/notices':'通知管理','content/history':'通知历史','content/replacements':'信息更替','content/strategy':'内容推荐策略'}))await check('new-admin-'+route.replace('/','-'),async()=>{
+   await admin.goto('http://127.0.0.1:5174/#/'+route);await expect(admin.getByRole('heading',{name:title,exact:true})).toBeVisible();await admin.waitForLoadState('networkidle');await expect(admin.locator('p.error').first()).toHaveText('');
+  });
+  await check('client-new-pages-mobile-layout',async()=>{
+   for(const name of ['boards','search','tag-tree','favorites','history','profile','notification-settings','notification-status','activity-overview']){await customer(name);expect(await client.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true)}
+   await customer('boards');await client.screenshot({path:path.join(out,'client-boards-v20.png'),fullPage:true});await customer('search');await client.screenshot({path:path.join(out,'client-search-v20.png'),fullPage:true});await admin.screenshot({path:path.join(out,'admin-v20.png'),fullPage:true});
+  });
+  await check('customer-logout-relogin-navigation',async()=>{await customer('profile');await click('退出登录');await expect(client.getByText('登录',{exact:true})).toBeVisible();await click('登录');await expect(client.getByText('登录云迹',{exact:true})).toBeVisible()});
   await check('extended-no-browser-runtime-errors',async()=>expect(report.errors).toEqual([]));
  }catch(e){report.fatal=e.message;process.exitCode=1;if(browser)for(const [i,context] of browser.contexts().entries())for(const [j,page] of context.pages().entries()){await page.screenshot({path:path.join(out,`extended-failure-${i}-${j}.png`),fullPage:true}).catch(()=>{});report.failurePage={url:page.url(),text:(await page.locator('body').innerText().catch(()=>'' )).slice(0,500)}}}
  finally{if(browser)await browser.close();report.passed=report.cases.filter(c=>c.status==='PASS').length;report.failed=report.cases.filter(c=>c.status==='FAIL').length;fs.writeFileSync(path.join(root,'reports/browser-extended.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,failed:report.failed,fatal:report.fatal}))}

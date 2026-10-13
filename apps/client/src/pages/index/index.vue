@@ -4,14 +4,15 @@ let statusBarHeight = 0
 statusBarHeight = uni.getSystemInfoSync().statusBarHeight || 0
 // #endif
 import { ref, computed, nextTick, getCurrentInstance } from 'vue'
-import { onShow, onHide, onUnload } from '@dcloudio/uni-app'
-import { navigate, event, type Row } from '../../api/platform'
+import { onShow, onHide, onUnload, onReachBottom } from '@dcloudio/uni-app'
+import { navigate, event, request, token, type Row } from '../../api/platform'
 import { content } from '../../features/content'
 import { catalogOptions, contentLabel } from '../../features/catalog'
 import type { ArticleCard, CatalogItem } from '../../types/api'
 import type { HomeView } from '../../types/models'
 import { visibleExposure } from '../../features/telemetry'
 
+const summary = ref<Row|null>(null)
 let pageActive = false
 const exposure = visibleExposure(getCurrentInstance()?.proxy)
 const items = ref<ArticleCard[]>([])
@@ -41,6 +42,7 @@ async function load(reset = true) {
   } catch (e) { error.value = (e as Error).message }
   finally { busy.value = false }
 }
+async function saveBanner(id:string){if(!token()){navigate('login');return}try{await request('PUT','/api/v1/me/favorites/'+id,{enabled:true});uni.showToast({title:'已收藏'})}catch(e){error.value=(e as Error).message}}
 async function open(item: Row) { await event('SEARCH_CLICK', item.id); navigate('article', '?id=' + item.id) }
 async function filter() { await event('FILTER', undefined, { q: q.value, categoryId: categoryId.value || null, organizationId: organizationId.value || null }); await load() }
 function selectOrganization(index: number) { organizationId.value = organizationOptions.value[index - 1]?.item.id || ''; void filter() }
@@ -52,9 +54,11 @@ onShow(async () => {
     [home.value, categories.value, organizations.value] = await Promise.all([content.home(), content.categories(), content.organizations()])
     if (!categories.value.some(c => c.id === categoryId.value)) categoryId.value = ''
     if (!organizations.value.some(o => o.id === organizationId.value)) organizationId.value = ''
+    summary.value=token()?await request('GET','/api/v1/me/discovery-summary'):null
     await load()
   } catch (e) { error.value = (e as Error).message }
 })
+onReachBottom(()=>{if(more.value)void load(false)})
 onHide(() => { pageActive = false; exposure.hide() })
 onUnload(() => { pageActive = false; exposure.hide() })
 // #ifdef H5
@@ -67,10 +71,10 @@ onUnload(() => document.removeEventListener('visibilitychange', visibility))
   <view class="page feed-page" :style="{paddingTop: statusBarHeight + 'px'}">
     <view class="feed-toolbar">
       <text class="feed-brand" data-testid="feed-title">云迹</text>
-      <view class="feed-search">
+      <view class="feed-search" @click="navigate('search')">
         <text class="search-symbol" aria-hidden="true"></text>
-        <input v-model="q" placeholder="搜索资讯" confirm-type="search" @confirm="filter" />
-        <button class="quiet search-submit" :disabled="busy" @click="filter">搜索</button>
+        <input placeholder="搜索资讯" disabled @click="navigate('search')" />
+        <button class="quiet search-submit" :disabled="busy" @click="navigate('search')">搜索</button>
       </view>
       <button class="quiet toolbar-profile" aria-label="我的" @click="navigate('me')"><text class="profile-symbol" aria-hidden="true"></text></button>
     </view>
@@ -86,13 +90,13 @@ onUnload(() => document.removeEventListener('visibilitychange', visibility))
       </picker>
       <button v-if="hasFilter" class="quiet clear-filter" :disabled="busy" @click="clearFilters">重置</button>
     </view>
-    <text class="error" role="alert">{{ error }}</text>
+    <view v-if="summary" class="card notice-card" @click="navigate('subscriptions')"><text>关注更新 {{ summary.unreadCount }} 条 · 今日已推送 {{ summary.sentToday }} 条 ›</text></view><text class="error" role="alert">{{ error }}</text>
     <template v-if="!hasFilter">
-      <view v-for="banner in home.banners" :key="banner.id" class="feature-banner" @click="event('BANNER_CLICK', banner.id); navigate(banner.linkType === 'ARTICLE' ? 'article' : 'page', banner.linkType === 'ARTICLE' ? '?id=' + banner.linkValue : '?key=' + banner.linkValue)">
+<swiper v-if="home.banners.length" class="home-carousel" indicator-dots autoplay circular>      <swiper-item v-for="banner in home.banners" :key="banner.id"><view class="feature-banner" @click="event('BANNER_CLICK', banner.id); navigate(banner.linkType === 'ARTICLE' ? 'article' : 'page', banner.linkType === 'ARTICLE' ? '?id=' + banner.linkValue : '?key=' + banner.linkValue)">
         <image :src="banner.imageUrl" mode="aspectFill" class="banner-image" />
         <view class="banner-caption"><text>{{ banner.title }}</text><text class="banner-arrow">›</text></view>
-      </view>
-      <view v-if="home.recommendations?.length" class="section-head"><text class="section-title">为你推荐</text><text class="muted small">精选</text></view>
+<button v-if="banner.linkType==='ARTICLE'" class="banner-save quiet" @click.stop="saveBanner(banner.linkValue)">收藏资讯</button></view></swiper-item>
+</swiper>      <view v-if="home.recommendations?.length" class="section-head"><text class="section-title">为你推荐</text><text class="muted small">精选</text></view>
       <view class="feed-grid">
         <view v-for="item in home.recommendations" :key="item.id" class="feed-card" @click="navigate('article', '?id=' + item.articleId)">
           <view class="feed-cover cover-featured"><text class="cover-kicker">精选资讯</text><text class="cover-title">{{ item.title }}</text><view class="cover-lines"></view></view>

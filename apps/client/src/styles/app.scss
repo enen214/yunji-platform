@@ -132,3 +132,6 @@ image { max-width: 100%; }
   .feed-toolbar { gap: 18px; }
 }
 @media (min-width: 920px) { .feed-card { width: calc((100% - 30px) / 4); } }
+
+/* Independent discovery pages */
+.result-card{display:flex;gap:14px}.result-cover{width:96px;height:96px;border-radius:12px;flex-shrink:0}.result-copy{flex:1;min-width:0}.result-copy text{display:block}.sheet-mask{position:fixed;inset:0;background:rgba(12,30,23,.45);z-index:1000;display:flex;align-items:flex-end}.filter-sheet{width:100%;max-height:80vh;overflow-y:auto;background:white;padding:24px 20px calc(24px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;box-sizing:border-box}.filter-sheet .field-label{margin-top:20px}.home-carousel{height:200px;margin-bottom:16px}.home-carousel .feature-banner{height:100%;margin:0}.banner-save{position:absolute;right:12px;top:12px;background:white!important}.template-notice{border-left:4px solid #d29b3b;padding-left:18px}.template-guide{background:#e9f4ed;border-radius:16px;padding:22px}.feed-grid{align-items:start}

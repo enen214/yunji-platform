@@ -65,8 +65,8 @@ const crypto = require('node:crypto');
    const duration=automatic.find(e=>e.type==='PAGE_STAY').payload.durationMs;expect(duration).toBeGreaterThanOrEqual(3000);expect(duration).toBeLessThan(5000);
   });
   await check('client-reminder-edit-pause-resume-real-ui',async()=>{
-   await page('notifications','?articleId='+fixtures.articleId);const cards=client.locator('.card').filter({has:client.getByText('编辑提醒',{exact:true})});
-   await expect(client.getByText('编辑提醒',{exact:true}).first()).toBeVisible();await expect.poll(()=>cards.count()).toBeGreaterThan(0);await cards.first().getByText('编辑提醒',{exact:true}).click();await client.getByText('保存修改',{exact:true}).click();await expect(client.getByText('保存修改',{exact:true})).toHaveCount(0);
+   await page('notifications');await client.getByText('即时提醒',{exact:true}).click();const cards=client.locator('.card').filter({has:client.getByText('编辑提醒',{exact:true})});
+   await expect(client.getByText('编辑提醒',{exact:true}).first()).toBeVisible();await expect.poll(()=>cards.count()).toBeGreaterThan(0);await cards.first().getByText('编辑提醒',{exact:true}).click();await client.getByText('保存修改',{exact:true}).click();await expect(client.getByText('保存修改',{exact:true})).toHaveCount(0);await client.getByText('即时提醒',{exact:true}).click();
    await cards.first().getByText('恢复提醒',{exact:true}).click();await expect(cards.first().getByText('暂停提醒',{exact:true})).toBeVisible();
    await cards.first().getByText('暂停提醒',{exact:true}).click();await expect(cards.first().getByText('恢复提醒',{exact:true})).toBeVisible();
   });
@@ -89,7 +89,7 @@ const crypto = require('node:crypto');
    await page('article','?id='+fixtures.articleId);await client.reload();await client.waitForLoadState('networkidle');
    const detailResponse=await client.evaluate(async id=>{const r=await fetch('/api/v1/articles/'+id);return {status:r.status,body:await r.text()}},fixtures.articleId);report.replacementDetail=detailResponse;
    await expect.poll(()=>client.locator('body').innerText()).toContain('原资讯已撤下');await expect(client.getByText('新正文必须重新阅读',{exact:true})).toHaveCount(0);
-   await page('subscriptions');await client.getByText('更替推送',{exact:true}).click();await expect(client.getByText('新资讯：新替换资讯',{exact:true}).first()).toBeVisible();await expect(client.getByText('确认转关注',{exact:true})).toHaveCount(0);
+   await page('subscriptions');await client.getByText('关注信息更替',{exact:true}).click();await expect(client.getByText('新资讯：新替换资讯',{exact:true}).first()).toBeVisible();await expect(client.getByText('确认转关注',{exact:true})).toHaveCount(0);
   });
   const desktop=await browser.newContext({acceptDownloads:true});const admin=await desktop.newPage();admin.on('pageerror',e=>report.errors.push(e.message));
   async function login(name,password){await admin.goto('http://127.0.0.1:5174/#/login');await admin.getByLabel('账号',{exact:true}).fill(name);await admin.getByLabel('密码',{exact:true}).fill(password);await admin.getByRole('button',{name:'登录',exact:true}).click();await expect(admin.getByRole('heading',{name:'资讯与审核',exact:true})).toBeVisible()}

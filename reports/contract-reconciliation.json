@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-10-06T05:28:32.910666+00:00",
+  "generatedAt": "2026-10-12T09:43:07.337880+00:00",
   "source": "docs/spec/work-items.json + contracts/openapi.json + contracts/route-decisions.json",
-  "actualPaths": 242,
-  "actualOperations": 283,
+  "actualPaths": 256,
+  "actualOperations": 302,
   "rows": [
     {
       "featureId": "AUTH-01",
@@ -1759,9 +1759,9 @@
     "PLATFORM_PENDING is a real blocked operation, not satisfied by local synthetic tests."
   ],
   "sourceFingerprints": {
-    "backend": "7b4539af5bd264037b147b9fe06c4bb517a675f5c88a558a1292fbbff84a9e18",
-    "admin": "0b0be8833ccd5631b3877ec2ea6d700ebbad849b77c808d41753c1b1dd86a575",
-    "client": "9fe96b555b0a9c6f341d423dd89c64d63fd7fd2fae9cfae55c992b7f33dd161e"
+    "backend": "ba00a58e1531e4d1cf4df1c21bec9f68fb2e88d1e942c30b288f184be03b46dd",
+    "admin": "b02ef75bf022cdc3df7595e56c1f0d5b491249127baf14cce73c6acf851b4b16",
+    "client": "7d95808d859f13f888a5f0a1af5bfc1a067991d4856c0ec1b763cfce752c6f23"
   },
-  "openapiSha256": "c03377aa18bf9aa8c6276cb52765b89ec68a3d0d70f0726cbe3ef7a6946aa780"
+  "openapiSha256": "1a1b03ffaf5914fdda531e16c8afeef84d007a89ada4186a6a7f0532f01e9603"
 }

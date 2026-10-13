@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-10-06T05:31:21.244921+00:00",
+  "generatedAt": "2026-10-13T10:16:34.952815+00:00",
   "sourceFingerprints": {
-    "backend": "7b4539af5bd264037b147b9fe06c4bb517a675f5c88a558a1292fbbff84a9e18",
-    "admin": "0b0be8833ccd5631b3877ec2ea6d700ebbad849b77c808d41753c1b1dd86a575",
-    "client": "9fe96b555b0a9c6f341d423dd89c64d63fd7fd2fae9cfae55c992b7f33dd161e"
+    "backend": "ba00a58e1531e4d1cf4df1c21bec9f68fb2e88d1e942c30b288f184be03b46dd",
+    "admin": "f94c36ca3a7664780000ef7b88b488b1b1e96d1ac0fb9671f76c3621a22752d7",
+    "client": "7d95808d859f13f888a5f0a1af5bfc1a067991d4856c0ec1b763cfce752c6f23"
   },
   "phase": "LOCAL_BASELINE_VERIFIED_EXTERNAL_GATES_PENDING",
   "localStandaloneAcceptanceComplete": true,
@@ -18,8 +18,9 @@
   "contractDecisionsResolved": true,
   "versionedLocalScenariosPassed": true,
   "sourceProvenancePassed": true,
-  "localBrowserCasesPassed": 74,
-  "apiCasesPassed": 251,
+  "threeEndReviewedLocalScenariosPassed": true,
+  "localBrowserCasesPassed": 103,
+  "apiCasesPassed": 282,
   "apiCasesFailed": 0,
   "operationsCasesPassed": 20,
   "sourceExecutionUnchanged": true,
@@ -46,12 +47,12 @@
     "AUTH-05",
     "CAT-06"
   ],
-  "contractRoutesCompared": 283,
+  "contractRoutesCompared": 302,
   "contractMissingPlannedHttpRoutes": 0,
   "localImplementationGaps": [],
   "blockers": [
     "独立平台用途/模板/绑定证据尚缺；正式通知传输与回调、调度接线及真实登录/送达验收待完成。",
-    "目标 Linux 的 TLS、Nginx、systemd、文件权限、恢复、容量验收待目标机器。",
+    "目标 Linux amd64 的容器构建/启动、TLS、Nginx、文件权限、恢复与容量验收待目标机器。",
     "安全发布门禁未通过；见 reports/security.json 和 docs/依赖安全处置.md，未自动接受风险。",
     "接收团队尚未确认产品文案、最终角色矩阵和试验/正式发布边界。"
   ],
@@ -60,6 +61,8 @@
     "Real notification bindings, template mapping and dispatcher integration still require platform scope and evidence."
   ],
   "evidence": [
+    "reports/three-end-acceptance.json",
+    "reports/docker-static.json",
     "reports/latest.json",
     "reports/browser.json",
     "reports/browser-extended.json",

@@ -1,6 +1,6 @@
 {
   "scope": "LOCAL_CLOSURE_UI",
-  "startedAt": "2026-10-06T05:27:15.300Z",
+  "startedAt": "2026-10-12T09:50:56.021Z",
   "cases": [
     {
       "id": "client-login-direct-entry-can-return-to-feed",
@@ -70,26 +70,26 @@
   "errors": [],
   "stayObserved": [
     {
-      "eventId": "muw8ljdnfq0f4xp6ff5",
+      "eventId": "mv52nqvaa53xnq6b73",
       "type": "PAGE_VIEW",
-      "objectId": "6352381844211914449",
-      "occurredAt": "2026-10-06T05:27:19.643Z",
+      "objectId": "3163605509735097730",
+      "occurredAt": "2026-10-12T09:51:00.550Z",
       "payload": {}
     },
     {
-      "eventId": "muw8lpt9sqnald3wfm9",
+      "eventId": "mv52nxaxgkthnruebm6",
       "type": "PAGE_STAY",
-      "objectId": "6352381844211914449",
-      "occurredAt": "2026-10-06T05:27:27.981Z",
+      "objectId": "3163605509735097730",
+      "occurredAt": "2026-10-12T09:51:08.889Z",
       "payload": {
-        "durationMs": 3313
+        "durationMs": 3319
       }
     },
     {
-      "eventId": "muw8lq63wmf1xovo76s",
+      "eventId": "mv52nxp9v369r3d5p8g",
       "type": "PAGE_VIEW",
-      "objectId": "6352381844211914449",
-      "occurredAt": "2026-10-06T05:27:28.443Z",
+      "objectId": "3163605509735097730",
+      "occurredAt": "2026-10-12T09:51:09.405Z",
       "payload": {}
     }
   ],
@@ -97,7 +97,7 @@
     "status": 404,
     "body": "{\"code\":404,\"msg\":\"内容不存在或不可见\",\"data\":null}"
   },
-  "completedAt": "2026-10-06T05:27:30.904Z",
+  "completedAt": "2026-10-12T09:51:12.018Z",
   "passed": 16,
   "failed": 0
 }

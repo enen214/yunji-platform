@@ -60,5 +60,5 @@ export async function downloadFile(id: string): Promise<void> {
  })
  // #endif
 }
-export function navigate(page: string,query='') { const url='/pages/'+page+'/index'+query;if(!query&&['index','subscriptions','services','me'].includes(page))uni.switchTab({url});else uni.navigateTo({url}) }
+export function navigate(page: string,query='') { const url='/pages/'+page+'/index'+query;if(!query&&['index','subscriptions','boards','me'].includes(page))uni.switchTab({url});else uni.navigateTo({url}) }
 export async function event(type: string,objectId?: string,payload: Row={}) {if(!token())return;try{await request('POST','/api/v1/me/events',{eventId:Date.now().toString(36)+Math.random().toString(36).slice(2),type,objectId,occurredAt:new Date().toISOString(),payload})}catch{}}

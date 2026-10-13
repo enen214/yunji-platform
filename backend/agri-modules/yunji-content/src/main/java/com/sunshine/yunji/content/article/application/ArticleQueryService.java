@@ -21,6 +21,10 @@ public class ArticleQueryService {
     public ArticlePage page(HttpServletRequest request,int pageNum,int pageSize,String q,Long categoryId,Long organizationId,boolean hotOnly,String cursor,String snapshotAt) {
         return repository.page(tenantId,pageNum,pageSize,q,categoryId,organizationId,actors.optionalCustomer(request),hotOnly,cursor,snapshotAt);
     }
+    public ArticlePage search(HttpServletRequest request,int pageNum,int pageSize,String q,Long categoryId,Long organizationId,String cursor,String snapshotAt,ArticleFilter filter) {
+        com.sunshine.yunji.content.shared.BusinessException.require(filter.contentType()==null||java.util.Set.of("BASIC","NOTICE","GUIDE","ACTIVITY","REVIEW","RESOURCE").contains(filter.contentType()),422,"内容类型错误");
+        return repository.search(tenantId,pageNum,pageSize,q,categoryId,organizationId,actors.optionalCustomer(request),false,cursor,snapshotAt,filter);
+    }
     public ArticleDetail detail(long id) {
         return repository.detail(tenantId,id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"内容不存在或不可见"));
     }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-06T05:28:15.249093+00:00",
+  "generatedAt": "2026-10-12T09:51:08.898463+00:00",
   "limitations": [
     "Advisory databases do not prove exploitability or detect all vulnerabilities.",
     "SBOM covers resolved Maven dependencies; company modules are not external packages.",
@@ -7,7 +7,7 @@
   ],
   "npm": {
     "admin": {
-      "sourceSha256": "0b0be8833ccd5631b3877ec2ea6d700ebbad849b77c808d41753c1b1dd86a575",
+      "sourceSha256": "f94c36ca3a7664780000ef7b88b488b1b1e96d1ac0fb9671f76c3621a22752d7",
       "counts": {
         "info": 0,
         "low": 0,
@@ -19,7 +19,7 @@
       "report": "reports/npm-admin-audit.json"
     },
     "client": {
-      "sourceSha256": "9fe96b555b0a9c6f341d423dd89c64d63fd7fd2fae9cfae55c992b7f33dd161e",
+      "sourceSha256": "7d95808d859f13f888a5f0a1af5bfc1a067991d4856c0ec1b763cfce752c6f23",
       "counts": {
         "info": 0,
         "low": 0,
@@ -32,10 +32,10 @@
     }
   },
   "maven": {
-    "sourceSha256": "7b4539af5bd264037b147b9fe06c4bb517a675f5c88a558a1292fbbff84a9e18",
+    "sourceSha256": "ba00a58e1531e4d1cf4df1c21bec9f68fb2e88d1e942c30b288f184be03b46dd",
     "queriedPackages": 204,
     "affectedPackages": 2,
-    "uniqueAdvisories": 2,
+    "uniqueAdvisories": 3,
     "packages": [
       {
         "package": "ch.qos.logback:logback-classic",
@@ -893,6 +893,7 @@
         "package": "org.springframework:spring-webmvc",
         "version": "6.2.19",
         "advisoryIds": [
+          "GHSA-j9f9-w8pj-32f8",
           "GHSA-pc63-qcmh-9cmg"
         ]
       },
@@ -1184,6 +1185,195 @@
             ],
             "database_specific": {
               "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-65r4-943x-97jj/GHSA-65r4-943x-97jj.json"
+            }
+          }
+        ]
+      },
+      {
+        "id": "GHSA-j9f9-w8pj-32f8",
+        "aliases": [
+          "CVE-2026-47890"
+        ],
+        "summary": "Spring Framework Server Sent Event stream corruption while rendering fragments",
+        "severity": [
+          {
+            "type": "CVSS_V3",
+            "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+          }
+        ],
+        "references": [
+          {
+            "type": "ADVISORY",
+            "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-47890"
+          },
+          {
+            "type": "PACKAGE",
+            "url": "https://github.com/spring-projects/spring-framework"
+          },
+          {
+            "type": "WEB",
+            "url": "https://spring.io/security/cve-2026-47890"
+          }
+        ],
+        "affected": [
+          {
+            "package": {
+              "name": "org.springframework:spring-webflux",
+              "ecosystem": "Maven",
+              "purl": "pkg:maven/org.springframework/spring-webflux"
+            },
+            "ranges": [
+              {
+                "type": "ECOSYSTEM",
+                "events": [
+                  {
+                    "introduced": "6.2.0"
+                  },
+                  {
+                    "last_affected": "6.2.19"
+                  }
+                ]
+              }
+            ],
+            "versions": [
+              "6.2.0",
+              "6.2.1",
+              "6.2.10",
+              "6.2.11",
+              "6.2.12",
+              "6.2.13",
+              "6.2.14",
+              "6.2.15",
+              "6.2.16",
+              "6.2.17",
+              "6.2.18",
+              "6.2.19",
+              "6.2.2",
+              "6.2.3",
+              "6.2.4",
+              "6.2.5",
+              "6.2.6",
+              "6.2.7",
+              "6.2.8",
+              "6.2.9"
+            ],
+            "database_specific": {
+              "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-j9f9-w8pj-32f8/GHSA-j9f9-w8pj-32f8.json"
+            }
+          },
+          {
+            "package": {
+              "name": "org.springframework:spring-webflux",
+              "ecosystem": "Maven",
+              "purl": "pkg:maven/org.springframework/spring-webflux"
+            },
+            "ranges": [
+              {
+                "type": "ECOSYSTEM",
+                "events": [
+                  {
+                    "introduced": "7.0.0"
+                  },
+                  {
+                    "fixed": "7.0.9"
+                  }
+                ]
+              }
+            ],
+            "versions": [
+              "7.0.0",
+              "7.0.1",
+              "7.0.2",
+              "7.0.3",
+              "7.0.4",
+              "7.0.5",
+              "7.0.6",
+              "7.0.7",
+              "7.0.8"
+            ],
+            "database_specific": {
+              "last_known_affected_version_range": "<= 7.0.8",
+              "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-j9f9-w8pj-32f8/GHSA-j9f9-w8pj-32f8.json"
+            }
+          },
+          {
+            "package": {
+              "name": "org.springframework:spring-webmvc",
+              "ecosystem": "Maven",
+              "purl": "pkg:maven/org.springframework/spring-webmvc"
+            },
+            "ranges": [
+              {
+                "type": "ECOSYSTEM",
+                "events": [
+                  {
+                    "introduced": "6.2.0"
+                  },
+                  {
+                    "last_affected": "6.2.19"
+                  }
+                ]
+              }
+            ],
+            "versions": [
+              "6.2.0",
+              "6.2.1",
+              "6.2.10",
+              "6.2.11",
+              "6.2.12",
+              "6.2.13",
+              "6.2.14",
+              "6.2.15",
+              "6.2.16",
+              "6.2.17",
+              "6.2.18",
+              "6.2.19",
+              "6.2.2",
+              "6.2.3",
+              "6.2.4",
+              "6.2.5",
+              "6.2.6",
+              "6.2.7",
+              "6.2.8",
+              "6.2.9"
+            ],
+            "database_specific": {
+              "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-j9f9-w8pj-32f8/GHSA-j9f9-w8pj-32f8.json"
+            }
+          },
+          {
+            "package": {
+              "name": "org.springframework:spring-webmvc",
+              "ecosystem": "Maven",
+              "purl": "pkg:maven/org.springframework/spring-webmvc"
+            },
+            "ranges": [
+              {
+                "type": "ECOSYSTEM",
+                "events": [
+                  {
+                    "introduced": "7.0.0"
+                  },
+                  {
+                    "fixed": "7.0.9"
+                  }
+                ]
+              }
+            ],
+            "versions": [
+              "7.0.0",
+              "7.0.1",
+              "7.0.2",
+              "7.0.3",
+              "7.0.4",
+              "7.0.5",
+              "7.0.6",
+              "7.0.7",
+              "7.0.8"
+            ],
+            "database_specific": {
+              "last_known_affected_version_range": "<= 7.0.8",
+              "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-j9f9-w8pj-32f8/GHSA-j9f9-w8pj-32f8.json"
             }
           }
         ]

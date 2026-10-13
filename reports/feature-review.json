@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-10-06T05:28:30.590988+00:00",
-  "requirementsSha256": "799dd9fa18c340a9f2fe6313c8655ca3507707be8cacfdd4216bc3bbecb2c2bb",
+  "generatedAt": "2026-10-12T09:53:15.803939+00:00",
+  "requirementsSha256": "fb87119fa617748fcc51d2662f9d8cd7c17b84d4940b94b174a3f4c91cdbac2a",
   "sourceFingerprints": {
-    "backend": "7b4539af5bd264037b147b9fe06c4bb517a675f5c88a558a1292fbbff84a9e18",
-    "admin": "0b0be8833ccd5631b3877ec2ea6d700ebbad849b77c808d41753c1b1dd86a575",
-    "client": "9fe96b555b0a9c6f341d423dd89c64d63fd7fd2fae9cfae55c992b7f33dd161e"
+    "backend": "ba00a58e1531e4d1cf4df1c21bec9f68fb2e88d1e942c30b288f184be03b46dd",
+    "admin": "f94c36ca3a7664780000ef7b88b488b1b1e96d1ac0fb9671f76c3621a22752d7",
+    "client": "7d95808d859f13f888a5f0a1af5bfc1a067991d4856c0ec1b763cfce752c6f23"
   },
   "rows": [
     {
@@ -185,9 +185,15 @@
         "categories-edit-current-version",
         "categories-soft-delete",
         "categories-stale-edit-denied",
-        "category-unique-code"
+        "category-unique-code",
+        "label-reject-cycle",
+        "label-reject-cross-board-parent",
+        "article-reject-cross-board-label"
       ],
-      "requiredBrowserCaseIds": [],
+      "requiredBrowserCaseIds": [
+        "admin-label-create-independent-form",
+        "client-native-tabs-boards-label-tree"
+      ],
       "specialEvidence": null,
       "acceptanceLimit": "固定的本地场景验收；不证明所有组合、真实平台、Linux、容量或业务签字。",
       "status": "LOCAL_SCENARIOS_PASSED",
@@ -588,9 +594,15 @@
       "requiredApiCaseIds": [
         "combined-filter-no-cross-org",
         "content-search-match",
-        "literal-like-escaping"
+        "literal-like-escaping",
+        "search-filter-and-paginate",
+        "search-pages-do-not-repeat",
+        "search-cursor-binds-filter",
+        "search-reject-unknown-type"
       ],
-      "requiredBrowserCaseIds": [],
+      "requiredBrowserCaseIds": [
+        "client-independent-search-history-and-filter"
+      ],
       "specialEvidence": null,
       "acceptanceLimit": "固定的本地场景验收；不证明所有组合、真实平台、Linux、容量或业务签字。",
       "status": "LOCAL_SCENARIOS_PASSED",
@@ -766,7 +778,9 @@
       "external": "NONE",
       "decision": "关注、收藏、隐藏、确切版本已读相互独立；取消关注才停止订阅，隐藏不取消；新发布版本重新成为未读。",
       "requiredApiCaseIds": [
-        "subscription-boxes"
+        "subscription-boxes",
+        "label-box-unread-exact-membership",
+        "label-read-decrements-box"
       ],
       "requiredBrowserCaseIds": [],
       "specialEvidence": null,
@@ -888,7 +902,8 @@
       "external": "NONE",
       "decision": "每位客户只操作自身记录。浏览/曝光不自动已读；分享是行为而非真实外部送达证明；举报和反馈处理需要工作人员权限。",
       "requiredApiCaseIds": [
-        "favorite"
+        "favorite",
+        "favorites-clear"
       ],
       "requiredBrowserCaseIds": [],
       "specialEvidence": null,
@@ -909,7 +924,8 @@
       "decision": "每位客户只操作自身记录。浏览/曝光不自动已读；分享是行为而非真实外部送达证明；举报和反馈处理需要工作人员权限。",
       "requiredApiCaseIds": [
         "browse",
-        "replacement-history-preserved"
+        "replacement-history-preserved",
+        "history-individual-delete"
       ],
       "requiredBrowserCaseIds": [],
       "specialEvidence": null,
@@ -1066,10 +1082,12 @@
         "rule-pause-keeps-settings",
         "rule-pause-persists-and-is-boolean",
         "rule-resume-current-version",
-        "rule-stale-edit-denied"
+        "rule-stale-edit-denied",
+        "retired-official-channel-rejected"
       ],
       "requiredBrowserCaseIds": [
-        "client-reminder-edit-pause-resume-real-ui"
+        "client-reminder-edit-pause-resume-real-ui",
+        "client-reminder-independent-subpages"
       ],
       "specialEvidence": null,
       "acceptanceLimit": "固定的本地场景验收；不证明所有组合、真实平台、Linux、容量或业务签字。",
@@ -2329,7 +2347,8 @@
         "existing-session-grant-revoked",
         "reviewer-password-login",
         "scope-management-admin-only",
-        "staff-cannot-use-customer-token"
+        "staff-cannot-use-customer-token",
+        "customers-reject-customer-token"
       ],
       "requiredBrowserCaseIds": [
         "creator-page-and-button-permissions-real-ui",

@@ -15,7 +15,7 @@ import java.util.*;
 public class ArticleCommands {
     private final Db db;private final Actors actors;
     public ArticleCommands(Db db,Actors actors){this.db=db;this.actors=actors;}
-    public record Draft(@NotBlank @Size(max=255) String title,@Size(max=1000) String summary,@NotBlank @Size(max=100000) String richText,@Size(max=150) String sourceName,@Size(max=500) String sourceUrl,@NotBlank String contentType,Instant effectiveFrom,Instant effectiveTo,List<Long> categoryIds,List<Long> organizationIds,List<Long> keywordIds,@Size(max=500) String changeSummary,Boolean pinned,Integer contentWeight,Integer hotWeight,Integer freshnessWeight,@Size(max=30000) String interpretation,@Size(max=100000) String originalText,String carrierType,int expectedVersion){}
+    public record Draft(@NotBlank @Size(max=255) String title,@Size(max=1000) String summary,@NotBlank @Size(max=100000) String richText,@Size(max=150) String sourceName,@Size(max=500) String sourceUrl,@NotBlank String contentType,Instant effectiveFrom,Instant effectiveTo,List<Long> categoryIds,List<Long> organizationIds,List<Long> keywordIds,@Size(max=500) String changeSummary,Boolean pinned,Integer contentWeight,Integer hotWeight,Integer freshnessWeight,@Size(max=30000) String interpretation,@Size(max=100000) String originalText,String carrierType,int expectedVersion,List<Long> labelIds){}
     public record Transition(@Positive long versionId,@Min(0) int expectedVersion,@NotBlank String action,@Size(max=1000) String comment){}
     private Timestamp time(Instant t){return t==null?null:Timestamp.from(t);}
     private Map<String,Object> lock(long id,Actors.Staff a){var row=db.one("SELECT * FROM article WHERE id=? AND tenant_id='000000' AND deleted_at IS NULL FOR UPDATE",id);actors.articleScope(a,row);return row;}
@@ -26,7 +26,7 @@ public class ArticleCommands {
         return List.copyOf(ids);
     }
     private Map<String,Object> snapshot(Draft b){
-        BusinessException.require(Set.of("BASIC","ACTIVITY","REVIEW","GUIDE","RESOURCE").contains(b.contentType),422,"内容类型错误");
+        BusinessException.require(Set.of("BASIC","NOTICE","ACTIVITY","REVIEW","GUIDE","RESOURCE").contains(b.contentType),422,"内容类型错误");
         BusinessException.require(b.effectiveFrom==null||b.effectiveTo==null||b.effectiveTo.isAfter(b.effectiveFrom),422,"有效期顺序错误");
         BusinessException.require(b.sourceUrl==null||b.sourceUrl.isBlank()||b.sourceUrl.matches("https?://[^\\s]+"),422,"来源URL只允许HTTP(S)");
         BusinessException.require(b.carrierType==null||Set.of("TEXT_IMAGE","LONG_IMAGE","FILE").contains(b.carrierType),422,"载体类型错误");
@@ -34,9 +34,11 @@ public class ArticleCommands {
         for(Long k:ks)BusinessException.require(db.count("SELECT COUNT(*) FROM keyword k JOIN keyword_blacklist b ON k.normalized_name=b.normalized_name AND k.tenant_id=b.tenant_id WHERE k.id=?",k)==0,422,"关键词已列入黑名单");
         var categories=references(b.categoryIds,"content_category");
         BusinessException.require(categories.size()==1,422,"每条资讯必须且只能归属一个板块");
+        var labels=references(b.labelIds,"content_label");
+        for(long label:labels)BusinessException.require(db.count("SELECT COUNT(*) FROM content_label WHERE id=? AND category_id=?",label,categories.get(0))==1,422,"标签必须属于资讯所在板块");
         int content=b.contentWeight==null?1:b.contentWeight,hot=b.hotWeight==null?0:b.hotWeight,freshness=b.freshnessWeight==null?1:b.freshnessWeight;
         BusinessException.require(content>=0&&content<=5&&hot>=0&&hot<=10&&freshness>=0&&freshness<=5,422,"重要度/热点/新鲜度权重超出允许范围");
-        return Map.of("categoryIds",categories,"organizationIds",references(b.organizationIds,"organization"),"keywordIds",ks,"pinned",b.pinned!=null&&b.pinned,"contentWeight",content,"hotWeight",hot,"freshnessWeight",freshness);
+        return Map.of("labelIds",labels,"categoryIds",categories,"organizationIds",references(b.organizationIds,"organization"),"keywordIds",ks,"pinned",b.pinned!=null&&b.pinned,"contentWeight",content,"hotWeight",hot,"freshnessWeight",freshness);
     }
     @Transactional public Map<String,Object> create(Draft b){
         var a=actors.staff();a.require("yunji:article:write");var relations=snapshot(b);long id=db.id();
@@ -90,8 +92,8 @@ public class ArticleCommands {
     private void exact(Map<String,Object> row,Transition b,String state,String expected){BusinessException.require(Objects.equals(row.get("submittedVersionId"),Long.toString(b.versionId))&&state.equals(expected),409,"审核版本或状态不匹配");}
     @SuppressWarnings("unchecked") private void publish(long id,Map<String,Object> v){
         var rel=db.object(v.get("relationSnapshot").toString());
-        for(var pair:List.of(new String[]{"categoryIds","content_category","article_category_rel","category_id"},new String[]{"organizationIds","organization","article_organization_rel","organization_id"},new String[]{"keywordIds","keyword","article_keyword_rel","keyword_id"})){
-            List<Long> ids=((List<Object>)rel.get(pair[0])).stream().map(Db::number).toList();references(ids,pair[1]);
+        for(var pair:List.of(new String[]{"categoryIds","content_category","article_category_rel","category_id"},new String[]{"organizationIds","organization","article_organization_rel","organization_id"},new String[]{"keywordIds","keyword","article_keyword_rel","keyword_id"},new String[]{"labelIds","content_label","article_label_rel","label_id"})){
+            List<Long> ids=((List<Object>)rel.getOrDefault(pair[0],List.of())).stream().map(Db::number).toList();references(ids,pair[1]);
             db.update("DELETE FROM "+pair[2]+" WHERE article_id=?",id);for(long target:ids)db.update("INSERT INTO "+pair[2]+"(article_id,"+pair[3]+") VALUES(?,?)",id,target);
         }
         db.update("UPDATE article SET title=?,summary=?,source_name=?,source_url=?,content_type=?,effective_from=?,effective_to=?,pinned=?,content_weight=?,hot_weight=?,freshness_weight=?,carrier_type=?,status='PUBLISHED',current_version_id=?,submitted_version_id=NULL,published_at=UTC_TIMESTAMP(),offline_at=NULL WHERE id=?",v.get("title"),v.get("summary"),v.get("sourceName"),v.get("sourceUrl"),v.get("contentType"),v.get("effectiveFrom")==null?null:time(Instant.parse(v.get("effectiveFrom").toString())),v.get("effectiveTo")==null?null:time(Instant.parse(v.get("effectiveTo").toString())),v.get("pinned"),v.get("contentWeight"),v.get("hotWeight"),v.get("freshnessWeight"),v.get("carrierType"),v.get("id"),id);

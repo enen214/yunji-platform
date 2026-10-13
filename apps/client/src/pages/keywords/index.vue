@@ -1,0 +1,7 @@
+<script setup lang="ts">
+import {ref} from 'vue';import {onLoad} from '@dcloudio/uni-app';import {request,navigate,token,type Row} from '../../api/platform'
+const rows=ref<Row[]>([]),q=ref(''),label=ref(''),error=ref('')
+async function search(){try{rows.value=await request('GET',label.value?'/api/v1/catalog/labels/'+label.value+'/keywords':'/api/v1/catalog/keywords?q='+encodeURIComponent(q.value))}catch(e){error.value=(e as Error).message}}
+async function follow(id:string){if(!token()){navigate('login');return}try{await request('PUT','/api/v1/me/follows/KEYWORD/'+id,{enabled:true});uni.showToast({title:'已关注'})}catch(e){error.value=(e as Error).message}}
+onLoad(options=>{label.value=String(options?.labelId||'');void search()})
+</script><template><view class="page"><view class="hero"><text class="title">关键词</text><text class="subtitle">关联来自已发布资讯，关注后可查看对应内容更新。</text></view><view v-if="!label" class="search-row"><input v-model="q" placeholder="搜索关键词" @confirm="search"/><button @click="search">查找</button></view><text class="error">{{ error }}</text><view v-for="k in rows" :key="k.id" class="card row"><text @click="navigate('search','?keywordId='+k.id)">{{ k.name }}</text><view class="actions"><button class="quiet" @click="navigate('search','?keywordId='+k.id)">查看资讯</button><button @click="follow(k.id)">关注</button></view></view><view v-if="!rows.length" class="empty">暂无匹配关键词</view></view></template>
