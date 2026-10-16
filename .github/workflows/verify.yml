@@ -43,6 +43,8 @@ jobs:
           npm run typecheck --prefix apps/client
           npm run build:h5 --prefix apps/client
           npm run build:mp-weixin --prefix apps/client
+      - name: Mini-program artifact and lifecycle regression
+        run: python3 scripts/client_compat_acceptance.py
       - name: Check generated contract models
         run: |
           python3 scripts/generate_view_models.py
@@ -65,6 +67,7 @@ jobs:
           name: build-and-security-evidence
           retention-days: 14
           path: |
+            reports/client-compat.json
             reports/security.json
             reports/npm-*-audit.json
             reports/sbom/

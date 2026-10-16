@@ -1,5 +1,5 @@
 {
-  "version": "2026-10-12",
+  "version": "2026-10-16",
   "items": [
     {
       "requirement": "1.1 原生导航",
@@ -91,7 +91,7 @@
     },
     {
       "requirement": "1.9 活动",
-      "decision": "总览全部/收藏进入报名闭环；无独立活动附件关系，不造下载入口",
+      "decision": "总览全部/收藏进入报名闭环；新增通用资料中心入口，无独立活动附件关系",
       "caseIds": [
         "client-activity-favorite-overview",
         "customer-activity-register-cancel-real-ui"
@@ -146,7 +146,7 @@
     },
     {
       "requirement": "2.2 提醒与企微",
-      "decision": "独立规则/记录/统计/能力视图；设置和模板页为接入说明，企微真实自动/手动发送待资源及开发",
+      "decision": "设置/模板实际持久化，企微五运营入口复用提醒域；新增去重用户统计和审计暂停，真实接线仍待资源与研发",
       "caseIds": [
         "new-admin-reminders-rules",
         "new-admin-reminders-records",
@@ -154,7 +154,12 @@
         "new-admin-reminders-templates",
         "new-admin-reminders-statistics",
         "new-admin-reminders-monitor",
-        "new-admin-reminders-wecom"
+        "new-admin-reminders-wecom",
+        "closure-admin-distinct-user-statistics",
+        "closure-admin-pause-rule-real-ui",
+        "closure-wecom-five-views-real-navigation",
+        "reminder-pause-request-idempotent",
+        "reminder-statistics-distinct-users-and-mode-overlap"
       ]
     },
     {
@@ -194,7 +199,7 @@
     },
     {
       "requirement": "3 后端兼容",
-      "decision": "增量 V20，V1–V19 保持；仅补实际缺口；基座接口沿用授权路径",
+      "decision": "数据库至 V22；本轮不新增迁移、不改后端依赖配置；基座沿用授权路径",
       "caseIds": [
         "search-filter-and-paginate",
         "framework-user-list",
@@ -210,6 +215,23 @@
       "requirement": "部署环境",
       "decision": "已确认 Linux amd64 + Docker；容器模板静态检查，镜像/目标机运行未验收",
       "caseIds": []
+    },
+    {
+      "requirement": "2026-10-16 about 与协议",
+      "decision": "about 前端固定事实文案，后台移除旧选项；terms/privacy 仍版本管理",
+      "caseIds": [
+        "closure-about-static-even-offline",
+        "closure-legal-page-still-versioned",
+        "closure-about-removed-from-admin-options"
+      ]
+    },
+    {
+      "requirement": "2026-10-16 活动资料与按钮",
+      "decision": "活动提供通用资料中心入口，不含活动专属关联；提醒选项有边框与选中底色，真实微信待验",
+      "caseIds": [
+        "closure-activity-resource-entry-navigates",
+        "closure-reminder-tabs-visible-control-boundaries"
+      ]
     }
   ]
 }

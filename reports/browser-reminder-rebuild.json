@@ -1,6 +1,6 @@
 {
   "scope": "REMINDER_REBUILD_REAL_UI_LOCAL",
-  "startedAt": "2026-10-13T13:06:58.854Z",
+  "startedAt": "2026-10-16T10:40:37.160Z",
   "cases": [
     {
       "id": "rebuild-menu-active-group-and-breadcrumb",
@@ -47,12 +47,44 @@
       "status": "PASS"
     },
     {
+      "id": "closure-admin-distinct-user-statistics",
+      "status": "PASS"
+    },
+    {
+      "id": "closure-admin-pause-rule-real-ui",
+      "status": "PASS"
+    },
+    {
+      "id": "closure-wecom-five-views-real-navigation",
+      "status": "PASS"
+    },
+    {
+      "id": "closure-about-static-even-offline",
+      "status": "PASS"
+    },
+    {
+      "id": "closure-legal-page-still-versioned",
+      "status": "PASS"
+    },
+    {
+      "id": "closure-about-removed-from-admin-options",
+      "status": "PASS"
+    },
+    {
+      "id": "closure-activity-resource-entry-navigates",
+      "status": "PASS"
+    },
+    {
+      "id": "closure-reminder-tabs-visible-control-boundaries",
+      "status": "PASS"
+    },
+    {
       "id": "rebuild-ui-no-overflow-or-runtime-error",
       "status": "PASS"
     }
   ],
   "errors": [],
-  "passed": 12,
+  "passed": 20,
   "failed": 0,
-  "completedAt": "2026-10-13T13:07:01.710Z"
+  "completedAt": "2026-10-16T10:40:41.660Z"
 }

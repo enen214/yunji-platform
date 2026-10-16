@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-10-13T12:50:23.084252+00:00",
+  "generatedAt": "2026-10-16T10:17:17.577062+00:00",
   "source": "RUNNING_NEW_APPLICATION",
-  "paths": 273,
+  "paths": 274,
   "operations": [
     {
       "method": "GET",
@@ -433,6 +433,13 @@
       "method": "GET",
       "path": "/api/v1/admin/reminders/rules",
       "operationId": "adminRules",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/reminders/rules/{id}/pause",
+      "operationId": "pause",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },

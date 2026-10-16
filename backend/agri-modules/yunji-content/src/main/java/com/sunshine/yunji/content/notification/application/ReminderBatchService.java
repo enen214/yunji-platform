@@ -131,6 +131,18 @@ public class ReminderBatchService {
         long total=db.count("SELECT COUNT(*) FROM reminder_batch"+where,args.toArray());args.add(size);args.add((page-1)*size);
         return Map.of("items",db.rows("SELECT id,user_id,channel,state,attempts,provider_task_id,error_code,created_at,completed_at,(SELECT COUNT(*) FROM reminder_batch_item i WHERE i.batch_id=b.id) item_count FROM reminder_batch b"+where+" ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?",args.toArray()),"total",total,"page",page,"size",size,"localSimulation",local);
     }
-    public Map<String,Object> statistics() {actors.staff().require("yunji:notification:manage");return Map.of("states",db.rows("SELECT channel,state,COUNT(*) total FROM reminder_batch GROUP BY channel,state"),"pendingChanges",db.count("SELECT COUNT(*) FROM reminder_change WHERE state='PENDING'"),"activeRules",db.count("SELECT COUNT(*) FROM reminder_tracking WHERE enabled=1"),"localSimulation",local);}
-    public Map<String,Object> rules(int page,int size) {actors.staff().require("yunji:notification:manage");return Map.of("items",db.rows("SELECT * FROM reminder_tracking ORDER BY id DESC LIMIT ? OFFSET ?",size,(page-1)*size),"total",db.count("SELECT COUNT(*) FROM reminder_tracking"));}
+    public Map<String,Object> statistics() {
+        actors.staff().require("yunji:notification:manage");
+        var result=new LinkedHashMap<String,Object>();
+        result.put("states",db.rows("SELECT channel,state,COUNT(*) total FROM reminder_batch GROUP BY channel,state"));
+        result.put("pendingChanges",db.count("SELECT COUNT(*) FROM reminder_change WHERE state='PENDING'"));
+        result.put("activeRules",db.count("SELECT COUNT(*) FROM reminder_tracking WHERE enabled=1"));
+        result.put("trackedUsers",db.count("SELECT COUNT(DISTINCT user_id) FROM reminder_tracking"));
+        String active=" FROM reminder_tracking t JOIN app_user u ON u.id=t.user_id JOIN reminder_preference p ON p.user_id=t.user_id WHERE t.enabled=1 AND p.enabled=1 AND u.status='ACTIVE' AND u.deleted_at IS NULL";
+        result.put("enabledUsers",db.count("SELECT COUNT(DISTINCT t.user_id)"+active));
+        result.put("dailyUsers",db.count("SELECT COUNT(DISTINCT t.user_id)"+active+" AND t.mode='DAILY'"));
+        result.put("instantUsers",db.count("SELECT COUNT(DISTINCT t.user_id)"+active+" AND t.mode='INSTANT'"));
+        result.put("localSimulation",local);return result;
+    }
+    public Map<String,Object> rules(int page,int size) {actors.staff().require("yunji:notification:manage");return Map.of("items",db.rows("SELECT t.*,CASE WHEN target_type='ARTICLE' THEN (SELECT title FROM article WHERE id=t.target_id) ELSE (SELECT display_name FROM keyword WHERE id=t.target_id) END title FROM reminder_tracking t ORDER BY id DESC LIMIT ? OFFSET ?",size,(page-1)*size),"total",db.count("SELECT COUNT(*) FROM reminder_tracking"));}
 }

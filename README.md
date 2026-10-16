@@ -1,5 +1,7 @@
 # 云迹重制工程
 
+> **2026-10-16 当前本地候选版**：`feature/wechat-ux-closure-20261016`，基于 `57d6bbb`。本轮补小程序控件边界、原生曝光观察、企微运营入口、用户统计和审计暂停。先读 [本轮交接](docs/微信交互与企微运营收口交接-20261016.md)。此分支尚未推送；下方 10 月 13 日 GitHub 地址是历史接收基线。
+
 > 2026-10-13 接手重制：本轮接收分支 `release/test-handoff-20261013`，新增后台工作区和变更型强提醒。操作与交接见 [本轮说明](docs/强提醒与后台重制开发交接-20261013.md)。真实平台发送和目标环境验收仍有独立门禁。
 > 2026-10-12 三端改造：先读 [本轮交接与使用说明](docs/三端改造交接与使用说明-20261012.md)、[当前验收结果](docs/当前阶段与验收结果.md) 和 [逐项核实对照](docs/spec/三端改造逐项验收对照.md)。2026-10-13 按用户指令将本轮源码、文档和报告归档至 `feature/brand-yunji`；该分支现为历史快照，本轮请使用下方新接收分支。旧交付 ZIP 不自动更新。
 
@@ -26,7 +28,7 @@
 
 接手开发先读 [二次开发详细教程](docs/二次开发详细教程与注意事项.md) 和 [强提醒逻辑专项核查](docs/强提醒逻辑核查与后续开发说明-20261012.md)。本轮已重新实现已读抑制、用户级汇总/设置、更替触发及即时成功降级，详见 [当前开发交接](docs/强提醒与后台重制开发交接-20261013.md)。旧专项核查保留为历史决策，真实平台授权与发送仍单独交接。
 
-## 获取本轮测试交接分支
+## 获取已推送的历史交接基线
 
 私有仓库成员在空目录执行：
 
@@ -80,6 +82,7 @@ python scripts/workbench.py stop
 
 ```powershell
 python scripts/build_acceptance.py
+python scripts/client_compat_acceptance.py
 python scripts/reminder_acceptance.py
 python scripts/acceptance.py
 python scripts/browser_acceptance.py
@@ -95,7 +98,7 @@ python scripts/gate_report.py
 
 研发侧另执行 `python scripts/provenance_audit.py`；它依赖工程外授权样本与基座提交，干净 GitHub 接收机不应为运行它而复制旧 demo。来源证据已在 [reports/provenance.json](reports/provenance.json) 和 [来源核查说明](docs/decisions/源码来源核查.md) 中记录。
 
-当前参考证据：原 API 282/282、新提醒 57/57、浏览器 6+81+16+12=115/115、构建 6/6、Windows 运维 20/20。报告需核对时间和源码指纹，退出码为 0 不等于安全风险解除。浏览器报告包括 `browser.json`、`browser-extended.json`、`browser-closure.json` 和 `browser-execution.json`。
+历史 10 月 13 日参考证据：原 API 282/282、新提醒 57/57、浏览器 115/115。10 月 16 日最终结果见 [当前阶段](docs/当前阶段与验收结果.md)，不要混用旧数量。报告需核对时间和源码指纹，退出码为 0 不等于安全风险解除。浏览器报告包括 `browser.json`、`browser-extended.json`、`browser-closure.json` 和 `browser-execution.json`。
 
 后端构建从 `backend/` 执行 `mvn -B -pl agri-admin -am verify`；管理端从 `apps/admin/` 执行 `npm run typecheck`、`npm run build -- --base=/admin/`；C 端从 `apps/client/` 执行 `npm run typecheck`、`npm run build:h5`、`npm run build:mp-weixin`。微信小程序编译产物为 `apps/client/dist/build/mp-weixin`，真实 AppID 和 HTTPS API 地址必须在构建前配置。
 

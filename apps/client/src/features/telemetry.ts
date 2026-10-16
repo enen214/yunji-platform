@@ -15,7 +15,14 @@ export function visibleStay(articleId:()=>string) {
  }
 }
 
-export function visibleExposure(scope:any) {
+export interface NativeExposureScope {
+ createIntersectionObserver(options:{observeAll:boolean;thresholds:number[]}): {
+  disconnect():void
+  relativeToViewport(): {observe(selector:string,callback:(result:{dataset?:{articleId?:string};intersectionRatio:number})=>void):void}
+ }
+}
+
+export function visibleExposure(nativeScope:()=>NativeExposureScope|undefined) {
  let active=false,observer:any=null,mutations:any=null,generation=0
  const pending=new Map<string,ReturnType<typeof setTimeout>>(),sent=new Set<string>()
  function cancel(){generation++;for(const timer of pending.values())clearTimeout(timer);pending.clear();observer?.disconnect();observer=null;mutations?.disconnect();mutations=null}
@@ -38,13 +45,17 @@ export function visibleExposure(scope:any) {
    cancel();if(!active)return
    // #ifdef H5
    const observed=new Set<Element>(),current=generation
-   observer=new IntersectionObserver(entries=>entries.forEach(entry=>observeResult(String((entry.target as HTMLElement).dataset.articleId||''),entry.intersectionRatio)),{threshold:[0,0.5,1]})
+   observer=new IntersectionObserver(entries=>{if(generation!==current)return;entries.forEach(entry=>observeResult(String((entry.target as HTMLElement).dataset.articleId||''),entry.intersectionRatio))},{threshold:[0,0.5,1]})
    const attach=()=>{if(!active||generation!==current)return;document.querySelectorAll('.exposure-card').forEach(card=>{if(!observed.has(card)){observed.add(card);observer.observe(card)}})}
    mutations=new MutationObserver(attach);mutations.observe(document.body,{childList:true,subtree:true});attach()
    // #endif
    // #ifdef MP-WEIXIN
-   observer=uni.createIntersectionObserver(scope,{observeAll:true,thresholds:[0,0.5,1]})
-   observer.relativeToViewport().observe('.exposure-card',(result:any)=>observeResult(String(result.dataset?.articleId||''),result.intersectionRatio))
+   // Resolve the native page only when mounted. Never enumerate or serialize Vue's proxy.
+   const page=nativeScope()
+   if(!page || typeof page.createIntersectionObserver!=='function')return
+   observer=page.createIntersectionObserver({observeAll:true,thresholds:[0,0.5,1]})
+   const epoch=generation
+   observer.relativeToViewport().observe('.exposure-card',(result:{dataset?:{articleId?:string};intersectionRatio:number})=>{if(generation===epoch)observeResult(String(result.dataset?.articleId||''),result.intersectionRatio)})
    // #endif
   }
  }

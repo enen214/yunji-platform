@@ -1,12 +1,12 @@
 {
   "scope": "REMINDER_REBUILD_LOCAL",
   "releaseEligible": false,
-  "startedAt": "2026-10-13T13:06:50.448532+00:00",
+  "startedAt": "2026-10-16T10:13:12.436954+00:00",
   "sourceFingerprints": {
-    "backend": "e8c191c6264a3b761fb634498184b8a618fd65f49a59fc9131cd93cec8f54b53",
-    "admin": "885a83ecb7daa40f6e25cbb8d38073187eda4c74deee142d7d8ea8f4f232dfe3",
-    "client": "ab42f4b0f4e347b1a3a21ce189fa19bea6033e14cfce5d13b6d38f7823e3727f",
-    "tests": "9cc5065280a41165035da0896104882d1f86ef0d790b448fc228064d992070b2",
+    "backend": "01945c577a57f2606dd4fde373a74d5609d1bec15284b3ea39d3c4f34f084420",
+    "admin": "d922945ab339de7566535f42a78ce8076e24b193a683bd09531b5afaf84b5d23",
+    "client": "dc1c2d8bf824e1662231e35b22199d89d6a11851c311f21f6612b1e6e78c0244",
+    "tests": "46527d53a2476e282798e932acfe9724c5ae506b5b05aa60f3892fe12001190b",
     "deploy": "78d5a003638239ee8378af5a85cc089ff1b61a1a2232a8a8f1921fb83fba59b4"
   },
   "cases": [
@@ -32,7 +32,7 @@
         "SR-07"
       ],
       "status": "PASS",
-      "durationMs": 0
+      "durationMs": 47
     },
     {
       "id": "reminder-authorization-receipt-conflict",
@@ -40,7 +40,7 @@
         "SR-07"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 32
     },
     {
       "id": "reminder-authorize-no-client-mint",
@@ -48,7 +48,7 @@
         "SR-07"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 31
     },
     {
       "id": "reminder-no-retroactive-changes",
@@ -56,7 +56,7 @@
         "SR-03"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 31
     },
     {
       "id": "reminder-rule-cross-user",
@@ -72,7 +72,7 @@
         "SR-06"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 16
     },
     {
       "id": "reminder-settings-stale",
@@ -96,7 +96,7 @@
         "SR-04"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 31
     },
     {
       "id": "reminder-read-suppresses-pending",
@@ -104,7 +104,7 @@
         "SR-04"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "reminder-read-keeps-tracking",
@@ -112,7 +112,7 @@
         "SR-04"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 31
     },
     {
       "id": "reminder-no-empty-daily",
@@ -120,7 +120,7 @@
         "SR-05"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 31
     },
     {
       "id": "reminder-old-read-does-not-suppress-new",
@@ -128,7 +128,7 @@
         "SR-04"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 15
     },
     {
       "id": "reminder-wecom-task-awaits-staff",
@@ -144,7 +144,7 @@
         "SR-07"
       ],
       "status": "PASS",
-      "durationMs": 63
+      "durationMs": 78
     },
     {
       "id": "reminder-unexecuted-task-not-recreated",
@@ -152,7 +152,7 @@
         "SR-05"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 0
     },
     {
       "id": "reminder-new-change-outside-frozen-batch",
@@ -160,7 +160,7 @@
         "SR-05"
       ],
       "status": "PASS",
-      "durationMs": 63
+      "durationMs": 47
     },
     {
       "id": "reminder-reconcile-needs-proof",
@@ -176,7 +176,7 @@
         "SR-05"
       ],
       "status": "PASS",
-      "durationMs": 62
+      "durationMs": 63
     },
     {
       "id": "reminder-dismiss-keeps-rule",
@@ -184,7 +184,7 @@
         "SR-04"
       ],
       "status": "PASS",
-      "durationMs": 0
+      "durationMs": 16
     },
     {
       "id": "reminder-instant-local-send",
@@ -200,7 +200,7 @@
         "SR-05"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "reminder-instant-quota-once",
@@ -208,7 +208,7 @@
         "SR-07"
       ],
       "status": "PASS",
-      "durationMs": 78
+      "durationMs": 47
     },
     {
       "id": "reminder-unknown-frozen",
@@ -224,7 +224,7 @@
         "SR-05"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 15
     },
     {
       "id": "reminder-unknown-no-retry",
@@ -240,7 +240,7 @@
         "SR-07"
       ],
       "status": "PASS",
-      "durationMs": 78
+      "durationMs": 63
     },
     {
       "id": "reminder-replacement-migrates-rule",
@@ -248,7 +248,7 @@
         "SR-03"
       ],
       "status": "PASS",
-      "durationMs": 0
+      "durationMs": 16
     },
     {
       "id": "reminder-replacement-emits-change",
@@ -256,7 +256,7 @@
         "SR-03"
       ],
       "status": "PASS",
-      "durationMs": 63
+      "durationMs": 78
     },
     {
       "id": "reminder-concurrent-worker-single-membership",
@@ -264,7 +264,7 @@
         "SR-05"
       ],
       "status": "PASS",
-      "durationMs": 63
+      "durationMs": 47
     },
     {
       "id": "curation-write",
@@ -272,7 +272,7 @@
         "CAT-06"
       ],
       "status": "PASS",
-      "durationMs": 46
+      "durationMs": 31
     },
     {
       "id": "curation-public-explicit-keyword",
@@ -280,7 +280,7 @@
         "CAT-06"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 31
     },
     {
       "id": "curation-stale-rejected",
@@ -296,7 +296,7 @@
         "SR-06"
       ],
       "status": "PASS",
-      "durationMs": 109
+      "durationMs": 110
     },
     {
       "id": "reminder-expired-lease-freezes",
@@ -304,7 +304,7 @@
         "SR-07"
       ],
       "status": "PASS",
-      "durationMs": 62
+      "durationMs": 47
     },
     {
       "id": "reminder-expired-lease-auditable",
@@ -312,7 +312,7 @@
         "SR-07"
       ],
       "status": "PASS",
-      "durationMs": 63
+      "durationMs": 78
     },
     {
       "id": "reminder-customer-cannot-tick",
@@ -320,7 +320,7 @@
         "SR-01"
       ],
       "status": "PASS",
-      "durationMs": 0
+      "durationMs": 15
     },
     {
       "id": "reminder-rules-page-bound",
@@ -328,7 +328,7 @@
         "SR-06"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "reminder-control-persist",
@@ -336,7 +336,7 @@
         "SR-06"
       ],
       "status": "PASS",
-      "durationMs": 63
+      "durationMs": 15
     },
     {
       "id": "reminder-control-stale",
@@ -352,7 +352,7 @@
         "SR-06"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 47
     },
     {
       "id": "reminder-multiple-keywords-one-change",
@@ -360,7 +360,7 @@
         "SR-03"
       ],
       "status": "PASS",
-      "durationMs": 63
+      "durationMs": 62
     },
     {
       "id": "reminder-multiple-keywords-keep-sources",
@@ -368,7 +368,7 @@
         "SR-03"
       ],
       "status": "PASS",
-      "durationMs": 62
+      "durationMs": 63
     },
     {
       "id": "reminder-read-worker-race-consistent",
@@ -376,7 +376,7 @@
         "SR-04"
       ],
       "status": "PASS",
-      "durationMs": 62
+      "durationMs": 78
     },
     {
       "id": "reminder-wecom-channel-filter",
@@ -384,7 +384,7 @@
         "SR-06"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 16
     },
     {
       "id": "reminder-unknown-cannot-retry",
@@ -400,7 +400,7 @@
         "SR-07"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "reminder-retry-request-dedup",
@@ -416,7 +416,7 @@
         "SR-07"
       ],
       "status": "PASS",
-      "durationMs": 93
+      "durationMs": 62
     },
     {
       "id": "reminder-retry-success-downgrades",
@@ -432,7 +432,7 @@
         "SR-03"
       ],
       "status": "PASS",
-      "durationMs": 62
+      "durationMs": 63
     },
     {
       "id": "reminder-effective-now-plans",
@@ -456,6 +456,142 @@
         "SR-04"
       ],
       "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "reminder-pause-anonymous-denied",
+      "featureIds": [
+        "SR-01"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "reminder-pause-staff-permission",
+      "featureIds": [
+        "SR-01"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "reminder-pause-customer-denied",
+      "featureIds": [
+        "SR-01"
+      ],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "reminder-pause-missing-rule",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "reminder-pause-reason-required",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "reminder-pause-whitespace-rejected",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "reminder-pause-stale-version",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "reminder-operator-pause",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "reminder-pause-request-idempotent",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "reminder-pause-once-audit",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
+      "durationMs": 78
+    },
+    {
+      "id": "reminder-pause-does-not-recall-platform-batches",
+      "featureIds": [
+        "SR-07"
+      ],
+      "status": "PASS",
+      "durationMs": 63
+    },
+    {
+      "id": "reminder-pause-already-paused",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "reminder-customer-resumes-after-operator-pause",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "reminder-admin-rule-title",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "reminder-statistics-distinct-users-and-mode-overlap",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "reminder-statistics-disabled-user-excluded",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "reminder-statistics-deleted-user-excluded",
+      "featureIds": [
+        "SR-06"
+      ],
+      "status": "PASS",
       "durationMs": 15
     },
     {
@@ -465,13 +601,13 @@
         "SR-07"
       ],
       "status": "PASS",
-      "durationMs": 29750
+      "durationMs": 29765
     }
   ],
   "upgradeFromV20": true,
-  "logDirectory": "D:\\yunjiwxCongxie\\yunji-platform\\.runtime\\run-e1802861b2",
-  "completedAt": "2026-10-13T13:08:18.608733+00:00",
-  "passed": 57,
+  "logDirectory": "D:\\yunjiwxCongxie\\yunji-platform\\.runtime\\run-8abbac125f",
+  "completedAt": "2026-10-16T10:14:46.267632+00:00",
+  "passed": 74,
   "failed": 0,
   "sourceUnchanged": true
 }

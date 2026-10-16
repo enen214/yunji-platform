@@ -145,6 +145,37 @@ def run(s):
     s.call('POST',f"/api/v1/admin/articles/{retired['id']}/transitions",{'action':'OFFLINE','versionId':retired['currentVersionId'],'expectedVersion':retired['lockVersion']},actor='admin')
     s.check('reminder-can-pause-offline-article',['SR-04'],lambda:s.call('PUT',api+'/rules/'+rt['id'],{'targetType':'ARTICLE','targetId':retired['id'],'mode':'DAILY','enabled':False,'expectedVersion':rt['lockVersion']},actor='alice'))
 
+    # Operator pause is a versioned, audited stop; it never grants consent or resumes a rule.
+    pa=article('运营暂停专项对象');pr=rule(pa['id']);endpoint=admin+'/rules/'+pr['id']+'/pause'
+    body={'expectedVersion':pr['lockVersion'],'reason':'LOCAL 用户工单请求暂停该条提醒'}
+    s.check('reminder-pause-anonymous-denied',['SR-01'],lambda:s.call('POST',endpoint,body,status=401))
+    s.check('reminder-pause-staff-permission',['SR-01'],lambda:s.call('POST',endpoint,body,actor='test1',status=403))
+    s.check('reminder-pause-customer-denied',['SR-01'],lambda:s.call('POST',endpoint,body,actor='alice',status=401))
+    s.check('reminder-pause-missing-rule',['SR-06'],lambda:s.call('POST',admin+'/rules/1/pause',body,actor='admin',status=404))
+    s.check('reminder-pause-reason-required',['SR-06'],lambda:s.call('POST',endpoint,{**body,'reason':'不足'},actor='admin',status=422))
+    s.check('reminder-pause-whitespace-rejected',['SR-06'],lambda:s.call('POST',endpoint,{**body,'reason':' '*20},actor='admin',status=422))
+    s.check('reminder-pause-stale-version',['SR-06'],lambda:s.call('POST',endpoint,{**body,'expectedVersion':pr['lockVersion']+1},actor='admin',status=409))
+    batch_snapshot=sql('SELECT id,state FROM reminder_batch ORDER BY id');pause_key=uuid.uuid4().hex
+    s.check('reminder-operator-pause',['SR-06'],lambda:equal(s.call('POST',endpoint,body,actor='admin',key=pause_key)['enabled'],False))
+    s.check('reminder-pause-request-idempotent',['SR-06'],lambda:equal(s.call('POST',endpoint,body,actor='admin',key=pause_key)['enabled'],False))
+    s.check('reminder-pause-once-audit',['SR-06'],lambda:equal(sql(f"SELECT COUNT(*) FROM audit_event WHERE action='REMINDER_OPERATOR_PAUSE' AND actor_client='STAFF' AND object_id={pr['id']}"),'1'))
+    s.check('reminder-pause-does-not-recall-platform-batches',['SR-07'],lambda:equal(sql('SELECT id,state FROM reminder_batch ORDER BY id'),batch_snapshot))
+    paused=s.call('GET',api+'/rules/'+pr['id'],actor='alice')
+    s.check('reminder-pause-already-paused',['SR-06'],lambda:s.call('POST',endpoint,{**body,'expectedVersion':paused['lockVersion']},actor='admin',status=409))
+    s.check('reminder-customer-resumes-after-operator-pause',['SR-06'],lambda:equal(s.call('PUT',api+'/rules/'+pr['id'],{'targetType':'ARTICLE','targetId':pa['id'],'mode':'DAILY','enabled':True,'expectedVersion':paused['lockVersion']},actor='alice')['enabled'],True))
+    s.check('reminder-admin-rule-title',['SR-06'],lambda:equal(next(x for x in s.call('GET',admin+'/rules',actor='admin')['items'] if x['id']==pr['id'])['title'],'运营暂停专项对象'))
+    # Two distinct synthetic users: multiple modes overlap, paused rules and total switches do not inflate active users.
+    original=s.call('GET',admin+'/statistics',actor='admin')
+    s.r.sql("INSERT INTO app_user(id,nickname) VALUES(10103,'统计合成一'),(10104,'统计合成二'); INSERT INTO reminder_preference(user_id,enabled,slot) VALUES(10103,1,'00:00'),(10104,0,'00:00')")
+    for rid,uid,mode,enabled in [(20101,10103,'DAILY',1),(20102,10103,'INSTANT',1),(20103,10104,'DAILY',1),(20104,10104,'INSTANT',0)]:
+        s.r.sql(f"INSERT INTO reminder_tracking(id,user_id,target_type,target_id,mode,enabled) VALUES({rid},{uid},'ARTICLE',{rid},'{mode}',{enabled})")
+    counts=s.call('GET',admin+'/statistics',actor='admin')
+    s.check('reminder-statistics-distinct-users-and-mode-overlap',['SR-06'],lambda:equal({k:counts[k]-original[k] for k in ['trackedUsers','enabledUsers','dailyUsers','instantUsers']},{'trackedUsers':2,'enabledUsers':1,'dailyUsers':1,'instantUsers':1}))
+    s.r.sql("UPDATE app_user SET status='DISABLED' WHERE id=10103")
+    s.check('reminder-statistics-disabled-user-excluded',['SR-06'],lambda:equal(s.call('GET',admin+'/statistics',actor='admin')['enabledUsers'],original['enabledUsers']))
+    s.r.sql("UPDATE app_user SET status='ACTIVE',deleted_at=UTC_TIMESTAMP() WHERE id=10103")
+    s.check('reminder-statistics-deleted-user-excluded',['SR-06'],lambda:equal(s.call('GET',admin+'/statistics',actor='admin')['enabledUsers'],original['enabledUsers']))
+
     # Prove the scheduler itself, without invoking tick: only this owned API process restarts.
     auto=article('自动调度验收');due()
     s.r.apiproc.terminate();s.r.apiproc.wait(timeout=20)

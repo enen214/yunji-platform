@@ -31,6 +31,8 @@ public class ReminderController {
     @GetMapping("/api/v1/admin/reminders/rules") public ApiResponse<ReminderViews.Rules> adminRules(@RequestParam(defaultValue="1") @Min(1) @Max(100000) int page,@RequestParam(defaultValue="20") @Min(1) @Max(100) int size){return ApiResponse.ok(ViewMapper.of(batches.rules(page,size),ReminderViews.Rules.class));}
     @GetMapping("/api/v1/admin/reminders/statistics") public ApiResponse<ReminderViews.Statistics> statistics(){return ApiResponse.ok(ViewMapper.of(batches.statistics(),ReminderViews.Statistics.class));}
     @PostMapping("/api/v1/admin/reminders/tick") public ApiResponse<ReminderViews.Tick> tick(){actors.staff().require("yunji:notification:manage");return ApiResponse.ok(ViewMapper.of(worker.tick(),ReminderViews.Tick.class));}
+    public record Pause(@Min(0) int expectedVersion,@NotBlank @Size(min=10,max=500) String reason){}
+    @PostMapping("/api/v1/admin/reminders/rules/{id}/pause") public ApiResponse<ReminderViews.Tracking> pause(@PathVariable @Positive long id,@Valid @RequestBody Pause b){return ApiResponse.ok(ViewMapper.of(tracking.pauseByStaff(id,b.expectedVersion(),b.reason()),ReminderViews.Tracking.class));}
     public record Reconcile(@NotBlank String state,@NotBlank @Size(min=10,max=1000) String evidence){}
     public record Evidence(@NotBlank @Size(min=10,max=1000) String evidence){}
     @PostMapping("/api/v1/admin/reminders/batches/{id}/retry") public ApiResponse<Void> retry(@PathVariable @Positive long id,@Valid @RequestBody Evidence b){batches.retry(id,b.evidence());return ApiResponse.ok(null);}

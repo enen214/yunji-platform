@@ -1,0 +1,64 @@
+{
+  "scope": "MP_COMPILED_ARTIFACT_AND_ISOLATED_LIFECYCLE",
+  "cases": [
+    {
+      "id": "mp-native-observer-without-proxy-enumeration",
+      "status": "PASS"
+    },
+    {
+      "id": "mp-exposure-requires-continuous-visibility",
+      "status": "PASS"
+    },
+    {
+      "id": "mp-exposure-deduplicated-per-list",
+      "status": "PASS"
+    },
+    {
+      "id": "mp-hidden-page-cancels-pending-exposure",
+      "status": "PASS"
+    },
+    {
+      "id": "mp-late-observer-callback-ignored-after-reentry",
+      "status": "PASS"
+    },
+    {
+      "id": "mp-reset-allows-new-list-and-cancels-timers",
+      "status": "PASS"
+    },
+    {
+      "id": "mp-missing-native-scope-is-safe",
+      "status": "PASS"
+    },
+    {
+      "id": "mp-controls-have-literal-colors-and-borders",
+      "status": "PASS"
+    },
+    {
+      "id": "mp-compiled-pages-contain-action-controls",
+      "status": "PASS"
+    },
+    {
+      "id": "mp-bundle-uses-native-page-observer",
+      "status": "PASS"
+    }
+  ],
+  "passed": 10,
+  "failed": 0,
+  "limits": [
+    "No WeChat runtime, developer tools, phone, or real account was used."
+  ],
+  "generatedAt": "2026-10-16T10:39:28.303599+00:00",
+  "sourceFingerprints": {
+    "backend": "01945c577a57f2606dd4fde373a74d5609d1bec15284b3ea39d3c4f34f084420",
+    "admin": "30a8d0834957ac6f1518458985cb8adafcd0ebde6ebfe3db41ec33c8ca30969d",
+    "client": "037aaba37b4e6833343ef4a68c81f9181c7bd2fb552167dcea7fbb52124cdc65"
+  },
+  "sourceUnchanged": true,
+  "artifactFingerprints": {
+    "backend": "0d19e143e5ca62cba254673367afeeea1cb830cdbd0df834099c396ce0eb30c2",
+    "admin": "9988e5528d55415dacc4e08179f748548a91404deef870ee80dc40f616c77f77",
+    "client-h5": "d624dd1a3f54dc5487aba9a720d9b9b553c31476be5bc2134af3dd4302f7a379",
+    "client-mp-weixin": "fb8cbbe416e49287cfff7705e966364855baaa88cf0d7abd3d18ca685fe71a54"
+  },
+  "testSourceSha256": "bbf09591950d44ea8318cb41401c302e422b0594a35f194a29d0c2e39fb2dc91"
+}

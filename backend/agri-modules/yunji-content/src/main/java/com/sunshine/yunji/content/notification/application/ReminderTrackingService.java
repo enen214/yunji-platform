@@ -87,6 +87,17 @@ public class ReminderTrackingService {
         db.update("INSERT IGNORE INTO reminder_preference(user_id,slot) VALUES(?,?)",user,slots(db.one("SELECT * FROM reminder_control WHERE id=1")).get(0));
         db.audit(user,"CUSTOMER","REMINDER_TRACKING_SAVE","TRACKING",key,b);return db.one("SELECT * FROM reminder_tracking WHERE id=?",key);
     }
+    /** Operators may stop a rule, but cannot mint consent or resume it for the customer. */
+    @Transactional public Map<String,Object> pauseByStaff(long id,int expectedVersion,String reason) {
+        var staff=actors.staff();staff.require("yunji:notification:manage");lock();
+        String proof=Db.text(reason,500);BusinessException.require(proof.length()>=10,422,"请填写至少十个字符的暂停原因");
+        var rule=db.one("SELECT * FROM reminder_tracking WHERE id=?",id);
+        BusinessException.require(Db.number(rule.get("lockVersion"))==expectedVersion,409,"规则已变化，请刷新");
+        BusinessException.require(Db.number(rule.get("enabled"))==1,409,"规则已暂停");
+        db.update("UPDATE reminder_tracking SET enabled=0,lock_version=lock_version+1 WHERE id=?",id);
+        db.audit(staff.id(),"STAFF","REMINDER_OPERATOR_PAUSE","TRACKING",id,Map.of("reason",proof,"expectedVersion",expectedVersion));
+        return detail(Db.number(rule.get("userId")),id);
+    }
     public Map<String,Object> list(long user,int page,int size,String mode) {
         BusinessException.require(Set.of("","DAILY","INSTANT").contains(mode),422,"提醒模式无效");
         return Map.of("items",db.rows("SELECT t.*,CASE WHEN target_type='ARTICLE' THEN (SELECT title FROM article WHERE id=t.target_id) ELSE (SELECT display_name FROM keyword WHERE id=t.target_id) END title FROM reminder_tracking t WHERE user_id=? AND (?='' OR mode=?) ORDER BY id DESC LIMIT ? OFFSET ?",user,mode,mode,size,(page-1)*size),"total",db.count("SELECT COUNT(*) FROM reminder_tracking WHERE user_id=? AND (?='' OR mode=?)",user,mode,mode),"page",page,"size",size);

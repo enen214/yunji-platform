@@ -10,11 +10,12 @@ import { content } from '../../features/content'
 import { catalogOptions, contentLabel } from '../../features/catalog'
 import type { ArticleCard, CatalogItem } from '../../types/api'
 import type { HomeView } from '../../types/models'
-import { visibleExposure } from '../../features/telemetry'
+import { visibleExposure, type NativeExposureScope } from '../../features/telemetry'
 
 const summary = ref<Row|null>(null)
 let pageActive = false
-const exposure = visibleExposure(getCurrentInstance()?.proxy)
+const pageInstance = getCurrentInstance()
+const exposure = visibleExposure(() => (pageInstance?.proxy as unknown as {$scope?:NativeExposureScope}|null)?.$scope)
 const items = ref<ArticleCard[]>([])
 const home = ref<HomeView>({ banners: [], recommendations: [], activityColumns: [] })
 const catalogReady=ref(false)

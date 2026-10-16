@@ -67,6 +67,7 @@
 |POST|`/api/v1/admin/reminders/batches/{id}/reconcile`|STAFF_AND_SERVICE_PERMISSION|
 |POST|`/api/v1/admin/reminders/batches/{id}/retry`|STAFF_AND_SERVICE_PERMISSION|
 |GET|`/api/v1/admin/reminders/rules`|STAFF_AND_SERVICE_PERMISSION|
+|POST|`/api/v1/admin/reminders/rules/{id}/pause`|STAFF_AND_SERVICE_PERMISSION|
 |GET|`/api/v1/admin/reminders/settings`|STAFF_AND_SERVICE_PERMISSION|
 |PUT|`/api/v1/admin/reminders/settings`|STAFF_AND_SERVICE_PERMISSION|
 |GET|`/api/v1/admin/reminders/statistics`|STAFF_AND_SERVICE_PERMISSION|

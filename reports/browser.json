@@ -1,6 +1,6 @@
 {
   "scope": "LOCAL_BROWSER_CORE_FLOW",
-  "startedAt": "2026-10-13T13:06:25.071Z",
+  "startedAt": "2026-10-16T10:40:03.016Z",
   "cases": [
     {
       "id": "admin-password-login-ui",

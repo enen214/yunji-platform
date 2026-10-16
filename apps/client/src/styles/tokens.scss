@@ -1,21 +1,15 @@
-page, :root {
-  --color-primary: #126b51;
-  --color-primary-deep: #0b4436;
-  --color-primary-soft: #e3f3eb;
-  --color-success: #2d8a62;
-  --color-warning: #b67526;
-  --color-danger: #bd5847;
-  --color-accent: #ef8063;
-  --color-text: #18312a;
-  --color-muted: #71847d;
-  --color-background: #f6f8f4;
-  --color-surface: #ffffff;
-  --color-surface-tint: #f0f6f1;
-  --color-border: #e1ebe4;
-  --color-border-strong: #cadbd0;
-  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 44px;
-  --radius-sm: 8px; --radius-md: 14px; --radius-lg: 22px; --radius-pill: 999px;
-  --font-caption: 12px; --font-body: 14px; --font-title: 20px; --font-display: 32px;
-  --shadow-card: 0 8px 24px rgba(26, 67, 52, .055);
-  --shadow-elevated: 0 16px 38px rgba(26, 67, 52, .13);
-}
+// Compile-time tokens: shared H5 / WeChat output has literal colors.
+$color-primary: #126b51;
+$color-primary-deep: #0b4436;
+$color-primary-soft: #e3f3eb;
+$color-success: #2d8a62;
+$color-warning: #b67526;
+$color-danger: #bd5847;
+$color-accent: #ef8063;
+$color-text: #18312a;
+$color-muted: #536e61;
+$color-background: #f6f8f4;
+$color-surface: #ffffff;
+$color-surface-tint: #f0f6f1;
+$color-border: #cadbd0;
+$color-border-strong: #a8bfb2;
