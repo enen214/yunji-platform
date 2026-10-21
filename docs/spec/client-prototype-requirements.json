@@ -1,0 +1,86 @@
+{
+  "version": "2026-10-21",
+  "scope": "Reviewed static prototype adapted to real uni-app and existing business domains; finite local scenarios",
+  "items": [
+    {
+      "id": "PROTO-AUTH",
+      "caseIds": [
+        "prototype-login-sheet-cancel-preserves-page",
+        "prototype-login-consent-and-intent-replay"
+      ]
+    },
+    {
+      "id": "PROTO-DISCOVERY",
+      "caseIds": [
+        "prototype-home-two-columns-and-filter-cancel",
+        "prototype-home-type-filter-sends-real-or-query",
+        "prototype-search-filter-cancel-does-not-apply",
+        "prototype-catalog-root-lifecycle-and-keyword-filter",
+        "prototype-content-types-or",
+        "prototype-keywords-intersect-label",
+        "prototype-multitype-snapshot-no-repeat",
+        "prototype-cursor-binds-keywords",
+        "prototype-operator-recommendation-deduplicated",
+        "prototype-operator-activity-column-reachable"
+      ]
+    },
+    {
+      "id": "PROTO-FOLLOWS",
+      "caseIds": [
+        "prototype-follows-collapsed-four-and-full-search",
+        "prototype-follow-groups-real-membership",
+        "prototype-bulk-labels-save",
+        "prototype-bulk-labels-atomic-rollback",
+        "prototype-bulk-labels-no-partial-save",
+        "prototype-bulk-labels-anonymous-denied"
+      ]
+    },
+    {
+      "id": "PROTO-BOX",
+      "caseIds": [
+        "prototype-box-summary-failure-retry-and-no-read-write",
+        "prototype-swipe-only-reveals-explicit-read"
+      ]
+    },
+    {
+      "id": "PROTO-ARTICLE",
+      "caseIds": [
+        "prototype-article-source-not-body-and-rail-cancel",
+        "prototype-article-real-favorite-confirm",
+        "prototype-article-share-link-contains-route",
+        "prototype-article-keywords-from-real-relations",
+        "prototype-original-separate-from-body",
+        "prototype-detail-real-labels",
+        "prototype-detail-real-keywords"
+      ]
+    },
+    {
+      "id": "PROTO-REMINDER",
+      "caseIds": [
+        "prototype-reminder-add-keyword-real-rule",
+        "prototype-reminder-three-views-have-real-counts",
+        "prototype-reminder-object-filter-total",
+        "prototype-reminder-object-filter-exact",
+        "prototype-reminder-object-type-required",
+        "prototype-reminder-object-filter-anonymous"
+      ]
+    },
+    {
+      "id": "PROTO-CLOSURE",
+      "caseIds": [
+        "prototype-my-menu-and-service-reachability",
+        "prototype-responsive-all-new-pages",
+        "prototype-screenshots-and-no-runtime-errors",
+        "prototype-feedback-type-persisted",
+        "prototype-feedback-contact-explicit-unverified",
+        "prototype-feedback-invalid-type"
+      ]
+    }
+  ],
+  "externalPending": [
+    "WeChat DevTools and physical device layout/lifecycle/share/authorization",
+    "Real WeChat and WeCom identity, delivery and callback integration",
+    "Target Linux amd64 Docker deployment and operational acceptance",
+    "Product sign-off on documented professional adaptations"
+  ]
+}

@@ -1085,6 +1085,11 @@
       "name": "pushEnabled",
       "type": "Boolean",
       "nullable": false
+    },
+    {
+      "name": "labels",
+      "type": "List<FollowLabelView>",
+      "nullable": false
     }
   ],
   "RuleView": [
@@ -2697,6 +2702,21 @@
       "name": "coverUrl",
       "type": "String",
       "nullable": true
+    },
+    {
+      "name": "contentType",
+      "type": "String",
+      "nullable": false
+    },
+    {
+      "name": "sourceName",
+      "type": "String",
+      "nullable": true
+    },
+    {
+      "name": "publishedAt",
+      "type": "String",
+      "nullable": true
     }
   ],
   "ModerationView": [
@@ -3184,6 +3204,28 @@
       "name": "secondsRemaining",
       "type": "Long",
       "nullable": true
+    }
+  ],
+  "FollowLabelView": [
+    {
+      "name": "id",
+      "type": "String",
+      "nullable": false
+    },
+    {
+      "name": "name",
+      "type": "String",
+      "nullable": false
+    },
+    {
+      "name": "categoryId",
+      "type": "String",
+      "nullable": false
+    },
+    {
+      "name": "categoryName",
+      "type": "String",
+      "nullable": false
     }
   ]
 }

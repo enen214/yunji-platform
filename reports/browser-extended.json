@@ -1,6 +1,6 @@
 {
   "scope": "LOCAL_REAL_ADMIN_AND_CUSTOMER_UI",
-  "startedAt": "2026-10-16T10:40:07.211Z",
+  "startedAt": "2026-10-21T13:35:00.408Z",
   "cases": [
     {
       "id": "customer-local-code-login-real-ui",
@@ -328,6 +328,13 @@
     }
   ],
   "errors": [],
+  "networkFailures": [
+    {
+      "method": "POST",
+      "path": "/api/v1/me/reminders/rules",
+      "error": "net::ERR_FAILED"
+    }
+  ],
   "loginRequest": {
     "matchesIssuedCode": true,
     "codeLength": 43,

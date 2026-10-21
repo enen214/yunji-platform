@@ -1,4 +1,13 @@
 <script setup lang="ts">
+import {onHide as onPageHide} from "@dcloudio/uni-app"
+import {abandonLogin as cancelPageLogin} from "../../features/auth"
+onPageHide(cancelPageLogin)
+
+import LoginSheet from "../../components/LoginSheet.vue"
+
 import {ref} from 'vue';import {onShow} from '@dcloudio/uni-app';import {request,navigate,type Row} from '../../api/platform'
-const rows=ref<Row[]>([]),error=ref('');onShow(async()=>{try{rows.value=await request('GET','/api/v1/catalog/boards')}catch(e){error.value=(e as Error).message}})
-</script><template><view class="page"><view class="hero"><text class="title">发现板块</text><text class="subtitle">按主题浏览，选择你关心的内容。</text></view><text class="error">{{ error }}</text><view class="service-grid"><view v-for="b in rows" :key="b.id" class="service-tile" @click="navigate('board','?id='+b.id)"><text class="tile-icon">{{ b.name.slice(0,1) }}</text><text class="card-title">{{ b.name }}</text><text class="muted">{{ b.description||'浏览该板块资讯与标签' }}</text><text class="badge">{{ b.articleCount }} 条资讯</text></view></view><view v-if="!rows.length" class="empty">暂无已开放板块</view><button class="secondary" @click="navigate('services')">活动、申报与资料服务</button></view></template>
+import PageState from '../../components/PageState.vue'
+const rows=ref<Row[]>([]),error=ref(''),busy=ref(false),icons=['▤','▣','♜','▱','◎','♧']
+async function load(){busy.value=true;error.value='';try{rows.value=await request('GET','/api/v1/catalog/boards')}catch(e){error.value=(e as Error).message}finally{busy.value=false}}
+onShow(load)
+</script><template><view class="page"><view class="board-intro">选择信息分类，浏览相关内容</view><PageState :busy="busy" :error="error" :empty="!rows.length&&!busy" empty-text="暂无已开放板块" @retry="load"/><view class="board-grid"><view v-for="(b,i) in rows" :key="b.id" class="board-tile" @click="navigate('board','?id='+b.id)"><view class="board-tile-top"><text class="board-icon">{{ icons[i%icons.length] }}</text></view><view class="board-tile-body"><text class="card-title">{{ b.name }}</text><text class="muted">{{ b.description||'浏览相关资讯与标签' }}</text><view class="meta-line"><text class="badge blue">{{ b.articleCount }} 条信息</text><text class="section-link">❯</text></view></view></view></view><text v-if="rows.length" class="end-note">- 已经到底了 -</text><LoginSheet/></view></template>

@@ -181,16 +181,40 @@
       "style": {
         "navigationBarTitleText": "兼容日程提醒"
       }
+    },
+    {
+      "path": "pages/activity-column/index",
+      "style": {
+        "navigationBarTitleText": "活动专栏"
+      }
+    },
+    {
+      "path": "pages/follow-items/index",
+      "style": {
+        "navigationBarTitleText": "更多关注"
+      }
+    },
+    {
+      "path": "pages/keyword-updates/index",
+      "style": {
+        "navigationBarTitleText": "关键词新消息"
+      }
+    },
+    {
+      "path": "pages/notification-add/index",
+      "style": {
+        "navigationBarTitleText": "新增强提醒"
+      }
     }
   ],
   "globalStyle": {
     "navigationBarTextStyle": "black",
-    "navigationBarBackgroundColor": "#f6f8f4",
-    "backgroundColor": "#f2f7f3"
+    "navigationBarBackgroundColor": "#f5f7f6",
+    "backgroundColor": "#f5f7f6"
   },
   "tabBar": {
     "color": "#71847d",
-    "selectedColor": "#126b51",
+    "selectedColor": "#50a770",
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [

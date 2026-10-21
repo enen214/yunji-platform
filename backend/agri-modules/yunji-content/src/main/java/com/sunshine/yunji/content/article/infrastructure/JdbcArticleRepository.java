@@ -31,7 +31,8 @@ public class JdbcArticleRepository implements ArticleRepository {
     }
     private String where(MapSqlParameterSource p,String q,Long categoryId,Long organizationId,Long customerId,boolean hotOnly,ArticleFilter filter) {
         String where=(filter.includeExpired()!=null?filter.includeExpired():(q!=null&&!q.isBlank()&&!hotOnly))?VISIBLE.replace(" AND (a.effective_to IS NULL OR a.effective_to>UTC_TIMESTAMP())",""):VISIBLE;
-        if(filter.contentType()!=null){where+=" AND a.content_type=:contentType";p.addValue("contentType",filter.contentType());}
+        if(!filter.contentTypes().isEmpty()){where+=" AND a.content_type IN (:contentTypes)";p.addValue("contentTypes",filter.contentTypes());}
+        if(!filter.keywordIds().isEmpty()){where+=" AND EXISTS(SELECT 1 FROM article_keyword_rel kr JOIN keyword k ON k.id=kr.keyword_id WHERE kr.article_id=a.id AND kr.keyword_id IN (:keywords) AND k.tenant_id=:tenant AND k.status='ENABLED' AND k.deleted_at IS NULL)";p.addValue("keywords",filter.keywordIds());}
         if(filter.keywordId()!=null){where+=" AND EXISTS(SELECT 1 FROM article_keyword_rel kr JOIN keyword k ON k.id=kr.keyword_id WHERE kr.article_id=a.id AND kr.keyword_id=:keyword AND k.tenant_id=:tenant AND k.status='ENABLED' AND k.deleted_at IS NULL)";p.addValue("keyword",filter.keywordId());}
         if(!filter.labelIds().isEmpty()){where+=" AND EXISTS(SELECT 1 FROM article_label_rel lr JOIN content_label l ON l.id=lr.label_id JOIN content_category lc ON lc.id=l.category_id WHERE lr.article_id=a.id AND lr.label_id IN (:labels) AND l.tenant_id=:tenant AND l.status='ENABLED' AND l.deleted_at IS NULL AND lc.status='ENABLED' AND lc.deleted_at IS NULL)";p.addValue("labels",filter.labelIds());}
         if(hotOnly)where+=" AND a.hot_weight>0";
@@ -103,7 +104,11 @@ public class JdbcArticleRepository implements ArticleRepository {
     }
     @Override public Optional<ArticleDetail> detail(String tenantId,long id) {
         var p=new MapSqlParameterSource("tenant",tenantId).addValue("id",id);
-        List<ArticleDetail> rows=jdbc.query("SELECT a.*,(CASE WHEN a.pinned=1 THEN 100 ELSE 0 END+a.content_weight+a.hot_weight+a.freshness_weight*2+CASE WHEN a.effective_from>UTC_TIMESTAMP() THEN GREATEST(0,20-FLOOR(TIMESTAMPDIFF(HOUR,UTC_TIMESTAMP(),a.effective_from)/12)) ELSE 0 END) score,v.rich_text,v.interpretation,v.original_text FROM article a JOIN article_version v ON v.id=a.current_version_id AND v.article_id=a.id WHERE "+VISIBLE.replace(" AND (a.effective_to IS NULL OR a.effective_to>UTC_TIMESTAMP())","")+" AND a.id=:id",p,(r,i)->new ArticleDetail(card(r),r.getString("rich_text"),r.getString("source_url"),r.getString("current_version_id"),r.getString("interpretation"),r.getString("original_text")));
-        return rows.stream().findFirst();
+        List<ArticleDetail> rows=jdbc.query("SELECT a.*,(CASE WHEN a.pinned=1 THEN 100 ELSE 0 END+a.content_weight+a.hot_weight+a.freshness_weight*2+CASE WHEN a.effective_from>UTC_TIMESTAMP() THEN GREATEST(0,20-FLOOR(TIMESTAMPDIFF(HOUR,UTC_TIMESTAMP(),a.effective_from)/12)) ELSE 0 END) score,v.rich_text,v.interpretation,v.original_text FROM article a JOIN article_version v ON v.id=a.current_version_id AND v.article_id=a.id WHERE "+VISIBLE.replace(" AND (a.effective_to IS NULL OR a.effective_to>UTC_TIMESTAMP())","")+" AND a.id=:id",p,(r,i)->new ArticleDetail(card(r),r.getString("rich_text"),r.getString("source_url"),r.getString("current_version_id"),r.getString("interpretation"),r.getString("original_text"),java.util.List.of(),java.util.List.of()));
+        if(rows.isEmpty())return Optional.empty();
+        ArticleDetail item=rows.get(0);
+        var labels=jdbc.query("SELECT CAST(l.id AS CHAR) id,l.name FROM article_label_rel r JOIN content_label l ON l.id=r.label_id JOIN content_category c ON c.id=l.category_id WHERE r.article_id=:id AND l.tenant_id=:tenant AND c.tenant_id=:tenant AND l.status='ENABLED' AND l.deleted_at IS NULL AND c.status='ENABLED' AND c.deleted_at IS NULL ORDER BY l.sort_order,l.id",p,(r,i)->new ArticleDetail.Topic(r.getString("id"),r.getString("name")));
+        var keywords=jdbc.query("SELECT CAST(k.id AS CHAR) id,k.display_name name FROM article_keyword_rel r JOIN keyword k ON k.id=r.keyword_id WHERE r.article_id=:id AND k.tenant_id=:tenant AND k.status='ENABLED' AND k.deleted_at IS NULL ORDER BY k.id",p,(r,i)->new ArticleDetail.Topic(r.getString("id"),r.getString("name")));
+        return Optional.of(new ArticleDetail(item.article(),item.richText(),item.sourceUrl(),item.versionId(),item.interpretation(),item.originalText(),labels,keywords));
     }
 }

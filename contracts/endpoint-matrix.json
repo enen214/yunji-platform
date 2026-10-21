@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-10-16T10:17:17.577062+00:00",
+  "generatedAt": "2026-10-21T13:43:27.956898+00:00",
   "source": "RUNNING_NEW_APPLICATION",
-  "paths": 274,
+  "paths": 275,
   "operations": [
     {
       "method": "GET",
@@ -897,6 +897,13 @@
       "method": "POST",
       "path": "/api/v1/me/follows/articles/{id}/replacement",
       "operationId": "replacement",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/follows/labels",
+      "operationId": "labels",
       "boundary": "CUSTOMER",
       "tags": []
     },

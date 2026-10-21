@@ -98,9 +98,14 @@ public class ReminderTrackingService {
         db.audit(staff.id(),"STAFF","REMINDER_OPERATOR_PAUSE","TRACKING",id,Map.of("reason",proof,"expectedVersion",expectedVersion));
         return detail(Db.number(rule.get("userId")),id);
     }
-    public Map<String,Object> list(long user,int page,int size,String mode) {
-        BusinessException.require(Set.of("","DAILY","INSTANT").contains(mode),422,"提醒模式无效");
-        return Map.of("items",db.rows("SELECT t.*,CASE WHEN target_type='ARTICLE' THEN (SELECT title FROM article WHERE id=t.target_id) ELSE (SELECT display_name FROM keyword WHERE id=t.target_id) END title FROM reminder_tracking t WHERE user_id=? AND (?='' OR mode=?) ORDER BY id DESC LIMIT ? OFFSET ?",user,mode,mode,size,(page-1)*size),"total",db.count("SELECT COUNT(*) FROM reminder_tracking WHERE user_id=? AND (?='' OR mode=?)",user,mode,mode),"page",page,"size",size);
+    public Map<String,Object> list(long user,int page,int size,String mode) {return list(user,page,size,mode,"",null);}
+    public Map<String,Object> list(long user,int page,int size,String mode,String type,Long target) {
+        BusinessException.require(Set.of("","DAILY","INSTANT").contains(mode)&&Set.of("","ARTICLE","KEYWORD").contains(type),422,"提醒模式或对象无效");
+        BusinessException.require(target==null||!type.isBlank(),422,"指定对象时必须提供对象类型");
+        String condition=" WHERE user_id=? AND (?='' OR mode=?) AND (?='' OR target_type=?) AND (? IS NULL OR target_id=?)";
+        Object[] args={user,mode,mode,type,type,target,target};
+        var values=new ArrayList<Object>(Arrays.asList(args));values.add(size);values.add((page-1)*size);
+        return Map.of("items",db.rows("SELECT t.*,CASE WHEN target_type='ARTICLE' THEN (SELECT title FROM article WHERE id=t.target_id) ELSE (SELECT display_name FROM keyword WHERE id=t.target_id) END title FROM reminder_tracking t"+condition+" ORDER BY id DESC LIMIT ? OFFSET ?",values.toArray()),"total",db.count("SELECT COUNT(*) FROM reminder_tracking"+condition,args),"page",page,"size",size);
     }
     public Map<String,Object> detail(long user,long id) {
         return db.one("SELECT t.*,CASE WHEN target_type='ARTICLE' THEN (SELECT title FROM article WHERE id=t.target_id) ELSE (SELECT display_name FROM keyword WHERE id=t.target_id) END title FROM reminder_tracking t WHERE user_id=? AND id=?",user,id);

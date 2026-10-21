@@ -1,7 +1,21 @@
 <script setup lang="ts">
-import {ref} from 'vue';import {onLoad} from '@dcloudio/uni-app';import {request,navigate,token,type Row} from '../../api/platform'
-const rows=ref<Row[]>([]),q=ref(''),label=ref(''),error=ref('')
-async function search(){try{if(label.value){const [curated,derived]=await Promise.all([request('GET','/api/v1/catalog/labels/'+label.value+'/curated-keywords'),request('GET','/api/v1/catalog/labels/'+label.value+'/keywords')]);rows.value=[...new Map([...curated,...derived].map((k:Row)=>[k.id,k])).values()] as Row[]}else rows.value=await request('GET','/api/v1/catalog/keywords?q='+encodeURIComponent(q.value))}catch(e){error.value=(e as Error).message}}
-async function follow(id:string){if(!token()){navigate('login');return}try{await request('PUT','/api/v1/me/follows/KEYWORD/'+id,{enabled:true});uni.showToast({title:'已关注'})}catch(e){error.value=(e as Error).message}}
-onLoad(options=>{label.value=String(options?.labelId||'');void search()})
-</script><template><view class="page"><view class="hero"><text class="title">关键词</text><text class="subtitle">展示运营编排及已发布资讯关联的关键词，关注后查看内容更新。</text></view><view v-if="!label" class="search-row"><input v-model="q" placeholder="搜索关键词" @confirm="search"/><button @click="search">查找</button></view><text class="error">{{ error }}</text><view v-for="k in rows" :key="k.id" class="card row"><text @click="navigate('search','?keywordId='+k.id)">{{ k.name }}</text><view class="actions"><button class="quiet" @click="navigate('search','?keywordId='+k.id)">查看资讯</button><button @click="follow(k.id)">关注</button><button class="quiet" @click="navigate('notification-edit','?targetType=KEYWORD&targetId='+k.id)">设置提醒</button></view></view><view v-if="!rows.length" class="empty">暂无匹配关键词</view></view></template>
+import {onHide as onPageHide} from "@dcloudio/uni-app"
+import {abandonLogin as cancelPageLogin} from "../../features/auth"
+onPageHide(cancelPageLogin)
+
+import LoginSheet from "../../components/LoginSheet.vue"
+
+import {ref,computed} from 'vue'
+import {onLoad,onShow,onUnload} from '@dcloudio/uni-app'
+import {request,navigate,token,authenticated,type Row} from '../../api/platform'
+import PageState from '../../components/PageState.vue'
+const rows=ref<Row[]>([]),follows=ref<Row[]>([]),q=ref(''),label=ref(''),error=ref(''),busy=ref(false),saving=ref(false)
+const visible=computed(()=>rows.value.filter(k=>String(k.name).toLowerCase().includes(q.value.trim().toLowerCase())))
+let timer:ReturnType<typeof setTimeout>|undefined,serial=0
+function enabled(id:string){return follows.value.some(f=>f.targetType==='KEYWORD'&&f.targetId===id)}
+async function refreshFollows(){follows.value=token()?await request('GET','/api/v1/me/follows'):[]}
+async function search(){const current=++serial;busy.value=true;error.value='';try{let result:Row[];if(label.value){const [c,d]=await Promise.all([request<Row[]>('GET','/api/v1/catalog/labels/'+label.value+'/curated-keywords'),request<Row[]>('GET','/api/v1/catalog/labels/'+label.value+'/keywords')]);result=[...new Map([...c,...d].map(k=>[k.id,k])).values()]}else result=await request('GET','/api/v1/catalog/keywords?q='+encodeURIComponent(q.value.trim()));if(current===serial)rows.value=result}catch(e){if(current===serial)error.value=(e as Error).message}finally{if(current===serial)busy.value=false}}
+function input(){if(label.value)return;if(timer)clearTimeout(timer);timer=setTimeout(()=>{void search()},250)}
+async function follow(id:string){await authenticated(async()=>{if(saving.value)return;saving.value=true;error.value='';try{await refreshFollows();const next=!enabled(id);await request('PUT','/api/v1/me/follows/KEYWORD/'+id,{enabled:next});await refreshFollows();uni.showToast({title:next?'已关注':'已取消关注'})}catch(e){error.value=(e as Error).message}finally{saving.value=false}})}
+onLoad(o=>{label.value=String(o?.labelId||'');void search()});onShow(()=>{void refreshFollows().catch(e=>{error.value=(e as Error).message})});onUnload(()=>{serial++;if(timer)clearTimeout(timer)})
+</script><template><view class="page"><view class="hero"><text class="title">关键词</text><text class="subtitle">关注后在信息盒子查看更新；外部提醒单独设置。</text></view><view class="search-row"><input v-model="q" maxlength="100" placeholder="只搜索关键词" @input="input" @confirm="search"/><button role="button" :disabled="busy" @click="search">查找</button></view><PageState :busy="busy" :error="error" :empty="!visible.length&&!busy" empty-text="没有匹配的关键词" @retry="search"/><view v-for="k in visible" :key="k.id" class="card keyword-follow-row"><text @click="navigate('keyword-updates','?id='+k.id)">{{ k.name }}</text><view class="actions"><button role="button" :disabled="saving" :class="enabled(k.id)?'':'quiet'" @click="follow(k.id)">{{ enabled(k.id)?'已关注':'关注' }}</button><button role="button" class="quiet" @click="navigate('keyword-updates','?id='+k.id)">查看资讯</button></view></view><LoginSheet/></view></template>

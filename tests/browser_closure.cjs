@@ -17,35 +17,32 @@ const crypto = require('node:crypto');
   });
   await check('client-guest-subscriptions-login-return-does-not-loop',async()=>{
    await client.goto('http://127.0.0.1:5173/#/pages/subscriptions/index');await expect(client.locator('.guest-card')).toBeVisible();
-   await client.locator('.guest-card:visible').getByText('登录',{exact:true}).click();await expect(client.locator('.login-page:visible')).toBeVisible();
-   await client.locator('.login-back').click();await expect(client.locator('.guest-card')).toBeVisible();
+   await client.locator('.guest-card:visible').getByText('登录',{exact:true}).click();await expect(client.getByRole('dialog',{name:'登录云迹'})).toBeVisible();
+   await client.getByRole('button',{name:'关闭登录'}).click();await expect(client.locator('.guest-card')).toBeVisible();
   });
   await check('client-guest-notifications-login-return-does-not-loop',async()=>{
    await client.goto('http://127.0.0.1:5173/#/pages/notifications/index');await expect(client.locator('.guest-card')).toBeVisible();
-   await client.locator('.guest-card:visible').getByText('登录',{exact:true}).click();await expect(client.locator('.login-page:visible')).toBeVisible();
-   await client.locator('.login-back').click();await expect(client.locator('.guest-card')).toBeVisible();
+   await client.locator('.guest-card:visible').getByText('登录',{exact:true}).click();await expect(client.getByRole('dialog',{name:'登录云迹'})).toBeVisible();
+   await client.getByRole('button',{name:'关闭登录'}).click();await expect(client.locator('.guest-card')).toBeVisible();
   });
   await check('client-organization-filter-uses-maintained-tree-and-sends-id',async()=>{
-   await client.goto('http://127.0.0.1:5173/#/');const requests=[];client.on('request',r=>{if(r.url().includes('/api/v1/articles?'))requests.push(r.url())});
-   await expect(client.locator('[data-testid="organization-filter"]')).toHaveAttribute('data-ready','true');await client.locator('[data-testid="organization-filter"]').click();const column=client.locator('uni-picker-view-column:visible');
-   await expect(column.getByText('合成大学 / 合成学院',{exact:true})).toHaveCount(1);await column.hover();
+   await client.goto('http://127.0.0.1:5173/#/pages/search/index');await client.getByText('筛选',{exact:true}).click();
+   const picker=client.getByTestId('organization-filter');await expect(picker).toHaveAttribute('data-ready','true');await picker.click();
+   const column=client.locator('uni-picker-view-column:visible');await expect(column.getByText('合成大学 / 合成学院',{exact:true})).toHaveCount(1);await column.hover();
    await client.mouse.wheel(0,80);await expect(column.locator('.uni-picker-view-content')).toHaveAttribute('style',/translateY\(-34px\)/);
-   await client.mouse.wheel(0,80);await expect(column.locator('.uni-picker-view-content')).toHaveAttribute('style',/translateY\(-68px\)/);
-   const filtered=client.waitForResponse(r=>r.url().includes('/api/v1/articles?')&&r.url().includes('organizationId=902'));
-   await client.locator('.uni-picker-action-confirm:visible').click();expect((await (await filtered).json()).data.items.some(item=>item.id===fixtures.articleId)).toBe(true);
-   await expect.poll(()=>requests.some(url=>url.includes('organizationId=902'))).toBe(true);
+   await client.mouse.wheel(0,80);await expect(column.locator('.uni-picker-view-content')).toHaveAttribute('style',/translateY\(-68px\)/);await client.locator('.uni-picker-action-confirm:visible').click();
+   const filtered=client.waitForResponse(r=>r.url().includes('/api/v1/articles/search?')&&r.url().includes('organizationId=902'));await client.getByText('应用筛选',{exact:true}).click();expect((await (await filtered).json()).data.items.some(item=>item.id===fixtures.articleId)).toBe(true);
    expect(await client.locator('body').innerText()).not.toContain('吉林财经大学');
   });
   await check('client-organization-filter-desktop-dropdown',async()=>{
-   await client.setViewportSize({width:980,height:844});await client.reload();await client.waitForLoadState('networkidle');
-   await expect(client.locator('[data-testid="organization-filter"]')).toHaveAttribute('data-ready','true');await client.locator('[data-testid="organization-filter"]').click();const option=client.locator('.uni-picker-select:visible').getByText('合成大学 / 合成学院',{exact:true});await expect(option).toBeVisible();
-   const filtered=client.waitForResponse(r=>r.url().includes('/api/v1/articles?')&&r.url().includes('organizationId=902'));await option.click();expect((await filtered).status()).toBe(200);
-   await client.setViewportSize({width:390,height:844});
+   await client.setViewportSize({width:980,height:844});await client.reload();await client.getByText('筛选',{exact:true}).click();
+   await client.getByTestId('organization-filter').click();const option=client.locator('.uni-picker-select:visible').getByText('合成大学 / 合成学院',{exact:true});await expect(option).toBeVisible();await option.click();
+   const filtered=client.waitForResponse(r=>r.url().includes('/api/v1/articles/search?')&&r.url().includes('organizationId=902'));await client.getByText('应用筛选',{exact:true}).click();expect((await filtered).status()).toBe(200);await client.setViewportSize({width:390,height:844});
   });
   const token=(await api('POST','/auth/login',{username:'admin',password:'admin123',clientId:'e5cd7e4891bf95d1d19206ce24a7b32e',tenantId:'000000',grantType:'password'})).access_token;
   const categoryId=(await api('GET','/api/v1/catalog/categories',undefined,token))[0].id;
-  await client.goto('http://127.0.0.1:5173/#/pages/login/index');await client.locator('input:visible').first().fill(fixtures.code);await client.locator('input:visible').first().blur();await client.getByText('登录合成用户',{exact:true}).click();await expect(client.locator('[data-testid="feed-title"]')).toBeVisible();
-  async function page(name,query=''){await client.goto('http://127.0.0.1:5173/#/pages/'+name+'/index'+query);await client.waitForLoadState('networkidle')}
+  await client.goto('http://127.0.0.1:5173/#/pages/login/index');await client.locator('input:visible').first().fill(fixtures.code);await client.locator('input:visible').first().blur();await client.getByText('已阅读并同意',{exact:true}).click();await client.getByText('登录合成用户',{exact:true}).click();await expect(client.locator('[data-testid="feed-title"]')).toBeVisible();
+  async function page(name,query=''){await client.goto('http://127.0.0.1:5173/#/pages/'+name+'/index'+query);await client.reload();await client.waitForLoadState('networkidle')}
   async function publish(a){for(const action of ['SUBMIT','APPROVE','PUBLISH'])a=await api('POST','/api/v1/admin/articles/'+a.id+'/transitions',{action,versionId:a.latestVersionId,expectedVersion:a.lockVersion},token);return a}
   const automatic=[];client.on('request',r=>{if(r.url().endsWith('/api/v1/me/events')&&r.method()==='POST')automatic.push(r.postDataJSON())});
   await check('client-visible-exposure-offscreen-behavior',async()=>{
@@ -61,7 +58,7 @@ const crypto = require('node:crypto');
    await client.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'))});
    await client.waitForTimeout(5000);
    await client.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:false});document.dispatchEvent(new Event('visibilitychange'))});
-   await client.waitForTimeout(1500);expect(automatic.filter(e=>e.type==='VISIBLE_EXPOSURE')).toHaveLength(0);await client.getByText('设置提醒',{exact:true}).click();
+   await client.waitForTimeout(1500);expect(automatic.filter(e=>e.type==='VISIBLE_EXPOSURE')).toHaveLength(0);await client.getByRole('button',{name:'展开操作栏'}).click();await client.locator('.rail-button').filter({hasText:'强提醒'}).click();await client.getByText('修改提醒',{exact:true}).click();
    report.stayObserved=automatic;await expect.poll(()=>automatic.filter(e=>e.type==='PAGE_STAY').length).toBeGreaterThan(0);
    const duration=automatic.find(e=>e.type==='PAGE_STAY').payload.durationMs;expect(duration).toBeGreaterThanOrEqual(3000);expect(duration).toBeLessThan(5000);
   });
@@ -75,12 +72,12 @@ const crypto = require('node:crypto');
    await page('article','?id='+fixtures.articleId);await expect(client.getByText('页面验收正文',{exact:true})).toBeVisible();
    let a=await api('GET','/api/v1/admin/articles/'+fixtures.articleId,undefined,token);
    a=await api('POST','/api/v1/admin/articles/'+a.id+'/versions',{title:'页面验收合成资讯新版本',richText:'<p>新正文必须重新阅读</p>',contentType:'BASIC',categoryIds:[categoryId],expectedVersion:a.lockVersion},token);await publish(a);
-   await client.getByText('标记已读',{exact:true}).click();await expect(client.getByText('内容已有更新',{exact:true})).toBeVisible();
-   await client.getByText('加载最新正文',{exact:true}).click();await expect(client.getByText('新正文必须重新阅读',{exact:true})).toBeVisible();await client.getByText('标记已读',{exact:true}).click();await expect(client.getByText('内容已有更新',{exact:true})).toHaveCount(0);
+   await client.getByText('已知悉 / 标记已读',{exact:true}).click();await expect(client.getByText('内容已有更新',{exact:true})).toBeVisible();
+   await client.getByText('加载最新正文',{exact:true}).click();await expect(client.getByText('新正文必须重新阅读',{exact:true})).toBeVisible();await client.getByText('已知悉 / 标记已读',{exact:true}).click();await expect(client.getByText('内容已有更新',{exact:true})).toHaveCount(0);
   });
   await check('client-replacement-auto-follow-real-ui',async()=>{
-   if(await client.getByText('取消关注',{exact:true}).count())await client.getByText('取消关注',{exact:true}).click();
-   await client.getByText('关注更新',{exact:true}).click();await expect(client.getByText('取消关注',{exact:true})).toBeVisible();
+   await client.getByRole('button',{name:'展开操作栏'}).click();const follow=client.locator('.rail-button').filter({hasText:'已关注'});if(await follow.count()){await follow.click();await client.getByText('取消关注',{exact:true}).click();}
+   await client.getByText('关注信息',{exact:true}).click();await client.getByText('确认关注',{exact:true}).click();await expect(client.locator('.rail-button').filter({hasText:'已关注'})).toBeVisible();
    let target=await api('POST','/api/v1/admin/articles',{title:'新替换资讯',richText:'<p>替换后的正文</p>',contentType:'BASIC',categoryIds:[categoryId]},token);target=await publish(target);
    await api('POST','/api/v1/admin/articles/'+fixtures.articleId+'/replacement',{newArticleId:target.id},token);
    const hint=await api('GET','/api/v1/articles/'+fixtures.articleId+'/replacement',undefined,token);expect(hint.status).toBe('AVAILABLE');

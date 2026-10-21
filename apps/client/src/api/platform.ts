@@ -1,3 +1,4 @@
+import { requestLogin } from '../features/auth'
 let base = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:18088').replace(/\/$/, '')
 // #ifdef H5
 if (!import.meta.env.VITE_API_BASE_URL) base = ''
@@ -60,5 +61,12 @@ export async function downloadFile(id: string): Promise<void> {
  })
  // #endif
 }
-export function navigate(page: string,query='') { const url='/pages/'+page+'/index'+query;if(!query&&['index','subscriptions','boards','me'].includes(page))uni.switchTab({url});else uni.navigateTo({url}) }
+const privatePages=new Set(['profile','favorites','history','registrations','applications','notifications','notification-add','notification-edit','notification-settings','notification-status','notification-history','notification-legacy','follows','follow-items','tag-tree','feedback'])
+export function navigate(page: string,query='') {
+ if(page==='login'){requestLogin();return}
+ if(privatePages.has(page)&&!token()){requestLogin(()=>navigate(page,query));return}
+ const url='/pages/'+page+'/index'+query
+ if(!query&&['index','subscriptions','boards','me'].includes(page))uni.switchTab({url});else uni.navigateTo({url})
+}
+export async function authenticated(action:()=>void|Promise<void>){if(token())await action();else requestLogin(action)}
 export async function event(type: string,objectId?: string,payload: Row={}) {if(!token())return;try{await request('POST','/api/v1/me/events',{eventId:Date.now().toString(36)+Math.random().toString(36).slice(2),type,objectId,occurredAt:new Date().toISOString(),payload})}catch{}}

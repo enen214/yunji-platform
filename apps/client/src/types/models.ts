@@ -245,6 +245,7 @@ export interface FollowView {
  name: string | null;
  hidden: boolean | null;
  pushEnabled: boolean;
+ labels: FollowLabelView[];
 }
 export interface RuleView {
  id: string;
@@ -614,6 +615,9 @@ export interface HomeRecommendationView {
  title: string;
  summary: string | null;
  coverUrl: string | null;
+ contentType: string;
+ sourceName: string | null;
+ publishedAt: string | null;
 }
 export interface ModerationView {
  id: string | null;
@@ -721,4 +725,10 @@ export interface PublicExamView {
  status: string;
  subjectName: string | null;
  secondsRemaining: number | null;
+}
+export interface FollowLabelView {
+ id: string;
+ name: string;
+ categoryId: string;
+ categoryName: string;
 }

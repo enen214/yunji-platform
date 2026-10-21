@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-10-16T10:41:08.233631+00:00",
+  "generatedAt": "2026-10-21T14:09:28.055722+00:00",
   "requirementsSha256": "298cb68367a3987a89f8e73c3d690418ac1ffe0fcb01244f2fcddf9cbf0c04d2",
   "sourceFingerprints": {
-    "backend": "01945c577a57f2606dd4fde373a74d5609d1bec15284b3ea39d3c4f34f084420",
-    "admin": "30a8d0834957ac6f1518458985cb8adafcd0ebde6ebfe3db41ec33c8ca30969d",
-    "client": "037aaba37b4e6833343ef4a68c81f9181c7bd2fb552167dcea7fbb52124cdc65"
+    "backend": "d87bf6378b07b8b4400f0291140b967d985a086ae89a913f68ce5ba9560acfa9",
+    "admin": "1442f80a275ba44304ff799f7e7f0cf34fa7ad1f1b738df63c4a859173c4917b",
+    "client": "5ad6ee3420c2c950fd5c3d55fde699a18826c7c26fd7b56413d6ab1cfdae61a2"
   },
   "rows": [
     {

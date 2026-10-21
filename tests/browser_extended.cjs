@@ -12,13 +12,16 @@ const path = require('node:path');
  try{
   browser=await chromium.launch({headless:true});
   const mobile=await browser.newContext({viewport:{width:390,height:844},acceptDownloads:true});
-  const client=await mobile.newPage();client.on('pageerror',e=>report.errors.push({page:'client',error:e.message}));
+  const client=await mobile.newPage();client.on('pageerror',e=>report.errors.push({page:'client',error:e.message}));report.networkFailures=[];client.on('requestfailed',r=>report.networkFailures.push({method:r.method(),path:new URL(r.url()).pathname,error:r.failure()?.errorText}));
   client.on('request',r=>{if(r.url().endsWith('/api/v1/auth/customer/local')){const body=r.postDataJSON();report.loginRequest={matchesIssuedCode:body.code===fixtures.code,codeLength:body.code?.length,expectedLength:fixtures.code.length,appId:body.appId}}});
-  async function customer(page,query=''){await client.goto(`http://127.0.0.1:5173/#/pages/${page}/index${query}`);await client.waitForLoadState('networkidle')}
+  // These are independent deep-link checks. Hash-only goto can reuse a retained
+  // uni-app page instead of exercising a new deep-link load; UI clicks below
+  // still verify navigation within each scenario.
+  async function customer(page,query=''){await client.goto(`http://127.0.0.1:5173/#/pages/${page}/index${query}`);await client.reload();await client.waitForLoadState('networkidle')}
   const click=async text=>{const target=client.getByText(text,{exact:true});await expect(target).not.toHaveClass(/uni-button-disabled/);await target.click()};
   async function enter(locator,value){await locator.fill(value);await locator.blur();await client.waitForTimeout(200)}
   await check('customer-local-code-login-real-ui',async()=>{
-   await customer('login');const loginInput=client.locator('input:visible').first();await enter(loginInput,fixtures.code);await expect(loginInput).toHaveValue(fixtures.code);await click('登录合成用户');
+   await customer('login');const loginInput=client.locator('input:visible').first();await enter(loginInput,fixtures.code);await expect(loginInput).toHaveValue(fixtures.code);await click('已阅读并同意');await click('登录合成用户');
    await expect(client.locator('[data-testid="feed-title"]')).toBeVisible();
   });
   await check('customer-profile-edit-real-ui',async()=>{
@@ -28,8 +31,8 @@ const path = require('node:path');
   });
   await check('customer-article-favorite-follow-read-real-ui',async()=>{
    await customer('article','?id='+fixtures.articleId);await expect(client.getByText('页面验收正文',{exact:true})).toBeVisible();
-   await click('收藏');await expect(client.getByText('取消收藏',{exact:true})).toBeVisible();
-   await click('关注更新');await expect(client.getByText('取消关注',{exact:true})).toBeVisible();await click('标记已读');
+   await client.getByRole('button',{name:'展开操作栏'}).click();await click('收藏');await click('确认收藏');await expect(client.locator('.rail-button').filter({hasText:'已收藏'})).toBeVisible();
+   await click('关注信息');await click('确认关注');await expect(client.locator('.rail-button').filter({hasText:'已关注'})).toBeVisible();await click('已知悉 / 标记已读');
   });
   await check('customer-subscription-hide-unhide-real-ui',async()=>{
    await customer('subscriptions');await client.getByText('关注更新',{exact:true}).click();await expect(client.getByText('页面验收合成资讯',{exact:true}).first()).toBeVisible();
@@ -147,15 +150,15 @@ const path = require('node:path');
    await admin.getByRole('button',{name:'保存',exact:true}).click();await expect(admin.getByRole('row').filter({hasText:'页面验收标签'})).toBeVisible();
   });
   await check('client-native-tabs-boards-label-tree',async()=>{
-   await customer('boards');await expect(client.locator('.uni-tabbar__label').filter({hasText:'板块'})).toBeVisible();await expect(client.getByText('发现板块',{exact:true})).toBeVisible();
-   await customer('tag-tree');await expect(client.getByText('页面验收标签',{exact:true})).toBeVisible();const row=client.locator('.list-item').filter({hasText:'页面验收标签'});await row.getByText('选择',{exact:true}).click();await expect(row.getByText('已选择',{exact:true})).toBeVisible();
-   await customer('follows');await expect(client.getByText('页面验收标签',{exact:true})).toBeVisible();
+   await customer('boards');await expect(client.locator('.uni-tabbar__label').filter({hasText:'板块'})).toBeVisible();await expect(client.getByText('选择信息分类，浏览相关内容',{exact:true})).toBeVisible();
+   await customer('tag-tree');await client.locator('.card').filter({hasText:'已选'}).last().locator('.group-header').click();await expect(client.getByText('页面验收标签',{exact:true})).toBeVisible();const row=client.locator('.list-item').filter({hasText:'页面验收标签'});await row.getByText('选择',{exact:true}).click();await expect(row.getByText('已选择',{exact:true})).toBeVisible();
+   await customer('follows');await click('信息');await expect(client.locator('.group-header').filter({hasText:'页面验收标签'})).toBeVisible();
   });
   await check('client-activity-favorite-overview',async()=>{
    await customer('activity-overview');const card=client.locator('.card').filter({hasText:'页面验收合成活动'});await card.getByText('收藏活动',{exact:true}).click();await click('收藏');await expect(card).toBeVisible();await card.getByText('取消收藏',{exact:true}).click();await expect(client.getByText('暂无收藏活动',{exact:true})).toBeVisible();
   });
   await check('client-reminder-independent-subpages',async()=>{
-   await customer('notification-settings');await click('通道与授权');await expect(client.getByText('当前通道状态',{exact:true})).toBeVisible();await expect(client.getByText('本地模拟验收',{exact:true})).toBeVisible();
+   await customer('notification-settings');await click('查看通道与授权');await expect(client.getByText('当前通道状态',{exact:true})).toBeVisible();await expect(client.getByText('本地模拟验收',{exact:true})).toBeVisible();
    await customer('notification-history');await expect(client.getByText('发送记录',{exact:true}).last()).toBeVisible();
   });
   for(const [route,title] of Object.entries({'customers':'客户用户','analytics/dashboard':'数据看板','analytics/content':'内容统计','analytics/behavior':'行为统计','analytics/profile':'用户概况','reminders/rules':'用户提醒规则','reminders/records':'推送记录','reminders/settings':'每日提醒设置','reminders/templates':'推送模板','reminders/statistics':'强提醒统计','reminders/monitor':'通道监控','reminders/wecom':'企微任务','foundation/post':'岗位管理','foundation/dict':'字典类型','foundation/config':'参数配置','foundation/notice':'通知公告','foundation/cache':'缓存监控','foundation/online':'在线工作人员','foundation/login':'登录日志','content/notices':'通知管理','content/history':'通知历史','content/replacements':'信息更替','content/strategy':'内容推荐策略'}))await check('new-admin-'+route.replace('/','-'),async()=>{
@@ -165,7 +168,7 @@ const path = require('node:path');
    for(const name of ['boards','search','tag-tree','favorites','history','profile','notification-settings','notification-status','activity-overview']){await customer(name);expect(await client.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true)}
    await customer('boards');await client.screenshot({path:path.join(out,'client-boards-v20.png'),fullPage:true});await customer('search');await client.screenshot({path:path.join(out,'client-search-v20.png'),fullPage:true});await admin.screenshot({path:path.join(out,'admin-v20.png'),fullPage:true});
   });
-  await check('customer-logout-relogin-navigation',async()=>{await customer('profile');await click('退出登录');await expect(client.getByText('登录',{exact:true})).toBeVisible();await click('登录');await expect(client.getByText('登录云迹',{exact:true})).toBeVisible()});
+  await check('customer-logout-relogin-navigation',async()=>{await customer('profile');await click('退出登录');await expect(client.getByText('登录',{exact:true})).toBeVisible();await click('登录');await expect(client.getByRole('dialog',{name:'登录云迹'})).toBeVisible()});
   await check('extended-no-browser-runtime-errors',async()=>expect(report.errors).toEqual([]));
  }catch(e){report.fatal=e.message;process.exitCode=1;if(browser)for(const [i,context] of browser.contexts().entries())for(const [j,page] of context.pages().entries()){await page.screenshot({path:path.join(out,`extended-failure-${i}-${j}.png`),fullPage:true}).catch(()=>{});report.failurePage={url:page.url(),text:(await page.locator('body').innerText().catch(()=>'' )).slice(0,500)}}}
  finally{if(browser)await browser.close();report.passed=report.cases.filter(c=>c.status==='PASS').length;report.failed=report.cases.filter(c=>c.status==='FAIL').length;fs.writeFileSync(path.join(root,'reports/browser-extended.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,failed:report.failed,fatal:report.fatal}))}

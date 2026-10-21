@@ -58,7 +58,7 @@ const path = require('node:path');
     await check('customer-detail-ui', async () => {
       await client.locator('.feed-card-title').filter({ hasText: title }).click();
       await expect(client.getByText('浏览器验收正文', { exact: true })).toBeVisible();
-      await expect(client.getByText('关注更新', { exact: true })).toBeVisible();
+      await client.getByRole('button',{name:'展开操作栏'}).click();await expect(client.getByText('关注信息', { exact: true })).toBeVisible();
       await client.screenshot({ path: path.join(out, 'client-detail.png'), fullPage: true });
     });
     await check('no-browser-runtime-error', async () => { expect(report.errors).toEqual([]); });

@@ -7,6 +7,7 @@ import java.util.*;
 @Service
 public class SubscriptionService {
  private final Db db;private final ArticleAccess articles;
+ @Transactional public void followLabels(long user,List<Long> ids,boolean enabled){for(long id:new TreeSet<>(ids))follow(user,"LABEL",id,enabled);}
  public SubscriptionService(Db db,ArticleAccess articles){this.db=db;this.articles=articles;}
  @Transactional public void acceptReplacement(long user,long old,long target){
   db.one("SELECT tenant_id FROM article_replacement_guard WHERE tenant_id='000000' FOR UPDATE");
@@ -29,7 +30,14 @@ public class SubscriptionService {
   }else db.update("UPDATE user_follow SET deleted_at=UTC_TIMESTAMP() WHERE user_id=? AND target_type=? AND target_id=?",user,type,id);
   db.audit(user,"CUSTOMER","FOLLOW_SET",type,id,Map.of("enabled",enabled));
  }
- public List<Map<String,Object>> follows(long user){var rows=db.rows("SELECT f.*,COALESCE(k.display_name,c.name,a.title,l.name) name,COALESCE(p.hidden,0) hidden,COALESCE(p.push_enabled,1) push_enabled FROM user_follow f LEFT JOIN keyword k ON f.target_type='KEYWORD' AND k.id=f.target_id LEFT JOIN content_category c ON f.target_type='CATEGORY' AND c.id=f.target_id LEFT JOIN article a ON f.target_type='ARTICLE' AND a.id=f.target_id LEFT JOIN content_label l ON f.target_type='LABEL' AND l.id=f.target_id LEFT JOIN subscription_box_preference p ON p.follow_id=f.id AND p.user_id=f.user_id WHERE f.user_id=? AND f.deleted_at IS NULL ORDER BY f.created_at DESC,f.id DESC LIMIT 200",user);for(var row:rows)row.put("boxKind",Set.of("CATEGORY","LABEL").contains(row.get("targetType"))?"CATEGORY":"ARTICLE".equals(row.get("targetType"))?"FOLLOWING":"FOLLOWING");return rows;}
+ public List<Map<String,Object>> follows(long user){var rows=db.rows("SELECT f.*,COALESCE(k.display_name,c.name,a.title,l.name) name,COALESCE(p.hidden,0) hidden,COALESCE(p.push_enabled,1) push_enabled FROM user_follow f LEFT JOIN keyword k ON f.target_type='KEYWORD' AND k.id=f.target_id LEFT JOIN content_category c ON f.target_type='CATEGORY' AND c.id=f.target_id LEFT JOIN article a ON f.target_type='ARTICLE' AND a.id=f.target_id LEFT JOIN content_label l ON f.target_type='LABEL' AND l.id=f.target_id LEFT JOIN subscription_box_preference p ON p.follow_id=f.id AND p.user_id=f.user_id WHERE f.user_id=? AND f.deleted_at IS NULL ORDER BY f.created_at DESC,f.id DESC LIMIT 200",user);for(var row:rows)row.put("boxKind",Set.of("CATEGORY","LABEL").contains(row.get("targetType"))?"CATEGORY":"ARTICLE".equals(row.get("targetType"))?"FOLLOWING":"FOLLOWING");attachLabels(user,rows);return rows;}
+ private void attachLabels(long user,List<Map<String,Object>> follows){
+  if(follows.isEmpty())return;
+  String placeholders=String.join(",",Collections.nCopies(follows.size(),"?"));
+  var args=new ArrayList<Object>();args.add(user);for(var f:follows)args.add(f.get("id"));
+  var links=db.rows("SELECT DISTINCT f.id follow_id,l.id,l.name,c.id category_id,c.name category_name,l.sort_order FROM user_follow f JOIN content_label l ON ((f.target_type='LABEL' AND f.target_id=l.id) OR (f.target_type='ARTICLE' AND EXISTS(SELECT 1 FROM article_label_rel al JOIN article a ON a.id=al.article_id WHERE al.article_id=f.target_id AND al.label_id=l.id AND "+ArticleAccess.READABLE+")) OR (f.target_type='KEYWORD' AND (EXISTS(SELECT 1 FROM label_keyword_curation ck WHERE ck.label_id=l.id AND ck.keyword_id=f.target_id) OR EXISTS(SELECT 1 FROM article_keyword_rel ak JOIN article_label_rel al ON al.article_id=ak.article_id JOIN article a ON a.id=ak.article_id WHERE ak.keyword_id=f.target_id AND al.label_id=l.id AND "+ArticleAccess.CURRENT+")))) JOIN content_category c ON c.id=l.category_id WHERE f.user_id=? AND f.id IN ("+placeholders+") AND l.tenant_id='000000' AND l.status='ENABLED' AND l.deleted_at IS NULL AND c.tenant_id='000000' AND c.status='ENABLED' AND c.deleted_at IS NULL ORDER BY l.sort_order,l.id",args.toArray());
+  for(var f:follows)f.put("labels",links.stream().filter(l->Objects.toString(l.get("followId")).equals(Objects.toString(f.get("id")))).toList());
+ }
  @Transactional public void hide(long user,long follow,boolean hidden){db.one("SELECT id FROM user_follow WHERE id=? AND user_id=? AND deleted_at IS NULL",follow,user);db.update("INSERT INTO subscription_box_preference(user_id,follow_id,hidden) VALUES(?,?,?) ON DUPLICATE KEY UPDATE hidden=VALUES(hidden)",user,follow,hidden);db.audit(user,"CUSTOMER","SUBSCRIPTION_HIDE","FOLLOW",follow,Map.of("hidden",hidden));}
  @Transactional public void push(long user,long follow,boolean enabled){
   db.one("SELECT id FROM user_follow WHERE id=? AND user_id=? AND deleted_at IS NULL",follow,user);

@@ -1786,6 +1786,34 @@ paths:
             '*/*':
               schema:
                 $ref: '#/components/schemas/ApiResponseVoid'
+  /api/v1/me/follows/labels:
+    put:
+      operationId: labels
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Labels'
+        required: true
+      responses:
+        '401':
+          description: Unauthorized
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
+        '403':
+          description: Forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
   /api/v1/me/favorites/{id}:
     put:
       operationId: favorite
@@ -3284,6 +3312,20 @@ paths:
         schema:
           type: string
           default: ''
+      - name: targetType
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          pattern: '|ARTICLE|KEYWORD'
+      - name: targetId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
       responses:
         '401':
           description: Unauthorized
@@ -8611,9 +8653,12 @@ paths:
           exclusiveMinimum: 0
       - name: contentType
         in: query
+        description: 内容类型，可逗号分隔多选，类型之间为 OR
         required: false
         schema:
           type: string
+          maxLength: 80
+          minLength: 0
       - name: labelIds
         in: query
         required: false
@@ -8632,6 +8677,18 @@ paths:
           type: integer
           format: int64
           exclusiveMinimum: 0
+      - name: keywordIds
+        in: query
+        description: 关键词多选，关键词之间为 OR；与标签/板块条件取交集
+        required: false
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+            exclusiveMinimum: 0
+          maxItems: 30
+          minItems: 0
       - name: includeExpired
         in: query
         required: false
@@ -11411,6 +11468,20 @@ components:
       - timezone
       - updatedAt
       - userId
+    Labels:
+      type: object
+      properties:
+        labelIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+          maxItems: 100
+          minItems: 0
+        enabled:
+          type: boolean
+      required:
+      - labelIds
     CampaignUpdate:
       type: object
       properties:
@@ -13093,6 +13164,13 @@ components:
           type: string
           maxLength: 2000
           minLength: 0
+        type:
+          type: string
+          pattern: GENERAL|CONTENT|REMINDER|SERVICE|OTHER
+        contact:
+          type: string
+          maxLength: 100
+          minLength: 0
       required:
       - description
     Event:
@@ -14614,11 +14692,11 @@ components:
         id:
           type: integer
           format: int64
+        config:
+          $ref: '#/components/schemas/TreeNodeConfig'
         parentId:
           type: integer
           format: int64
-        config:
-          $ref: '#/components/schemas/TreeNodeConfig'
         weight: {}
         empty:
           type: boolean
@@ -15607,21 +15685,21 @@ components:
           description: 子菜单
           items:
             $ref: '#/components/schemas/SysMenu'
-        componentInfo:
-          type: string
-          description: 获取组件信息
-        menuFrame:
-          type: boolean
-          description: 是否为菜单内部跳转
         innerLink:
           type: boolean
           description: 是否为内链组件
+        menuFrame:
+          type: boolean
+          description: 是否为菜单内部跳转
         routeName:
           type: string
           description: 获取路由名称
         routerPath:
           type: string
           description: 获取路由地址
+        componentInfo:
+          type: string
+          description: 获取组件信息
         parentView:
           type: boolean
           description: 是否为parent_view组件
@@ -16965,6 +17043,22 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/FollowView'
+    FollowLabelView:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        categoryId:
+          type: string
+        categoryName:
+          type: string
+      required:
+      - categoryId
+      - categoryName
+      - id
+      - name
     FollowView:
       type: object
       properties:
@@ -16994,9 +17088,14 @@ components:
           - 'null'
         pushEnabled:
           type: boolean
+        labels:
+          type: array
+          items:
+            $ref: '#/components/schemas/FollowLabelView'
       required:
       - createdAt
       - id
+      - labels
       - pushEnabled
       - targetId
       - targetType
@@ -17171,8 +17270,19 @@ components:
           type:
           - string
           - 'null'
+        contentType:
+          type: string
+        sourceName:
+          type:
+          - string
+          - 'null'
+        publishedAt:
+          type:
+          - string
+          - 'null'
       required:
       - articleId
+      - contentType
       - id
       - title
     HomeView:
@@ -17345,6 +17455,21 @@ components:
         interpretation:
           type: string
         originalText:
+          type: string
+        labels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Topic'
+        keywords:
+          type: array
+          items:
+            $ref: '#/components/schemas/Topic'
+    Topic:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
           type: string
     ApiResponseReplacementView:
       type: object

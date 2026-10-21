@@ -240,8 +240,12 @@
       "isDirect": true,
       "via": [
         "@dcloudio/uni-cli-shared",
+        "@vitejs/plugin-legacy",
+        "@vitejs/plugin-vue",
+        "@vitejs/plugin-vue-jsx",
         "fast-glob",
-        "source-map-js"
+        "source-map-js",
+        "vite"
       ],
       "effects": [],
       "range": "*",
@@ -251,6 +255,48 @@
       "fixAvailable": {
         "isSemVerMajor": true
       }
+    },
+    "@vitejs/plugin-legacy": {
+      "name": "@vitejs/plugin-legacy",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "vite"
+      ],
+      "effects": [],
+      "range": "1.0.1 - 5.4.3",
+      "nodes": [
+        "node_modules/@vitejs/plugin-legacy"
+      ],
+      "fixAvailable": true
+    },
+    "@vitejs/plugin-vue": {
+      "name": "@vitejs/plugin-vue",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "vite"
+      ],
+      "effects": [],
+      "range": "1.8.0 - 5.2.0",
+      "nodes": [
+        "node_modules/@vitejs/plugin-vue"
+      ],
+      "fixAvailable": true
+    },
+    "@vitejs/plugin-vue-jsx": {
+      "name": "@vitejs/plugin-vue-jsx",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "vite"
+      ],
+      "effects": [],
+      "range": "2.0.0-alpha.0 - 4.1.0",
+      "nodes": [
+        "node_modules/@vitejs/plugin-vue-jsx"
+      ],
+      "fixAvailable": true
     },
     "@vue/server-renderer": {
       "name": "@vue/server-renderer",
@@ -439,6 +485,75 @@
         "isSemVerMajor": true
       }
     },
+    "vite": {
+      "name": "vite",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        {
+          "source": 1242622,
+          "name": "vite",
+          "dependency": "vite",
+          "title": "launch-editor: escapeCmdArgs() omits % escaping on Windows",
+          "url": "https://github.com/advisories/GHSA-698v-4r3x-3vcv",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-78"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": "<=6.4.3"
+        },
+        {
+          "source": 1242651,
+          "name": "vite",
+          "dependency": "vite",
+          "title": "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors",
+          "url": "https://github.com/advisories/GHSA-r825-w8mm-5pxw",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-88"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": "<=6.4.3"
+        },
+        {
+          "source": 1242658,
+          "name": "vite",
+          "dependency": "vite",
+          "title": "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows",
+          "url": "https://github.com/advisories/GHSA-587h-7wmj-h5pm",
+          "severity": "high",
+          "cwe": [
+            "CWE-77"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": "<=6.4.3"
+        }
+      ],
+      "effects": [
+        "@vitejs/plugin-legacy",
+        "@vitejs/plugin-vue",
+        "@vitejs/plugin-vue-jsx"
+      ],
+      "range": "<=6.4.3",
+      "nodes": [
+        "node_modules/vite"
+      ],
+      "fixAvailable": {
+        "name": "vite",
+        "version": "6.4.5",
+        "isSemVerMajor": false
+      }
+    },
     "vue": {
       "name": "vue",
       "severity": "high",
@@ -464,10 +579,10 @@
     "vulnerabilities": {
       "info": 0,
       "low": 0,
-      "moderate": 1,
-      "high": 21,
+      "moderate": 4,
+      "high": 22,
       "critical": 0,
-      "total": 22
+      "total": 26
     },
     "dependencies": {
       "prod": 329,

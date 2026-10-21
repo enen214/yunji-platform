@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-10-16T10:39:28.601683+00:00",
+  "generatedAt": "2026-10-21T13:26:40.387070+00:00",
   "scope": "EXACT_AND_WHITESPACE_NORMALIZED_SOURCE_FINGERPRINTS",
   "companyInitialCommit": "b4d44eebdefbd4cb7df37922c67657fa1614846b",
   "sampleFilesCompared": 1661,
-  "newSourceFilesCompared": 719,
+  "newSourceFilesCompared": 730,
   "forbiddenMatches": [],
   "companyFoundationFiles": [
     {
@@ -4139,8 +4139,8 @@
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/article/api/ArticleController.java",
-      "sha256": "b5e884c732e31a03a2e2cec84547957f1bcee8d74fa48494be1b47ac99e79f19",
-      "normalizedSha256": "96395d9874fe04d635ac106ea46d8c6e3bb8e3ea3304e814c4787c03ad2c20ad"
+      "sha256": "c1c41e2a29bc13f7fcf2d4e0614588f921ca57ecf92b8b9694ec310e40082b6e",
+      "normalizedSha256": "3519142ec6524ba7c5040a184ecfbaf271ac1904035480a49300744f16b9fbb5"
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/article/application/ArticleAccess.java",
@@ -4154,8 +4154,8 @@
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/article/application/ArticleQueryService.java",
-      "sha256": "ed2d8fa24c41ebbab08a280303aa2e63fd08977c288bf419eb540a878a66ff80",
-      "normalizedSha256": "af92e13af96f3cf7b3078ad4882ad76ac78d264f173d6bcffa8fa44c9b96ae06"
+      "sha256": "199265617e0fcecd06cf3f374ca5b23657d044dd0f561e295195984d6ab518f1",
+      "normalizedSha256": "02a6d9f31471cc52205411528041c4a0e4f40d4974eef4421c068210e3cb150a"
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/article/domain/ArticleCard.java",
@@ -4164,13 +4164,13 @@
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/article/domain/ArticleDetail.java",
-      "sha256": "8ed5c53fd21dc6783a9687fa69383a61b7809ea8702d4a3aa5976e1ce11c51f1",
-      "normalizedSha256": "c8a8fcd48be233fa09fcc4745157201de7c0428c7b9f1ebdf88ab4ae13dbc7f9"
+      "sha256": "0a9a6942c1d9a5aff843f4f07cc874b866c664835866c7af1b4d7573290f52b7",
+      "normalizedSha256": "dbfb975f2be501967778a78107dd856b2e64ee84d6be54715743fb26d6fb0729"
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/article/domain/ArticleFilter.java",
-      "sha256": "29e31ee3594fa54fbb004d4a657ca8c7da1b085ffbb87ec33419af5d3bf9e948",
-      "normalizedSha256": "99f3b3e39d53485fa0245caf53a27a903d845a0e7b35e8c65c45373923cf5538"
+      "sha256": "728e7e859517dc730912805fa0fa7d506eb1d81e9a7509d1ffe4da2fef14461e",
+      "normalizedSha256": "b55cb4b6c969acb250dec7129f61e27bae0a4f7ad39853cf402997311cd03704"
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/article/domain/ArticleLifecycle.java",
@@ -4199,8 +4199,8 @@
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/article/infrastructure/JdbcArticleRepository.java",
-      "sha256": "a231a2b4ea43e3aa7352c42a4bdae451bdb4bc2d4abc3b56f59895cf5542b8b2",
-      "normalizedSha256": "3e90e02e1f7ab549337523d3c52574616f2cc2c84a2529b7aef323512e833b6b"
+      "sha256": "ec8be2a05c57a03c3ddf47a463967d5ef148fc0731197f9da7fcb6bffbc522b1",
+      "normalizedSha256": "83f7156a0b4ac136a3de591af0a537227d5c544afadfa044ffdfeebb343dbb64"
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/catalog/api/CatalogAdminController.java",
@@ -4269,13 +4269,13 @@
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/engagement/api/EngagementController.java",
-      "sha256": "e368f4219fb2f088b4154e7762f9234df3620f797457d00e6bf5086c198697cb",
-      "normalizedSha256": "f2c387c0f69a315d7e6ba80b2e60d5db687346b6560de9b287e269a715f49d4c"
+      "sha256": "f46ca5715662c84e819d9fe53d2a3435e6c4f4c6cd11b3ea0efef5ef9c47a441",
+      "normalizedSha256": "2a981fdfb00da7ddc5c6ff84ed483b05a7597cde4e48e8c0e02058272010f96e"
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/engagement/application/EngagementService.java",
-      "sha256": "2041d1e2400de3e569bf1e05a88075a7d5e6276ea51fbc1cae0bfede34d4899f",
-      "normalizedSha256": "ed09afc61918957f67767006fac1ee41bfa69ae667ac4f06a9096357c7d32fc3"
+      "sha256": "dc7795676bc85890a586e2516f62d969563994499c9e1a53729174cc676ee1c5",
+      "normalizedSha256": "14c9709466958bfc43937edc0d112940baaad07c109664b3a24cd7e2b2ce0809"
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/identity/api/AccessController.java",
@@ -4329,8 +4329,8 @@
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/notification/api/ReminderController.java",
-      "sha256": "cbb9ed28012465a760834ef5e3c3b616da39cfd7614e0ff1d2789cd460971d21",
-      "normalizedSha256": "45b9125fa7b03e006acdfe197e6cfe20e4e7d71e885747c75870c6fed115eb42"
+      "sha256": "c85dc0a5de8cb085102992c321ec506336d3ec65f5edd483b7ed7032d9403933",
+      "normalizedSha256": "ea646b849e579d46ddae8670a0e9f9f0e62fa14d32d3a03b56351f6244a71e6f"
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/notification/api/ReminderViews.java",
@@ -4354,8 +4354,8 @@
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/notification/application/ReminderTrackingService.java",
-      "sha256": "7356dc14d9b160d32c61424baba644fbcc9381b6072e5c6f4a9c59800a38d099",
-      "normalizedSha256": "ba1bde713dcacd081521a7994c3e1ec50174289eb258b8c11f21b61ae9b682b7"
+      "sha256": "84ca73a0e971daed62c53b39cf9b1cc524348956714e2a639db12d4427d70ba2",
+      "normalizedSha256": "81e0679d02976dddf33d918ff1a783b9cc6daf4e85e002d24b5ec9fc4e48a5b1"
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/notification/application/ReminderWorker.java",
@@ -4394,8 +4394,8 @@
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/operation/application/OperationService.java",
-      "sha256": "2826311bc8f3222124932437ab44217117062fb828a3b65638371e97a04b93d2",
-      "normalizedSha256": "96f84c6554b644528110a8f6bdf97f18141ff09f5cddfb21fbbacd755c166ea0"
+      "sha256": "259d7af6df9e574a2fa4b39506db441a84b5ab899b1803e8294a1828ff8e7eb8",
+      "normalizedSha256": "6d2eb57cb8f5dbb6d0ed539c155d72dd6314fd3e59d4aefde07817ea58e7413f"
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/resource/api/FileController.java",
@@ -4469,18 +4469,18 @@
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/shared/contract/Views.java",
-      "sha256": "08ebec22ee122c17ebb9857c81c06c0da8e295c81a99dfef2c7acc81dc213167",
-      "normalizedSha256": "2044555891a7c6d14bdb85217c158af9ae135923d4c7c559745f5c573ff44c0b"
+      "sha256": "25cb888dbb938fe8367a184427e520ce353e1237bc1f0430b25008b603e3b131",
+      "normalizedSha256": "0d1503319ae00672cf00647f766abfcc194b6c2eeb8213da5b02c4dd65938823"
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/subscription/api/SubscriptionController.java",
-      "sha256": "04e0537bf6781d6cf64dced7ae4566a1f5a20383a2001a5ae8440d5c256f1aad",
-      "normalizedSha256": "49c1ee6fb4fdbcf0cd845504767b28134b178e2e1adec2f0c54c7b0072c17f2e"
+      "sha256": "3be36e8ed54110e4a2a8bcbb6a7279db2bc30fda9c19dbd81719ab7d897ee262",
+      "normalizedSha256": "95a4f3b10b4c526ba06b738c05d18fa2b5fa0b4805d307b528b8fae8b5731d4d"
     },
     {
       "path": "backend/agri-modules/yunji-content/src/main/java/com/sunshine/yunji/content/subscription/application/SubscriptionService.java",
-      "sha256": "4595af664edcb0e387b1dff34a840117483c7e5996a805508917ddf9bb693c0f",
-      "normalizedSha256": "9bbf711d2cd364e4364854b55020e7563c3c02dd32ae3efd1450d884e06f17ce"
+      "sha256": "3244515cef37a5aa3d2489bd42c97524fb6d4a02fe6449adc76552ca194c7d5b",
+      "normalizedSha256": "e9728d6cce5d0c7ca4199129e183030b5330d03a373ac91efac7dbdd2e839b5b"
     },
     {
       "path": "backend/agri-modules/yunji-content/src/test/java/com/sunshine/yunji/content/ContractBoundaryTest.java",
@@ -4549,8 +4549,8 @@
     },
     {
       "path": "apps/admin/src/types/models.ts",
-      "sha256": "f7518fcd0363f37462156ab8da6bc00c04d3de409bd6dc5b6cd9ddd3913aedb7",
-      "normalizedSha256": "8c2c8c6be7248cbf99b47bc9e5d7884aba9542c60b3b8a7f58b909dbe2b8895c"
+      "sha256": "b641890ddc63da12dc068d57faef6787aa6b3b757b4696a5fdb3c94085a57f6e",
+      "normalizedSha256": "5fce4b26c174e6e9c6b90fc9cac1c9f23dccefbbb9ea7d42d3b39dbc2163c2e1"
     },
     {
       "path": "apps/admin/src/views/Analytics.vue",
@@ -4619,23 +4619,43 @@
     },
     {
       "path": "apps/client/src/App.vue",
-      "sha256": "c3ee6e707e6da3c6b78f489eab7e88bfc74c665afdf8f27d4cd97071680cf503",
-      "normalizedSha256": "1f5128373241ac8591514a5a2fb910d8088500d72f3e5a78c8b3f0e904a4237d"
+      "sha256": "77fb1d40818d50ce9b2c723b561cf20c79c643264f8ddb6592b671b09be7ae3e",
+      "normalizedSha256": "dba52b7216de5a867bc3187daf5dbfe2095c1d87571f4419ef84cd4cd0c852fa"
     },
     {
       "path": "apps/client/src/api/platform.ts",
-      "sha256": "c7c0cfbaf09515c5b06da7f7558480e5fc17479fedda8ee0461e225c56d1347f",
-      "normalizedSha256": "db25bc56d5fc2744dc68b23804ed1dccf61e8bc67d47a3f8c0df84d517475a8d"
+      "sha256": "ef038a6296edede140b44aea765de8e7bec7c1907b67740e90f35ca2adc79452",
+      "normalizedSha256": "ed0280971f5cb1be87079309910b11eab78ffb7e056b9d05ff2918cdd68690f9"
+    },
+    {
+      "path": "apps/client/src/components/CatalogDetail.vue",
+      "sha256": "4f0fb584cb02b69e7e5615cc44d1198bb89b72692ec27b3525eb96ca7f30e761",
+      "normalizedSha256": "4e10af91f67a4cb58dac1d6ba1ed2920d119a57b87098b18349bdc829bdfdf77"
     },
     {
       "path": "apps/client/src/components/DiscoveryCards.vue",
-      "sha256": "5dd59f67dd73368f26024bdd475a88728284fe47553875bd04ea6cd1e85a327d",
+      "sha256": "50bcc9de6e12a89a74c905a647345454e1751e9ad96d9bf65a84266ba2e175e8",
       "normalizedSha256": "e2e6311c0d8cd0fb0a016237ae0953fd56079abe8af2a72d714e8028f5cfbc3e"
     },
     {
+      "path": "apps/client/src/components/LoginSheet.vue",
+      "sha256": "5b96ab0a089a6e26d5027bf31d2410d1d5569d96fb8439ac71d24c62d8301f58",
+      "normalizedSha256": "67ac6d62251fb8769d077f0536525b0f02281b83e888670d586e6c6d550085df"
+    },
+    {
+      "path": "apps/client/src/components/PageState.vue",
+      "sha256": "4c26082e3d48915ff61de591b1b4f643e6cf29fe695db0678c05d53fb6bf3273",
+      "normalizedSha256": "19836beabe862045afd89aa673f9d5e44cad85f94175932a5a84524a52fa90d9"
+    },
+    {
       "path": "apps/client/src/components/PersonalList.vue",
-      "sha256": "71609f9324edbc93cc23243ba0c227591187ccb4ee73c528c5cd7e3d1242b344",
-      "normalizedSha256": "61f6aab6704061f32942f7dcd7cb61fd84d2043deb298454b9b5bd1091685743"
+      "sha256": "03b9fe7ebcf723214ad0fd086340b383c3ae97e2c0bfeafcde8f66df400a76ca",
+      "normalizedSha256": "10f8113aa2efe01bd4a60d340271514b548c8752f4a1e2a6a30c8e5176d56773"
+    },
+    {
+      "path": "apps/client/src/features/auth.ts",
+      "sha256": "a779992daa8211163eff2483859d5884c623065f941604a7f522e720b78bf79e",
+      "normalizedSha256": "65a3f8896c71a07c1d937c889f250e95b94441e1792039f1b7d60f974b7b552a"
     },
     {
       "path": "apps/client/src/features/catalog.ts",
@@ -4648,159 +4668,184 @@
       "normalizedSha256": "73434b42bc6c9388a09c611e680c3e237c8d643e0f0bd5a524a561a79baa1621"
     },
     {
+      "path": "apps/client/src/features/follows.ts",
+      "sha256": "f7b706803a5dbe770d439e3e9fba219a4d11f01182f7369624a3fe02f86ccf56",
+      "normalizedSha256": "afe10402adf20a63d67b74d46e33204352e397e9a2ad79cae6a02f7ff79f25b7"
+    },
+    {
       "path": "apps/client/src/features/telemetry.ts",
       "sha256": "0b0ab540cfae0202ad8873e15a6e9619d489b51f93cb290ba1363aa9b94851ed",
       "normalizedSha256": "77ef4ce8b6deb108182afa3c4f4bc3568d549310c5095a7073b62828050161f4"
     },
     {
       "path": "apps/client/src/pages/activity/index.vue",
-      "sha256": "3b78ddfd8282fbe83f353ec7fd3f2baad32848322213ec5bb952674671952393",
-      "normalizedSha256": "496ce4774b8df91fe6b5bcf670416ad92ef08225e33da873aca29ecb19fffd72"
+      "sha256": "b06578c518d0130e944de7051915b5a5ad68f47e0b6a8f667d24ccbe6800887f",
+      "normalizedSha256": "eb513c0ecc3b519ca9e0aab05e428cc5d62c565ebba5ef04f7c1057cfe0d20d4"
+    },
+    {
+      "path": "apps/client/src/pages/activity-column/index.vue",
+      "sha256": "e77d5595e0622e6eb29823a9c039f9fbaff7fb161d3ebc984b5b12b200a01dda",
+      "normalizedSha256": "499585bce12480b781e365fb1da3425181219bacdd12e8c96f8bd9ed034259ae"
     },
     {
       "path": "apps/client/src/pages/activity-overview/index.vue",
-      "sha256": "8f2f9219943bf22535582b006c0bccb97abcb980a9480b24d97b7ee05aeb6aee",
-      "normalizedSha256": "c8024a158d6f41570fb7e33d8c11733ec39ccbbd902784af614c1c1e16c594ff"
+      "sha256": "cda707f78203f32ed3516c0f7ac673e2ee11096e4b307e4d865c4adb864c9276",
+      "normalizedSha256": "0c717296af7d78a300f897241f0ddce7974ecfeaee5b25929c4189ae638c5e28"
     },
     {
       "path": "apps/client/src/pages/applications/index.vue",
-      "sha256": "da7a8384a92a11dfd78c21d9779a07ff0fd9d703b91b07b8f36d814470fdbdc3",
-      "normalizedSha256": "bab6400819ba1461cabb1fdd296ec4443aff72155dc58ab8c6fad0f7b37db80c"
+      "sha256": "f60956e321e4483caae8f8d8f3e0bdc85ef88bf7e5879121b9f6c795ffb8e8ce",
+      "normalizedSha256": "cd3bc8960d1308f2576e06d9aadd7c0a8ce4e41ab4ccaa1b93cdf3825f54934b"
     },
     {
       "path": "apps/client/src/pages/article/index.vue",
-      "sha256": "445d0717d2c4b8ca92cba7aebb7a3dd93ef686157ee9712279281be35838d89c",
-      "normalizedSha256": "0456622af4e7bb61a77dd6fb6f2d6ae82857c71fb0cbca794e09400c7f1b0878"
+      "sha256": "ab42f1ebe461f99809813d4511394e2a4a8a7c7d6ab4f6dc70ea6cf0121031bb",
+      "normalizedSha256": "fce90bb9ff18951930637687c08f6b347e6cdda49c2badb400adfdbd7ffa7619"
     },
     {
       "path": "apps/client/src/pages/board/index.vue",
-      "sha256": "195cb3a8dce38d8a1c30e3dd86f1d801a815e0b43929b65d13415906336f6e26",
-      "normalizedSha256": "4429710fdf2bf9d134b7de952a567a92976a365a80d61c5f2968df052703f172"
+      "sha256": "419e9fccb60cb225a80d4d1672c06d58abaa939da22bb08bc754c97a02de6380",
+      "normalizedSha256": "4b4d35619e0449267700e71059e035e2599e42dd034f387e37e1de86f25062d4"
     },
     {
       "path": "apps/client/src/pages/boards/index.vue",
-      "sha256": "585b9392d4d31769408c9ea32364ec3bf37c828ec2b478b0c473d1b8f34ceafa",
-      "normalizedSha256": "d0b6429f10ed0b590d38ee81a75872f90dce43509dfd19dc8964e01eb944c853"
+      "sha256": "dd8756a59b9236a084386b025c7f5c67e6a878b2b66bca956c7ea88f9b52c31a",
+      "normalizedSha256": "9db837510d77bd05f942a7268824d6c5b49059cc7bf2ba0d054c1d9eee9ff9d1"
     },
     {
       "path": "apps/client/src/pages/favorites/index.vue",
-      "sha256": "36b932ea333d26139a83d5acbec5210755e7375c49cbec114e5410709817a19d",
-      "normalizedSha256": "7a3484e706cbe72a706f983db17bf9dd30f39143e74f8da87fee00f20f73efb5"
+      "sha256": "c2d1e027e9e159490fd977bee04126a0db46619369fa52f5b23ff1f2aeed93aa",
+      "normalizedSha256": "3c0dfa4dd686f22a37c38312311cfcc08a511a341d491939fbbfcad4be354b4d"
     },
     {
       "path": "apps/client/src/pages/feedback/index.vue",
-      "sha256": "cd9b88e846a2a33ea191ef7bddf5bffb461c91679c7ef866c607abcd56f7418b",
-      "normalizedSha256": "decce2928f20a38d14964ba2cf3d62c518bca9756be17035291eec199d37dc08"
+      "sha256": "52a8a0a712fbff5d1bda1fb86164003268fdf67d2b1a0631ff7db5a1255ce92b",
+      "normalizedSha256": "8d2d6cc729583980b79f5da99845b4f747679dcbdd2ea916cf1e27716e16eac5"
+    },
+    {
+      "path": "apps/client/src/pages/follow-items/index.vue",
+      "sha256": "696368ca2b5e32fb2e908f6b5ebe748d96049817db4b91cff850193673ab6094",
+      "normalizedSha256": "ec3112d69aee01e4512139e79d1c8c5ea4fd00bc3c5b91a40a0f7742123daf55"
     },
     {
       "path": "apps/client/src/pages/follows/index.vue",
-      "sha256": "d97f1997cf7a8faad262f2e87a758e6c8751332e3642f0923b25a953a3f4bd53",
-      "normalizedSha256": "1973fdb05dc8edc61cb7908a321dfd15217e3fc81ae78eb7965645757c905c6f"
+      "sha256": "01ac62803229ecf7734911e486c06a22c4d3b569bfd311b30612990ecab78422",
+      "normalizedSha256": "27eefe1de00144a31d45b0aa3c0f227aff82cc82a59bf5a69034fe9cf851facc"
     },
     {
       "path": "apps/client/src/pages/history/index.vue",
-      "sha256": "e88d2f22f024bdc8b053168a97f45aa6dcc20c5df06a78d4efc1037710e641cb",
-      "normalizedSha256": "f4d0db18fe83d5d3e62ebe5e0cb31fc16b601fe55cd98b73b62d3ebf7e29ff7b"
+      "sha256": "5a7241ed2052e60f1ef4a81662616f785d1799e539876e61e0dadc93d6bb3790",
+      "normalizedSha256": "b4138e1b2feeeae045c15620ac98f0863ba558165c523eab324fa8031546afea"
     },
     {
       "path": "apps/client/src/pages/index/index.vue",
-      "sha256": "28aeed30c36d9c478dc6dbc8cacb7f523ef81090d3c2edee88ee0adf1f67a910",
-      "normalizedSha256": "265e00a42b95576b2c0c28920704db71ced5e47b00126bb5542223c0d4645079"
+      "sha256": "57d72fdb7a16ba68b1abef39f3d7fc4aa0b7445a5cba08a5f6909c20b4be3e3d",
+      "normalizedSha256": "b577bfb5fbe57f1267766a0eafb288a021d6adee730c8fe083245b47b43a0ff7"
+    },
+    {
+      "path": "apps/client/src/pages/keyword-updates/index.vue",
+      "sha256": "758c44d4080e50fc0b4b7c694454c5e2711ae512dcc959529e0c7dbbaeea32d3",
+      "normalizedSha256": "363367c156bfeb24df940d77eb198b0b1c14c2ae63914e065778d205dd2184b9"
     },
     {
       "path": "apps/client/src/pages/keywords/index.vue",
-      "sha256": "7c2ab204751cc9b1bab2c8a609ccd1086e8dd8ed9148ac44c59147f41a34736e",
-      "normalizedSha256": "e0397d1c18c2cc298c14268941344c82a6c97019c49e833b7276d0c02c76f24d"
+      "sha256": "e6eac00ed89d42912ad72a371ad895f1e4dc8392398c6aede5c6456a65dd35c0",
+      "normalizedSha256": "8cf78d653efc2b9fd291b9a9e3f96096ee76f07996e4ae11edb9dec157737007"
     },
     {
       "path": "apps/client/src/pages/label/index.vue",
-      "sha256": "42708dbb68762902c0ee7d82c400ed758502d8b4d0723593f0a4bc791273e11e",
-      "normalizedSha256": "533b20fd39347e0640bf8733955a727f3aa2d625bf24c5a2fb614e256f794681"
+      "sha256": "6aa0960483046b83034e6775f0450e7b674eb3d52acb24a3935d199490a1e5c8",
+      "normalizedSha256": "0c805a41fddac6481e5121a65d0e8f97747f1b19eb93cb29d81cef97b0a35603"
     },
     {
       "path": "apps/client/src/pages/login/index.vue",
-      "sha256": "93c4ffcf30e490c6be45b8fad2103f6ac8342401fe65ea5ae3c69f589415e38a",
-      "normalizedSha256": "fb2e9ffe7d2f4427037cd9f6ff09ae341a4a3c2e1a9df94e08a8c300fd535d7b"
+      "sha256": "66cc2dd566e1f452d2c63024c02f307effebd9ebd0f828b9fa1f28a401216b64",
+      "normalizedSha256": "47c4eca7e53f5a83529869b2cfcb013edfd1b7f2e60922ede27fef4e2fb3627d"
     },
     {
       "path": "apps/client/src/pages/me/index.vue",
-      "sha256": "8b619c65ccd60d1814dbe8b11e08505f61e21649e2928ca437881519e1a8afe8",
-      "normalizedSha256": "3078d287183e7cd1701fe95d06f124a7122e22fbb8ba315452434d14819ea54b"
+      "sha256": "89727ee2b54a482ed42a0a419632cccb864520474e270c8a3d0a727bc8030f09",
+      "normalizedSha256": "50f4c1327c0b3e01b2d7627d859be295585fb1f1f6802ce51e142b912b5eafcf"
+    },
+    {
+      "path": "apps/client/src/pages/notification-add/index.vue",
+      "sha256": "6e23740b6ab8e7d5826e1e40dc69f62c832ac390809da2746b7057b57114fb28",
+      "normalizedSha256": "1242a5a4bd426aaf1ee05fff7ca36e994b8bddca43f573d29f28f54f2ea19835"
     },
     {
       "path": "apps/client/src/pages/notification-edit/index.vue",
-      "sha256": "1fea33f1c8182ecb3edc22bbc2471b270db764995ba5a68d971e04a1d712271e",
-      "normalizedSha256": "e9aa744c3d7d98e73db6f25bf9616c01c70cb3e7493fd6cc50533f0431e14bba"
+      "sha256": "965f255810935be76c7c4540438c1c2aab4770367da89ae9905ccbe34f176c11",
+      "normalizedSha256": "48a8f74af4b9ca3abaa9e60897b836c7ed0c621b2abe698b8009bc86aed080ab"
     },
     {
       "path": "apps/client/src/pages/notification-history/index.vue",
-      "sha256": "c12c556a30df463cf8b772eeafd29a5816762a36521928499435879b781a09ce",
-      "normalizedSha256": "0570345353014a997a09b64c1367d5e3d93063fa7bf62dd10ee3e40f53927838"
+      "sha256": "be48c5bae9c6df3dbef430d708836ad5612d22e0228063777f2db8cab369cc2f",
+      "normalizedSha256": "5f280e9e52df80b75eb9cbc1132109d52d62028be82e8f891e0c3a732c3aa916"
     },
     {
       "path": "apps/client/src/pages/notification-legacy/index.vue",
-      "sha256": "47f5c73d977871c2ee15f2babb642a5031bfeffddbef6cb17b0b206c01675053",
-      "normalizedSha256": "625daa01baa88b80cc54a25044e5c4f873a2f3dc34ed39ea6e59082531c05c18"
+      "sha256": "83182af169ec4145fbea2271da9483361ff96f018a2f7aaeb188fca3957494eb",
+      "normalizedSha256": "f1d46a62baf58b2a370143683a909da331e41a2d14193cf27793d9efba897822"
     },
     {
       "path": "apps/client/src/pages/notification-settings/index.vue",
-      "sha256": "a6c4d383d3896834595152e789f1ef950fcf5574d5725a0fe3b7d6dd2454e650",
-      "normalizedSha256": "1e30cdc80eb0a5cdbe273027242147051db300377a40e2299145082abf58b016"
+      "sha256": "12dcbd94820842ea6038ad633bd0e940ec43cf4fe472df3af7c38f0f9be864e9",
+      "normalizedSha256": "d8ff48bbc507b6dbd37dbf29dc24efdf7539107207fef8e99eb1bb66cc355b94"
     },
     {
       "path": "apps/client/src/pages/notification-status/index.vue",
-      "sha256": "3a978634e43f3996df0f4598f95fda113b23fb2751b3d019874b3054c0ea7b5a",
-      "normalizedSha256": "3e41bbb4b3d5c9f57f55a70e260f181427a8f77045924b5a2767a000ccfd656e"
+      "sha256": "39c7ed2d35fdedf0f6fc1441e618cbcc260b3aebb4354832ce08a01343f39df8",
+      "normalizedSha256": "f5ed399ac43bb4eab0d715318994d74202009a83b1fd0a026f0bd5ac928c81d8"
     },
     {
       "path": "apps/client/src/pages/notifications/index.vue",
-      "sha256": "e4f67ddb1bbb63641ad232edbcca95c7ce2f95b81dff997a7fe3a01de5a91440",
-      "normalizedSha256": "3a67d7ff6459cfe4a74857054d009422da28a458758095f686474c416392c883"
+      "sha256": "5f6f08c7feae6e6cb0d6471dde2f9c2761da32d409601a774f1ca04153e6ece5",
+      "normalizedSha256": "5c0bbb6b65d576da172b413fead4d8cfc77ea93c8d22dc8251560e00049ad80c"
     },
     {
       "path": "apps/client/src/pages/page/index.vue",
-      "sha256": "248e42f3421c7ca6c6c252d596dc9d2855e644030298ea9b5b63a6bf3c3bd8b2",
-      "normalizedSha256": "c6ceedbe186bd3ea3292abb8eae1af5eab16c898070b4af0a5fc98bb6b696b70"
+      "sha256": "fd968af6f910d0c7d0edf2fd9a595e0d15fe5ae53b193be5361d1555c3488a56",
+      "normalizedSha256": "c835a2f36d0eefc33a9d68292220cecb19ccd7942f030fe1b3bfa7d87f0441ad"
     },
     {
       "path": "apps/client/src/pages/profile/index.vue",
-      "sha256": "38cf20803a9df8ec16e53681ccff4cc9ef7d20c55ef28cebcb57fe1ed3ebe54d",
-      "normalizedSha256": "3d438df57948133e56c89599e5eb8ef66c0f29b737dcd5f1b1f232d8f7e8f722"
+      "sha256": "a23388dcc8f4c2a8db8537238c057afc107bea11272330f953ec8523779d01c4",
+      "normalizedSha256": "37767bed2643a6c0cd7bf71e3bff4e07458a1057d70b7c0c32ffb101cd387e95"
     },
     {
       "path": "apps/client/src/pages/registrations/index.vue",
-      "sha256": "473d98199b4faf779eeca09d2c4979fa250e5a0c6ecb69eae9efbe8999f68fca",
-      "normalizedSha256": "c911f374f53af0f8f6f926bc7cc6c0ad6196da810d28ef838678a98670bc8c2f"
+      "sha256": "76b6162b400dd93d4553da29b206e83f4a83ecf0af0a841cfd03f08146c108bc",
+      "normalizedSha256": "4e1bd00ec81257fa825452a02fb661a7e263f45a6d454f33671310320f5541a7"
     },
     {
       "path": "apps/client/src/pages/resource/index.vue",
-      "sha256": "2acf6336423e6087a4439a23cc5eec4a2be463d682a9103eb704cca46c2eda7e",
-      "normalizedSha256": "79232a4d5b9d8ebda1eb85ccdb13cf8fb9ba8131e46fcffda0d715498496eab4"
+      "sha256": "fad0b4210160f8038a159b6a17fd600d6cc7865a927d5d1bbd1a5d7d0b54065c",
+      "normalizedSha256": "790909af7d5dc825c14f396179bf1c02a6ee4497307b7d7ceec0647a3324deb5"
     },
     {
       "path": "apps/client/src/pages/review/index.vue",
-      "sha256": "0dd3ea6aaf805a64920cf371d036da7e95ca9c4a0ca5839df156a2ed5389195d",
-      "normalizedSha256": "c67b2fad4a4a13fbc959b30019f66b841a938b1fb56e9e71e4defb812a0b78f7"
+      "sha256": "676976305aaf6ec7be61a00d55dfcc31df858f0b54ef6212d751d3c615e79224",
+      "normalizedSha256": "32e57c01303746c0705320268a934fa3edc8603b456b963d4cb93652ea3da0a8"
     },
     {
       "path": "apps/client/src/pages/search/index.vue",
-      "sha256": "09c20811f7eda23ad140faded0d576c9ca1b8d86ecb63c6b4926487783fb68a3",
-      "normalizedSha256": "274fe62dd3c35b674ee1bad590cb7c3c2c688c159596ab686051fa8f64e31078"
+      "sha256": "8c2fb1f84a3fb9a12505fe5eb6a78776cd3e7d64dc5d639475edc0d2b57688b9",
+      "normalizedSha256": "b3e5b48133b059b4ff139a6d29b0b698b90e8ee5ad2744c7ade297347e44d8e6"
     },
     {
       "path": "apps/client/src/pages/services/index.vue",
-      "sha256": "0193998e55c8a450904cb668dc451b46288b2270fd1995e74aa2b3b8c04aa08d",
-      "normalizedSha256": "3c3042bd84a95d8a0095e13d1241e69758a7a6fbe25f2cc41f43e31a72f3550c"
+      "sha256": "58dcde91a868216bb47a856240b791b2e9324b367329d8ecc52242fb9eb4b953",
+      "normalizedSha256": "126f0566dfa6133ccd5f24e2a00fb02cb0b17268674ac4116701ffa529c03146"
     },
     {
       "path": "apps/client/src/pages/subscriptions/index.vue",
-      "sha256": "78595de007e5b05063f2ecc9b4815577188ed2470ac84149d97c221866513523",
-      "normalizedSha256": "2213c71045f0b137f1d7118ad08d5c5421e3a644dd80dfd1068f9e2eabc87b8f"
+      "sha256": "982e6c6704b29aa682012fca37df31639383f276436b8e8163bb5a9485b15c5f",
+      "normalizedSha256": "139a3e99522b64df46a1d2130fd49f1bf50c3f993dc71374b1883055d06dc227"
     },
     {
       "path": "apps/client/src/pages/tag-tree/index.vue",
-      "sha256": "93b2e1babe590ad881a2d4baaa66d68c08517813107a76ea90defc6f83a1471c",
-      "normalizedSha256": "6c0108128a621308e3a78260b9be384ffe760ed35d84033e5821c8f1d6314c75"
+      "sha256": "eb7f85974ab017575f0708c86f88f151a49394eb19eb0268acb064c934c83e7f",
+      "normalizedSha256": "292b2b92182e5664db9dd6f9d7e0641f95368582f39ccf68ab744f094cd7b3d0"
     },
     {
       "path": "apps/client/src/styles/app.scss",
@@ -4808,19 +4853,24 @@
       "normalizedSha256": "e99b66ad3070b7e0257c93f067b0fdfea374a5a438ce6b66c250246769e50dbe"
     },
     {
+      "path": "apps/client/src/styles/prototype.scss",
+      "sha256": "809411b53821777e98c480e84632434a3000224b8a1d865a4423d0baf206e361",
+      "normalizedSha256": "2e4d80eddf6c2a97cc4cbbbf361ea66028adbf4faf47df04b219b7db8d60dc64"
+    },
+    {
       "path": "apps/client/src/styles/tokens.scss",
-      "sha256": "2603e4d52744372667a57753c7b82df9b46ad43c12efc6e48dcf826289a55d67",
-      "normalizedSha256": "a51c6a72977a1401b36465e8dc472664963f1be8bbfb1ea2f42c70962d18ecca"
+      "sha256": "cd437078afcd3b6508fb116566fe8cfe339f03d9f6e7ae90e299c51a655589e0",
+      "normalizedSha256": "b7721835589922c50b8bb88c5cee27e655675b1dee3eca8a2c4d98fca04530dd"
     },
     {
       "path": "apps/client/src/types/api.ts",
-      "sha256": "289287b83a73f472cc90cadf92cc460361bd3d11b9bb16ae4d8c623573dfe5ba",
-      "normalizedSha256": "e6f1a168c9837a0bddd5a5a71a7942f46a85f47d1855dfb831ce344370d989ff"
+      "sha256": "be2cc0f02d84d4032421075063f1b89e833616c943865e27712b96b650a8a075",
+      "normalizedSha256": "0c7c96ad25c40a9f358f07806e4e602522cdabb0350b8380e681ffc254018ded"
     },
     {
       "path": "apps/client/src/types/models.ts",
-      "sha256": "f7518fcd0363f37462156ab8da6bc00c04d3de409bd6dc5b6cd9ddd3913aedb7",
-      "normalizedSha256": "8c2c8c6be7248cbf99b47bc9e5d7884aba9542c60b3b8a7f58b909dbe2b8895c"
+      "sha256": "b641890ddc63da12dc068d57faef6787aa6b3b757b4696a5fdb3c94085a57f6e",
+      "normalizedSha256": "5fce4b26c174e6e9c6b90fc9cac1c9f23dccefbbb9ea7d42d3b39dbc2163c2e1"
     },
     {
       "path": "database/framework-schema.sql",
@@ -4949,13 +4999,13 @@
     },
     {
       "path": "scripts/acceptance.py",
-      "sha256": "6245c126382d8224d329bc6d24c4f7f51e01ac15aa160a9e89ef2861884699cb",
-      "normalizedSha256": "7d71bf1d224f8b20df26313871365ab1e8292b7f12f6f52a2768acdbb334fc23"
+      "sha256": "f565d2f6728116658e02395badc336d445690befc00a3ceafaec8c97bcd98233",
+      "normalizedSha256": "9496fa70c25b9599fdf51f6a57b2db22f721ec115256fec6b2d154d6525e9560"
     },
     {
       "path": "scripts/browser_acceptance.py",
-      "sha256": "e1b8c439238a86bf3ec66faab90e5ef9efeafee1f1dbd2120c2e891bef9bab0e",
-      "normalizedSha256": "b2d638fc0772e7be6ae6b91c0d04749a0da3daec9b031c06d73bdd549145dd07"
+      "sha256": "6cea1a1e1614c01c74ad08259fc632906525cb8d1bb923b59c592ddfb8b7ad45",
+      "normalizedSha256": "bf47f268517376f37f002729a59b609af00e74a5cf5095891266ca53f92d2256"
     },
     {
       "path": "scripts/browser_fixtures.py",
@@ -5014,8 +5064,8 @@
     },
     {
       "path": "scripts/gate_report.py",
-      "sha256": "d89bb966149cb8f0ccf2d2feb6d2c33061a13033749dd6f094032cc57e1212c2",
-      "normalizedSha256": "c09b795848004dc1a3648d8ebf1e3058bf325172f84fc039c99e7204397bee49"
+      "sha256": "d188b2f51a2d749b6b69570b7c6d4f0e026f72adfbd22bd78c4252b08d35e1bf",
+      "normalizedSha256": "1e7e17e8a29892b4d23e2ee5597662808bb20384a1f00f23e1f41216185c9a7f"
     },
     {
       "path": "scripts/generate_view_models.py",
@@ -5108,6 +5158,11 @@
       "normalizedSha256": "da8b25b1740e2ff9f96ec92bffadd0274dbcff0ec947cafd98c4773aca303283"
     },
     {
+      "path": "tests/prototype_suite.py",
+      "sha256": "e1ada49aedbf8639996818047521fde7f55ba997235959a15d4d8b9ae8b15321",
+      "normalizedSha256": "c219b27d5ff03e5c03a53b12a697c10e1b8754161f6673a2adc45e6331c06ed8"
+    },
+    {
       "path": "tests/reminder_rebuild_suite.py",
       "sha256": "f8e27701e60a849aa64442546648b2317b1a8233e5ad9ba7e27c465f023a258d",
       "normalizedSha256": "291ae48b462d01e1cedc932c7f66360a63a1e2ccabb5353c875df9af2cb6ec73"
@@ -5136,8 +5191,8 @@
   ],
   "passed": true,
   "sourceFingerprints": {
-    "backend": "01945c577a57f2606dd4fde373a74d5609d1bec15284b3ea39d3c4f34f084420",
-    "admin": "30a8d0834957ac6f1518458985cb8adafcd0ebde6ebfe3db41ec33c8ca30969d",
-    "client": "037aaba37b4e6833343ef4a68c81f9181c7bd2fb552167dcea7fbb52124cdc65"
+    "backend": "d87bf6378b07b8b4400f0291140b967d985a086ae89a913f68ce5ba9560acfa9",
+    "admin": "1442f80a275ba44304ff799f7e7f0cf34fa7ad1f1b738df63c4a859173c4917b",
+    "client": "5ad6ee3420c2c950fd5c3d55fde699a18826c7c26fd7b56413d6ab1cfdae61a2"
   }
 }

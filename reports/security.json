@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-16T10:39:46.305939+00:00",
+  "generatedAt": "2026-10-21T13:28:44.185662+00:00",
   "limitations": [
     "Advisory databases do not prove exploitability or detect all vulnerabilities.",
     "SBOM covers resolved Maven dependencies; company modules are not external packages.",
@@ -7,32 +7,32 @@
   ],
   "npm": {
     "admin": {
-      "sourceSha256": "30a8d0834957ac6f1518458985cb8adafcd0ebde6ebfe3db41ec33c8ca30969d",
+      "sourceSha256": "1442f80a275ba44304ff799f7e7f0cf34fa7ad1f1b738df63c4a859173c4917b",
       "counts": {
         "info": 0,
         "low": 0,
         "moderate": 0,
-        "high": 0,
+        "high": 1,
         "critical": 0,
-        "total": 0
+        "total": 1
       },
       "report": "reports/npm-admin-audit.json"
     },
     "client": {
-      "sourceSha256": "037aaba37b4e6833343ef4a68c81f9181c7bd2fb552167dcea7fbb52124cdc65",
+      "sourceSha256": "5ad6ee3420c2c950fd5c3d55fde699a18826c7c26fd7b56413d6ab1cfdae61a2",
       "counts": {
         "info": 0,
         "low": 0,
-        "moderate": 1,
-        "high": 21,
+        "moderate": 4,
+        "high": 22,
         "critical": 0,
-        "total": 22
+        "total": 26
       },
       "report": "reports/npm-client-audit.json"
     }
   },
   "maven": {
-    "sourceSha256": "01945c577a57f2606dd4fde373a74d5609d1bec15284b3ea39d3c4f34f084420",
+    "sourceSha256": "d87bf6378b07b8b4400f0291140b967d985a086ae89a913f68ce5ba9560acfa9",
     "queriedPackages": 204,
     "affectedPackages": 2,
     "uniqueAdvisories": 3,
@@ -1881,8 +1881,8 @@
               "7.0.8"
             ],
             "database_specific": {
-              "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-pc63-qcmh-9cmg/GHSA-pc63-qcmh-9cmg.json",
-              "last_known_affected_version_range": "<= 7.0.8"
+              "last_known_affected_version_range": "<= 7.0.8",
+              "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-pc63-qcmh-9cmg/GHSA-pc63-qcmh-9cmg.json"
             }
           }
         ]

@@ -1,5 +1,21 @@
 <script setup lang="ts">
-import {ref} from 'vue';import {onShow} from '@dcloudio/uni-app';import {request,navigate,token,type Row} from '../../api/platform'
-const profile=ref<Row|null>(null),error=ref('');const entries=[['favorites','我的收藏'],['history','浏览历史'],['notifications','强提醒'],['follows','管理关注'],['activity-overview','活动总览'],['registrations','我的报名'],['applications','我的申报'],['services','学生申报与服务'],['resource','资料与插件'],['profile','个人信息与账号'],['feedback','平台反馈']]
-onShow(async()=>{profile.value=null;error.value='';if(token())try{profile.value=await request('GET','/api/v1/me/profile')}catch(e){error.value=(e as Error).message}})
-</script><template><view class="page"><view class="hero"><text class="title">我的云迹</text><text class="subtitle">收藏、提醒与个人事务。</text></view><text class="error">{{ error }}</text><view v-if="profile" class="card profile-card" @click="navigate('profile')"><view class="avatar">{{ (profile.nickname||'云').slice(0,1) }}</view><text class="card-title">{{ profile.nickname||'云迹用户' }}</text></view><button v-else @click="navigate('login')">登录</button><view class="card"><view v-for="entry in entries" :key="entry[0]" class="list-item row" @click="navigate(entry[0])"><text>{{ entry[1] }}</text><text>›</text></view></view><view class="card actions"><button class="quiet" @click="navigate('page','?key=terms')">使用协议</button><button class="quiet" @click="navigate('page','?key=privacy')">隐私政策</button><button class="quiet" @click="navigate('page','?key=about')">关于我们</button></view></view></template>
+import {onHide as onPageHide} from "@dcloudio/uni-app"
+import {abandonLogin as cancelPageLogin} from "../../features/auth"
+onPageHide(cancelPageLogin)
+
+import LoginSheet from "../../components/LoginSheet.vue"
+
+import {ref} from 'vue'
+import {onShow} from '@dcloudio/uni-app'
+import {request,navigate,token,type Row} from '../../api/platform'
+import PageState from '../../components/PageState.vue'
+const profile=ref<Row|null>(null),error=ref(''),busy=ref(false)
+const entries=[{page:'favorites',title:'管理收藏',icon:'☆'},{page:'history',title:'浏览历史',icon:'◷'},{page:'feedback',title:'平台反馈',icon:'▢'},{page:'page',title:'关于我们',icon:'ⓘ',query:'?key=about'}]
+async function load(){busy.value=true;error.value='';try{profile.value=token()?await request('GET','/api/v1/me/profile'):null}catch(e){error.value=(e as Error).message}finally{busy.value=false}}
+onShow(load)
+</script>
+<template><view class="page profile-page"><PageState :error="error" @retry="load"/><view class="card profile-card" @click="navigate(profile?'profile':'login')"><view class="avatar">{{ (profile?.nickname||'云').slice(0,1) }}</view><view class="profile-copy"><text class="card-title">{{ profile?.nickname||'点击登录云迹' }}</text><text class="muted">{{ profile?'关注重要资讯，不错过每一次更新':'登录后管理收藏、关注与提醒' }}</text></view><text class="chevron">›</text></view>
+<view class="card profile-services"><text class="card-title">服务</text><view class="service-shortcuts"><view class="shortcut" @click="navigate('notifications')"><view class="shortcut-icon">♧</view><text>强提醒</text></view><view class="shortcut" @click="navigate('activity-overview')"><view class="shortcut-icon blue">▣</view><text>活动</text></view></view></view>
+<view class="card menu-card"><view v-for="e in entries" :key="e.title" class="list-item row" @click="navigate(e.page,e.query||'')"><text class="menu-icon">{{ e.icon }}</text><text>{{ e.title }}</text><text class="chevron">›</text></view></view>
+<view class="legal-footer"><text @click="navigate('page','?key=terms')">使用协议</text><text @click="navigate('page','?key=privacy')">隐私政策</text></view>
+<LoginSheet/></view></template>

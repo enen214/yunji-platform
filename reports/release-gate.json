@@ -1,14 +1,15 @@
 {
-  "generatedAt": "2026-10-16T10:45:54.356117+00:00",
+  "generatedAt": "2026-10-21T14:09:28.698814+00:00",
   "sourceFingerprints": {
-    "backend": "01945c577a57f2606dd4fde373a74d5609d1bec15284b3ea39d3c4f34f084420",
-    "admin": "30a8d0834957ac6f1518458985cb8adafcd0ebde6ebfe3db41ec33c8ca30969d",
-    "client": "037aaba37b4e6833343ef4a68c81f9181c7bd2fb552167dcea7fbb52124cdc65"
+    "backend": "d87bf6378b07b8b4400f0291140b967d985a086ae89a913f68ce5ba9560acfa9",
+    "admin": "1442f80a275ba44304ff799f7e7f0cf34fa7ad1f1b738df63c4a859173c4917b",
+    "client": "5ad6ee3420c2c950fd5c3d55fde699a18826c7c26fd7b56413d6ab1cfdae61a2"
   },
   "phase": "LOCAL_BASELINE_VERIFIED_EXTERNAL_GATES_PENDING",
   "localStandaloneAcceptanceComplete": true,
   "localFeatureAcceptanceComplete": false,
   "releaseEligible": false,
+  "clientPrototypeAcceptancePassed": true,
   "clientCompatibilityRegressionPassed": true,
   "reminderRebuildLocalPassed": true,
   "reminderRebuildBrowserPassed": true,
@@ -22,8 +23,8 @@
   "versionedLocalScenariosPassed": true,
   "sourceProvenancePassed": true,
   "threeEndReviewedLocalScenariosPassed": true,
-  "localBrowserCasesPassed": 123,
-  "apiCasesPassed": 282,
+  "localBrowserCasesPassed": 143,
+  "apiCasesPassed": 311,
   "apiCasesFailed": 0,
   "operationsCasesPassed": 20,
   "sourceExecutionUnchanged": true,
@@ -50,7 +51,7 @@
     "AUTH-05",
     "CAT-06"
   ],
-  "contractRoutesCompared": 324,
+  "contractRoutesCompared": 325,
   "contractMissingPlannedHttpRoutes": 0,
   "localImplementationGaps": [],
   "blockers": [
@@ -64,6 +65,7 @@
     "Real notification bindings, template mapping and dispatcher integration still require platform scope and evidence."
   ],
   "evidence": [
+    "reports/browser-prototype.json",
     "reports/client-compat.json",
     "reports/reminder-rebuild.json",
     "reports/browser-reminder-rebuild.json",

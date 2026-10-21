@@ -133,6 +133,7 @@
 |POST|`/api/v1/me/files/{id}/tickets`|CUSTOMER|
 |GET|`/api/v1/me/follows`|CUSTOMER|
 |POST|`/api/v1/me/follows/articles/{id}/replacement`|CUSTOMER|
+|PUT|`/api/v1/me/follows/labels`|CUSTOMER|
 |PUT|`/api/v1/me/follows/{type}/{id}`|CUSTOMER|
 |GET|`/api/v1/me/history`|CUSTOMER|
 |DELETE|`/api/v1/me/history`|CUSTOMER|
