@@ -1,5 +1,7 @@
 # 云迹重制工程
 
+> 本轮接收更新：用户已完成人工试用并授权推送，工作台已停止。本次接收分支为 [feature/client-prototype-rebuild-20261021](https://github.com/qianyue303jiaojie/yunji-platform/tree/feature/client-prototype-rebuild-20261021)；以下“未自动推送/仅本地”等描述为当时开发阶段记录。接收以该分支远端完整 SHA 为准，旧分支和旧 ZIP 不自动更新；真实平台、Linux 和安全发布门禁继续保留。
+
 > **2026-10-21 C 端原型重制**：本地分支 feature/client-prototype-rebuild-20261021，未自动推送。本轮重做 uni-app 页面与交互，并扩展真实筛选、关注归属、标签批量保存和提醒对象查询。先读 [设计与开发交接](docs/C端原型重制设计与开发交接-20261021.md)、[本轮验收](docs/C端原型重制本地验收记录-20261021.md)。以下旧分支和验收数字为历史记录，当前状态以本轮报告为准。
 
 
@@ -31,17 +33,17 @@
 
 接手开发先读 [二次开发详细教程](docs/二次开发详细教程与注意事项.md) 和 [强提醒逻辑专项核查](docs/强提醒逻辑核查与后续开发说明-20261012.md)。本轮已重新实现已读抑制、用户级汇总/设置、更替触发及即时成功降级，详见 [当前开发交接](docs/强提醒与后台重制开发交接-20261013.md)。旧专项核查保留为历史决策，真实平台授权与发送仍单独交接。
 
-## 获取已推送的历史交接基线
+## 获取本轮接收分支
 
 私有仓库成员在空目录执行：
 
 ```powershell
-git clone --branch release/test-handoff-20261013 --single-branch https://github.com/qianyue303jiaojie/yunji-platform.git
+git clone --branch feature/client-prototype-rebuild-20261021 --single-branch https://github.com/qianyue303jiaojie/yunji-platform.git
 Set-Location yunji-platform
 git rev-parse HEAD
 ```
 
-已有仓库先保存自己的改动，再执行 `git fetch origin`、`git switch release/test-handoff-20261013`、`git pull --ff-only origin release/test-handoff-20261013`。记录实际提交 SHA；不要从旧分支取本轮功能，不自动合并 main。
+已有仓库先保存自己的改动，再执行 `git fetch origin`、`git switch feature/client-prototype-rebuild-20261021`、`git pull --ff-only origin feature/client-prototype-rebuild-20261021`。记录实际提交 SHA；不要从旧分支取本轮功能，不自动合并 main。
 
 先读 [测试与生产接力清单](docs/测试与生产接力清单-20261013.md)。这是研发测试候选版，真实平台、安全与目标环境门禁仍未通过。仓库包含源码、文档和报告，构建产物需按下文重新生成。私有仓库访问由所有者授权。
 

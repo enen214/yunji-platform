@@ -1,6 +1,6 @@
 {
   "scope": "REMINDER_REBUILD_REAL_UI_LOCAL",
-  "startedAt": "2026-10-21T13:35:56.095Z",
+  "startedAt": "2026-10-21T14:38:12.168Z",
   "cases": [
     {
       "id": "rebuild-menu-active-group-and-breadcrumb",
@@ -87,5 +87,5 @@
   "networkFailures": [],
   "passed": 20,
   "failed": 0,
-  "completedAt": "2026-10-21T13:36:00.369Z"
+  "completedAt": "2026-10-21T14:38:16.391Z"
 }

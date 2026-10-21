@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-10-21T14:09:28.698814+00:00",
+  "generatedAt": "2026-10-21T14:39:33.306905+00:00",
   "sourceFingerprints": {
     "backend": "d87bf6378b07b8b4400f0291140b967d985a086ae89a913f68ce5ba9560acfa9",
     "admin": "1442f80a275ba44304ff799f7e7f0cf34fa7ad1f1b738df63c4a859173c4917b",
-    "client": "5ad6ee3420c2c950fd5c3d55fde699a18826c7c26fd7b56413d6ab1cfdae61a2"
+    "client": "3fad5b196cb598f70462c9bb4938420b81698072f043ce43f228f1c69963c60a"
   },
   "phase": "LOCAL_BASELINE_VERIFIED_EXTERNAL_GATES_PENDING",
   "localStandaloneAcceptanceComplete": true,

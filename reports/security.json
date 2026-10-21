@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-21T13:28:44.185662+00:00",
+  "generatedAt": "2026-10-21T14:35:46.350301+00:00",
   "limitations": [
     "Advisory databases do not prove exploitability or detect all vulnerabilities.",
     "SBOM covers resolved Maven dependencies; company modules are not external packages.",
@@ -19,7 +19,7 @@
       "report": "reports/npm-admin-audit.json"
     },
     "client": {
-      "sourceSha256": "5ad6ee3420c2c950fd5c3d55fde699a18826c7c26fd7b56413d6ab1cfdae61a2",
+      "sourceSha256": "3fad5b196cb598f70462c9bb4938420b81698072f043ce43f228f1c69963c60a",
       "counts": {
         "info": 0,
         "low": 0,
@@ -1292,8 +1292,8 @@
               "7.0.8"
             ],
             "database_specific": {
-              "last_known_affected_version_range": "<= 7.0.8",
-              "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-j9f9-w8pj-32f8/GHSA-j9f9-w8pj-32f8.json"
+              "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-j9f9-w8pj-32f8/GHSA-j9f9-w8pj-32f8.json",
+              "last_known_affected_version_range": "<= 7.0.8"
             }
           },
           {

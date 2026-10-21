@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-21T13:26:40.387070+00:00",
+  "generatedAt": "2026-10-21T14:35:45.636135+00:00",
   "scope": "EXACT_AND_WHITESPACE_NORMALIZED_SOURCE_FINGERPRINTS",
   "companyInitialCommit": "b4d44eebdefbd4cb7df37922c67657fa1614846b",
   "sampleFilesCompared": 1661,
@@ -4784,8 +4784,8 @@
     },
     {
       "path": "apps/client/src/pages/notification-legacy/index.vue",
-      "sha256": "83182af169ec4145fbea2271da9483361ff96f018a2f7aaeb188fca3957494eb",
-      "normalizedSha256": "f1d46a62baf58b2a370143683a909da331e41a2d14193cf27793d9efba897822"
+      "sha256": "a947e12a27cd5df81717e984beda91d60510e84a60954867fbd86dee92ab7c7c",
+      "normalizedSha256": "84912c9169d4d6640e288524a2c1823aca61800329fcbc01127726f5d73b1589"
     },
     {
       "path": "apps/client/src/pages/notification-settings/index.vue",
@@ -5193,6 +5193,6 @@
   "sourceFingerprints": {
     "backend": "d87bf6378b07b8b4400f0291140b967d985a086ae89a913f68ce5ba9560acfa9",
     "admin": "1442f80a275ba44304ff799f7e7f0cf34fa7ad1f1b738df63c4a859173c4917b",
-    "client": "5ad6ee3420c2c950fd5c3d55fde699a18826c7c26fd7b56413d6ab1cfdae61a2"
+    "client": "3fad5b196cb598f70462c9bb4938420b81698072f043ce43f228f1c69963c60a"
   }
 }
