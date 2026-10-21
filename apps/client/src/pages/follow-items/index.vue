@@ -20,4 +20,3 @@ async function remove(r:Row){if(busy.value)return;busy.value=true;try{await requ
 function open(r:Row){navigate(r.targetType==='KEYWORD'?'keyword-updates':r.targetType==='ARTICLE'?'article':r.targetType==='LABEL'?'label':'board','?id='+r.targetId)}
 onShow(load)
 </script><template><view class="page"><view class="hero"><text class="title">{{ matched?.name||title }}</text></view><view class="search-row"><input v-model="q" maxlength="100" placeholder="搜索已关注的名称"/><button role="button" class="quiet" @click="q=''">清空</button></view><PageState :busy="loading" :error="error" :empty="!visible.length&&!loading" empty-text="没有匹配的关注" @retry="load"/><view v-for="r in visible" :key="r.id" class="card row"><text @click="open(r)">{{ r.name||'已归档对象' }}</text><button role="button" class="quiet compact-button" :disabled="busy" @click="remove(r)">取消关注</button></view><text v-if="rows.length>=200" class="muted">当前最多显示最近 200 项关注</text><LoginSheet/></view></template>
-
