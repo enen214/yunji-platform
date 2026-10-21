@@ -17,3 +17,4 @@ async function remind(){await authenticated(async()=>{try{const p=await request(
 onLoad(async o=>{id.value=String(o?.id||'');try{const all=await request<Row[]>('GET','/api/v1/catalog/keywords');name.value=all.find(k=>k.id===id.value)?.name||name.value}catch{}await load()})
 onReachBottom(()=>{if(cursor.value)void load(false)})
 </script><template><view class="page"><view class="hero"><text class="title">{{ name }}</text><text class="subtitle">关键词关联的公开资讯 · {{ total }} 条</text></view><button role="button" class="secondary" @click="remind">设置关键词强提醒</button><PageState :busy="busy" :error="error" :empty="loaded&&!items.length" empty-text="该关键词暂无公开资讯" @retry="load()"/><DiscoveryCards :items="items"/><button role="button" v-if="cursor" class="quiet" :disabled="busy" @click="load(false)">加载更多</button><LoginSheet/></view></template>
+
