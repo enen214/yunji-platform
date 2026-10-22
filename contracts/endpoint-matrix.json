@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-10-21T13:43:27.956898+00:00",
+  "generatedAt": "2026-10-22T14:10:14.930475+00:00",
   "source": "RUNNING_NEW_APPLICATION",
-  "paths": 275,
+  "paths": 282,
   "operations": [
     {
       "method": "GET",
@@ -43,7 +43,7 @@
     {
       "method": "GET",
       "path": "/api/v1/activities/{id}",
-      "operationId": "detail_4",
+      "operationId": "detail_5",
       "boundary": "PUBLIC",
       "tags": []
     },
@@ -71,7 +71,7 @@
     {
       "method": "POST",
       "path": "/api/v1/admin/activities",
-      "operationId": "create_7",
+      "operationId": "create_8",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
@@ -85,7 +85,7 @@
     {
       "method": "PUT",
       "path": "/api/v1/admin/activities/{id}",
-      "operationId": "edit_19",
+      "operationId": "edit_20",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
@@ -120,14 +120,14 @@
     {
       "method": "POST",
       "path": "/api/v1/admin/articles",
-      "operationId": "create_6",
+      "operationId": "create_7",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
     {
       "method": "GET",
       "path": "/api/v1/admin/articles/{id}",
-      "operationId": "detail_3",
+      "operationId": "detail_4",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
@@ -148,7 +148,7 @@
     {
       "method": "POST",
       "path": "/api/v1/admin/articles/{id}/versions",
-      "operationId": "edit_20",
+      "operationId": "edit_21",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
@@ -185,21 +185,21 @@
     {
       "method": "GET",
       "path": "/api/v1/admin/catalog/labels",
-      "operationId": "admin",
+      "operationId": "admin_1",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
     {
       "method": "POST",
       "path": "/api/v1/admin/catalog/labels",
-      "operationId": "create_5",
+      "operationId": "create_6",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
     {
       "method": "PUT",
       "path": "/api/v1/admin/catalog/labels/{id}",
-      "operationId": "edit_18",
+      "operationId": "edit_19",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
@@ -222,21 +222,21 @@
     {
       "method": "POST",
       "path": "/api/v1/admin/catalog/{kind}",
-      "operationId": "create_4",
+      "operationId": "create_5",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
     {
       "method": "PUT",
       "path": "/api/v1/admin/catalog/{kind}/{id}",
-      "operationId": "edit_17",
+      "operationId": "edit_18",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
     {
       "method": "DELETE",
       "path": "/api/v1/admin/catalog/{kind}/{id}",
-      "operationId": "delete_1",
+      "operationId": "delete_2",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
@@ -278,7 +278,7 @@
     {
       "method": "DELETE",
       "path": "/api/v1/admin/files/{id}",
-      "operationId": "delete_2",
+      "operationId": "delete_3",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
@@ -362,14 +362,14 @@
     {
       "method": "PUT",
       "path": "/api/v1/admin/operation/banners/{id}",
-      "operationId": "edit_16",
+      "operationId": "edit_17",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
     {
       "method": "DELETE",
       "path": "/api/v1/admin/operation/banners/{id}",
-      "operationId": "delete",
+      "operationId": "delete_1",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
@@ -405,6 +405,41 @@
       "method": "DELETE",
       "path": "/api/v1/admin/operation/recommendations/{id}",
       "operationId": "deleteRec",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/operation/topics",
+      "operationId": "admin",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/operation/topics",
+      "operationId": "create_4",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/operation/topics/{id}",
+      "operationId": "detail_1",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/operation/topics/{id}",
+      "operationId": "edit_16",
+      "boundary": "STAFF_AND_SERVICE_PERMISSION",
+      "tags": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/admin/operation/topics/{id}",
+      "operationId": "delete",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",
       "tags": []
     },
@@ -684,7 +719,7 @@
     {
       "method": "GET",
       "path": "/api/v1/articles/{id}",
-      "operationId": "detail_2",
+      "operationId": "detail_3",
       "boundary": "PUBLIC",
       "tags": []
     },
@@ -713,7 +748,14 @@
       "method": "POST",
       "path": "/api/v1/auth/customer/wechat",
       "operationId": "wechat",
-      "boundary": "PUBLIC",
+      "boundary": "WECHAT_CODE_OR_LOCAL_SYNTHETIC_COMPATIBILITY",
+      "tags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/customer/wechat/native",
+      "operationId": "nativeWechat",
+      "boundary": "REAL_WECHAT_CODE_AND_OPTIONAL_PHONE_AUTHORIZATION",
       "tags": []
     },
     {
@@ -733,7 +775,7 @@
     {
       "method": "GET",
       "path": "/api/v1/catalog/keywords",
-      "operationId": "keywords_1",
+      "operationId": "keywords_2",
       "boundary": "PUBLIC",
       "tags": []
     },
@@ -756,7 +798,7 @@
     {
       "method": "GET",
       "path": "/api/v1/catalog/labels/{id}/keywords",
-      "operationId": "keywords",
+      "operationId": "keywords_1",
       "boundary": "PUBLIC",
       "tags": []
     },
@@ -1034,6 +1076,20 @@
       "tags": []
     },
     {
+      "method": "POST",
+      "path": "/api/v1/me/reminders/daily",
+      "operationId": "daily",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/reminders/keywords",
+      "operationId": "keywords",
+      "boundary": "CUSTOMER",
+      "tags": []
+    },
+    {
       "method": "GET",
       "path": "/api/v1/me/reminders/rules",
       "operationId": "rules",
@@ -1092,7 +1148,7 @@
     {
       "method": "GET",
       "path": "/api/v1/me/review-applications/{id}",
-      "operationId": "detail_1",
+      "operationId": "detail_2",
       "boundary": "CUSTOMER",
       "tags": []
     },
@@ -1233,6 +1289,20 @@
       "method": "GET",
       "path": "/api/v1/search/hot",
       "operationId": "hot",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/topics",
+      "operationId": "topics",
+      "boundary": "PUBLIC",
+      "tags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/topics/{id}",
+      "operationId": "topic",
       "boundary": "PUBLIC",
       "tags": []
     },
@@ -2617,6 +2687,9 @@
     ],
     "OperationService": [
       "yunji:audit:read",
+      "yunji:operation:manage"
+    ],
+    "TopicService": [
       "yunji:operation:manage"
     ],
     "FileService": [

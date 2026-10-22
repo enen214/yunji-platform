@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:bd3e009a-cbb8-4964-a997-b84093e0cee8",
+  "serialNumber": "urn:uuid:d57423ec-8e46-4851-870e-464abd6be5ff",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-10-21T14:37:11.755478+00:00",
+    "timestamp": "2026-10-22T14:08:52.416668+00:00",
     "component": {
       "type": "application",
       "name": "yunji-platform",
@@ -13,11 +13,11 @@
     "properties": [
       {
         "name": "yunji:artifact-sha256",
-        "value": "08a86a9397a70620302b68e3a13866898870b329ffb1687fac2f13a85d4aa09d"
+        "value": "8f6643b626f30db93188fc7ca079cf9bd8e341d0c586f67a123be279d1ff40ae"
       },
       {
         "name": "yunji:source-sha256",
-        "value": "d87bf6378b07b8b4400f0291140b967d985a086ae89a913f68ce5ba9560acfa9"
+        "value": "784c1b596f259c6cbe52670e0a92815d7749c65f1aa140bf0a15f8d6c57a5a48"
       },
       {
         "name": "yunji:scope",
@@ -120,7 +120,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "a871599e2fb521fa6e716cdd5cb619696b7dbc930ab09b983f8bb04b24dfac1d"
+          "content": "1f1b37848458a26c5c195a8b805e20e9b3c556aed6971744324e4ddb459c161c"
         }
       ]
     },
@@ -134,7 +134,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "a586e587a4a0835f537fc1ffe16facbc1ce5cb40045ac34ee6d52431ef2e0c8c"
+          "content": "570c502d144cf011149e75b3baa2f0d7a991581f814debfd23efaeb22dad77cd"
         }
       ]
     },
@@ -148,7 +148,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "ecf23fd02c7b57f2cda2fbd4fbbf9a2116969bd5c05ff2851a20b7a0e5212318"
+          "content": "70854edc8ff680711933002c065729f2136fb2f1b227b19ac1f3bfcb47a846b9"
         }
       ]
     },
@@ -162,7 +162,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "660affdebddc1838acdebcd079655910fc753dcef59049409ad087c43d7d3376"
+          "content": "294a8f96c4fd34e080ac88872236adb700e41bf7e7b42db8ede43dc2a4d4728a"
         }
       ]
     },
@@ -176,7 +176,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "58940063c9e88009c879ae9104a7c6f83cc93eeecf435d1a19bcecb36dd84267"
+          "content": "348d162429982d63710ca5aacceb45abcaf7e5d00836e2741fc2f8e536a8292b"
         }
       ]
     },
@@ -190,7 +190,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "ebf3ded254d6f224dbd901a8e35422974c4e9edea1ba6ae6ad43494922bfa794"
+          "content": "765308cfd0b95a7cb22d255d78af2f5061f6cef283d167ebba5b6547a102afc0"
         }
       ]
     },
@@ -204,7 +204,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "fa830f09628dad5902c4a0480c33ab93360e46812366ad4cbc81bb56ce4c9f07"
+          "content": "88523c68a4a0965ef15b2c7e4a48c884f2085e6eed4aed123ec0a79a893cdec1"
         }
       ]
     },
@@ -218,7 +218,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "c0384e0e254f25c8ac7610932f14cef57dd1d1c0242b3cf60b52f9a7487f9872"
+          "content": "a5b0d9d4eb100eaec8311668fac549b71808b3cc01e1ec0e233fe2c3fbc49da2"
         }
       ]
     },
@@ -232,7 +232,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "1f9725d16e91a67c7a2e03fe92335e3e141e74d95d11e566481dfe8273e0e3e9"
+          "content": "5acf4d23dff467fcb21a6eecd3eee5ea5526666f1cda93cf523ad827705f0f33"
         }
       ]
     },
@@ -246,7 +246,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "1442caed6c312e4dee46bab02376a224597fa4fbbdad9951279206ff73fba4fa"
+          "content": "f4515590637f6f9efd00dc6a890dd60f9a3e8bd96043dfd1b9e146839045cf54"
         }
       ]
     },
@@ -260,7 +260,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "bdfec236335631709008a3cdb7b6e6522147581690a90bcf80440a000d49aa6f"
+          "content": "47298b8c8537db78df185523385e078e3ec1a6fd25a871c53472476960dddd0c"
         }
       ]
     },
@@ -274,7 +274,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "47466748b73136f691c4d262a45b2a1a4bfbd1e90c4ca4ba83a5bcfc51a83337"
+          "content": "a0e5d5323adb4e1be62fc6c1355118a49deabf499b450c5fa62e772f313ed0ec"
         }
       ]
     },
@@ -288,7 +288,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "757f8544a13834a822d56d7fd80ac2192519ec3031a66ea2814aeffd1c28f43d"
+          "content": "6e476a5a2928e9f5fdf8cf652278bf8b4fcaf77afd5f9fd2f31b758fb2895c83"
         }
       ]
     },
@@ -302,7 +302,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "209c66d82bcd2b0207c4c7cc0a1f781b847c06815f450d90d190d3e133e204c7"
+          "content": "cbb37e78c50e63ccdd9cc9b8596573e2ba75898e7f2db37ce36a97f42a32caae"
         }
       ]
     },
@@ -316,7 +316,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "1829ccd8ac1c9b8d7aa3ecb454a91f208aad4b4b9b349d2e770d9dc2d7ab2d4e"
+          "content": "0331ba0afdf4209928547dc7fbb8ddabc3bba1df9ba411b8b1367bec2177cafc"
         }
       ]
     },
@@ -330,7 +330,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "a80e66beb28693a70f452e44d34ea455451e26b04746194b71b0a259908402c4"
+          "content": "5a1ff14fccf60bcba2f0551a74a87b20cd248d1573c6203c83e02a56f0b52fe1"
         }
       ]
     },
@@ -344,7 +344,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "3ad6585e8d4fbf67fd62f0a7900de8e8ee75f03246d1cfb755dc80a9f85320ab"
+          "content": "e1bf183e8c5668e67b33ab0c861148b5098a8a1b68623fe497cba3af0d58e024"
         }
       ]
     },
@@ -358,7 +358,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "32396261b957bca6b1b2b0b2b88bf03b3473f9362744d0a86cd1028ef56b97a8"
+          "content": "e69cafc92c7f8d6faa7c099f28af59009474048cb3b511b3d8c597f05b68ceb3"
         }
       ]
     },
@@ -372,7 +372,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "6d90309df62d4574b05701f5bd8766ca88566b7bfd73a9e5e5b5e5239cfd2af3"
+          "content": "68baee8e0571a73859dff91b1f33ebd0b24acaa0758c3e0aaadc5c683592fa92"
         }
       ]
     },
@@ -386,7 +386,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "438199a3885e9d484566df7138fc0d608c279ba517f1fa052e370103cb2a7ed4"
+          "content": "dd7b5d1fbf2a5b57278c5896eb8501328e1724eb5ea922fbd773fb11c98a1769"
         }
       ]
     },
@@ -400,7 +400,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "4b51534ef75a7d3f93afaf63ebfb866df5a7a977e6f887fb9511c926e47d6345"
+          "content": "e6272b55d055b11ecdbf07abd4d06bf04c06a53212d310f39d165fe0fee759dc"
         }
       ]
     },
@@ -414,7 +414,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "d8cadce64ade9d9b32d8265a5886a1a2271873ec6d40249676ece1d4ffa7dbe8"
+          "content": "9b39e52f973feb1ec20e6baa1d666d73182c243f20ecd7a015de0c9a58c6c59d"
         }
       ]
     },
@@ -428,7 +428,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "7a00e59f0904f7c827126d4878d5d9fac33b6484cbd06648b1dbb1931215dae7"
+          "content": "c47789d6244f907410fc6b29b37ae06a3268b472a536ecb175a66f469a4321ee"
         }
       ]
     },
@@ -3214,7 +3214,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "e839617eb29e3d7cb22e8a65ae25b409df5f9bbe0e5f001bfd23de77c60a30eb"
+          "content": "4fe3f5fb38c28e8f4c81e6d856dd4921b2b0383cbfd267d3d70e469a8ef91371"
         }
       ]
     }

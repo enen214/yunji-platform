@@ -21,7 +21,8 @@ public class IdentityService {
         if(found.isEmpty()){user=db.id();db.update("INSERT INTO app_user(id,nickname) VALUES(?,'新用户')",user);db.update("INSERT INTO app_user_identity(id,user_id,provider,provider_app_id,subject_hash,encrypted_subject,key_version) VALUES(?,?,'WECHAT',?,?,?,1)",db.id(),user,identity.appId(),hash,crypto.encrypt(identity.openid()));}
         else user=Db.number(found.get(0).get("userId"));
         db.one("SELECT id FROM app_user WHERE id=? AND status='ACTIVE' AND deleted_at IS NULL",user);
-        String token=db.token();db.update("INSERT INTO customer_session(token_hash,user_id,expires_at) VALUES(?,?,UTC_TIMESTAMP()+INTERVAL 2 HOUR)",Db.hash(token),user);db.update("UPDATE app_user SET last_login_at=UTC_TIMESTAMP() WHERE id=?",user);db.audit(user,"CUSTOMER","CUSTOMER_LOGIN","USER",user,Map.of("local",local));return Map.of("accessToken",token,"expiresIn",7200,"userId",Long.toString(user),"realm","CUSTOMER");
+        if(identity.phoneMasked()!=null)db.update("UPDATE app_user SET phone_masked=? WHERE id=?",identity.phoneMasked(),user);
+        String token=db.token();db.update("INSERT INTO customer_session(token_hash,user_id,expires_at) VALUES(?,?,UTC_TIMESTAMP()+INTERVAL 2 HOUR)",Db.hash(token),user);db.update("UPDATE app_user SET last_login_at=UTC_TIMESTAMP() WHERE id=?",user);db.audit(user,"CUSTOMER","CUSTOMER_LOGIN","USER",user,Map.of("local",false,"provider","WECHAT","phoneAuthorized",identity.phoneMasked()!=null));return Map.of("accessToken",token,"expiresIn",7200,"userId",Long.toString(user),"realm","CUSTOMER");
     }
     @Transactional public Map<String,Object> localWechat(String code,String app){
         var result=localLogin(code,app);long user=Db.number(result.get("userId"));String hash=crypto.hash("LOCAL_WECHAT",app,Long.toString(user));

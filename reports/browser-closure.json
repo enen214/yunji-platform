@@ -1,6 +1,6 @@
 {
   "scope": "LOCAL_CLOSURE_UI",
-  "startedAt": "2026-10-21T14:37:53.334Z",
+  "startedAt": "2026-10-22T14:14:11.745Z",
   "cases": [
     {
       "id": "client-login-direct-entry-can-return-to-feed",
@@ -15,11 +15,11 @@
       "status": "PASS"
     },
     {
-      "id": "client-organization-filter-uses-maintained-tree-and-sends-id",
+      "id": "client-school-filter-removed-mobile",
       "status": "PASS"
     },
     {
-      "id": "client-organization-filter-desktop-dropdown",
+      "id": "client-school-filter-removed-desktop",
       "status": "PASS"
     },
     {
@@ -70,26 +70,26 @@
   "errors": [],
   "stayObserved": [
     {
-      "eventId": "mvi7vmbiuggl83qtzv",
+      "eventId": "mvjmgzd73siq28sofo5",
       "type": "PAGE_STAY",
-      "objectId": "3311920534386414616",
-      "occurredAt": "2026-10-21T14:38:06.270Z",
+      "objectId": "1238547314604859743",
+      "occurredAt": "2026-10-22T14:14:23.755Z",
       "payload": {
-        "durationMs": 3992
+        "durationMs": 4059
       }
     },
     {
-      "eventId": "mvi7vn1au3u3if017e8",
+      "eventId": "mvjmh0qwgb1rblj9zb7",
       "type": "PAGE_VIEW",
-      "objectId": "3311920534386414616",
-      "occurredAt": "2026-10-21T14:38:07.198Z",
+      "objectId": "1238547314604859743",
+      "occurredAt": "2026-10-22T14:14:25.544Z",
       "payload": {}
     },
     {
-      "eventId": "mvi7vnl5t09qsz4fzvn",
+      "eventId": "mvjmh1fnvuxx6r01kog",
       "type": "PAGE_VIEW",
-      "objectId": "3311920534386414616",
-      "occurredAt": "2026-10-21T14:38:07.913Z",
+      "objectId": "1238547314604859743",
+      "occurredAt": "2026-10-22T14:14:26.435Z",
       "payload": {}
     }
   ],
@@ -97,7 +97,7 @@
     "status": 404,
     "body": "{\"code\":404,\"msg\":\"内容不存在或不可见\",\"data\":null}"
   },
-  "completedAt": "2026-10-21T14:38:11.762Z",
+  "completedAt": "2026-10-22T14:14:31.107Z",
   "passed": 16,
   "failed": 0
 }

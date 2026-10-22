@@ -63,6 +63,11 @@
 |GET|`/api/v1/admin/operation/recommendations`|STAFF_AND_SERVICE_PERMISSION|
 |POST|`/api/v1/admin/operation/recommendations`|STAFF_AND_SERVICE_PERMISSION|
 |DELETE|`/api/v1/admin/operation/recommendations/{id}`|STAFF_AND_SERVICE_PERMISSION|
+|GET|`/api/v1/admin/operation/topics`|STAFF_AND_SERVICE_PERMISSION|
+|POST|`/api/v1/admin/operation/topics`|STAFF_AND_SERVICE_PERMISSION|
+|GET|`/api/v1/admin/operation/topics/{id}`|STAFF_AND_SERVICE_PERMISSION|
+|PUT|`/api/v1/admin/operation/topics/{id}`|STAFF_AND_SERVICE_PERMISSION|
+|DELETE|`/api/v1/admin/operation/topics/{id}`|STAFF_AND_SERVICE_PERMISSION|
 |GET|`/api/v1/admin/reminders/batches`|STAFF_AND_SERVICE_PERMISSION|
 |POST|`/api/v1/admin/reminders/batches/{id}/reconcile`|STAFF_AND_SERVICE_PERMISSION|
 |POST|`/api/v1/admin/reminders/batches/{id}/retry`|STAFF_AND_SERVICE_PERMISSION|
@@ -106,7 +111,8 @@
 |GET|`/api/v1/articles/{id}/replacement`|PUBLIC|
 |POST|`/api/v1/auth/customer/local`|LOCAL_SECRET_OR_LOCAL_SINGLE_USE_CODE|
 |POST|`/api/v1/auth/customer/logout`|CUSTOMER|
-|POST|`/api/v1/auth/customer/wechat`|PUBLIC|
+|POST|`/api/v1/auth/customer/wechat`|WECHAT_CODE_OR_LOCAL_SYNTHETIC_COMPATIBILITY|
+|POST|`/api/v1/auth/customer/wechat/native`|REAL_WECHAT_CODE_AND_OPTIONAL_PHONE_AUTHORIZATION|
 |GET|`/api/v1/catalog/boards`|PUBLIC|
 |GET|`/api/v1/catalog/categories`|PUBLIC|
 |GET|`/api/v1/catalog/keywords`|PUBLIC|
@@ -152,6 +158,8 @@
 |GET|`/api/v1/me/reminders/batches`|CUSTOMER|
 |GET|`/api/v1/me/reminders/changes`|CUSTOMER|
 |DELETE|`/api/v1/me/reminders/changes/{id}`|CUSTOMER|
+|POST|`/api/v1/me/reminders/daily`|CUSTOMER|
+|GET|`/api/v1/me/reminders/keywords`|CUSTOMER|
 |GET|`/api/v1/me/reminders/rules`|CUSTOMER|
 |POST|`/api/v1/me/reminders/rules`|CUSTOMER|
 |GET|`/api/v1/me/reminders/rules/{id}`|CUSTOMER|
@@ -181,6 +189,8 @@
 |GET|`/api/v1/review-campaigns`|PUBLIC|
 |GET|`/api/v1/review-campaigns/{id}`|PUBLIC|
 |GET|`/api/v1/search/hot`|PUBLIC|
+|GET|`/api/v1/topics`|PUBLIC|
+|GET|`/api/v1/topics/{id}`|PUBLIC|
 |GET|`/auth/binding/{source}`|FRAMEWORK|
 |GET|`/auth/code`|FRAMEWORK|
 |POST|`/auth/login`|FRAMEWORK|

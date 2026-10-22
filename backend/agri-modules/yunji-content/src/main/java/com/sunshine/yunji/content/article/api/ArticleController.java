@@ -35,6 +35,7 @@ public class ArticleController {
         @io.swagger.v3.oas.annotations.Parameter(description="内容类型，可逗号分隔多选，类型之间为 OR")
         @RequestParam(required=false) @Size(max=80) String contentType,
         @RequestParam(required=false) @Size(max=30) java.util.List<@Positive Long> labelIds,
+        @RequestParam(required=false) @Size(max=30) java.util.List<@Positive Long> categoryIds,
         @RequestParam(required=false) @Positive Long keywordId,
         @io.swagger.v3.oas.annotations.Parameter(description="关键词多选，关键词之间为 OR；与标签/板块条件取交集")
         @RequestParam(required=false) @Size(max=30) java.util.List<@Positive Long> keywordIds,
@@ -43,7 +44,7 @@ public class ArticleController {
         @RequestParam(required=false) @Size(max=80) String snapshotAt) {
         var labels=labelIds==null?java.util.List.<Long>of():labelIds.stream().distinct().sorted().toList();
         var keywords=keywordIds==null?java.util.List.<Long>of():keywordIds.stream().distinct().sorted().toList();
-        return ApiResponse.ok(service.search(request,pageNum,pageSize,q,categoryId,organizationId,cursor,snapshotAt,new ArticleFilter(contentType,labels,keywordId,includeExpired,keywords)));
+        return ApiResponse.ok(service.search(request,pageNum,pageSize,q,categoryId,organizationId,cursor,snapshotAt,new ArticleFilter(contentType,labels,keywordId,includeExpired,keywords,categoryIds==null?java.util.List.of():categoryIds.stream().distinct().sorted().toList())));
     }
     @GetMapping("/{id}") public ApiResponse<ArticleDetail> detail(@PathVariable @Positive long id) { return ApiResponse.ok(service.detail(id)); }
     @GetMapping("/{id}/replacement") public ApiResponse<ReplacementView> replacement(@PathVariable @Positive long id){return ApiResponse.ok(access.replacement(id));}

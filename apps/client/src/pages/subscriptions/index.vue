@@ -8,6 +8,7 @@ import LoginSheet from "../../components/LoginSheet.vue"
 import {ref,computed} from 'vue'
 import {onShow,onUnload} from '@dcloudio/uni-app'
 import {request,navigate,token,type Row} from '../../api/platform'
+import {contentLabel} from '../../features/catalog'
 import {content} from '../../features/content'
 import type {BoxView,BoxItemView} from '../../types/models'
 import PageState from '../../components/PageState.vue'
@@ -19,7 +20,7 @@ async function load(){signedIn.value=!!token();error.value='';if(!signedIn.value
 async function act(fn:()=>Promise<void>){if(busy.value)return;busy.value=true;error.value='';try{await fn();await load()}catch(e){error.value=(e as Error).message}finally{busy.value=false}}
 function push(box:BoxView){return act(async()=>{await request('PUT','/api/v1/me/subscription-boxes/'+box.id+'/push',{enabled:!box.pushEnabled})})}
 function hide(box:BoxView){return act(async()=>{await request('PUT','/api/v1/me/subscription-boxes/'+box.id+'/hidden',{hidden:!box.hidden})})}
-function cancel(box:BoxView){uni.showModal({title:'取消订阅',content:'将移除此关注及对应盒子，已有强提醒规则请单独管理。',success:r=>{if(r.confirm)void act(async()=>{await request('PUT','/api/v1/me/follows/'+box.targetType+'/'+box.targetId,{enabled:false})})}})}
+function cancel(box:BoxView){uni.showModal({title:'取消订阅',content:'将移除此关注及对应盒子，同时关闭此对象的强提醒。',success:r=>{if(r.confirm)void act(async()=>{await request('PUT','/api/v1/me/follows/'+box.targetType+'/'+box.targetId,{enabled:false})})}})}
 let startX=0,startY=0
 function touchStart(e:Row){startX=e.changedTouches?.[0]?.clientX||0;startY=e.changedTouches?.[0]?.clientY||0}
 function touchEnd(e:Row,item:BoxItemView){const x=e.changedTouches?.[0]?.clientX??startX,y=e.changedTouches?.[0]?.clientY??startY;if(startX-x>60&&Math.abs(y-startY)<30)revealed.value=item.id;else if(x-startX>60)revealed.value=''}
@@ -39,9 +40,9 @@ onShow(load);onUnload(()=>{alive=false;generation++})
 <view class="section-head"><text class="muted">左滑显示操作；展开摘要不会自动标记已读。</text><button role="button" class="quiet compact-button" @click="showHidden=!showHidden">{{ showHidden?'收起隐藏盒子':'显示隐藏盒子' }}</button></view>
 <PageState :busy="loading" :error="error" :empty="!visibleBoxes.length&&!loading" empty-text="当前信息盒子为空。" @retry="load"/>
 <view v-for="box in visibleBoxes" :key="box.id" class="card box-card"><view class="box-header"><text class="card-title">{{ box.name }}</text><text class="badge">{{ box.unreadCount }} 未读</text></view>
-<view v-for="item in box.items" :key="item.id" class="box-item" @touchstart="touchStart" @touchend="touchEnd($event,item)"><view class="row"><text class="badge" :class="{blue:!item.unread}">{{ item.unread?'有更新':'已读' }}</text><button role="button" class="quiet" @click.stop="expand(item)">{{ expanded.includes(item.id)?'收起摘要 ⌃':'展开摘要 ⌄' }}</button></view><text class="card-title" @click="navigate('article','?id='+item.id)">{{ item.title }}</text>
+<view v-for="item in box.items" :key="item.id" class="box-item" @touchstart="touchStart" @touchend="touchEnd($event,item)"><view class="row"><text class="badge" :class="{blue:!item.unread}">{{ contentLabel(item.contentType) }}</text><button role="button" class="quiet" @click.stop="expand(item)">{{ expanded.includes(item.id)?'收起摘要 ⌃':'展开摘要 ⌄' }}</button></view><text class="card-title" @click="navigate('article','?id='+item.id)">{{ item.title }}</text>
 <view v-if="expanded.includes(item.id)" class="box-expanded"><text v-if="summaries[item.id]?.busy">正在加载摘要…</text><template v-else-if="summaries[item.id]?.error"><text class="error">{{ summaries[item.id]?.error }}</text><button role="button" class="quiet" @click="summary(item)">重试摘要</button></template><text v-else>{{ summaries[item.id]?.text }}</text><button role="button" class="quiet" @click="navigate('article','?id='+item.id)">查看完整资讯 →</button></view>
-<view class="row"><text class="box-time">{{ item.unread?'尚未确认当前版本':'已确认当前版本' }}</text><button role="button" v-if="item.unread" class="quiet" :disabled="busy" @click.stop="markRead(item)">标记已读</button></view><view v-if="revealed===item.id&&item.unread" class="swipe-read"><button role="button" :disabled="busy" @click.stop="markRead(item)">确认标记已读</button></view></view>
+<view class="row"><text class="box-time">{{ item.publishedAt?.slice(0,16).replace('T',' ') }} · {{ item.unread?'未读':'已读' }}</text></view><view v-if="revealed===item.id&&item.unread" class="swipe-read"><button role="button" :disabled="busy" @click.stop="markRead(item)">确认标记已读</button></view></view>
 <view v-if="box.replacement?.target" class="list-item"><text class="muted">新资讯：{{ box.replacement.target.title }}</text><button role="button" class="quiet" @click="navigate('article','?id='+box.replacement!.target!.id)">查看新资讯</button><text class="muted small">关注与提醒设置已自动迁移；历史记录和既有授权额度保留。</text></view><text v-else-if="box.replacement?.status==='UNAVAILABLE'" class="muted">原资讯已撤下，替换资讯暂不可见。</text>
 <view v-if="box.boxKind!=='REPLACEMENT'" class="actions box-tools"><button role="button" class="quiet" :disabled="busy" @click="push(box)">{{ box.pushEnabled?'暂停盒子推送':'恢复盒子推送' }}</button><button role="button" class="quiet" :disabled="busy" @click="hide(box)">{{ box.hidden?'取消隐藏':'隐藏盒子' }}</button><button role="button" class="danger" :disabled="busy" @click="cancel(box)">取消订阅</button><button role="button" v-if="['ARTICLE','KEYWORD'].includes(box.targetType)" class="quiet" @click="navigate('notification-edit','?targetType='+box.targetType+'&targetId='+box.targetId)">设置提醒</button></view>
 <text v-if="!box.pushEnabled" class="muted">盒子推送已暂停，关注仍保留。</text><text v-else-if="!box.items.length&&box.boxKind!=='REPLACEMENT'" class="muted">暂无可见资讯</text></view></template><LoginSheet/></view></template>

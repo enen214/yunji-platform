@@ -1,11 +1,11 @@
 {
   "scope": "NATIVE_WINDOWS_PRODUCTION_CONFIG_AND_DATABASE_REHEARSAL",
   "linuxRuntimeVerified": false,
-  "startedAt": "2026-10-21T14:06:27.092906+00:00",
+  "startedAt": "2026-10-22T13:54:34.663594+00:00",
   "sourceFingerprints": {
-    "backend": "d87bf6378b07b8b4400f0291140b967d985a086ae89a913f68ce5ba9560acfa9",
-    "admin": "1442f80a275ba44304ff799f7e7f0cf34fa7ad1f1b738df63c4a859173c4917b",
-    "client": "5ad6ee3420c2c950fd5c3d55fde699a18826c7c26fd7b56413d6ab1cfdae61a2"
+    "backend": "784c1b596f259c6cbe52670e0a92815d7749c65f1aa140bf0a15f8d6c57a5a48",
+    "admin": "9a8beb316a4e6016de701599285af19812f325af915c03370c68271248f0c4ed",
+    "client": "7d49baf71d8f0419abf3790a06b598e1dfd2d7dd84802d1ab92fc0695c4f6337"
   },
   "cases": [
     {
@@ -89,9 +89,9 @@
       "status": "PASS"
     }
   ],
-  "completedAt": "2026-10-21T14:08:25.553659+00:00",
+  "completedAt": "2026-10-22T13:57:33.089303+00:00",
   "sourceUnchanged": true,
-  "logDirectory": "D:\\yunjiwxCongxie\\yunji-platform\\.runtime\\run-fc121100e7",
+  "logDirectory": "D:\\yunjiwxCongxie\\yunji-platform\\.runtime\\run-9f9da6547a",
   "passed": 20,
   "failed": 0
 }

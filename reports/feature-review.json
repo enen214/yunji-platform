@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-10-21T14:39:32.628319+00:00",
-  "requirementsSha256": "298cb68367a3987a89f8e73c3d690418ac1ffe0fcb01244f2fcddf9cbf0c04d2",
+  "generatedAt": "2026-10-22T14:15:50.716225+00:00",
+  "requirementsSha256": "9023cacc8752544046cc3c6e2927076b1a7504fe4ae6f7ca2b475be3d3df62de",
   "sourceFingerprints": {
-    "backend": "d87bf6378b07b8b4400f0291140b967d985a086ae89a913f68ce5ba9560acfa9",
-    "admin": "1442f80a275ba44304ff799f7e7f0cf34fa7ad1f1b738df63c4a859173c4917b",
-    "client": "3fad5b196cb598f70462c9bb4938420b81698072f043ce43f228f1c69963c60a"
+    "backend": "784c1b596f259c6cbe52670e0a92815d7749c65f1aa140bf0a15f8d6c57a5a48",
+    "admin": "9a8beb316a4e6016de701599285af19812f325af915c03370c68271248f0c4ed",
+    "client": "71cfb46669558e0c145a59121e7b88106f22959a749dbcb35cfabbad57476c97"
   },
   "rows": [
     {
@@ -178,7 +178,7 @@
       "featureId": "CAT-01",
       "scope": "REWRITE",
       "external": "NONE",
-      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；类型与组织筛选取交集。",
+      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；后台保留组织治理与兼容查询；2026-10-22起C端搜索和资料不展示学校组织筛选，三类内容和多板块/联动标签使用真实查询。",
       "requiredApiCaseIds": [
         "catalog-cycle-denied",
         "categories-deleted-hidden-public",
@@ -227,7 +227,7 @@
       "featureId": "CAT-02",
       "scope": "REWRITE",
       "external": "NONE",
-      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；类型与组织筛选取交集。",
+      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；后台保留组织治理与兼容查询；2026-10-22起C端搜索和资料不展示学校组织筛选，三类内容和多板块/联动标签使用真实查询。",
       "requiredApiCaseIds": [
         "organization-created",
         "organizations-deleted-hidden-public",
@@ -269,7 +269,7 @@
       "featureId": "CAT-03",
       "scope": "REWRITE",
       "external": "NONE",
-      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；类型与组织筛选取交集。",
+      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；后台保留组织治理与兼容查询；2026-10-22起C端搜索和资料不展示学校组织筛选，三类内容和多板块/联动标签使用真实查询。",
       "requiredApiCaseIds": [
         "keyword-search",
         "keywords-deleted-hidden-public",
@@ -311,7 +311,7 @@
       "featureId": "CAT-04",
       "scope": "REWRITE",
       "external": "NONE",
-      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；类型与组织筛选取交集。",
+      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；后台保留组织治理与兼容查询；2026-10-22起C端搜索和资料不展示学校组织筛选，三类内容和多板块/联动标签使用真实查询。",
       "requiredApiCaseIds": [
         "combined-filter-no-cross-org"
       ],
@@ -331,7 +331,7 @@
       "featureId": "CAT-05",
       "scope": "REWRITE",
       "external": "NONE",
-      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；类型与组织筛选取交集。",
+      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；后台保留组织治理与兼容查询；2026-10-22起C端搜索和资料不展示学校组织筛选，三类内容和多板块/联动标签使用真实查询。",
       "requiredApiCaseIds": [
         "keyword-alias-search",
         "keyword-alias-unique"
@@ -356,7 +356,7 @@
       "featureId": "CAT-06",
       "scope": "CANDIDATE_CONFIRM",
       "external": "NONE",
-      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；类型与组织筛选取交集。",
+      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；后台保留组织治理与兼容查询；2026-10-22起C端搜索和资料不展示学校组织筛选，三类内容和多板块/联动标签使用真实查询。",
       "requiredApiCaseIds": [],
       "requiredBrowserCaseIds": [],
       "specialEvidence": null,

@@ -47,18 +47,18 @@
   "limits": [
     "No WeChat runtime, developer tools, phone, or real account was used."
   ],
-  "generatedAt": "2026-10-21T14:37:11.706699+00:00",
+  "generatedAt": "2026-10-22T14:15:47.633006+00:00",
   "sourceFingerprints": {
-    "backend": "d87bf6378b07b8b4400f0291140b967d985a086ae89a913f68ce5ba9560acfa9",
-    "admin": "1442f80a275ba44304ff799f7e7f0cf34fa7ad1f1b738df63c4a859173c4917b",
-    "client": "3fad5b196cb598f70462c9bb4938420b81698072f043ce43f228f1c69963c60a"
+    "backend": "784c1b596f259c6cbe52670e0a92815d7749c65f1aa140bf0a15f8d6c57a5a48",
+    "admin": "9a8beb316a4e6016de701599285af19812f325af915c03370c68271248f0c4ed",
+    "client": "71cfb46669558e0c145a59121e7b88106f22959a749dbcb35cfabbad57476c97"
   },
   "sourceUnchanged": true,
   "artifactFingerprints": {
-    "backend": "b20d70465f36daffa53beae8c7e4505a27b2e8fa98da77dc2f1d70b648aa5dc5",
-    "admin": "9988e5528d55415dacc4e08179f748548a91404deef870ee80dc40f616c77f77",
-    "client-h5": "34cabb6567e20375a441b8bf86df25463f3201028d6710eb728cb5cbd2379440",
-    "client-mp-weixin": "fc651df5ad076db03e21a0a5c2d1eff60a297257f9baf1ff17ee4eed9ccc3a3c"
+    "backend": "e0c851fd1e0516b3923f833e54784d069818f69bb01b62b8bc7879142cae5380",
+    "admin": "0ef1c3f1bbdf06500d99ab5db0488ef1ff54f05e31c7e8bb653ee04d0f5622d8",
+    "client-h5": "e46d7e1b60a0cd9ed28f4bdf1c1827ba9e217eff781e1c5e953169a2abe02fbc",
+    "client-mp-weixin": "229c2a01727ef6d369f20ea13b75c99b7aa9ddf9e8b2d5426ebe02bc60237ec3"
   },
-  "testSourceSha256": "393817a566fe706e508ec3e35a3d8aa960e2c5f7927fc42b74b071a14c4c6289"
+  "testSourceSha256": "f3af8f6b92a538227195bc69d6fedcddab2c2ebf3bdb6e7ac94d9ce3685af33c"
 }

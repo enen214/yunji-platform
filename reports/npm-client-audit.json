@@ -258,7 +258,7 @@
     },
     "@vitejs/plugin-legacy": {
       "name": "@vitejs/plugin-legacy",
-      "severity": "moderate",
+      "severity": "low",
       "isDirect": false,
       "via": [
         "vite"
@@ -272,7 +272,7 @@
     },
     "@vitejs/plugin-vue": {
       "name": "@vitejs/plugin-vue",
-      "severity": "moderate",
+      "severity": "low",
       "isDirect": false,
       "via": [
         "vite"
@@ -286,7 +286,7 @@
     },
     "@vitejs/plugin-vue-jsx": {
       "name": "@vitejs/plugin-vue-jsx",
-      "severity": "moderate",
+      "severity": "low",
       "isDirect": false,
       "via": [
         "vite"
@@ -537,6 +537,39 @@
             "vectorString": null
           },
           "range": "<=6.4.3"
+        },
+        {
+          "source": 1242724,
+          "name": "vite",
+          "dependency": "vite",
+          "title": "Vite: Cross origin script execution through Vite custom middleware",
+          "url": "https://github.com/advisories/GHSA-9jrq-w75r-8gcw",
+          "severity": "low",
+          "cwe": [
+            "CWE-80"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": "<=6.4.3"
+        },
+        {
+          "source": 1242730,
+          "name": "vite",
+          "dependency": "vite",
+          "title": "Vite: Files outside `server.fs.allow` could be served when project paths match system paths on non-Windows machine",
+          "url": "https://github.com/advisories/GHSA-rq7h-c2jc-7f22",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-22",
+            "CWE-284"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": "<=6.4.3"
         }
       ],
       "effects": [
@@ -578,8 +611,8 @@
   "metadata": {
     "vulnerabilities": {
       "info": 0,
-      "low": 0,
-      "moderate": 4,
+      "low": 3,
+      "moderate": 1,
       "high": 22,
       "critical": 0,
       "total": 26

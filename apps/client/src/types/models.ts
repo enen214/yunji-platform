@@ -470,6 +470,8 @@ export interface BoxItemView {
  title: string;
  currentVersionId: string;
  unread: number;
+ contentType: string;
+ publishedAt: string | null;
 }
 export interface ReplacementTargetView {
  id: string;

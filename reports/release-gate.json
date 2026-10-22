@@ -1,14 +1,16 @@
 {
-  "generatedAt": "2026-10-21T14:39:33.306905+00:00",
+  "generatedAt": "2026-10-22T14:15:51.364032+00:00",
   "sourceFingerprints": {
-    "backend": "d87bf6378b07b8b4400f0291140b967d985a086ae89a913f68ce5ba9560acfa9",
-    "admin": "1442f80a275ba44304ff799f7e7f0cf34fa7ad1f1b738df63c4a859173c4917b",
-    "client": "3fad5b196cb598f70462c9bb4938420b81698072f043ce43f228f1c69963c60a"
+    "backend": "784c1b596f259c6cbe52670e0a92815d7749c65f1aa140bf0a15f8d6c57a5a48",
+    "admin": "9a8beb316a4e6016de701599285af19812f325af915c03370c68271248f0c4ed",
+    "client": "71cfb46669558e0c145a59121e7b88106f22959a749dbcb35cfabbad57476c97"
   },
   "phase": "LOCAL_BASELINE_VERIFIED_EXTERNAL_GATES_PENDING",
   "localStandaloneAcceptanceComplete": true,
   "localFeatureAcceptanceComplete": false,
   "releaseEligible": false,
+  "workbenchDemoAcceptancePassed": true,
+  "wechatLoginLocalRegressionPassed": true,
   "clientPrototypeAcceptancePassed": true,
   "clientCompatibilityRegressionPassed": true,
   "reminderRebuildLocalPassed": true,
@@ -23,8 +25,8 @@
   "versionedLocalScenariosPassed": true,
   "sourceProvenancePassed": true,
   "threeEndReviewedLocalScenariosPassed": true,
-  "localBrowserCasesPassed": 143,
-  "apiCasesPassed": 311,
+  "localBrowserCasesPassed": 149,
+  "apiCasesPassed": 358,
   "apiCasesFailed": 0,
   "operationsCasesPassed": 20,
   "sourceExecutionUnchanged": true,
@@ -51,7 +53,7 @@
     "AUTH-05",
     "CAT-06"
   ],
-  "contractRoutesCompared": 325,
+  "contractRoutesCompared": 335,
   "contractMissingPlannedHttpRoutes": 0,
   "localImplementationGaps": [],
   "blockers": [
@@ -65,6 +67,7 @@
     "Real notification bindings, template mapping and dispatcher integration still require platform scope and evidence."
   ],
   "evidence": [
+    "reports/wechat-login.json",
     "reports/browser-prototype.json",
     "reports/client-compat.json",
     "reports/reminder-rebuild.json",

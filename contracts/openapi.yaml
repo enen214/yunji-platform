@@ -71,14 +71,14 @@ paths:
               $ref: '#/components/schemas/SysUserBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -102,14 +102,14 @@ paths:
               $ref: '#/components/schemas/SysUserBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -134,14 +134,14 @@ paths:
               $ref: '#/components/schemas/SysUserBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -160,14 +160,14 @@ paths:
       description: 个人信息
       operationId: profile
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -191,14 +191,14 @@ paths:
               $ref: '#/components/schemas/SysUserProfileBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -224,14 +224,14 @@ paths:
               $ref: '#/components/schemas/SysUserPasswordBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -256,14 +256,14 @@ paths:
               $ref: '#/components/schemas/SysUserBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -299,14 +299,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -331,14 +331,14 @@ paths:
               $ref: '#/components/schemas/SysTenantBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -362,14 +362,14 @@ paths:
               $ref: '#/components/schemas/SysTenantBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -394,14 +394,14 @@ paths:
               $ref: '#/components/schemas/SysTenantPackageBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -425,14 +425,14 @@ paths:
               $ref: '#/components/schemas/SysTenantPackageBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -457,14 +457,14 @@ paths:
               $ref: '#/components/schemas/SysTenantPackageBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -489,14 +489,14 @@ paths:
               $ref: '#/components/schemas/SysTenantBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -521,14 +521,14 @@ paths:
               $ref: '#/components/schemas/SysRoleBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -552,14 +552,14 @@ paths:
               $ref: '#/components/schemas/SysRoleBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -584,14 +584,14 @@ paths:
               $ref: '#/components/schemas/SysRoleBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -616,14 +616,14 @@ paths:
               $ref: '#/components/schemas/SysRoleBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -659,14 +659,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -691,14 +691,14 @@ paths:
               $ref: '#/components/schemas/SysUserRole'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -734,14 +734,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -766,14 +766,14 @@ paths:
               $ref: '#/components/schemas/SysPostBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -797,14 +797,14 @@ paths:
               $ref: '#/components/schemas/SysPostBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -829,14 +829,14 @@ paths:
               $ref: '#/components/schemas/SysNoticeBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -860,14 +860,14 @@ paths:
               $ref: '#/components/schemas/SysNoticeBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -892,14 +892,14 @@ paths:
               $ref: '#/components/schemas/SysMenuBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -923,14 +923,14 @@ paths:
               $ref: '#/components/schemas/SysMenuBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -955,14 +955,14 @@ paths:
               $ref: '#/components/schemas/SysDictTypeBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -986,14 +986,14 @@ paths:
               $ref: '#/components/schemas/SysDictTypeBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1018,14 +1018,14 @@ paths:
               $ref: '#/components/schemas/SysDictDataBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1049,14 +1049,14 @@ paths:
               $ref: '#/components/schemas/SysDictDataBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1081,14 +1081,14 @@ paths:
               $ref: '#/components/schemas/SysDeptBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1112,14 +1112,14 @@ paths:
               $ref: '#/components/schemas/SysDeptBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1144,14 +1144,14 @@ paths:
               $ref: '#/components/schemas/SysConfigBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1175,14 +1175,14 @@ paths:
               $ref: '#/components/schemas/SysConfigBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1207,14 +1207,14 @@ paths:
               $ref: '#/components/schemas/SysConfigBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1239,14 +1239,14 @@ paths:
               $ref: '#/components/schemas/SysClientBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1270,14 +1270,14 @@ paths:
               $ref: '#/components/schemas/SysClientBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1302,14 +1302,14 @@ paths:
               $ref: '#/components/schemas/SysClientBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1334,14 +1334,14 @@ paths:
               $ref: '#/components/schemas/SysOssConfigBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1365,14 +1365,14 @@ paths:
               $ref: '#/components/schemas/SysOssConfigBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1397,14 +1397,14 @@ paths:
               $ref: '#/components/schemas/SysOssConfigBo'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1432,14 +1432,14 @@ paths:
               $ref: '#/components/schemas/State'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1467,14 +1467,14 @@ paths:
               $ref: '#/components/schemas/Hidden'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1489,14 +1489,14 @@ paths:
     get:
       operationId: settings
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1516,14 +1516,14 @@ paths:
               $ref: '#/components/schemas/Preference'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1546,14 +1546,14 @@ paths:
           format: int64
           exclusiveMinimum: 0
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1581,14 +1581,14 @@ paths:
               $ref: '#/components/schemas/Tracking'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1616,14 +1616,14 @@ paths:
               $ref: '#/components/schemas/Read'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1638,14 +1638,14 @@ paths:
     get:
       operationId: profile_1
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1665,14 +1665,14 @@ paths:
               $ref: '#/components/schemas/ProfileRequest'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1700,14 +1700,14 @@ paths:
               $ref: '#/components/schemas/Rule'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1728,14 +1728,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1768,14 +1768,14 @@ paths:
               $ref: '#/components/schemas/State'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1796,14 +1796,14 @@ paths:
               $ref: '#/components/schemas/Labels'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1831,14 +1831,14 @@ paths:
               $ref: '#/components/schemas/State'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1867,14 +1867,14 @@ paths:
               $ref: '#/components/schemas/State'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1896,14 +1896,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1930,14 +1930,14 @@ paths:
               $ref: '#/components/schemas/CampaignUpdate'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1965,14 +1965,14 @@ paths:
               $ref: '#/components/schemas/SubjectUpdate'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -1994,14 +1994,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2028,14 +2028,14 @@ paths:
               $ref: '#/components/schemas/Resource'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2063,14 +2063,14 @@ paths:
               $ref: '#/components/schemas/ExamUpdate'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2098,14 +2098,14 @@ paths:
               $ref: '#/components/schemas/DimensionUpdate'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2127,14 +2127,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2161,14 +2161,14 @@ paths:
               $ref: '#/components/schemas/ArtifactUpdate'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2183,14 +2183,14 @@ paths:
     get:
       operationId: control
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2210,14 +2210,14 @@ paths:
               $ref: '#/components/schemas/Control'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2228,9 +2228,110 @@ paths:
             '*/*':
               schema:
                 $ref: '#/components/schemas/ApiResponseControl'
-  /api/v1/admin/operation/banners/{id}:
+  /api/v1/admin/operation/topics/{id}:
+    get:
+      operationId: detail_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      responses:
+        '403':
+          description: Forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
+        '401':
+          description: Unauthorized
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseTopic'
     put:
       operationId: edit_16
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Draft'
+        required: true
+      responses:
+        '403':
+          description: Forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
+        '401':
+          description: Unauthorized
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseTopic'
+    delete:
+      operationId: delete
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      - name: expectedVersion
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      responses:
+        '403':
+          description: Forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
+        '401':
+          description: Unauthorized
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+  /api/v1/admin/operation/banners/{id}:
+    put:
+      operationId: edit_17
       parameters:
       - name: id
         in: path
@@ -2245,14 +2346,14 @@ paths:
               $ref: '#/components/schemas/Banner'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2264,7 +2365,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponseBannerView'
     delete:
-      operationId: delete
+      operationId: delete_1
       parameters:
       - name: id
         in: path
@@ -2273,14 +2374,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2293,7 +2394,7 @@ paths:
                 $ref: '#/components/schemas/ApiResponseVoid'
   /api/v1/admin/catalog/{kind}/{id}:
     put:
-      operationId: edit_17
+      operationId: edit_18
       parameters:
       - name: kind
         in: path
@@ -2313,14 +2414,14 @@ paths:
               $ref: '#/components/schemas/Item'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2332,7 +2433,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponseCatalogEntryView'
     delete:
-      operationId: delete_1
+      operationId: delete_2
       parameters:
       - name: kind
         in: path
@@ -2346,14 +2447,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2366,7 +2467,7 @@ paths:
                 $ref: '#/components/schemas/ApiResponseVoid'
   /api/v1/admin/catalog/labels/{id}:
     put:
-      operationId: edit_18
+      operationId: edit_19
       parameters:
       - name: id
         in: path
@@ -2381,14 +2482,14 @@ paths:
               $ref: '#/components/schemas/Input'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2420,14 +2521,14 @@ paths:
               $ref: '#/components/schemas/Selection'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2449,14 +2550,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2468,7 +2569,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponseActivityView'
     put:
-      operationId: edit_19
+      operationId: edit_20
       parameters:
       - name: id
         in: path
@@ -2483,14 +2584,14 @@ paths:
               $ref: '#/components/schemas/Config'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2518,14 +2619,14 @@ paths:
               $ref: '#/components/schemas/Scope'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2556,14 +2657,14 @@ paths:
               required:
               - avatarfile
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2582,14 +2683,14 @@ paths:
       description: 获取导入模板
       operationId: importTemplate
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2619,14 +2720,14 @@ paths:
               required:
               - file
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2653,14 +2754,14 @@ paths:
         schema:
           $ref: '#/components/schemas/SysUserBo'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2681,14 +2782,14 @@ paths:
         schema:
           $ref: '#/components/schemas/SysTenantPackageBo'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2709,14 +2810,14 @@ paths:
         schema:
           $ref: '#/components/schemas/SysTenantBo'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2737,14 +2838,14 @@ paths:
         schema:
           $ref: '#/components/schemas/SysRoleBo'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2765,14 +2866,14 @@ paths:
         schema:
           $ref: '#/components/schemas/SysPostBo'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2793,14 +2894,14 @@ paths:
         schema:
           $ref: '#/components/schemas/SysDictTypeBo'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2821,14 +2922,14 @@ paths:
         schema:
           $ref: '#/components/schemas/SysDictDataBo'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2849,14 +2950,14 @@ paths:
         schema:
           $ref: '#/components/schemas/SysConfigBo'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2877,14 +2978,14 @@ paths:
         schema:
           $ref: '#/components/schemas/SysClientBo'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2911,14 +3012,14 @@ paths:
               required:
               - file
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2943,14 +3044,14 @@ paths:
         schema:
           $ref: '#/components/schemas/SysOperLogBo'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -2971,14 +3072,14 @@ paths:
         schema:
           $ref: '#/components/schemas/SysLogininforBo'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3000,14 +3101,14 @@ paths:
               $ref: '#/components/schemas/SocialLoginBody'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3032,14 +3133,14 @@ paths:
               $ref: '#/components/schemas/RegisterBody'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3058,14 +3159,14 @@ paths:
       description: 退出登录
       operationId: logout
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3091,14 +3192,14 @@ paths:
               type: string
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3113,14 +3214,14 @@ paths:
     get:
       operationId: history
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3140,14 +3241,14 @@ paths:
               $ref: '#/components/schemas/Query'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3161,14 +3262,14 @@ paths:
     delete:
       operationId: clear
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3196,14 +3297,14 @@ paths:
               $ref: '#/components/schemas/Materials'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3231,14 +3332,14 @@ paths:
               $ref: '#/components/schemas/Action'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3266,14 +3367,14 @@ paths:
               $ref: '#/components/schemas/Report'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3326,15 +3427,21 @@ paths:
           type: integer
           format: int64
           exclusiveMinimum: 0
+      - name: enabledOnly
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3354,14 +3461,42 @@ paths:
               $ref: '#/components/schemas/Tracking'
         required: true
       responses:
+        '403':
+          description: Forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
         '401':
           description: Unauthorized
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseTracking'
+  /api/v1/me/reminders/daily:
+    post:
+      operationId: daily
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Daily'
+        required: true
+      responses:
         '403':
           description: Forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3376,14 +3511,14 @@ paths:
     get:
       operationId: rules_1
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3403,14 +3538,14 @@ paths:
               $ref: '#/components/schemas/Rule'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3432,14 +3567,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3460,14 +3595,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3495,14 +3630,14 @@ paths:
               $ref: '#/components/schemas/Replacement'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3536,14 +3671,14 @@ paths:
               required:
               - file
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3565,14 +3700,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3587,14 +3722,14 @@ paths:
     get:
       operationId: feedback
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3614,14 +3749,14 @@ paths:
               $ref: '#/components/schemas/Feedback'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3642,14 +3777,14 @@ paths:
               $ref: '#/components/schemas/Event'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3670,14 +3805,14 @@ paths:
               $ref: '#/components/schemas/ConsentRequest'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3705,14 +3840,14 @@ paths:
               $ref: '#/components/schemas/Registration'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3733,14 +3868,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3761,14 +3896,45 @@ paths:
               $ref: '#/components/schemas/LoginRequest'
         required: true
       responses:
+        '403':
+          description: Forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
         '401':
           description: Unauthorized
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseCustomerSessionView'
+  /api/v1/auth/customer/wechat/native:
+    post:
+      summary: Always real, including in a local workbench.
+      description: Always real, including in a local workbench. Synthetic codes never
+        enter the local-login branch here.
+      operationId: nativeWechat
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NativeWechatLoginRequest'
+        required: true
+      responses:
         '403':
           description: Forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3783,14 +3949,14 @@ paths:
     post:
       operationId: logout_1
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3811,14 +3977,14 @@ paths:
               $ref: '#/components/schemas/LoginRequest'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3833,14 +3999,14 @@ paths:
     get:
       operationId: adminList
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3860,14 +4026,14 @@ paths:
               $ref: '#/components/schemas/Campaign'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3895,14 +4061,14 @@ paths:
               $ref: '#/components/schemas/Action'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3917,14 +4083,14 @@ paths:
     get:
       operationId: adminSubjects
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3944,14 +4110,14 @@ paths:
               $ref: '#/components/schemas/Subject'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3966,14 +4132,14 @@ paths:
     get:
       operationId: adminPackages
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -3993,14 +4159,14 @@ paths:
               $ref: '#/components/schemas/Resource'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4015,14 +4181,14 @@ paths:
     get:
       operationId: adminExams
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4042,14 +4208,14 @@ paths:
               $ref: '#/components/schemas/Exam'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4064,14 +4230,14 @@ paths:
     get:
       operationId: adminDimensions
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4091,14 +4257,14 @@ paths:
               $ref: '#/components/schemas/Dimension'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4113,14 +4279,14 @@ paths:
     get:
       operationId: adminArtifacts
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4140,14 +4306,14 @@ paths:
               $ref: '#/components/schemas/Artifact'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4175,14 +4341,14 @@ paths:
               $ref: '#/components/schemas/Release'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4197,14 +4363,14 @@ paths:
     post:
       operationId: tick
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4233,14 +4399,14 @@ paths:
               $ref: '#/components/schemas/Pause'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4269,14 +4435,14 @@ paths:
               $ref: '#/components/schemas/Evidence'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4305,14 +4471,14 @@ paths:
               $ref: '#/components/schemas/Reconcile'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4323,18 +4489,67 @@ paths:
             '*/*':
               schema:
                 $ref: '#/components/schemas/ApiResponseBatch'
-  /api/v1/admin/operation/recommendations:
+  /api/v1/admin/operation/topics:
     get:
-      operationId: recs
+      operationId: admin
       responses:
+        '403':
+          description: Forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
         '401':
           description: Unauthorized
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListTopic'
+    post:
+      operationId: create_4
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Draft'
+        required: true
+      responses:
         '403':
           description: Forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
+        '401':
+          description: Unauthorized
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseTopic'
+  /api/v1/admin/operation/recommendations:
+    get:
+      operationId: recs
+      responses:
+        '403':
+          description: Forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4354,14 +4569,14 @@ paths:
               $ref: '#/components/schemas/Recommend'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4376,14 +4591,14 @@ paths:
     get:
       operationId: pages
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4403,14 +4618,14 @@ paths:
               $ref: '#/components/schemas/Page'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4425,14 +4640,14 @@ paths:
     get:
       operationId: banners
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4452,14 +4667,14 @@ paths:
               $ref: '#/components/schemas/Banner'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4480,14 +4695,14 @@ paths:
               $ref: '#/components/schemas/Column'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4515,14 +4730,14 @@ paths:
               $ref: '#/components/schemas/Reconcile'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4537,14 +4752,14 @@ paths:
     post:
       operationId: tick_1
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4577,14 +4792,14 @@ paths:
               $ref: '#/components/schemas/Decision'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4599,14 +4814,14 @@ paths:
     get:
       operationId: list
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4639,14 +4854,14 @@ paths:
               required:
               - file
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4668,14 +4883,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4704,14 +4919,14 @@ paths:
           format: int32
           default: 100
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4732,14 +4947,14 @@ paths:
               $ref: '#/components/schemas/Request'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4760,14 +4975,14 @@ paths:
         schema:
           type: string
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4779,7 +4994,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponseListCatalogEntryView'
     post:
-      operationId: create_4
+      operationId: create_5
       parameters:
       - name: kind
         in: path
@@ -4793,14 +5008,14 @@ paths:
               $ref: '#/components/schemas/Item'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4813,16 +5028,16 @@ paths:
                 $ref: '#/components/schemas/ApiResponseCatalogEntryView'
   /api/v1/admin/catalog/labels:
     get:
-      operationId: admin
+      operationId: admin_1
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4834,7 +5049,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponseListLabelView'
     post:
-      operationId: create_5
+      operationId: create_6
       requestBody:
         content:
           application/json:
@@ -4842,14 +5057,14 @@ paths:
               $ref: '#/components/schemas/Input'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4877,14 +5092,14 @@ paths:
               $ref: '#/components/schemas/Alias'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4905,14 +5120,14 @@ paths:
               $ref: '#/components/schemas/Blacklist'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4927,14 +5142,14 @@ paths:
     get:
       operationId: list_2
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4946,7 +5161,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponseListArticleAdminView'
     post:
-      operationId: create_6
+      operationId: create_7
       requestBody:
         content:
           application/json:
@@ -4954,14 +5169,14 @@ paths:
               $ref: '#/components/schemas/Draft'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -4974,7 +5189,7 @@ paths:
                 $ref: '#/components/schemas/ApiResponseArticleAdminView'
   /api/v1/admin/articles/{id}/versions:
     post:
-      operationId: edit_20
+      operationId: edit_21
       parameters:
       - name: id
         in: path
@@ -4989,14 +5204,14 @@ paths:
               $ref: '#/components/schemas/Draft'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5024,14 +5239,14 @@ paths:
               $ref: '#/components/schemas/Transition'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5059,14 +5274,14 @@ paths:
               $ref: '#/components/schemas/Replacement'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5087,14 +5302,14 @@ paths:
               $ref: '#/components/schemas/Day'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5109,14 +5324,14 @@ paths:
     get:
       operationId: adminList_1
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5128,7 +5343,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiResponseListActivityView'
     post:
-      operationId: create_7
+      operationId: create_8
       requestBody:
         content:
           application/json:
@@ -5136,14 +5351,14 @@ paths:
               $ref: '#/components/schemas/Config'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5170,14 +5385,14 @@ paths:
               $ref: '#/components/schemas/Authorization'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5204,14 +5419,14 @@ paths:
               $ref: '#/components/schemas/Authorization'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5238,14 +5453,14 @@ paths:
               $ref: '#/components/schemas/CodeRequest'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5281,14 +5496,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5318,14 +5533,14 @@ paths:
         schema:
           $ref: '#/components/schemas/PageQuery'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5351,14 +5566,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5377,14 +5592,14 @@ paths:
       description: 获取用户信息
       operationId: getInfo
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5409,14 +5624,14 @@ paths:
         schema:
           $ref: '#/components/schemas/SysDeptBo'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5443,14 +5658,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5477,14 +5692,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5504,14 +5719,14 @@ paths:
       operationId: getInfo_2
       parameters: []
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5538,14 +5753,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5579,14 +5794,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5605,14 +5820,14 @@ paths:
       description: 同步租户字典
       operationId: syncTenantDict
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5639,14 +5854,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5665,14 +5880,14 @@ paths:
       description: 查询租户套餐下拉选列表
       operationId: selectList
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5702,14 +5917,14 @@ paths:
         schema:
           $ref: '#/components/schemas/PageQuery'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5739,14 +5954,14 @@ paths:
         schema:
           $ref: '#/components/schemas/PageQuery'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5773,14 +5988,14 @@ paths:
           type: string
           minLength: 1
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5799,14 +6014,14 @@ paths:
       description: 清除动态租户
       operationId: dynamicClear
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5825,14 +6040,14 @@ paths:
       description: 查询社会化关系列表
       operationId: list_6
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5859,14 +6074,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5895,14 +6110,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5932,14 +6147,14 @@ paths:
         schema:
           $ref: '#/components/schemas/PageQuery'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -5966,14 +6181,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6003,14 +6218,14 @@ paths:
         schema:
           $ref: '#/components/schemas/PageQuery'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6040,14 +6255,14 @@ paths:
         schema:
           $ref: '#/components/schemas/PageQuery'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6074,14 +6289,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6117,14 +6332,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6154,14 +6369,14 @@ paths:
         schema:
           $ref: '#/components/schemas/PageQuery'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6188,14 +6403,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6225,14 +6440,14 @@ paths:
         schema:
           $ref: '#/components/schemas/PageQuery'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6259,14 +6474,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6292,14 +6507,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6324,14 +6539,14 @@ paths:
         schema:
           $ref: '#/components/schemas/SysMenuBo'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6358,14 +6573,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6392,14 +6607,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6424,14 +6639,14 @@ paths:
         schema:
           $ref: '#/components/schemas/SysMenuBo'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6450,14 +6665,14 @@ paths:
       description: 获取路由信息
       operationId: getRouters
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6484,14 +6699,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6510,14 +6725,14 @@ paths:
       description: 获取字典选择框列表
       operationId: optionselect_3
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6547,14 +6762,14 @@ paths:
         schema:
           $ref: '#/components/schemas/PageQuery'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6581,14 +6796,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6614,14 +6829,14 @@ paths:
         schema:
           type: string
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6651,14 +6866,14 @@ paths:
         schema:
           $ref: '#/components/schemas/PageQuery'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6685,14 +6900,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6718,14 +6933,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6754,14 +6969,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6786,14 +7001,14 @@ paths:
         schema:
           $ref: '#/components/schemas/SysDeptBo'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6820,14 +7035,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6854,14 +7069,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6891,14 +7106,14 @@ paths:
         schema:
           $ref: '#/components/schemas/PageQuery'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6924,14 +7139,14 @@ paths:
         schema:
           type: string
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6958,14 +7173,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -6995,14 +7210,14 @@ paths:
         schema:
           $ref: '#/components/schemas/PageQuery'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7029,14 +7244,14 @@ paths:
           type: string
           minLength: 1
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7066,14 +7281,14 @@ paths:
         schema:
           $ref: '#/components/schemas/PageQuery'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7102,14 +7317,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7136,14 +7351,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7168,14 +7383,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7205,14 +7420,14 @@ paths:
         schema:
           $ref: '#/components/schemas/PageQuery'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7239,14 +7454,14 @@ paths:
           type: string
           minLength: 1
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7276,14 +7491,14 @@ paths:
         schema:
           $ref: '#/components/schemas/PageQuery'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7302,14 +7517,14 @@ paths:
       description: 获取当前用户登录在线设备
       operationId: getInfo_15
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7341,14 +7556,14 @@ paths:
         schema:
           type: string
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7371,14 +7586,14 @@ paths:
         schema:
           type: string
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7408,14 +7623,14 @@ paths:
         schema:
           $ref: '#/components/schemas/PageQuery'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7434,14 +7649,14 @@ paths:
       description: 获取缓存监控列表
       operationId: getInfo_16
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7462,14 +7677,14 @@ paths:
       description: 登录页面租户下拉框
       operationId: tenantList
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7490,14 +7705,14 @@ paths:
       description: 生成验证码
       operationId: getCode
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7533,14 +7748,14 @@ paths:
         schema:
           type: string
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7551,18 +7766,70 @@ paths:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RString'
-  /api/v1/search/hot:
+  /api/v1/topics:
     get:
-      operationId: hot
+      operationId: topics
       responses:
+        '403':
+          description: Forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
         '401':
           description: Unauthorized
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListTopic'
+  /api/v1/topics/{id}:
+    get:
+      operationId: topic
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      responses:
         '403':
           description: Forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
+        '401':
+          description: Unauthorized
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseTopic'
+  /api/v1/search/hot:
+    get:
+      operationId: hot
+      responses:
+        '403':
+          description: Forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7577,14 +7844,14 @@ paths:
     get:
       operationId: campaigns
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7606,14 +7873,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7628,14 +7895,14 @@ paths:
     get:
       operationId: subjects
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7650,14 +7917,14 @@ paths:
     get:
       operationId: packages
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7679,14 +7946,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7701,14 +7968,14 @@ paths:
     get:
       operationId: exams
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7723,14 +7990,14 @@ paths:
     get:
       operationId: dimensions
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7745,14 +8012,14 @@ paths:
     get:
       operationId: artifacts
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7774,14 +8041,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7802,14 +8069,14 @@ paths:
         schema:
           type: string
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7824,14 +8091,14 @@ paths:
     get:
       operationId: boxes
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7853,14 +8120,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7875,14 +8142,14 @@ paths:
     get:
       operationId: mine
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7895,7 +8162,7 @@ paths:
                 $ref: '#/components/schemas/ApiResponseListApplicationView'
   /api/v1/me/review-applications/{id}:
     get:
-      operationId: detail_1
+      operationId: detail_2
       parameters:
       - name: id
         in: path
@@ -7904,14 +8171,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7922,6 +8189,28 @@ paths:
             '*/*':
               schema:
                 $ref: '#/components/schemas/ApiResponseApplicationView'
+  /api/v1/me/reminders/keywords:
+    get:
+      operationId: keywords
+      responses:
+        '403':
+          description: Forbidden
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
+        '401':
+          description: Unauthorized
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/RVoid'
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListKeywordSummary'
   /api/v1/me/reminders/changes:
     get:
       operationId: changes
@@ -7944,15 +8233,22 @@ paths:
           default: 20
           maximum: 100
           minimum: 1
+      - name: mode
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          pattern: '|DAILY|INSTANT'
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -7986,14 +8282,14 @@ paths:
           maximum: 100
           minimum: 1
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8008,14 +8304,14 @@ paths:
     get:
       operationId: mine_1
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8030,14 +8326,14 @@ paths:
     get:
       operationId: status
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8052,14 +8348,14 @@ paths:
     get:
       operationId: deliveries
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8074,14 +8370,14 @@ paths:
     get:
       operationId: history_1
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8095,14 +8391,14 @@ paths:
     delete:
       operationId: clear_1
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8117,14 +8413,14 @@ paths:
     get:
       operationId: list_21
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8139,14 +8435,14 @@ paths:
     get:
       operationId: favorites
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8160,14 +8456,14 @@ paths:
     delete:
       operationId: clearFavorites
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8182,14 +8478,14 @@ paths:
     get:
       operationId: summary
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8204,14 +8500,14 @@ paths:
     get:
       operationId: favorites_1
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8226,14 +8522,14 @@ paths:
     get:
       operationId: home
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8254,14 +8550,14 @@ paths:
         schema:
           type: string
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8277,14 +8573,14 @@ paths:
     get:
       operationId: organizations
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8299,14 +8595,14 @@ paths:
     get:
       operationId: list_22
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8319,7 +8615,7 @@ paths:
                 $ref: '#/components/schemas/ApiResponseListLabelView'
   /api/v1/catalog/labels/{id}/keywords:
     get:
-      operationId: keywords
+      operationId: keywords_1
       parameters:
       - name: id
         in: path
@@ -8329,14 +8625,14 @@ paths:
           format: int64
           exclusiveMinimum: 0
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8362,14 +8658,14 @@ paths:
           format: int64
           exclusiveMinimum: 0
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8382,7 +8678,7 @@ paths:
                 $ref: '#/components/schemas/ApiResponseListKeyword'
   /api/v1/catalog/keywords:
     get:
-      operationId: keywords_1
+      operationId: keywords_2
       parameters:
       - name: q
         in: query
@@ -8402,14 +8698,14 @@ paths:
           maximum: 100
           minimum: 1
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8424,14 +8720,14 @@ paths:
     get:
       operationId: categories
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8446,14 +8742,14 @@ paths:
     get:
       operationId: boards
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8529,14 +8825,14 @@ paths:
           maxLength: 80
           minLength: 0
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8549,7 +8845,7 @@ paths:
                 $ref: '#/components/schemas/ApiResponseArticlePage'
   /api/v1/articles/{id}:
     get:
-      operationId: detail_2
+      operationId: detail_3
       parameters:
       - name: id
         in: path
@@ -8559,14 +8855,14 @@ paths:
           format: int64
           exclusiveMinimum: 0
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8589,14 +8885,14 @@ paths:
           format: int64
           exclusiveMinimum: 0
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8670,6 +8966,17 @@ paths:
             exclusiveMinimum: 0
           maxItems: 30
           minItems: 0
+      - name: categoryIds
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+            exclusiveMinimum: 0
+          maxItems: 30
+          minItems: 0
       - name: keywordId
         in: query
         required: false
@@ -8710,14 +9017,14 @@ paths:
           maxLength: 80
           minLength: 0
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8732,14 +9039,14 @@ paths:
     get:
       operationId: archive
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8754,14 +9061,14 @@ paths:
     get:
       operationId: staff
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8776,14 +9083,14 @@ paths:
     get:
       operationId: queue
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8805,14 +9112,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8827,14 +9134,14 @@ paths:
     get:
       operationId: statistics
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8868,14 +9175,14 @@ paths:
           maximum: 100
           minimum: 1
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8925,14 +9232,14 @@ paths:
           maxLength: 30
           minLength: 0
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8947,14 +9254,14 @@ paths:
     get:
       operationId: adminRules_1
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8969,14 +9276,14 @@ paths:
     get:
       operationId: ledger
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -8991,14 +9298,14 @@ paths:
     get:
       operationId: capabilities
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9019,14 +9326,14 @@ paths:
         schema:
           type: string
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9068,14 +9375,14 @@ paths:
           maxLength: 100
           minLength: 0
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9093,14 +9400,14 @@ paths:
         is unchanged.
       operationId: tree
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9115,14 +9422,14 @@ paths:
     get:
       operationId: audit
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9135,7 +9442,7 @@ paths:
                 $ref: '#/components/schemas/ApiResponseListAuditView'
   /api/v1/admin/articles/{id}:
     get:
-      operationId: detail_3
+      operationId: detail_4
       parameters:
       - name: id
         in: path
@@ -9144,14 +9451,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9166,14 +9473,14 @@ paths:
     get:
       operationId: overview
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9188,14 +9495,14 @@ paths:
     get:
       operationId: users
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9210,14 +9517,14 @@ paths:
     get:
       operationId: list_23
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9232,14 +9539,14 @@ paths:
     get:
       operationId: list_24
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9252,7 +9559,7 @@ paths:
                 $ref: '#/components/schemas/ApiResponseListPublicActivityView'
   /api/v1/activities/{id}:
     get:
-      operationId: detail_4
+      operationId: detail_5
       parameters:
       - name: id
         in: path
@@ -9261,14 +9568,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9287,14 +9594,14 @@ paths:
       description: 访问首页，提示语
       operationId: index
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9323,14 +9630,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9359,14 +9666,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9395,14 +9702,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9431,14 +9738,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9467,14 +9774,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9503,14 +9810,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9539,14 +9846,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9565,14 +9872,14 @@ paths:
       description: 刷新字典缓存
       operationId: refreshCache
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9601,14 +9908,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9637,14 +9944,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9663,14 +9970,14 @@ paths:
       description: 刷新参数缓存
       operationId: refreshCache_1
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9699,14 +10006,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9735,14 +10042,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9771,14 +10078,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9807,14 +10114,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9833,14 +10140,14 @@ paths:
       description: 清理操作日志记录
       operationId: clean
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9866,14 +10173,14 @@ paths:
         schema:
           type: string
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9899,14 +10206,14 @@ paths:
         schema:
           type: string
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9935,14 +10242,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9961,14 +10268,14 @@ paths:
       description: 清理系统访问记录
       operationId: clean_1
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -9995,14 +10302,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -10025,14 +10332,14 @@ paths:
           format: int64
           exclusiveMinimum: 0
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -10053,14 +10360,14 @@ paths:
               $ref: '#/components/schemas/CloseRequest'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -10093,14 +10400,14 @@ paths:
           type: integer
           format: int32
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -10122,14 +10429,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -10142,7 +10449,7 @@ paths:
                 $ref: '#/components/schemas/ApiResponseVoid'
   /api/v1/admin/files/{id}:
     delete:
-      operationId: delete_2
+      operationId: delete_3
       parameters:
       - name: id
         in: path
@@ -10151,14 +10458,14 @@ paths:
           type: integer
           format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '403':
+          description: Forbidden
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/RVoid'
-        '403':
-          description: Forbidden
+        '401':
+          description: Unauthorized
           content:
             '*/*':
               schema:
@@ -12053,6 +12360,98 @@ components:
           type: string
         data:
           $ref: '#/components/schemas/Control'
+    Draft:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 150
+          minLength: 0
+        subtitle:
+          type: string
+          maxLength: 300
+          minLength: 0
+        imageUrl:
+          type: string
+          maxLength: 500
+          minLength: 0
+        description:
+          type: string
+          maxLength: 30000
+          minLength: 0
+        status:
+          type: string
+          minLength: 1
+        sortOrder:
+          type: integer
+          format: int32
+        expectedVersion:
+          type: integer
+          format: int32
+          minimum: 0
+        articleIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+          maxItems: 100
+          minItems: 0
+      required:
+      - articleIds
+      - status
+      - title
+    ApiResponseTopic:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/Topic'
+    Item:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        summary:
+          type: string
+        contentType:
+          type: string
+        publishedAt:
+          type: string
+    Topic:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        subtitle:
+          type: string
+        imageUrl:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+        sortOrder:
+          type: integer
+          format: int32
+        lockVersion:
+          type: integer
+          format: int32
+        articleIds:
+          type: array
+          items:
+            type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Item'
     Banner:
       type: object
       properties:
@@ -12142,34 +12541,6 @@ components:
       - tenantId
       - title
       - updatedAt
-    Item:
-      type: object
-      properties:
-        name:
-          type: string
-          maxLength: 100
-          minLength: 0
-        code:
-          type: string
-          maxLength: 64
-          minLength: 0
-        parentId:
-          type: integer
-          format: int64
-        type:
-          type: string
-        status:
-          type: string
-          minLength: 1
-        sortOrder:
-          type: integer
-          format: int32
-        expectedVersion:
-          type: integer
-          format: int32
-      required:
-      - name
-      - status
     ApiResponseCatalogEntryView:
       type: object
       properties:
@@ -13074,6 +13445,18 @@ components:
       required:
       - id
       - status
+    Daily:
+      type: object
+      properties:
+        targetType:
+          type: string
+          minLength: 1
+          pattern: ARTICLE|KEYWORD
+        targetId:
+          type: integer
+          format: int64
+      required:
+      - targetType
     Replacement:
       type: object
       properties:
@@ -13267,6 +13650,24 @@ components:
       - expiresIn
       - realm
       - userId
+    NativeWechatLoginRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 100
+          minLength: 0
+        appId:
+          type: string
+          maxLength: 100
+          minLength: 0
+        phoneCode:
+          type: string
+          maxLength: 100
+          minLength: 1
+      required:
+      - appId
+      - code
     Campaign:
       type: object
       properties:
@@ -13853,89 +14254,77 @@ components:
           type: string
         reason:
           type: string
-    Draft:
+    ArticlePresentation:
+      type: object
+      description: Optional versioned fields; plain text is rendered as text, never
+        executable markup.
+      properties:
+        fit:
+          type: string
+          maxLength: 300
+          minLength: 0
+        duration:
+          type: string
+          maxLength: 100
+          minLength: 0
+        level:
+          type: string
+          maxLength: 100
+          minLength: 0
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/Step'
+          maxItems: 30
+          minItems: 0
+        tips:
+          type: array
+          items:
+            type: string
+            maxLength: 1000
+            minLength: 0
+          maxItems: 20
+          minItems: 0
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Contact'
+          maxItems: 10
+          minItems: 0
+        relatedArticleIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+          maxItems: 10
+          minItems: 0
+    Contact:
+      type: object
+      properties:
+        label:
+          type: string
+          maxLength: 100
+          minLength: 0
+        value:
+          type: string
+          maxLength: 500
+          minLength: 0
+      required:
+      - label
+      - value
+    Step:
       type: object
       properties:
         title:
           type: string
-          maxLength: 255
-          minLength: 0
-        summary:
-          type: string
-          maxLength: 1000
-          minLength: 0
-        richText:
-          type: string
-          maxLength: 100000
-          minLength: 0
-        sourceName:
-          type: string
           maxLength: 150
           minLength: 0
-        sourceUrl:
+        description:
           type: string
-          maxLength: 500
+          maxLength: 3000
           minLength: 0
-        contentType:
-          type: string
-          minLength: 1
-        effectiveFrom:
-          type: string
-          format: date-time
-        effectiveTo:
-          type: string
-          format: date-time
-        categoryIds:
-          type: array
-          items:
-            type: integer
-            format: int64
-        organizationIds:
-          type: array
-          items:
-            type: integer
-            format: int64
-        keywordIds:
-          type: array
-          items:
-            type: integer
-            format: int64
-        changeSummary:
-          type: string
-          maxLength: 500
-          minLength: 0
-        pinned:
-          type: boolean
-        contentWeight:
-          type: integer
-          format: int32
-        hotWeight:
-          type: integer
-          format: int32
-        freshnessWeight:
-          type: integer
-          format: int32
-        interpretation:
-          type: string
-          maxLength: 30000
-          minLength: 0
-        originalText:
-          type: string
-          maxLength: 100000
-          minLength: 0
-        carrierType:
-          type: string
-        expectedVersion:
-          type: integer
-          format: int32
-        labelIds:
-          type: array
-          items:
-            type: integer
-            format: int64
       required:
-      - contentType
-      - richText
+      - description
       - title
     ApiResponseArticleAdminView:
       type: object
@@ -15685,21 +16074,21 @@ components:
           description: 子菜单
           items:
             $ref: '#/components/schemas/SysMenu'
-        innerLink:
-          type: boolean
-          description: 是否为内链组件
-        menuFrame:
-          type: boolean
-          description: 是否为菜单内部跳转
         routeName:
           type: string
           description: 获取路由名称
+        innerLink:
+          type: boolean
+          description: 是否为内链组件
         routerPath:
           type: string
           description: 获取路由地址
         componentInfo:
           type: string
           description: 获取组件信息
+        menuFrame:
+          type: boolean
+          description: 是否为菜单内部跳转
         parentView:
           type: boolean
           description: 是否为parent_view组件
@@ -16347,6 +16736,18 @@ components:
           type: string
         data:
           $ref: '#/components/schemas/CaptchaVo'
+    ApiResponseListTopic:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        msg:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Topic'
     ApiResponseListKeyword:
       type: object
       properties:
@@ -16684,7 +17085,14 @@ components:
         unread:
           type: integer
           format: int32
+        contentType:
+          type: string
+        publishedAt:
+          type:
+          - string
+          - 'null'
       required:
+      - contentType
       - currentVersionId
       - id
       - title
@@ -16853,6 +17261,34 @@ components:
         size:
           type: integer
           format: int32
+    ApiResponseListKeywordSummary:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        msg:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/KeywordSummary'
+    KeywordSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        newCount:
+          type: integer
+          format: int64
+        latestArticleId:
+          type: string
+        latestTitle:
+          type: string
+        enabled:
+          type: boolean
     ApiResponseChanges:
       type: object
       properties:
@@ -17464,13 +17900,12 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Topic'
-    Topic:
-      type: object
-      properties:
-        id:
-          type: string
-        name:
-          type: string
+        presentation:
+          $ref: '#/components/schemas/ArticlePresentation'
+        related:
+          type: array
+          items:
+            $ref: '#/components/schemas/Topic'
     ApiResponseReplacementView:
       type: object
       properties:

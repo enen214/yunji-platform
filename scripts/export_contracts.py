@@ -30,6 +30,8 @@ def export(base):
             if method not in VERBS: continue
             boundary = 'FRAMEWORK'
             if route.startswith('/api/local') or route == '/api/v1/auth/customer/local': boundary='LOCAL_SECRET_OR_LOCAL_SINGLE_USE_CODE'
+            elif route == '/api/v1/auth/customer/wechat/native': boundary='REAL_WECHAT_CODE_AND_OPTIONAL_PHONE_AUTHORIZATION'
+            elif route == '/api/v1/auth/customer/wechat': boundary='WECHAT_CODE_OR_LOCAL_SYNTHETIC_COMPATIBILITY'
             elif route.startswith('/api/v1/admin'): boundary='STAFF_AND_SERVICE_PERMISSION'
             elif route.startswith('/api/v1/me') or route == '/api/v1/auth/customer/logout': boundary='CUSTOMER'
             elif route.startswith('/api/v1/files/download'): boundary='PRINCIPAL_BOUND_SINGLE_USE_TICKET'

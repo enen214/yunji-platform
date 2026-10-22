@@ -99,7 +99,10 @@ def api(data, path, body, token=None, secret=False):
 def main():
     parser = argparse.ArgumentParser(description='本地合成验收工作台，不连接旧库/真实平台')
     sub = parser.add_subparsers(dest='command', required=True)
-    sub.add_parser('start'); sub.add_parser('stop'); sub.add_parser('status')
+    start = sub.add_parser('start')
+    start.add_argument('--wechat-login-config', type=Path, help='显式加载私有微信登录凭据；提醒仍使用合成通道')
+    start.add_argument('--no-demo-data', action='store_true', help='不加载首页演示资讯与轮播，保留空内容测试库')
+    sub.add_parser('stop'); sub.add_parser('status')
     code = sub.add_parser('code'); code.add_argument('user', choices=USERS, default='alice', nargs='?')
     auth = sub.add_parser('authorize'); auth.add_argument('user', choices=USERS, default='alice', nargs='?')
     auth.add_argument('--quota', type=int, default=5)
@@ -131,14 +134,26 @@ def main():
         return
     runtime = LocalRuntime()
     frontends = Frontends(runtime.work)
+    wechat_env = {'YUNJI_WECHAT_APP_ID': '', 'YUNJI_WECHAT_SECRET': ''}
+    if args.wechat_login_config:
+        import re
+        private = json.loads(args.wechat_login_config.read_text(encoding='utf-8-sig'))
+        if set(private) != set(wechat_env) or not re.fullmatch(r'wx[0-9a-f]{16}', private.get('YUNJI_WECHAT_APP_ID', '')) or not re.fullmatch(r'[0-9a-fA-F]{32}', private.get('YUNJI_WECHAT_SECRET', '')):
+            raise RuntimeError('微信私有配置字段或格式错误；只接受 AppID 和 AppSecret')
+        wechat_env.update(private)
     try:
-        runtime.start_database(); runtime.migrate(); runtime.seed(); runtime.start_redis(); runtime.start_api(extra_args=['--yunji.reminder.scheduler-enabled=true'])
+        runtime.start_database(); runtime.migrate(); runtime.seed(); runtime.start_redis(); runtime.start_api(extra_env=wechat_env,extra_args=['--yunji.reminder.scheduler-enabled=true'])
+        if not args.no_demo_data:
+            from workbench_demo import seed
+            seed(runtime)
         frontends.start()
         private_write(runtime.work / 'workbench-private.json', {
             'api': runtime.url, 'admin': 'http://127.0.0.1:5174', 'client': 'http://127.0.0.1:5173',
-            'scope': 'LOCAL_SYNTHETIC_ONLY', 'localSecret': runtime.local_secret, 'pid': os.getpid()})
+            'scope': 'LOCAL_WITH_REAL_WECHAT_LOGIN' if args.wechat_login_config else 'LOCAL_SYNTHETIC_ONLY', 'localSecret': runtime.local_secret, 'pid': os.getpid()})
         CURRENT.write_text(json.dumps({'work': str(runtime.work)}), encoding='utf-8')
         print('工作台已启动：管理端 http://127.0.0.1:5174，客户 H5 http://127.0.0.1:5173', flush=True)
+        if args.wechat_login_config:
+            print('真实微信登录已配置；手机号授权成功调用可能消耗微信平台额度。提醒仍为本地合成通道。', flush=True)
         print('另一终端执行 python scripts/workbench.py code alice 获取两分钟单次登录码。Ctrl+C 停止。', flush=True)
         while not (runtime.work / 'stop.request').exists():
             if any(p.poll() is not None for p in [runtime.apiproc, runtime.dbproc, runtime.redisproc, *frontends.processes]):

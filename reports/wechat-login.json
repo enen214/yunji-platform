@@ -1,0 +1,68 @@
+{
+  "scope": "ISOLATED_WECHAT_CLIENT_AND_COMPILED_CONTROLS",
+  "cases": [
+    {
+      "id": "native-phone-rejection-does-not-login",
+      "status": "PASS"
+    },
+    {
+      "id": "native-codes-distinct-and-no-plaintext-phone",
+      "status": "PASS"
+    },
+    {
+      "id": "ordinary-native-login-does-not-request-phone",
+      "status": "PASS"
+    },
+    {
+      "id": "abandoned-native-login-does-not-call-backend",
+      "status": "PASS"
+    },
+    {
+      "id": "invalid-app-id-fails-before-login",
+      "status": "PASS"
+    },
+    {
+      "id": "empty-identity-code-fails-before-backend",
+      "status": "PASS"
+    },
+    {
+      "id": "sheet-consent-and-duplicate-guard",
+      "status": "PASS"
+    },
+    {
+      "id": "sheet-late-response-after-leave-is-ignored",
+      "status": "PASS"
+    },
+    {
+      "id": "page-consent-and-duplicate-guard",
+      "status": "PASS"
+    },
+    {
+      "id": "page-late-response-after-leave-is-ignored",
+      "status": "PASS"
+    },
+    {
+      "id": "compiled-native-buttons-have-phone-authorization-bindings",
+      "status": "PASS"
+    }
+  ],
+  "passed": 11,
+  "failed": 0,
+  "limits": [
+    "No native authorization UI or actual phone API call is executed."
+  ],
+  "generatedAt": "2026-10-22T14:15:48.347009+00:00",
+  "sourceFingerprints": {
+    "backend": "784c1b596f259c6cbe52670e0a92815d7749c65f1aa140bf0a15f8d6c57a5a48",
+    "admin": "9a8beb316a4e6016de701599285af19812f325af915c03370c68271248f0c4ed",
+    "client": "71cfb46669558e0c145a59121e7b88106f22959a749dbcb35cfabbad57476c97"
+  },
+  "sourceUnchanged": true,
+  "artifactFingerprints": {
+    "backend": "e0c851fd1e0516b3923f833e54784d069818f69bb01b62b8bc7879142cae5380",
+    "admin": "0ef1c3f1bbdf06500d99ab5db0488ef1ff54f05e31c7e8bb653ee04d0f5622d8",
+    "client-h5": "e46d7e1b60a0cd9ed28f4bdf1c1827ba9e217eff781e1c5e953169a2abe02fbc",
+    "client-mp-weixin": "229c2a01727ef6d369f20ea13b75c99b7aa9ddf9e8b2d5426ebe02bc60237ec3"
+  },
+  "testSourceSha256": "f3af8f6b92a538227195bc69d6fedcddab2c2ebf3bdb6e7ac94d9ce3685af33c"
+}

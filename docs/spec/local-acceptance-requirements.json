@@ -99,7 +99,7 @@
       "featureId": "CAT-01",
       "scope": "REWRITE",
       "external": "NONE",
-      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；类型与组织筛选取交集。",
+      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；后台保留组织治理与兼容查询；2026-10-22起C端搜索和资料不展示学校组织筛选，三类内容和多板块/联动标签使用真实查询。",
       "requiredApiCaseIds": [
         "catalog-cycle-denied",
         "categories-deleted-hidden-public",
@@ -122,7 +122,7 @@
       "featureId": "CAT-02",
       "scope": "REWRITE",
       "external": "NONE",
-      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；类型与组织筛选取交集。",
+      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；后台保留组织治理与兼容查询；2026-10-22起C端搜索和资料不展示学校组织筛选，三类内容和多板块/联动标签使用真实查询。",
       "requiredApiCaseIds": [
         "organization-created",
         "organizations-deleted-hidden-public",
@@ -138,7 +138,7 @@
       "featureId": "CAT-03",
       "scope": "REWRITE",
       "external": "NONE",
-      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；类型与组织筛选取交集。",
+      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；后台保留组织治理与兼容查询；2026-10-22起C端搜索和资料不展示学校组织筛选，三类内容和多板块/联动标签使用真实查询。",
       "requiredApiCaseIds": [
         "keyword-search",
         "keywords-deleted-hidden-public",
@@ -154,7 +154,7 @@
       "featureId": "CAT-04",
       "scope": "REWRITE",
       "external": "NONE",
-      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；类型与组织筛选取交集。",
+      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；后台保留组织治理与兼容查询；2026-10-22起C端搜索和资料不展示学校组织筛选，三类内容和多板块/联动标签使用真实查询。",
       "requiredApiCaseIds": [
         "combined-filter-no-cross-org"
       ],
@@ -166,7 +166,7 @@
       "featureId": "CAT-05",
       "scope": "REWRITE",
       "external": "NONE",
-      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；类型与组织筛选取交集。",
+      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；后台保留组织治理与兼容查询；2026-10-22起C端搜索和资料不展示学校组织筛选，三类内容和多板块/联动标签使用真实查询。",
       "requiredApiCaseIds": [
         "keyword-alias-search",
         "keyword-alias-unique"
@@ -179,7 +179,7 @@
       "featureId": "CAT-06",
       "scope": "CANDIDATE_CONFIRM",
       "external": "NONE",
-      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；类型与组织筛选取交集。",
+      "decision": "分类/组织为树，关键词为独立字典；编辑使用当前版本，已发布引用/子节点约束阻止错误删除；后台保留组织治理与兼容查询；2026-10-22起C端搜索和资料不展示学校组织筛选，三类内容和多板块/联动标签使用真实查询。",
       "requiredApiCaseIds": [],
       "requiredBrowserCaseIds": [],
       "specialEvidence": null,

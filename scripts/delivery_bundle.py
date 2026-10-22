@@ -26,7 +26,7 @@ def main():
  for name in ['README.md','.gitignore','.dockerignore']:
   if (ROOT/name).is_file():shutil.copyfile(ROOT/name,source/name)
  reports=source/'reports';reports.mkdir()
- for name in ['release-gate.json','client-compat.json','docker-static.json','three-end-acceptance.json','reminder-rebuild.json','browser-reminder-rebuild.json','latest.json','browser.json','browser-extended.json','browser-closure.json','browser-execution.json','operations.json','build.json','feature-review.json','security.json','npm-admin-audit.json','npm-client-audit.json','provenance.json','contract-reconciliation.json']:
+ for name in ['release-gate.json','workbench-demo.json','wechat-login.json','browser-prototype.json','client-compat.json','docker-static.json','three-end-acceptance.json','reminder-rebuild.json','browser-reminder-rebuild.json','latest.json','browser.json','browser-extended.json','browser-closure.json','browser-execution.json','operations.json','build.json','feature-review.json','security.json','npm-admin-audit.json','npm-client-audit.json','provenance.json','contract-reconciliation.json']:
   if (ROOT/'reports'/name).is_file():shutil.copyfile(ROOT/'reports'/name,reports/name)
  if (ROOT/'reports/sbom').exists():shutil.copytree(ROOT/'reports/sbom',reports/'sbom')
  builds=json.loads((ROOT/'reports/build.json').read_text(encoding='utf-8'))

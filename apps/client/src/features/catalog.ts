@@ -22,5 +22,8 @@ export function catalogOptions(items: CatalogItem[]): { item: CatalogItem; label
 }
 
 export function contentLabel(type: string): string {
-  return ({ BASIC: '资讯', GUIDE: '指南', ACTIVITY: '活动', NOTICE: '通知' } as Record<string, string>)[type] || '资讯'
+  return ({ BASIC: '普通信息', GUIDE: '攻略', ACTIVITY: '通知', NOTICE: '通知', REVIEW:'普通信息', RESOURCE:'普通信息' } as Record<string, string>)[type] || '资讯'
 }
+
+export function presentationType(type:string){return ['NOTICE','ACTIVITY'].includes(type)?'NOTICE':type==='GUIDE'?'GUIDE':'BASIC'}
+export const displayTypes=[{name:'普通信息',values:['BASIC','RESOURCE','REVIEW']},{name:'通知',values:['NOTICE','ACTIVITY']},{name:'攻略',values:['GUIDE']}]

@@ -32,7 +32,7 @@ const path = require('node:path');
   await check('customer-article-favorite-follow-read-real-ui',async()=>{
    await customer('article','?id='+fixtures.articleId);await expect(client.getByText('页面验收正文',{exact:true})).toBeVisible();
    await client.getByRole('button',{name:'展开操作栏'}).click();await click('收藏');await click('确认收藏');await expect(client.locator('.rail-button').filter({hasText:'已收藏'})).toBeVisible();
-   await click('关注信息');await click('确认关注');await expect(client.locator('.rail-button').filter({hasText:'已关注'})).toBeVisible();await click('已知悉 / 标记已读');
+   await click('关注信息');await expect(client.locator('.rail-button').filter({hasText:'已关注'})).toBeVisible();await expect(client.getByText('已知悉 / 标记已读',{exact:true})).toHaveCount(0);
   });
   await check('customer-subscription-hide-unhide-real-ui',async()=>{
    await customer('subscriptions');await client.getByText('关注更新',{exact:true}).click();await expect(client.getByText('页面验收合成资讯',{exact:true}).first()).toBeVisible();
@@ -64,8 +64,8 @@ const path = require('node:path');
   await check('customer-reminder-create-pause-real-ui',async()=>{
    await customer('notifications','?articleId='+fixtures.articleId);
    const keys=[];await client.route('**/api/v1/me/reminders/rules',async route=>{if(route.request().method()!=='POST'){await route.continue();return}keys.push(route.request().headers()['idempotency-key']);const response=await route.fetch();if(keys.length===1)await route.abort('failed');else await route.fulfill({response})});
-   await click('保存提醒');await expect(client.getByText('暂停跟踪',{exact:true})).toBeVisible();expect(keys.length).toBe(2);expect(keys[0]).toBe(keys[1]);await client.unroute('**/api/v1/me/reminders/rules');await expect(client.getByText('暂停跟踪',{exact:true})).toHaveCount(1);await click('暂停跟踪');
-   await expect(client.getByText('恢复跟踪',{exact:true})).toBeVisible();
+   await click('保存提醒');await expect(client.getByText('移除强提醒',{exact:true})).toBeVisible();expect(keys.length).toBe(2);expect(keys[0]).toBe(keys[1]);await client.unroute('**/api/v1/me/reminders/rules');await expect(client.getByText('移除强提醒',{exact:true})).toHaveCount(1);await click('移除强提醒');
+   await expect(client.getByText('恢复强提醒',{exact:true})).toBeVisible();
   });
   await check('customer-consent-real-ui',async()=>{await customer('page','?key=terms');await click('同意此版本');await expect(client.getByText('同意记录已保存',{exact:true})).toBeVisible()});
   await check('customer-feedback-real-ui',async()=>{await customer('feedback');await enter(client.locator('textarea:visible').first(),'合成浏览器反馈');await click('提交反馈');await expect(client.getByText('反馈已提交',{exact:true})).toBeVisible()});
@@ -152,7 +152,8 @@ const path = require('node:path');
   await check('client-native-tabs-boards-label-tree',async()=>{
    await customer('boards');await expect(client.locator('.uni-tabbar__label').filter({hasText:'板块'})).toBeVisible();await expect(client.getByText('选择信息分类，浏览相关内容',{exact:true})).toBeVisible();
    await customer('tag-tree');await client.locator('.card').filter({hasText:'已选'}).last().locator('.group-header').click();await expect(client.getByText('页面验收标签',{exact:true})).toBeVisible();const row=client.locator('.list-item').filter({hasText:'页面验收标签'});await row.getByText('选择',{exact:true}).click();await expect(row.getByText('已选择',{exact:true})).toBeVisible();
-   await customer('follows');await click('信息');await expect(client.locator('.group-header').filter({hasText:'页面验收标签'})).toBeVisible();
+   await customer('subscriptions');await expect(client.locator('.box-card').filter({hasText:'页面验收标签'})).toBeVisible();
+   await customer('follows');await click('信息');await expect(client.locator('.group-header').filter({hasText:'页面验收标签'})).toHaveCount(0);
   });
   await check('client-activity-favorite-overview',async()=>{
    await customer('activity-overview');const card=client.locator('.card').filter({hasText:'页面验收合成活动'});await card.getByText('收藏活动',{exact:true}).click();await click('收藏');await expect(card).toBeVisible();await card.getByText('取消收藏',{exact:true}).click();await expect(client.getByText('暂无收藏活动',{exact:true})).toBeVisible();

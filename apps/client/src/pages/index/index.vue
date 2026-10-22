@@ -16,7 +16,7 @@ import type {HomeView} from '../../types/models'
 import PageState from '../../components/PageState.vue'
 const items=ref<ArticleCard[]>([]),home=ref<HomeView>({banners:[],recommendations:[],activityColumns:[]}),summary=ref<Row|null>(null)
 const busy=ref(false),error=ref(''),cursor=ref(''),snapshot=ref(''),more=ref(true),sheet=ref(false),selected=ref<string[]>([]),draft=ref<string[]>([])
-const options=[{name:'通知',values:['NOTICE','ACTIVITY']},{name:'攻略',values:['GUIDE']},{name:'基础信息',values:['BASIC','RESOURCE','REVIEW']}]
+const options=[{name:'通知',values:['NOTICE','ACTIVITY']},{name:'攻略',values:['GUIDE']},{name:'普通信息',values:['BASIC','RESOURCE','REVIEW']}]
 const filterName=computed(()=>selected.value.length?selected.value.join('、'):'全部')
 const feed=computed(()=>{
  const types=options.filter(o=>selected.value.includes(o.name)).flatMap(o=>o.values)
@@ -43,7 +43,7 @@ async function initialize(){try{home.value=await content.home();summary.value=to
 function openFilter(){draft.value=[...selected.value];sheet.value=true}
 function toggle(name:string){draft.value=draft.value.includes(name)?draft.value.filter(n=>n!==name):[...draft.value,name]}
 function apply(){selected.value=[...draft.value];sheet.value=false;void load()}
-function banner(b:Row){void event('BANNER_CLICK',b.id);if(b.linkType==='ARTICLE')navigate('activity-column','?articleId='+b.linkValue+'&title='+encodeURIComponent(b.title));else navigate('page','?key='+b.linkValue)}
+function banner(b:Row){void event('BANNER_CLICK',b.id);if(b.linkType==='TOPIC')navigate('activity-column','?id='+b.linkValue);else if(b.linkType==='ARTICLE')navigate('article','?id='+b.linkValue);else navigate('page','?key='+b.linkValue)}
 onShow(()=>{pageActive=true;exposure.show();if(!loaded)void initialize();else{void (async()=>{try{summary.value=token()?await request('GET','/api/v1/me/discovery-summary'):null}catch(e){error.value=(e as Error).message}})();void nextTick(()=>exposure.observe())}})
 onReachBottom(()=>{if(more.value)void load(false)})
 onHide(()=>{pageActive=false;exposure.hide()});onUnload(()=>{pageActive=false;exposure.hide()})

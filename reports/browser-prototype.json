@@ -1,6 +1,6 @@
 {
   "scope": "CLIENT_PROTOTYPE_REAL_UI_LOCAL",
-  "startedAt": "2026-10-21T14:38:16.761Z",
+  "startedAt": "2026-10-22T14:14:37.460Z",
   "cases": [
     {
       "id": "prototype-login-sheet-cancel-preserves-page",
@@ -75,6 +75,30 @@
       "status": "PASS"
     },
     {
+      "id": "feedback-ui-admin-guide-structured-editor",
+      "status": "PASS"
+    },
+    {
+      "id": "feedback-ui-three-detail-templates",
+      "status": "PASS"
+    },
+    {
+      "id": "feedback-ui-follow-toggle-and-quick-reminder-atomic",
+      "status": "PASS"
+    },
+    {
+      "id": "feedback-ui-search-multiboard-linked-labels",
+      "status": "PASS"
+    },
+    {
+      "id": "feedback-ui-admin-topic-order-banner-client-loop",
+      "status": "PASS"
+    },
+    {
+      "id": "feedback-ui-profile-and-follows-clean-entries",
+      "status": "PASS"
+    },
+    {
       "id": "prototype-responsive-all-new-pages",
       "status": "PASS"
     },
@@ -84,7 +108,7 @@
     }
   ],
   "errors": [],
-  "passed": 20,
+  "passed": 26,
   "failed": 0,
-  "completedAt": "2026-10-21T14:38:50.679Z"
+  "completedAt": "2026-10-22T14:15:43.596Z"
 }

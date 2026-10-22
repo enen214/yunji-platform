@@ -15,7 +15,7 @@ import java.util.*;
 public class ArticleCommands {
     private final Db db;private final Actors actors;private final com.sunshine.yunji.content.notification.application.ReminderTrackingService reminders;
     public ArticleCommands(Db db,Actors actors,com.sunshine.yunji.content.notification.application.ReminderTrackingService reminders){this.db=db;this.actors=actors;this.reminders=reminders;}
-    public record Draft(@NotBlank @Size(max=255) String title,@Size(max=1000) String summary,@NotBlank @Size(max=100000) String richText,@Size(max=150) String sourceName,@Size(max=500) String sourceUrl,@NotBlank String contentType,Instant effectiveFrom,Instant effectiveTo,List<Long> categoryIds,List<Long> organizationIds,List<Long> keywordIds,@Size(max=500) String changeSummary,Boolean pinned,Integer contentWeight,Integer hotWeight,Integer freshnessWeight,@Size(max=30000) String interpretation,@Size(max=100000) String originalText,String carrierType,int expectedVersion,List<Long> labelIds){}
+    public record Draft(@NotBlank @Size(max=255) String title,@Size(max=1000) String summary,@NotBlank @Size(max=100000) String richText,@Size(max=150) String sourceName,@Size(max=500) String sourceUrl,@NotBlank String contentType,Instant effectiveFrom,Instant effectiveTo,List<Long> categoryIds,List<Long> organizationIds,List<Long> keywordIds,@Size(max=500) String changeSummary,Boolean pinned,Integer contentWeight,Integer hotWeight,Integer freshnessWeight,@Size(max=30000) String interpretation,@Size(max=100000) String originalText,String carrierType,int expectedVersion,List<Long> labelIds,@jakarta.validation.Valid com.sunshine.yunji.content.article.domain.ArticlePresentation presentation){}
     public record Transition(@Positive long versionId,@Min(0) int expectedVersion,@NotBlank String action,@Size(max=1000) String comment){}
     private Timestamp time(Instant t){return t==null?null:Timestamp.from(t);}
     private Map<String,Object> lock(long id,Actors.Staff a){var row=db.one("SELECT * FROM article WHERE id=? AND tenant_id='000000' AND deleted_at IS NULL FOR UPDATE",id);actors.articleScope(a,row);return row;}
@@ -38,7 +38,10 @@ public class ArticleCommands {
         for(long label:labels)BusinessException.require(db.count("SELECT COUNT(*) FROM content_label WHERE id=? AND category_id=?",label,categories.get(0))==1,422,"标签必须属于资讯所在板块");
         int content=b.contentWeight==null?1:b.contentWeight,hot=b.hotWeight==null?0:b.hotWeight,freshness=b.freshnessWeight==null?1:b.freshnessWeight;
         BusinessException.require(content>=0&&content<=5&&hot>=0&&hot<=10&&freshness>=0&&freshness<=5,422,"重要度/热点/新鲜度权重超出允许范围");
-        return Map.of("labelIds",labels,"categoryIds",categories,"organizationIds",references(b.organizationIds,"organization"),"keywordIds",ks,"pinned",b.pinned!=null&&b.pinned,"contentWeight",content,"hotWeight",hot,"freshnessWeight",freshness);
+        var snapshot=new LinkedHashMap<String,Object>(Map.of("labelIds",labels,"categoryIds",categories,"organizationIds",references(b.organizationIds,"organization"),"keywordIds",ks,"pinned",b.pinned!=null&&b.pinned,"contentWeight",content,"hotWeight",hot,"freshnessWeight",freshness));
+        snapshot.put("presentation",b.presentation==null?com.sunshine.yunji.content.article.domain.ArticlePresentation.empty():b.presentation);
+        if(b.presentation!=null&&b.presentation.relatedArticleIds()!=null) for(long related:b.presentation.relatedArticleIds())db.one("SELECT id FROM article WHERE id=? AND tenant_id='000000' AND deleted_at IS NULL",related);
+        return snapshot;
     }
     @Transactional public Map<String,Object> create(Draft b){
         var a=actors.staff();a.require("yunji:article:write");var relations=snapshot(b);long id=db.id();

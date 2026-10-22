@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-10-21T12:34:42.985491+00:00",
+  "generatedAt": "2026-10-22T14:15:48.725495+00:00",
   "scope": "STATIC_ONLY_NO_DOCKER_ENGINE",
-  "deploySha256": "78d5a003638239ee8378af5a85cc089ff1b61a1a2232a8a8f1921fb83fba59b4",
+  "deploySha256": "958a9a59ce0bf4df65ed9e74798789957d7a66b7ee0643b7a685630a6ff3e577",
   "cases": [
     {
       "id": "compose-amd64",

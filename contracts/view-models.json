@@ -2125,6 +2125,16 @@
       "name": "unread",
       "type": "Integer",
       "nullable": false
+    },
+    {
+      "name": "contentType",
+      "type": "String",
+      "nullable": false
+    },
+    {
+      "name": "publishedAt",
+      "type": "String",
+      "nullable": true
     }
   ],
   "ReplacementTargetView": [

@@ -16,12 +16,15 @@ public class IdentityController {
     public IdentityController(IdentityService service,Actors actors,WechatGateway wechat){this.service=service;this.actors=actors;this.wechat=wechat;}
     public record CodeRequest(@Positive long userId,@NotBlank String appId){}
     public record LoginRequest(@NotBlank @Size(max=100) String code,@NotBlank @Size(max=100) String appId){}
+    public record NativeWechatLoginRequest(@NotBlank @Size(max=100) String code,@NotBlank @Size(max=100) String appId,@Size(min=1,max=100) String phoneCode){}
     public record ProfileRequest(@NotBlank @Size(max=100) String nickname,Long organizationId){}
     public record ConsentRequest(@Positive long versionId,@NotBlank String type){}
     public record CloseRequest(@NotBlank String confirmation){}
     @PostMapping("/api/local/login-codes") public ApiResponse<Views.CodeView> code(@RequestHeader(value="X-Local-Secret",required=false) String secret,@Valid @RequestBody CodeRequest b){return ApiResponse.ok(ViewMapper.of(service.issueCode(secret,b.userId,b.appId),Views.CodeView.class));}
     @PostMapping("/api/v1/auth/customer/local") public ApiResponse<Views.CustomerSessionView> login(@Valid @RequestBody LoginRequest b){return ApiResponse.ok(ViewMapper.of(service.localLogin(b.code,b.appId),Views.CustomerSessionView.class));}
     @PostMapping("/api/v1/auth/customer/wechat") public ApiResponse<Views.CustomerSessionView> wechat(@Valid @RequestBody LoginRequest b){return ApiResponse.ok(ViewMapper.of(service.isLocal()?service.localWechat(b.code,b.appId):service.providerLogin(wechat.exchange(b.code,b.appId)),Views.CustomerSessionView.class));}
+    /** Always real, including in a local workbench. Synthetic codes never enter the local-login branch here. */
+    @PostMapping("/api/v1/auth/customer/wechat/native") public ApiResponse<Views.CustomerSessionView> nativeWechat(@Valid @RequestBody NativeWechatLoginRequest b){return ApiResponse.ok(ViewMapper.of(service.providerLogin(wechat.exchange(b.code,b.appId,b.phoneCode)),Views.CustomerSessionView.class));}
     @PostMapping("/api/v1/auth/customer/logout") public ApiResponse<Void> logout(HttpServletRequest r){actors.customer(r);service.logout(r.getHeader("Authorization").substring(7));return ApiResponse.ok(null);}
     @GetMapping("/api/v1/me/profile") public ApiResponse<Views.ProfileView> profile(HttpServletRequest r){return ApiResponse.ok(ViewMapper.of(service.profile(actors.customer(r)),Views.ProfileView.class));}
     @PutMapping("/api/v1/me/profile") public ApiResponse<Views.ProfileView> profile(HttpServletRequest r,@Valid @RequestBody ProfileRequest b){return ApiResponse.ok(ViewMapper.of(service.profile(actors.customer(r),b.nickname,b.organizationId),Views.ProfileView.class));}

@@ -74,18 +74,40 @@ public class ReminderTrackingService {
             if(b.targetType().equals("ARTICLE"))articles.visible(b.targetId());
             else db.one("SELECT id FROM keyword WHERE id=? AND tenant_id='000000' AND status='ENABLED' AND deleted_at IS NULL",b.targetId());
         }
-        var existing=db.rows("SELECT * FROM reminder_tracking WHERE user_id=? AND target_type=? AND target_id=?",user,b.targetType(),b.targetId());
+        var existing=db.rows("SELECT * FROM reminder_tracking WHERE user_id=? AND target_type=? AND target_id=? FOR UPDATE",user,b.targetType(),b.targetId());
         BusinessException.require(id!=null||existing.isEmpty(),409,"此对象已有跟踪，请编辑现有规则");
         long key=id==null?db.id():id;
-        if(id!=null){var old=db.one("SELECT * FROM reminder_tracking WHERE id=? AND user_id=?",id,user);
+        if(id!=null){var old=db.one("SELECT * FROM reminder_tracking WHERE id=? AND user_id=? FOR UPDATE",id,user);
             BusinessException.require(Db.number(old.get("lockVersion"))==b.expectedVersion(),409,"跟踪已变化，请刷新");
             BusinessException.require(old.get("targetType").equals(b.targetType())&&Db.number(old.get("targetId"))==b.targetId(),422,"编辑不能更换跟踪对象");}
         if(b.enabled()&&b.mode().equals("INSTANT"))BusinessException.require(db.count("SELECT COUNT(*) FROM reminder_permission WHERE user_id=? AND available>0",user)>0,409,"需要有效的一次性订阅授权；本地验收请先配置模拟授权");
+        if(b.enabled()) {
+            db.one("SELECT tenant_id FROM article_replacement_guard WHERE tenant_id='000000' FOR UPDATE");
+            db.update("INSERT INTO user_follow(id,user_id,target_type,target_id) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE deleted_at=NULL",db.id(),user,b.targetType(),b.targetId());
+        }
         if(id==null)db.update("INSERT INTO reminder_tracking(id,user_id,target_type,target_id,mode,enabled) VALUES(?,?,?,?,?,?)",key,user,b.targetType(),b.targetId(),b.mode(),b.enabled());
         else {db.update("UPDATE reminder_tracking SET mode=?,enabled=?,lock_version=lock_version+1 WHERE id=?",b.mode(),b.enabled(),key);
             db.update("UPDATE reminder_match m JOIN reminder_change c ON c.id=m.change_id JOIN reminder_tracking t ON t.id=m.tracking_id SET m.tracking_version=t.lock_version WHERE t.id=? AND c.state='PENDING'",key);}
         db.update("INSERT IGNORE INTO reminder_preference(user_id,slot) VALUES(?,?)",user,slots(db.one("SELECT * FROM reminder_control WHERE id=1")).get(0));
         db.audit(user,"CUSTOMER","REMINDER_TRACKING_SAVE","TRACKING",key,b);return db.one("SELECT * FROM reminder_tracking WHERE id=?",key);
+    }
+    /** Idempotent quick opt-in; existing instant consent/mode is never silently replaced. */
+    @Transactional public Map<String,Object> daily(long user,String type,long target) {
+        lock();active(user);
+        BusinessException.require(Set.of("ARTICLE","KEYWORD").contains(type),422,"跟踪对象无效");
+        if(type.equals("ARTICLE"))articles.visible(target);
+        else db.one("SELECT id FROM keyword WHERE id=? AND tenant_id='000000' AND status='ENABLED' AND deleted_at IS NULL",target);
+        // Current read is essential under REPEATABLE READ: authentication may already
+        // have established a snapshot before this request waited for the control lock.
+        var existing=db.rows("SELECT * FROM reminder_tracking WHERE user_id=? AND target_type=? AND target_id=? FOR UPDATE",user,type,target);
+        if(existing.isEmpty())return save(user,null,new Tracking(type,target,"DAILY",true,0));
+        var r=existing.get(0);
+        if(Db.number(r.get("enabled"))==1){
+            db.one("SELECT tenant_id FROM article_replacement_guard WHERE tenant_id='000000' FOR UPDATE");
+            db.update("INSERT INTO user_follow(id,user_id,target_type,target_id) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE deleted_at=NULL",db.id(),user,type,target);
+            return r;
+        }
+        return save(user,Db.number(r.get("id")),new Tracking(type,target,r.get("mode").toString(),true,(int)Db.number(r.get("lockVersion"))));
     }
     /** Operators may stop a rule, but cannot mint consent or resume it for the customer. */
     @Transactional public Map<String,Object> pauseByStaff(long id,int expectedVersion,String reason) {
@@ -99,10 +121,11 @@ public class ReminderTrackingService {
         return detail(Db.number(rule.get("userId")),id);
     }
     public Map<String,Object> list(long user,int page,int size,String mode) {return list(user,page,size,mode,"",null);}
-    public Map<String,Object> list(long user,int page,int size,String mode,String type,Long target) {
+    public Map<String,Object> list(long user,int page,int size,String mode,String type,Long target) {return list(user,page,size,mode,type,target,false);}
+    public Map<String,Object> list(long user,int page,int size,String mode,String type,Long target,boolean enabledOnly) {
         BusinessException.require(Set.of("","DAILY","INSTANT").contains(mode)&&Set.of("","ARTICLE","KEYWORD").contains(type),422,"提醒模式或对象无效");
         BusinessException.require(target==null||!type.isBlank(),422,"指定对象时必须提供对象类型");
-        String condition=" WHERE user_id=? AND (?='' OR mode=?) AND (?='' OR target_type=?) AND (? IS NULL OR target_id=?)";
+        String condition=" WHERE user_id=? AND (?='' OR mode=?) AND (?='' OR target_type=?) AND (? IS NULL OR target_id=?)"+(enabledOnly?" AND enabled=1":"");
         Object[] args={user,mode,mode,type,type,target,target};
         var values=new ArrayList<Object>(Arrays.asList(args));values.add(size);values.add((page-1)*size);
         return Map.of("items",db.rows("SELECT t.*,CASE WHEN target_type='ARTICLE' THEN (SELECT title FROM article WHERE id=t.target_id) ELSE (SELECT display_name FROM keyword WHERE id=t.target_id) END title FROM reminder_tracking t"+condition+" ORDER BY id DESC LIMIT ? OFFSET ?",values.toArray()),"total",db.count("SELECT COUNT(*) FROM reminder_tracking"+condition,args),"page",page,"size",size);
@@ -110,9 +133,17 @@ public class ReminderTrackingService {
     public Map<String,Object> detail(long user,long id) {
         return db.one("SELECT t.*,CASE WHEN target_type='ARTICLE' THEN (SELECT title FROM article WHERE id=t.target_id) ELSE (SELECT display_name FROM keyword WHERE id=t.target_id) END title FROM reminder_tracking t WHERE user_id=? AND id=?",user,id);
     }
-    public Map<String,Object> changes(long user,int page,int size) {
-        return page("SELECT c.*,v.title FROM reminder_change c JOIN article_version v ON v.id=c.version_id JOIN article a ON a.id=c.article_id WHERE c.user_id=? AND c.state IN('PENDING','BATCHED') AND "+ArticleAccess.VISIBLE+" ORDER BY c.created_at DESC,c.id DESC",
-            "SELECT COUNT(*) FROM reminder_change c JOIN article a ON a.id=c.article_id WHERE c.user_id=? AND c.state IN('PENDING','BATCHED') AND "+ArticleAccess.VISIBLE,user,page,size);
+    public record KeywordSummary(String id,String name,long newCount,String latestArticleId,String latestTitle,boolean enabled){}
+    public List<KeywordSummary> keywords(long user){
+        // Window aggregation avoids one article query per followed keyword and returns exact counts.
+        return db.rows("SELECT * FROM (SELECT f.target_id id,k.display_name name,COALESCE(t.enabled,0) enabled,f.created_at followed_at,COUNT(a.id) OVER(PARTITION BY f.id) new_count,a.id latest_article_id,a.title latest_title,ROW_NUMBER() OVER(PARTITION BY f.id ORDER BY a.published_at DESC,a.id DESC) position_no FROM user_follow f JOIN keyword k ON k.id=f.target_id LEFT JOIN reminder_tracking t ON t.user_id=f.user_id AND t.target_type='KEYWORD' AND t.target_id=f.target_id LEFT JOIN article_keyword_rel ak ON ak.keyword_id=f.target_id LEFT JOIN article a ON a.id=ak.article_id AND COALESCE((SELECT MIN(pr.created_at) FROM article_review pr WHERE pr.article_id=a.id AND pr.action='PUBLISH'),a.published_at)>=f.created_at AND "+ArticleAccess.VISIBLE+" AND NOT EXISTS(SELECT 1 FROM user_read_state r WHERE r.user_id=f.user_id AND r.article_id=a.id AND r.read_version_id=a.current_version_id) WHERE f.user_id=? AND f.target_type='KEYWORD' AND f.deleted_at IS NULL AND k.tenant_id='000000' AND k.status='ENABLED' AND k.deleted_at IS NULL) ranked WHERE position_no=1 ORDER BY followed_at DESC,id DESC LIMIT 200",user).stream().map(r->new KeywordSummary(r.get("id").toString(),r.get("name").toString(),Db.number(r.get("newCount")),(String)r.get("latestArticleId"),(String)r.get("latestTitle"),Db.number(r.get("enabled"))==1)).toList();
+    }
+    public Map<String,Object> changes(long user,int page,int size) {return changes(user,page,size,"");}
+    public Map<String,Object> changes(long user,int page,int size,String mode) {
+        BusinessException.require(Set.of("","DAILY","INSTANT").contains(mode),422,"提醒方式无效");
+        String scoped=mode.isBlank()?"":" AND EXISTS(SELECT 1 FROM reminder_match m JOIN reminder_tracking t ON t.id=m.tracking_id WHERE m.change_id=c.id AND t.enabled=1 AND t.mode='"+mode+"' AND m.tracking_version=t.lock_version) ";
+        return page("SELECT c.*,v.title FROM reminder_change c JOIN article_version v ON v.id=c.version_id JOIN article a ON a.id=c.article_id WHERE c.user_id=? AND c.state IN('PENDING','BATCHED') AND "+ArticleAccess.VISIBLE+scoped+" ORDER BY c.created_at DESC,c.id DESC",
+            "SELECT COUNT(*) FROM reminder_change c JOIN article a ON a.id=c.article_id WHERE c.user_id=? AND c.state IN('PENDING','BATCHED') AND "+ArticleAccess.VISIBLE+scoped,user,page,size);
     }
     private Map<String,Object> page(String sql,String count,long user,int page,int size) {return Map.of("items",db.rows(sql+" LIMIT ? OFFSET ?",user,size,(page-1)*size),"total",db.count(count,user),"page",page,"size",size);}
     @Transactional public void dismiss(long user,long id) {

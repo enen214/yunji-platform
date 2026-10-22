@@ -1,13 +1,13 @@
 {
   "scope": "FULL_FOUNDATION_INTEGRATION",
   "releaseEligible": false,
-  "startedAt": "2026-10-21T13:42:43.322833+00:00",
+  "startedAt": "2026-10-22T14:09:32.147256+00:00",
   "sourceFingerprints": {
-    "backend": "d87bf6378b07b8b4400f0291140b967d985a086ae89a913f68ce5ba9560acfa9",
-    "admin": "1442f80a275ba44304ff799f7e7f0cf34fa7ad1f1b738df63c4a859173c4917b",
-    "client": "5ad6ee3420c2c950fd5c3d55fde699a18826c7c26fd7b56413d6ab1cfdae61a2",
-    "tests": "393817a566fe706e508ec3e35a3d8aa960e2c5f7927fc42b74b071a14c4c6289",
-    "deploy": "78d5a003638239ee8378af5a85cc089ff1b61a1a2232a8a8f1921fb83fba59b4"
+    "backend": "784c1b596f259c6cbe52670e0a92815d7749c65f1aa140bf0a15f8d6c57a5a48",
+    "admin": "9a8beb316a4e6016de701599285af19812f325af915c03370c68271248f0c4ed",
+    "client": "71cfb46669558e0c145a59121e7b88106f22959a749dbcb35cfabbad57476c97",
+    "tests": "f3af8f6b92a538227195bc69d6fedcddab2c2ebf3bdb6e7ac94d9ce3685af33c",
+    "deploy": "958a9a59ce0bf4df65ed9e74798789957d7a66b7ee0643b7a685630a6ff3e577"
   },
   "cases": [
     {
@@ -16,7 +16,7 @@
         "AUTH-01"
       ],
       "status": "PASS",
-      "durationMs": 1078
+      "durationMs": 1093
     },
     {
       "id": "creator-password-login",
@@ -25,7 +25,7 @@
         "ADM-02"
       ],
       "status": "PASS",
-      "durationMs": 156
+      "durationMs": 141
     },
     {
       "id": "reviewer-password-login",
@@ -34,7 +34,7 @@
         "ADM-01"
       ],
       "status": "PASS",
-      "durationMs": 141
+      "durationMs": 109
     },
     {
       "id": "customer-single-use-code",
@@ -50,7 +50,7 @@
         "AUTH-03"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 32
     },
     {
       "id": "anonymous-protected",
@@ -66,7 +66,7 @@
         "ADM-01"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 15
     },
     {
       "id": "customer-profile",
@@ -74,7 +74,7 @@
         "AUTH-04"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 32
     },
     {
       "id": "profile-invalid-org",
@@ -82,7 +82,7 @@
         "AUTH-04"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 31
     },
     {
       "id": "article-requires-one-category",
@@ -108,7 +108,7 @@
         "ART-01"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 31
     },
     {
       "id": "idempotency-body-conflict",
@@ -116,7 +116,7 @@
         "ART-01"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 31
     },
     {
       "id": "draft-not-public",
@@ -125,7 +125,7 @@
         "ART-07"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 31
     },
     {
       "id": "creator-cannot-publish",
@@ -134,7 +134,7 @@
         "ART-05"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "optimistic-conflict",
@@ -142,7 +142,7 @@
         "ART-02"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 15
     },
     {
       "id": "submit-version",
@@ -166,7 +166,7 @@
         "ART-05"
       ],
       "status": "PASS",
-      "durationMs": 62
+      "durationMs": 47
     },
     {
       "id": "public-source",
@@ -174,7 +174,7 @@
         "ART-07"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 31
     },
     {
       "id": "published-html-sanitized",
@@ -182,7 +182,7 @@
         "ART-07"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 32
     },
     {
       "id": "keyword-follow",
@@ -190,7 +190,7 @@
         "SUB-01"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 15
     },
     {
       "id": "article-follow",
@@ -198,7 +198,7 @@
         "SUB-02"
       ],
       "status": "PASS",
-      "durationMs": 0
+      "durationMs": 16
     },
     {
       "id": "subscription-boxes",
@@ -216,7 +216,7 @@
         "SUB-05"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 32
     },
     {
       "id": "hide-keeps-follow",
@@ -224,7 +224,7 @@
         "SUB-05"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 47
     },
     {
       "id": "favorite",
@@ -257,7 +257,7 @@
         "ART-02"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 15
     },
     {
       "id": "revision-submit",
@@ -273,7 +273,7 @@
         "ART-02"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 0
     },
     {
       "id": "revision-approve",
@@ -281,7 +281,7 @@
         "ART-04"
       ],
       "status": "PASS",
-      "durationMs": 62
+      "durationMs": 47
     },
     {
       "id": "revision-publish",
@@ -305,7 +305,7 @@
         "SUB-06"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 15
     },
     {
       "id": "article-publish-outbox",
@@ -313,7 +313,7 @@
         "ART-05"
       ],
       "status": "PASS",
-      "durationMs": 62
+      "durationMs": 79
     },
     {
       "id": "article-immutable-revisions",
@@ -321,7 +321,7 @@
         "ART-02"
       ],
       "status": "PASS",
-      "durationMs": 63
+      "durationMs": 62
     },
     {
       "id": "migrations-rerun",
@@ -329,7 +329,7 @@
         "ADM-05"
       ],
       "status": "PASS",
-      "durationMs": 1469
+      "durationMs": 1594
     },
     {
       "id": "activity-public",
@@ -337,7 +337,7 @@
         "ACT-01"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 31
     },
     {
       "id": "activity-required-answer",
@@ -345,7 +345,7 @@
         "ACT-02"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 31
     },
     {
       "id": "capacity-parallel-no-oversell",
@@ -354,7 +354,7 @@
         "ACT-03"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 31
     },
     {
       "id": "duplicate-registration-no-capacity-loss",
@@ -370,7 +370,7 @@
         "ACT-04"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 0
     },
     {
       "id": "promoted-state",
@@ -395,7 +395,7 @@
         "ACT-05"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 16
     },
     {
       "id": "file-magic-reject",
@@ -403,7 +403,7 @@
         "OPS-05"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 15
     },
     {
       "id": "private-file-cross-user",
@@ -412,7 +412,7 @@
         "RES-05"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 31
     },
     {
       "id": "private-ticket-download",
@@ -428,7 +428,7 @@
         "ANA-04"
       ],
       "status": "PASS",
-      "durationMs": 78
+      "durationMs": 62
     },
     {
       "id": "ticket-single-use",
@@ -436,7 +436,7 @@
         "RES-05"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 0
     },
     {
       "id": "review-campaign-admin-detail",
@@ -444,7 +444,7 @@
         "REV-01"
       ],
       "status": "PASS",
-      "durationMs": 0
+      "durationMs": 31
     },
     {
       "id": "review-campaign-update-stale-denied",
@@ -452,7 +452,7 @@
         "REV-01"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 16
     },
     {
       "id": "review-eligibility",
@@ -460,7 +460,7 @@
         "REV-02"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 47
     },
     {
       "id": "review-eligibility-negative",
@@ -468,7 +468,7 @@
         "REV-02"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 31
     },
     {
       "id": "review-campaign-rules-frozen-after-application",
@@ -477,7 +477,7 @@
         "REV-04"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 47
     },
     {
       "id": "review-campaign-rule-order-is-semantic-noop",
@@ -486,7 +486,7 @@
         "REV-04"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 47
     },
     {
       "id": "review-required-material",
@@ -503,7 +503,7 @@
         "REV-05"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 32
     },
     {
       "id": "application-cross-user",
@@ -511,7 +511,7 @@
         "REV-03"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 15
     },
     {
       "id": "stale-review-version-denied",
@@ -519,7 +519,7 @@
         "REV-06"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 47
     },
     {
       "id": "review-current-decision",
@@ -536,7 +536,7 @@
         "RES-04"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 16
     },
     {
       "id": "resource-policy-download",
@@ -544,7 +544,7 @@
         "RES-05"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 0
     },
     {
       "id": "referenced-file-delete-denied",
@@ -552,7 +552,7 @@
         "OPS-05"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 47
     },
     {
       "id": "file-cleanup-retention-window",
@@ -560,7 +560,7 @@
         "OPS-05"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 32
     },
     {
       "id": "file-cleanup-dry-run",
@@ -568,7 +568,7 @@
         "OPS-05"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 15
     },
     {
       "id": "file-cleanup-physical-delete",
@@ -576,7 +576,7 @@
         "OPS-05"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 47
     },
     {
       "id": "file-cleanup-staff-permission",
@@ -585,7 +585,7 @@
         "ADM-02"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "file-cleanup-repeat-safe",
@@ -593,7 +593,7 @@
         "OPS-05"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 0
     },
     {
       "id": "study-dimension",
@@ -601,7 +601,7 @@
         "RES-02"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 47
     },
     {
       "id": "exam-timezone",
@@ -609,7 +609,7 @@
         "RES-03"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 31
     },
     {
       "id": "exam-invalid-timezone",
@@ -617,7 +617,7 @@
         "RES-03"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 47
     },
     {
       "id": "artifact-frozen-checksum",
@@ -625,7 +625,7 @@
         "RES-06"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 32
     },
     {
       "id": "artifact-duplicate-version",
@@ -633,7 +633,7 @@
         "RES-06"
       ],
       "status": "PASS",
-      "durationMs": 328
+      "durationMs": 343
     },
     {
       "id": "file-cleanup-io-failure-retained",
@@ -641,7 +641,7 @@
         "OPS-05"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 47
     },
     {
       "id": "file-cleanup-io-failure-keeps-deleted",
@@ -649,7 +649,7 @@
         "OPS-05"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 63
     },
     {
       "id": "file-cleanup-retries-after-storage-repair",
@@ -665,7 +665,7 @@
         "OPS-05"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 47
     },
     {
       "id": "file-cleanup-invalid-object-key-rejected",
@@ -698,7 +698,7 @@
         "OPS-05"
       ],
       "status": "PASS",
-      "durationMs": 62
+      "durationMs": 63
     },
     {
       "id": "quota-callback-dedup",
@@ -707,7 +707,7 @@
         "NOT-09"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "quota-callback-conflict",
@@ -731,7 +731,7 @@
         "NOT-01"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 31
     },
     {
       "id": "instant-outbox-dispatch",
@@ -739,7 +739,7 @@
         "NOT-04"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 62
     },
     {
       "id": "notification-sent-local",
@@ -779,7 +779,7 @@
         "NOT-10"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 46
     },
     {
       "id": "unknown-invalid-evidence-keeps-reservation",
@@ -788,7 +788,7 @@
         "NOT-10"
       ],
       "status": "PASS",
-      "durationMs": 62
+      "durationMs": 63
     },
     {
       "id": "unknown-evidence-reconcile",
@@ -796,7 +796,7 @@
         "NOT-10"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 47
     },
     {
       "id": "unknown-evidence-audit-persisted",
@@ -813,7 +813,7 @@
         "NOT-09"
       ],
       "status": "PASS",
-      "durationMs": 78
+      "durationMs": 63
     },
     {
       "id": "time-reminder-dispatch",
@@ -821,7 +821,7 @@
         "NOT-02"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 31
     },
     {
       "id": "time-reminder-only-once",
@@ -837,7 +837,7 @@
         "NOT-03"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 31
     },
     {
       "id": "daily-next-run-advanced",
@@ -871,7 +871,7 @@
         "OPS-03"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 16
     },
     {
       "id": "consented-body-immutable",
@@ -887,7 +887,7 @@
         "OPS-01"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 62
     },
     {
       "id": "home-recommendation",
@@ -895,7 +895,7 @@
         "OPS-02"
       ],
       "status": "PASS",
-      "durationMs": 46
+      "durationMs": 47
     },
     {
       "id": "activity-column",
@@ -903,7 +903,7 @@
         "OPS-04"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 63
     },
     {
       "id": "home-visible-projections",
@@ -912,7 +912,7 @@
         "OPS-02"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 31
     },
     {
       "id": "exposure-event",
@@ -920,7 +920,7 @@
         "ANA-01"
       ],
       "status": "PASS",
-      "durationMs": 46
+      "durationMs": 47
     },
     {
       "id": "exposure-event-dedup",
@@ -928,7 +928,7 @@
         "ANA-01"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 16
     },
     {
       "id": "exposure-does-not-mark-read",
@@ -945,7 +945,7 @@
         "ANA-03"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 31
     },
     {
       "id": "behavior-PAGE_STAY",
@@ -954,7 +954,7 @@
         "ANA-03"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 32
     },
     {
       "id": "behavior-SEARCH_CLICK",
@@ -972,7 +972,7 @@
         "ANA-03"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 15
     },
     {
       "id": "behavior-BANNER_CLICK",
@@ -981,7 +981,7 @@
         "ANA-03"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 0
     },
     {
       "id": "behavior-SHARE",
@@ -989,7 +989,7 @@
         "ENG-05"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 32
     },
     {
       "id": "behavior-DOWNLOAD_INTENT",
@@ -998,7 +998,7 @@
         "ANA-03"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 31
     },
     {
       "id": "analytics-rebuild-idempotent",
@@ -1006,7 +1006,7 @@
         "ANA-05"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 47
     },
     {
       "id": "analytics-no-double-count",
@@ -1014,7 +1014,7 @@
         "ANA-05"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 63
     },
     {
       "id": "analytics-no-identity-data",
@@ -1022,7 +1022,7 @@
         "ANA-06"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 15
     },
     {
       "id": "audit-readable",
@@ -1038,7 +1038,7 @@
         "DIS-01"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 31
     },
     {
       "id": "snapshot-invalid-cursor-rejected",
@@ -1046,7 +1046,7 @@
         "DIS-01"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 31
     },
     {
       "id": "snapshot-1000-concurrent-publish-revise-offline",
@@ -1056,7 +1056,7 @@
         "DIS-03"
       ],
       "status": "PASS",
-      "durationMs": 828
+      "durationMs": 860
     },
     {
       "id": "snapshot-expiration-refresh",
@@ -1064,7 +1064,7 @@
         "DIS-01"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 16
     },
     {
       "id": "subject-edit-and-stale-denial",
@@ -1081,7 +1081,7 @@
         "RES-02"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 47
     },
     {
       "id": "dimension-withdraw",
@@ -1089,7 +1089,7 @@
         "RES-02"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 15
     },
     {
       "id": "dimension-hidden-public",
@@ -1097,7 +1097,7 @@
         "RES-02"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 16
     },
     {
       "id": "exam-edit",
@@ -1113,7 +1113,7 @@
         "RES-03"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 16
     },
     {
       "id": "exam-offline-hidden-public",
@@ -1146,7 +1146,7 @@
         "RES-05"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 31
     },
     {
       "id": "package-removed-file-issued-ticket-denied",
@@ -1154,7 +1154,7 @@
         "RES-05"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 0
     },
     {
       "id": "package-stale-edit-denied",
@@ -1186,7 +1186,7 @@
         "RES-04"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 31
     },
     {
       "id": "package-offline-detail-hidden",
@@ -1194,7 +1194,7 @@
         "RES-04"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 0
     },
     {
       "id": "package-offline-file-access-revoked",
@@ -1202,7 +1202,7 @@
         "RES-05"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "artifact-meta-edit",
@@ -1210,7 +1210,7 @@
         "RES-06"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 32
     },
     {
       "id": "artifact-withdraw",
@@ -1218,7 +1218,7 @@
         "RES-06"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 15
     },
     {
       "id": "artifact-offline-hidden",
@@ -1242,7 +1242,7 @@
         "ADM-04"
       ],
       "status": "PASS",
-      "durationMs": 62
+      "durationMs": 78
     },
     {
       "id": "replacement-public-none",
@@ -1266,7 +1266,7 @@
         "ART-09"
       ],
       "status": "PASS",
-      "durationMs": 0
+      "durationMs": 16
     },
     {
       "id": "replacement-follow-auto-migrated",
@@ -1275,7 +1275,7 @@
         "SUB-02"
       ],
       "status": "PASS",
-      "durationMs": 63
+      "durationMs": 62
     },
     {
       "id": "replacement-stale-confirmation",
@@ -1283,7 +1283,7 @@
         "ART-09"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 32
     },
     {
       "id": "replacement-other-customer-denied",
@@ -1292,7 +1292,7 @@
         "SUB-02"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 15
     },
     {
       "id": "replacement-explicit-confirmation",
@@ -1301,7 +1301,7 @@
         "SUB-02"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 0
     },
     {
       "id": "replacement-confirmation-replay",
@@ -1318,7 +1318,7 @@
         "ENG-03"
       ],
       "status": "PASS",
-      "durationMs": 62
+      "durationMs": 63
     },
     {
       "id": "replacement-original-follow-ended",
@@ -1327,7 +1327,7 @@
         "SUB-02"
       ],
       "status": "PASS",
-      "durationMs": 63
+      "durationMs": 62
     },
     {
       "id": "replacement-hidden-original-target",
@@ -1335,7 +1335,7 @@
         "ART-09"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 32
     },
     {
       "id": "replacement-cycle-denied",
@@ -1343,7 +1343,7 @@
         "ART-09"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 47
     },
     {
       "id": "replacement-hidden-target-redacted",
@@ -1359,7 +1359,7 @@
         "ART-09"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 0
     },
     {
       "id": "existing-session-grant-revoked",
@@ -1368,7 +1368,7 @@
         "ADM-02"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 63
     },
     {
       "id": "rejected-write-durable-audit",
@@ -1392,7 +1392,7 @@
         "ANA-02"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 16
     },
     {
       "id": "stay-unpublished-target-denied",
@@ -1400,7 +1400,7 @@
         "ANA-02"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 0
     },
     {
       "id": "export-anonymous-denied",
@@ -1409,7 +1409,7 @@
         "ADM-04"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 15
     },
     {
       "id": "export-customer-denied",
@@ -1418,7 +1418,7 @@
         "ADM-04"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 16
     },
     {
       "id": "export-creator-denied",
@@ -1427,7 +1427,7 @@
         "ADM-04"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 31
     },
     {
       "id": "activity-export-content-and-replay",
@@ -1436,7 +1436,7 @@
         "ADM-04"
       ],
       "status": "PASS",
-      "durationMs": 93
+      "durationMs": 125
     },
     {
       "id": "export-dataset-allowlist",
@@ -1444,7 +1444,7 @@
         "ADM-04"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 32
     },
     {
       "id": "export-durable-audit",
@@ -1452,7 +1452,7 @@
         "ADM-04"
       ],
       "status": "PASS",
-      "durationMs": 63
+      "durationMs": 62
     },
     {
       "id": "analytics-users-aggregate-only",
@@ -1460,7 +1460,7 @@
         "ANA-06"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 31
     },
     {
       "id": "analytics-users-grant-denied",
@@ -1486,7 +1486,7 @@
         "CAT-01"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "categories-stale-edit-denied",
@@ -1494,7 +1494,7 @@
         "CAT-01"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 31
     },
     {
       "id": "categories-soft-delete",
@@ -1502,7 +1502,7 @@
         "CAT-01"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 31
     },
     {
       "id": "categories-deleted-hidden-public",
@@ -1510,7 +1510,7 @@
         "CAT-01"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "organizations-edit-current-version",
@@ -1518,7 +1518,7 @@
         "CAT-02"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 47
     },
     {
       "id": "organizations-stale-edit-denied",
@@ -1526,7 +1526,7 @@
         "CAT-02"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 31
     },
     {
       "id": "organizations-soft-delete",
@@ -1534,7 +1534,7 @@
         "CAT-02"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 0
     },
     {
       "id": "organizations-deleted-hidden-public",
@@ -1542,7 +1542,7 @@
         "CAT-02"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 32
     },
     {
       "id": "keywords-edit-current-version",
@@ -1550,7 +1550,7 @@
         "CAT-03"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 47
     },
     {
       "id": "keywords-stale-edit-denied",
@@ -1558,7 +1558,7 @@
         "CAT-03"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 16
     },
     {
       "id": "keywords-soft-delete",
@@ -1566,7 +1566,7 @@
         "CAT-03"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 31
     },
     {
       "id": "keywords-deleted-hidden-public",
@@ -1582,7 +1582,7 @@
         "ART-05"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 47
     },
     {
       "id": "article-withdraw-submitted",
@@ -1590,7 +1590,7 @@
         "ART-03"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 46
     },
     {
       "id": "article-withdraw-clears-review-pointer",
@@ -1657,7 +1657,7 @@
         "NOT-05"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 47
     },
     {
       "id": "rule-pause-persists-and-is-boolean",
@@ -1674,7 +1674,7 @@
         "NOT-01"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 31
     },
     {
       "id": "rule-resume-current-version",
@@ -1683,7 +1683,7 @@
         "NOT-05"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 15
     },
     {
       "id": "rule-edit-other-customer-denied",
@@ -1691,7 +1691,7 @@
         "NOT-01"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 47
     },
     {
       "id": "rule-invalid-quiet-window-denied",
@@ -1699,7 +1699,7 @@
         "NOT-01"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 32
     },
     {
       "id": "customer-logout",
@@ -1708,7 +1708,7 @@
         "AUTH-03"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 31
     },
     {
       "id": "customer-auth-durable-audit",
@@ -1727,7 +1727,7 @@
         "AUTH-03"
       ],
       "status": "PASS",
-      "durationMs": 0
+      "durationMs": 16
     },
     {
       "id": "staff-logout",
@@ -1735,7 +1735,7 @@
         "AUTH-01"
       ],
       "status": "PASS",
-      "durationMs": 63
+      "durationMs": 46
     },
     {
       "id": "staff-logout-session-invalid",
@@ -1743,19 +1743,19 @@
         "AUTH-01"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 0
     },
     {
       "id": "label-reject-cycle",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "label-reject-cross-board-parent",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 47
     },
     {
       "id": "labels-staff-token-boundary",
@@ -1767,7 +1767,7 @@
       "id": "article-reject-cross-board-label",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 31
     },
     {
       "id": "search-filter-and-paginate",
@@ -1791,37 +1791,37 @@
       "id": "search-reject-unknown-type",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "label-keywords-from-published-articles",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 15
     },
     {
       "id": "label-box-unread-exact-membership",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "label-read-decrements-box",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "summary-auth-required",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 16
     },
     {
       "id": "summary-count-real",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 31
     },
     {
       "id": "search-history-bounded",
@@ -1833,7 +1833,7 @@
       "id": "hot-never-publishes-private-query",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 15
     },
     {
       "id": "search-history-clear",
@@ -1845,37 +1845,37 @@
       "id": "history-individual-delete",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 0
     },
     {
       "id": "favorites-clear",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 31
     },
     {
       "id": "retired-official-channel-rejected",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "customers-admin-paging",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 47
     },
     {
       "id": "customers-reject-customer-token",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 15
     },
     {
       "id": "notification-capabilities-honest",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 16
     },
     {
       "id": "foundation-read--system-post-list",
@@ -1887,61 +1887,61 @@
       "id": "foundation-read--system-dict-type-list",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 31
     },
     {
       "id": "foundation-read--system-dict-data-list",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 31
     },
     {
       "id": "foundation-read--system-config-list",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 32
     },
     {
       "id": "foundation-read--system-notice-list",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 15
     },
     {
       "id": "foundation-read--system-client-list",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 32
     },
     {
       "id": "foundation-read--monitor-cache",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 46
     },
     {
       "id": "foundation-read--monitor-online-list",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 32
     },
     {
       "id": "foundation-read--monitor-logininfor-list",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 15
     },
     {
       "id": "prototype-content-types-or",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 46
+      "durationMs": 0
     },
     {
       "id": "prototype-content-types-single-compatible",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 31
     },
     {
       "id": "prototype-content-types-dedupe",
@@ -1953,31 +1953,31 @@
       "id": "prototype-type-invalid-NOTICE,",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 0
     },
     {
       "id": "prototype-type-invalid-,NOTICE",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 0
     },
     {
       "id": "prototype-type-invalid-NOTICE,BOGUS",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 16
     },
     {
       "id": "prototype-type-invalid-empty",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 15
     },
     {
       "id": "prototype-keywords-or",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 32
     },
     {
       "id": "prototype-keywords-intersect-label",
@@ -1989,13 +1989,13 @@
       "id": "prototype-keywords-reject-negative",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 47
     },
     {
       "id": "prototype-keywords-bounded",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 0
     },
     {
       "id": "prototype-multitype-snapshot-no-repeat",
@@ -2007,7 +2007,7 @@
       "id": "prototype-cursor-binds-keywords",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 0
+      "durationMs": 16
     },
     {
       "id": "prototype-original-separate-from-body",
@@ -2031,25 +2031,25 @@
       "id": "prototype-follow-groups-real-membership",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 0
+      "durationMs": 31
     },
     {
       "id": "prototype-bulk-labels-anonymous-denied",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 0
     },
     {
       "id": "prototype-bulk-labels-empty-rejected",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "prototype-bulk-labels-save",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "prototype-bulk-labels-atomic-rollback",
@@ -2067,19 +2067,19 @@
       "id": "prototype-reminder-object-filter-total",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 47
     },
     {
       "id": "prototype-reminder-object-filter-exact",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "prototype-reminder-object-type-required",
       "featureIds": [],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 31
     },
     {
       "id": "prototype-reminder-object-filter-anonymous",
@@ -2103,7 +2103,271 @@
       "id": "prototype-feedback-invalid-type",
       "featureIds": [],
       "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "feedback-three-type-guide-fields-versioned",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "feedback-basic-contact-and-related",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "feedback-presentation-invalid-step-rejected",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "feedback-presentation-related-bounded",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "feedback-presentation-null-step-rejected",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "feedback-board-multiselect-or",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 47
+    },
+    {
+      "id": "feedback-board-multiselect-label-intersection",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "feedback-board-single-legacy-compatible",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "feedback-board-negative-denied",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "feedback-board-list-bounded",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "feedback-cursor-binds-board-selection",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "feedback-quick-reminder-anonymous-denied",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "feedback-quick-reminder-staff-denied",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "feedback-quick-reminder-concurrent-one-rule",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "feedback-quick-reminder-daily",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "feedback-quick-reminder-auto-follow",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "feedback-quick-reminder-does-not-fabricate-update",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "feedback-reminder-user-ownership",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "feedback-reminder-pause-retains-follow",
+      "featureIds": [],
+      "status": "PASS",
       "durationMs": 15
+    },
+    {
+      "id": "feedback-reminder-restores-same-rule",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "feedback-unfollow-pauses-rule",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "feedback-invalid-target-atomic-no-follow",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "feedback-keyword-follow-creates-daily",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "feedback-keyword-three-level-membership",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "feedback-keyword-new-content-real-count",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "feedback-daily-real-update-visible",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "feedback-box-type-and-publication-time",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "feedback-keyword-unfollow-removes-summary",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "feedback-daily-no-disabled-rule-updates",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "feedback-quick-retains-instant-mode",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "feedback-quick-does-not-mint-consent",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "feedback-quick-existing-offline-target-denied",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "feedback-topic-admin-anonymous-denied",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "feedback-topic-admin-customer-denied",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "feedback-draft-topic-not-public",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "feedback-topic-independent-ordered-articles",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "feedback-topic-description-sanitized",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 0
+    },
+    {
+      "id": "feedback-topic-stale-edit-denied",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "feedback-topic-duplicate-articles-denied",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 31
+    },
+    {
+      "id": "feedback-topic-null-article-denied",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "feedback-topic-invalid-image-denied",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "feedback-banner-links-real-topic",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "feedback-topic-offline-hides-banner",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 16
+    },
+    {
+      "id": "feedback-topic-offline-deeplink-denied",
+      "featureIds": [],
+      "status": "PASS",
+      "durationMs": 16
     },
     {
       "id": "wechat-business-local-exchange",
@@ -2119,7 +2383,31 @@
         "AUTH-02"
       ],
       "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "id": "wechat-native-never-uses-synthetic-code",
+      "featureIds": [
+        "AUTH-02"
+      ],
+      "status": "PASS",
+      "durationMs": 15
+    },
+    {
+      "id": "wechat-native-empty-phone-code-rejected",
+      "featureIds": [
+        "AUTH-02"
+      ],
+      "status": "PASS",
       "durationMs": 0
+    },
+    {
+      "id": "wechat-native-oversized-code-rejected",
+      "featureIds": [
+        "AUTH-02"
+      ],
+      "status": "PASS",
+      "durationMs": 16
     },
     {
       "id": "identity-subject-encrypted",
@@ -2127,7 +2415,7 @@
         "AUTH-02"
       ],
       "status": "PASS",
-      "durationMs": 63
+      "durationMs": 62
     },
     {
       "id": "catalog-cycle-denied",
@@ -2135,7 +2423,7 @@
         "CAT-01"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 0
     },
     {
       "id": "category-unique-code",
@@ -2143,7 +2431,7 @@
         "CAT-01"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 16
     },
     {
       "id": "organization-created",
@@ -2151,7 +2439,7 @@
         "CAT-02"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 31
     },
     {
       "id": "keyword-search",
@@ -2167,7 +2455,7 @@
         "CAT-05"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 31
     },
     {
       "id": "keyword-alias-unique",
@@ -2183,7 +2471,7 @@
         "OPS-06"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 32
     },
     {
       "id": "blacklist-rejects-recreate",
@@ -2191,7 +2479,7 @@
         "OPS-06"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 15
     },
     {
       "id": "combined-filter-no-cross-org",
@@ -2200,7 +2488,7 @@
         "ART-08"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 0
     },
     {
       "id": "content-search-match",
@@ -2208,7 +2496,7 @@
         "ART-08"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 16
     },
     {
       "id": "literal-like-escaping",
@@ -2216,7 +2504,7 @@
         "ART-08"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "expired-not-current-feed",
@@ -2224,7 +2512,7 @@
         "ART-10"
       ],
       "status": "PASS",
-      "durationMs": 0
+      "durationMs": 31
     },
     {
       "id": "expired-archive-view",
@@ -2232,7 +2520,7 @@
         "ART-10"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 31
     },
     {
       "id": "guide-uses-article-model",
@@ -2240,7 +2528,7 @@
         "RES-07"
       ],
       "status": "PASS",
-      "durationMs": 0
+      "durationMs": 31
     },
     {
       "id": "content-replacement",
@@ -2248,7 +2536,7 @@
         "ART-09"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 15
     },
     {
       "id": "replacement-old-offline",
@@ -2256,7 +2544,7 @@
         "ART-09"
       ],
       "status": "PASS",
-      "durationMs": 16
+      "durationMs": 0
     },
     {
       "id": "replacement-self-denied",
@@ -2272,7 +2560,7 @@
         "ENG-06"
       ],
       "status": "PASS",
-      "durationMs": 46
+      "durationMs": 31
     },
     {
       "id": "report-customer-cannot-handle",
@@ -2280,7 +2568,7 @@
         "ENG-06"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 16
     },
     {
       "id": "feedback-handler",
@@ -2288,7 +2576,7 @@
         "ENG-07"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 31
     },
     {
       "id": "feedback-owned-list",
@@ -2296,7 +2584,7 @@
         "ENG-07"
       ],
       "status": "PASS",
-      "durationMs": 15
+      "durationMs": 16
     },
     {
       "id": "review-project-list",
@@ -2320,7 +2608,7 @@
         "ADM-02"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 63
     },
     {
       "id": "creator-cannot-read-admin-article",
@@ -2344,7 +2632,7 @@
         "ADM-03"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 47
     },
     {
       "id": "framework-menu-list",
@@ -2360,7 +2648,7 @@
         "ADM-03"
       ],
       "status": "PASS",
-      "durationMs": 32
+      "durationMs": 47
     },
     {
       "id": "framework-clientid-mismatch",
@@ -2368,7 +2656,7 @@
         "ADM-03"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "retryable-not-settled",
@@ -2376,7 +2664,7 @@
         "NOT-10"
       ],
       "status": "PASS",
-      "durationMs": 62
+      "durationMs": 63
     },
     {
       "id": "retry-success",
@@ -2384,7 +2672,7 @@
         "NOT-10"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 31
     },
     {
       "id": "retry-reserves-only-once",
@@ -2392,7 +2680,7 @@
         "NOT-09"
       ],
       "status": "PASS",
-      "durationMs": 47
+      "durationMs": 94
     },
     {
       "id": "close-explicit-confirmation",
@@ -2400,7 +2688,7 @@
         "AUTH-06"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 47
     },
     {
       "id": "close-account",
@@ -2408,7 +2696,7 @@
         "AUTH-06"
       ],
       "status": "PASS",
-      "durationMs": 31
+      "durationMs": 16
     },
     {
       "id": "closed-session-invalid",
@@ -2416,7 +2704,7 @@
         "AUTH-06"
       ],
       "status": "PASS",
-      "durationMs": 0
+      "durationMs": 31
     },
     {
       "id": "backup-restores-all-tables-and-files",
@@ -2424,7 +2712,7 @@
         "ADM-05"
       ],
       "status": "PASS",
-      "durationMs": 13953
+      "durationMs": 13813
     },
     {
       "id": "no-password-or-token-in-request-logs",
@@ -2432,12 +2720,12 @@
         "ADM-04"
       ],
       "status": "PASS",
-      "durationMs": 0
+      "durationMs": 15
     }
   ],
-  "logDirectory": "D:\\yunjiwxCongxie\\yunji-platform\\.runtime\\run-be0ee4b655",
-  "passed": 311,
+  "logDirectory": "D:\\yunjiwxCongxie\\yunji-platform\\.runtime\\run-1234cbd103",
+  "passed": 358,
   "failed": 0,
   "sourceUnchanged": true,
-  "completedAt": "2026-10-21T13:44:15.451890+00:00"
+  "completedAt": "2026-10-22T14:11:01.958883+00:00"
 }

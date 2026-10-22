@@ -1,0 +1,45 @@
+{
+  "scope": "LOCAL_WORKBENCH_DEMO",
+  "startedAt": "2026-10-22T14:07:56.748447+00:00",
+  "sourceFingerprints": {
+    "backend": "784c1b596f259c6cbe52670e0a92815d7749c65f1aa140bf0a15f8d6c57a5a48",
+    "admin": "9a8beb316a4e6016de701599285af19812f325af915c03370c68271248f0c4ed",
+    "client": "71cfb46669558e0c145a59121e7b88106f22959a749dbcb35cfabbad57476c97"
+  },
+  "testSourceSha256": "f3af8f6b92a538227195bc69d6fedcddab2c2ebf3bdb6e7ac94d9ce3685af33c",
+  "cases": [
+    {
+      "id": "demo-six-articles-three-types",
+      "status": "PASS"
+    },
+    {
+      "id": "demo-three-visible-topic-banners",
+      "status": "PASS"
+    },
+    {
+      "id": "demo-topics-contain-visible-articles",
+      "status": "PASS"
+    },
+    {
+      "id": "demo-repeat-does-not-duplicate",
+      "status": "PASS"
+    },
+    {
+      "id": "demo-no-fabricated-notification-send",
+      "status": "PASS"
+    },
+    {
+      "id": "demo-images-served-without-external-network",
+      "status": "PASS"
+    },
+    {
+      "id": "demo-default-home-carousel-and-detail-browser",
+      "status": "PASS"
+    }
+  ],
+  "completedAt": "2026-10-22T14:08:39.426016+00:00",
+  "sourceUnchanged": true,
+  "logDirectory": "D:\\yunjiwxCongxie\\yunji-platform\\.runtime\\run-c82655ea91",
+  "passed": 7,
+  "failed": 0
+}
