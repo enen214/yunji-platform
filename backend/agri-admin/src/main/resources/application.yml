@@ -93,6 +93,9 @@ redisson:
   nettyThreads: 4
   keyPrefix: yunji
 yunji:
+  hot-archive:
+    scheduler-enabled: ${YUNJI_HOT_ARCHIVE_SCHEDULER_ENABLED:false}
+    poll-ms: ${YUNJI_HOT_ARCHIVE_POLL_MS:60000}
   public-tenant: '000000'
   local-enabled: false
   local-secret: ${YUNJI_LOCAL_SECRET:}
@@ -103,6 +106,8 @@ yunji:
   wechat:
     app-id: ${YUNJI_WECHAT_APP_ID:}
     secret: ${YUNJI_WECHAT_SECRET:}
+  cloud:
+    environment: ${YUNJI_WECHAT_CLOUD_ENV:}
   weighted-ranking: false
   file-cleanup:
     enabled: ${YUNJI_FILE_CLEANUP_ENABLED:false}

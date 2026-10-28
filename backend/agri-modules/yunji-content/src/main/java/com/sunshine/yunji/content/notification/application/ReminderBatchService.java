@@ -17,7 +17,7 @@ public class ReminderBatchService {
     private boolean yes(Object value){return Db.number(value)==1;}
     private boolean visible(Map<String,Object> c){return db.count("SELECT COUNT(*) FROM article a WHERE a.id=? AND a.current_version_id=? AND "+ArticleAccess.VISIBLE,c.get("articleId"),c.get("versionId"))==1;}
     private boolean future(Map<String,Object> c){return db.count("SELECT COUNT(*) FROM article a WHERE a.id=? AND a.current_version_id=? AND "+ArticleAccess.CURRENT+" AND a.effective_from>UTC_TIMESTAMP()",c.get("articleId"),c.get("versionId"))==1;}
-    private boolean read(Map<String,Object> c){return db.count("SELECT COUNT(*) FROM user_read_state r JOIN article_version v ON v.id=r.read_version_id JOIN article_version cv ON cv.id=? WHERE r.user_id=? AND r.article_id=? AND v.version_no>=cv.version_no",c.get("versionId"),c.get("userId"),c.get("articleId"))>0;}
+    private boolean read(Map<String,Object> c){return db.count("SELECT COUNT(*) FROM user_exposure_total WHERE user_id=? AND article_id=? AND visible_count>=9",c.get("userId"),c.get("articleId"))>0||db.count("SELECT COUNT(*) FROM user_read_state r JOIN article_version v ON v.id=r.read_version_id JOIN article_version cv ON cv.id=? WHERE r.user_id=? AND r.article_id=? AND v.version_no>=cv.version_no",c.get("versionId"),c.get("userId"),c.get("articleId"))>0;}
     private List<Map<String,Object>> matches(Map<String,Object> c){return db.rows("SELECT t.* FROM reminder_tracking t JOIN reminder_match m ON m.tracking_id=t.id WHERE m.change_id=? AND t.enabled=1 AND t.lock_version=m.tracking_version",c.get("id"));}
     @Transactional public int plan() {
         var control=tracking.lock();int planned=0;
@@ -31,7 +31,8 @@ public class ReminderBatchService {
             long uid=Db.number(user.get("userId"));var settings=tracking.settings(uid);if(!Boolean.TRUE.equals(settings.get("enabled")))continue;
             ZonedDateTime now=ZonedDateTime.now(ZoneId.of(control.get("timezone").toString()));
             var pref=db.one("SELECT * FROM reminder_preference WHERE user_id=?",uid);
-            boolean due=yes(control.get("dailyEnabled"))&&!now.toLocalTime().isBefore(LocalTime.parse(pref.get("slot").toString()))&&!now.toLocalDate().toString().equals(Objects.toString(pref.get("lastBatchDate"),""));
+            ZonedDateTime taskTime=now.toLocalDate().atTime(LocalTime.parse(pref.get("slot").toString())).atZone(now.getZone()).minusMinutes(5);
+            boolean due=yes(control.get("dailyEnabled"))&&!now.isBefore(taskTime)&&!now.toLocalDate().toString().equals(Objects.toString(pref.get("lastBatchDate"),""));
             var daily=new ArrayList<Map<String,Object>>();
             for(var c:db.rows("SELECT c.* FROM reminder_change c WHERE c.user_id=? AND c.state='PENDING' AND NOT EXISTS(SELECT 1 FROM article a WHERE a.id=c.article_id AND a.current_version_id=c.version_id AND "+ArticleAccess.CURRENT+" AND a.effective_from>UTC_TIMESTAMP()) ORDER BY c.created_at,c.id LIMIT 200",uid)) {
                 if(future(c))continue;
@@ -142,6 +143,11 @@ public class ReminderBatchService {
         result.put("enabledUsers",db.count("SELECT COUNT(DISTINCT t.user_id)"+active));
         result.put("dailyUsers",db.count("SELECT COUNT(DISTINCT t.user_id)"+active+" AND t.mode='DAILY'"));
         result.put("instantUsers",db.count("SELECT COUNT(DISTINCT t.user_id)"+active+" AND t.mode='INSTANT'"));
+        result.put("taskCreated",db.count("SELECT COUNT(*) FROM reminder_batch WHERE provider_task_id IS NOT NULL"));
+        result.put("confirmed",db.count("SELECT COUNT(*) FROM reminder_batch WHERE state='SENT'"));
+        result.put("trend",db.rows("SELECT DATE_FORMAT(created_at+INTERVAL 8 HOUR,'%Y-%m-%d') day,channel,COUNT(*) created,SUM(state='SENT') confirmed FROM reminder_batch WHERE created_at>=UTC_TIMESTAMP()-INTERVAL 30 DAY GROUP BY day,channel ORDER BY day,channel"));
+        result.put("failures",db.rows("SELECT channel,COALESCE(error_code,'UNSPECIFIED') error_code,COUNT(*) total FROM reminder_batch WHERE state IN('FAILED','UNKNOWN') GROUP BY channel,error_code ORDER BY total DESC,channel LIMIT 10"));
+        result.put("sources",db.rows("SELECT t.target_type,COUNT(DISTINCT m.change_id) total FROM reminder_match m JOIN reminder_tracking t ON t.id=m.tracking_id GROUP BY t.target_type ORDER BY t.target_type"));
         result.put("localSimulation",local);return result;
     }
     public Map<String,Object> rules(int page,int size) {actors.staff().require("yunji:notification:manage");return Map.of("items",db.rows("SELECT t.*,CASE WHEN target_type='ARTICLE' THEN (SELECT title FROM article WHERE id=t.target_id) ELSE (SELECT display_name FROM keyword WHERE id=t.target_id) END title FROM reminder_tracking t ORDER BY id DESC LIMIT ? OFFSET ?",size,(page-1)*size),"total",db.count("SELECT COUNT(*) FROM reminder_tracking"));}

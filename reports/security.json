@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-22T14:08:53.124874+00:00",
+  "generatedAt": "2026-10-28T08:00:54.784953+00:00",
   "limitations": [
     "Advisory databases do not prove exploitability or detect all vulnerabilities.",
     "SBOM covers resolved Maven dependencies; company modules are not external packages.",
@@ -7,7 +7,7 @@
   ],
   "npm": {
     "admin": {
-      "sourceSha256": "9a8beb316a4e6016de701599285af19812f325af915c03370c68271248f0c4ed",
+      "sourceSha256": "25e29947476c60b361d2b900fe64da7821a296654874b7349c0dcb03b340de1e",
       "counts": {
         "info": 0,
         "low": 0,
@@ -19,20 +19,20 @@
       "report": "reports/npm-admin-audit.json"
     },
     "client": {
-      "sourceSha256": "71cfb46669558e0c145a59121e7b88106f22959a749dbcb35cfabbad57476c97",
+      "sourceSha256": "08c1a2d19adb9c20055863b8ab6717c8b3ad30b80046e669a1250cb560c9d268",
       "counts": {
         "info": 0,
         "low": 3,
-        "moderate": 1,
-        "high": 22,
+        "moderate": 2,
+        "high": 20,
         "critical": 0,
-        "total": 26
+        "total": 25
       },
       "report": "reports/npm-client-audit.json"
     }
   },
   "maven": {
-    "sourceSha256": "784c1b596f259c6cbe52670e0a92815d7749c65f1aa140bf0a15f8d6c57a5a48",
+    "sourceSha256": "174f59b4b9062c50536d196875be93e9583bf9d9ec0346575cb33762a7fa02ce",
     "queriedPackages": 204,
     "affectedPackages": 2,
     "uniqueAdvisories": 3,
@@ -1881,8 +1881,8 @@
               "7.0.8"
             ],
             "database_specific": {
-              "last_known_affected_version_range": "<= 7.0.8",
-              "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-pc63-qcmh-9cmg/GHSA-pc63-qcmh-9cmg.json"
+              "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/08/GHSA-pc63-qcmh-9cmg/GHSA-pc63-qcmh-9cmg.json",
+              "last_known_affected_version_range": "<= 7.0.8"
             }
           }
         ]

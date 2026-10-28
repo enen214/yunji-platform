@@ -51,18 +51,18 @@
   "limits": [
     "No native authorization UI or actual phone API call is executed."
   ],
-  "generatedAt": "2026-10-22T14:15:48.347009+00:00",
+  "generatedAt": "2026-10-28T08:05:03.309137+00:00",
   "sourceFingerprints": {
-    "backend": "784c1b596f259c6cbe52670e0a92815d7749c65f1aa140bf0a15f8d6c57a5a48",
-    "admin": "9a8beb316a4e6016de701599285af19812f325af915c03370c68271248f0c4ed",
-    "client": "71cfb46669558e0c145a59121e7b88106f22959a749dbcb35cfabbad57476c97"
+    "backend": "174f59b4b9062c50536d196875be93e9583bf9d9ec0346575cb33762a7fa02ce",
+    "admin": "25e29947476c60b361d2b900fe64da7821a296654874b7349c0dcb03b340de1e",
+    "client": "08c1a2d19adb9c20055863b8ab6717c8b3ad30b80046e669a1250cb560c9d268"
   },
   "sourceUnchanged": true,
   "artifactFingerprints": {
-    "backend": "e0c851fd1e0516b3923f833e54784d069818f69bb01b62b8bc7879142cae5380",
-    "admin": "0ef1c3f1bbdf06500d99ab5db0488ef1ff54f05e31c7e8bb653ee04d0f5622d8",
-    "client-h5": "e46d7e1b60a0cd9ed28f4bdf1c1827ba9e217eff781e1c5e953169a2abe02fbc",
-    "client-mp-weixin": "229c2a01727ef6d369f20ea13b75c99b7aa9ddf9e8b2d5426ebe02bc60237ec3"
+    "backend": "d01aa4a65990abc95970f72fb94ec6cfc60eec8b5329640d9561203071b3edda",
+    "admin": "6301fb7b67e750acc19c9c2f38ca6af7435b9aa5dcd0519d4d20cc7bade8d0e2",
+    "client-h5": "5531923987c17f3ade7a17f3930a59e4002d7a93e68c83edb09ee6746afc7ec7",
+    "client-mp-weixin": "d7e2eb146edead59c919f7fd8218e312f61094b04f24f37e5b0816cce23f4d17"
   },
-  "testSourceSha256": "f3af8f6b92a538227195bc69d6fedcddab2c2ebf3bdb6e7ac94d9ce3685af33c"
+  "testSourceSha256": "8689c843d5d9f4c3af27f1c381a119c6fc8c895fda478872791a6b600662d925"
 }

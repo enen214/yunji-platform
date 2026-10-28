@@ -21,9 +21,12 @@ export function catalogOptions(items: CatalogItem[]): { item: CatalogItem; label
   return result
 }
 
-export function contentLabel(type: string): string {
-  return ({ BASIC: '普通信息', GUIDE: '攻略', ACTIVITY: '通知', NOTICE: '通知', REVIEW:'普通信息', RESOURCE:'普通信息' } as Record<string, string>)[type] || '资讯'
-}
-
-export function presentationType(type:string){return ['NOTICE','ACTIVITY'].includes(type)?'NOTICE':type==='GUIDE'?'GUIDE':'BASIC'}
-export const displayTypes=[{name:'普通信息',values:['BASIC','RESOURCE','REVIEW']},{name:'通知',values:['NOTICE','ACTIVITY']},{name:'攻略',values:['GUIDE']}]
+import {ref} from 'vue'
+import {request} from '../api/platform'
+export type ContentType={code:string;name:string;renderer:'TEXT'|'NOTICE'|'LONG_IMAGE'}
+export const contentTypes=ref<ContentType[]>([{code:'BASIC',name:'普通信息',renderer:'TEXT'},{code:'NOTICE',name:'通知',renderer:'NOTICE'},{code:'GUIDE',name:'攻略',renderer:'LONG_IMAGE'}])
+let pending:Promise<void>|null=null
+export function loadContentTypes(){if(!pending)pending=request<ContentType[]>('GET','/api/v1/content-types').then(rows=>{contentTypes.value=rows}).finally(()=>{pending=null});return pending}
+export function contentLabel(type:string){return contentTypes.value.find(t=>t.code===type)?.name||'资讯'}
+export function presentationType(type:string){const r=contentTypes.value.find(t=>t.code===type)?.renderer;return r==='NOTICE'?'NOTICE':r==='LONG_IMAGE'?'GUIDE':'BASIC'}
+export const displayTypes=[{name:'普通信息',values:['BASIC']},{name:'通知',values:['NOTICE']},{name:'攻略',values:['GUIDE']}]

@@ -28,7 +28,5 @@ public class IdentityController {
     @PostMapping("/api/v1/auth/customer/logout") public ApiResponse<Void> logout(HttpServletRequest r){actors.customer(r);service.logout(r.getHeader("Authorization").substring(7));return ApiResponse.ok(null);}
     @GetMapping("/api/v1/me/profile") public ApiResponse<Views.ProfileView> profile(HttpServletRequest r){return ApiResponse.ok(ViewMapper.of(service.profile(actors.customer(r)),Views.ProfileView.class));}
     @PutMapping("/api/v1/me/profile") public ApiResponse<Views.ProfileView> profile(HttpServletRequest r,@Valid @RequestBody ProfileRequest b){return ApiResponse.ok(ViewMapper.of(service.profile(actors.customer(r),b.nickname,b.organizationId),Views.ProfileView.class));}
-    @PostMapping("/api/v1/me/consents") public ApiResponse<Void> consent(HttpServletRequest r,@Valid @RequestBody ConsentRequest b){service.consent(actors.customer(r),b.versionId,b.type);return ApiResponse.ok(null);}
-    @DeleteMapping("/api/v1/me/account") public ApiResponse<Void> close(HttpServletRequest r,@Valid @RequestBody CloseRequest b){service.close(actors.customer(r),b.confirmation);return ApiResponse.ok(null);}
     @GetMapping("/api/v1/admin/session") public ApiResponse<Views.StaffSessionView> staff(){var a=actors.staff();return ApiResponse.ok(new Views.StaffSessionView(Long.toString(a.id()),Long.toString(a.department()),"STAFF",a.admin(),a.permissions().stream().sorted().toList()));}
 }

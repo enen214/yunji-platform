@@ -61,6 +61,17 @@ export async function downloadFile(id: string): Promise<void> {
  })
  // #endif
 }
+// Cloud URLs are signed server-side; never receive or construct cloud fileIDs here.
+export async function downloadLink(link:Row,name:string):Promise<void>{
+ const url=link.url||(base+link.path);const header:Record<string,string>=link.url?{}:{Authorization:'Bearer '+token()}
+ // #ifdef H5
+ if(link.url){const response=await fetch(link.url);if(!response.ok)throw new Error('云文件暂不可下载');const href=URL.createObjectURL(await response.blob()),a=document.createElement('a');a.href=href;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);await request('POST','/api/v1/me/library-downloads/complete',{ticket:link.ticket});return}
+ const r=await fetch(url,{headers:header});if(!r.ok)throw new Error('下载链接已失效，请重试');const href=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=href;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);await request('POST','/api/v1/me/library-downloads/complete',{ticket:link.ticket});return
+ // #endif
+ // #ifndef H5
+ return new Promise((resolve,reject)=>uni.downloadFile({url,header,async success(r){if(r.statusCode!==200){reject(new Error('下载失败，请重新获取链接'));return}try{await request('POST','/api/v1/me/library-downloads/complete',{ticket:link.ticket})}catch(e){reject(e);return}uni.openDocument({filePath:r.tempFilePath,showMenu:true,success(){resolve()},fail(){reject(new Error('文件已获取，当前设备无法预览此格式'))}})},fail(){reject(new Error('下载失败'))}}))
+ // #endif
+}
 const privatePages=new Set(['profile','favorites','history','registrations','applications','notifications','notification-add','notification-edit','notification-settings','notification-status','notification-history','notification-legacy','follows','follow-items','tag-tree','feedback'])
 export function navigate(page: string,query='') {
  if(page==='login'){requestLogin();return}

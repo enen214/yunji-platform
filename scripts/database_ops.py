@@ -106,7 +106,7 @@ def bootstrap(db, password):
     with db.lock():
         if db.sql('SELECT COUNT(*) FROM sys_user WHERE user_id=1') != '1':
             raise RuntimeError('缺少框架管理员')
-        db.sql(f"UPDATE sys_user SET password='{encoded}',update_time=UTC_TIMESTAMP() WHERE user_id=1; UPDATE sys_user SET status='1' WHERE user_id<>1; DELETE FROM customer_session; DELETE FROM local_login_code;")
+        db.sql(f"UPDATE sys_user SET password='{encoded}',status='0',update_time=UTC_TIMESTAMP() WHERE user_id=1; UPDATE sys_user SET status='1' WHERE user_id<>1; DELETE FROM customer_session; DELETE FROM local_login_code;")
         # Framework bootstrap users are disabled; synthetic business data must never be imported.
     print('管理员口令已替换，其余框架初始账号已停用。')
 

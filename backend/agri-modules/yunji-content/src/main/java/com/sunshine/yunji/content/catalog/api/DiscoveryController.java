@@ -19,13 +19,16 @@ public class DiscoveryController {
     public record State(boolean enabled){}
     public record Summary(long unreadCount,long sentToday,String timezone){}
     public record Activity(String id,String title,String eventStart,String eventEnd){}
-    public record Customer(String id,String nickname,String organizationId,String status,String createdAt,String lastLoginAt){}
+    public record Customer(String id,String nickname,String status,String createdAt,String lastLoginAt,String lastActiveAt,long activeDays30,Double averageIntervalDays){}
     public record Customers(long total,List<Customer> items){}
     private final DiscoveryService s; private final Actors actors;
     public DiscoveryController(DiscoveryService s,Actors actors){this.s=s;this.actors=actors;}
     @GetMapping("/api/v1/catalog/boards") public ApiResponse<List<Board>> boards(){return ApiResponse.ok(ViewMapper.list(s.boards(),Board.class));}
     @GetMapping("/api/v1/catalog/labels/{id}/keywords") public ApiResponse<List<Keyword>> keywords(@PathVariable @Positive long id){return ApiResponse.ok(ViewMapper.list(s.keywords(id),Keyword.class));}
     @GetMapping("/api/v1/search/hot") public ApiResponse<List<Keyword>> hot(){return ApiResponse.ok(ViewMapper.list(s.hot(),Keyword.class));}
+    public record Popular(String id,String title,long clicks) {}
+    @GetMapping("/api/v1/search/popular") public ApiResponse<List<Popular>> popular(){return ApiResponse.ok(ViewMapper.list(s.popular(),Popular.class));}
+    @DeleteMapping("/api/v1/me/search-history/item") public ApiResponse<Void> remove(HttpServletRequest r,@RequestParam String query){s.removeHistory(actors.customer(r),query);return ApiResponse.ok(null);}
     @GetMapping("/api/v1/me/search-history") public ApiResponse<List<History>> history(HttpServletRequest r){return ApiResponse.ok(ViewMapper.list(s.history(actors.customer(r)),History.class));}
     @PostMapping("/api/v1/me/search-history") public ApiResponse<Void> remember(HttpServletRequest r,@Valid @RequestBody Query b){s.remember(actors.customer(r),b.query());return ApiResponse.ok(null);}
     @DeleteMapping("/api/v1/me/search-history") public ApiResponse<Void> clear(HttpServletRequest r){s.clear(actors.customer(r));return ApiResponse.ok(null);}

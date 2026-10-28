@@ -3,7 +3,8 @@ import com.sunshine.yunji.content.shared.contract.*;
 import com.sunshine.yunji.content.resource.application.ResourceService;
 import com.sunshine.yunji.content.shared.*;
 import org.springframework.web.bind.annotation.*;
-@RestController
+// Retired by the 2026-10-27 baseline: historical Java types remain for audit/FK readers.
+// This class is deliberately not a Spring controller.
 public class ResourceController {
  private final ResourceService s;public ResourceController(ResourceService s){this.s=s;}
  @GetMapping("/api/v1/resources/subjects") public ApiResponse<java.util.List<Views.PublicSubjectView>> subjects(){return ApiResponse.ok(ViewMapper.list(s.subjects(),Views.PublicSubjectView.class));}

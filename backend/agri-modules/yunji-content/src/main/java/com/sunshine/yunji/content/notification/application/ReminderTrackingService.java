@@ -80,6 +80,7 @@ public class ReminderTrackingService {
         if(id!=null){var old=db.one("SELECT * FROM reminder_tracking WHERE id=? AND user_id=? FOR UPDATE",id,user);
             BusinessException.require(Db.number(old.get("lockVersion"))==b.expectedVersion(),409,"跟踪已变化，请刷新");
             BusinessException.require(old.get("targetType").equals(b.targetType())&&Db.number(old.get("targetId"))==b.targetId(),422,"编辑不能更换跟踪对象");}
+        if(b.enabled()&&b.mode().equals("DAILY"))BusinessException.require(db.count("SELECT COUNT(*) FROM reminder_permission WHERE user_id=? AND wecom_bound=1",user)>0,409,"请先添加并绑定企业微信联系人");
         if(b.enabled()&&b.mode().equals("INSTANT"))BusinessException.require(db.count("SELECT COUNT(*) FROM reminder_permission WHERE user_id=? AND available>0",user)>0,409,"需要有效的一次性订阅授权；本地验收请先配置模拟授权");
         if(b.enabled()) {
             db.one("SELECT tenant_id FROM article_replacement_guard WHERE tenant_id='000000' FOR UPDATE");

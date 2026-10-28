@@ -20,27 +20,9 @@
       }
     },
     {
-      "path": "pages/services/index",
-      "style": {
-        "navigationBarTitleText": "校园服务"
-      }
-    },
-    {
       "path": "pages/activity/index",
       "style": {
         "navigationBarTitleText": "活动报名"
-      }
-    },
-    {
-      "path": "pages/review/index",
-      "style": {
-        "navigationBarTitleText": "学生申报"
-      }
-    },
-    {
-      "path": "pages/resource/index",
-      "style": {
-        "navigationBarTitleText": "资料与工具"
       }
     },
     {
@@ -123,12 +105,6 @@
       }
     },
     {
-      "path": "pages/applications/index",
-      "style": {
-        "navigationBarTitleText": "我的申报"
-      }
-    },
-    {
       "path": "pages/feedback/index",
       "style": {
         "navigationBarTitleText": "平台反馈"
@@ -159,27 +135,9 @@
       }
     },
     {
-      "path": "pages/notification-status/index",
-      "style": {
-        "navigationBarTitleText": "通道与授权"
-      }
-    },
-    {
-      "path": "pages/notification-history/index",
-      "style": {
-        "navigationBarTitleText": "发送记录"
-      }
-    },
-    {
       "path": "pages/activity-overview/index",
       "style": {
         "navigationBarTitleText": "活动总览"
-      }
-    },
-    {
-      "path": "pages/notification-legacy/index",
-      "style": {
-        "navigationBarTitleText": "兼容日程提醒"
       }
     },
     {

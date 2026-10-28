@@ -13,7 +13,7 @@ public class ActivityService {
  private final Db db;private final Actors actors;
  public ActivityService(Db db,Actors actors){this.db=db;this.actors=actors;}
  public record Field(String key,String label,String type,boolean required,int maxLength,List<String> choices){}
- public record Config(@NotBlank @Size(max=255) String title,long organizationId,Long articleId,@NotNull Instant registrationStart,@NotNull Instant registrationEnd,@NotNull Instant eventStart,@NotNull Instant eventEnd,@Min(0) int capacity,boolean waitlistEnabled,@NotBlank String status,List<Field> fields,int expectedVersion){}
+ public record Config(@NotBlank @Size(max=255) String title,Long organizationId,Long articleId,@NotNull Instant registrationStart,@NotNull Instant registrationEnd,@NotNull Instant eventStart,@NotNull Instant eventEnd,@Min(0) int capacity,boolean waitlistEnabled,@NotBlank String status,List<Field> fields,int expectedVersion){}
  public record Registration(long formVersionId,Map<String,Object> answers){}
  private static Timestamp ts(Instant v){return Timestamp.from(v);}
  public static void schema(List<Field> fields){BusinessException.require(fields!=null&&fields.size()<=30,422,"表单字段数量错误");Set<String> seen=new HashSet<>();for(var f:fields){BusinessException.require(f.key!=null&&f.key.matches("[a-zA-Z][a-zA-Z0-9_]{0,63}")&&seen.add(f.key),422,"表单字段名重复或非法");Db.text(f.label,150);BusinessException.require(Set.of("TEXT","NUMBER","CHOICE").contains(f.type)&&f.maxLength>0&&f.maxLength<=2000,422,"不支持的表单类型或长度");if(f.type.equals("CHOICE"))BusinessException.require(f.choices!=null&&!f.choices.isEmpty()&&f.choices.size()<=20,422,"选项配置错误");}}
@@ -26,7 +26,7 @@ public class ActivityService {
  }
  @Transactional public Map<String,Object> save(Long id,Config b){
   var actor=actors.staff();actor.require("yunji:activity:manage");schema(b.fields);BusinessException.require(b.registrationEnd.isAfter(b.registrationStart)&&b.eventEnd.isAfter(b.eventStart)&&b.eventStart.compareTo(b.registrationEnd)>=0,422,"活动时间顺序错误");BusinessException.require(Set.of("DRAFT","PUBLISHED","CLOSED").contains(b.status),422,"活动状态错误");
-  db.one("SELECT id FROM organization WHERE id=? AND tenant_id='000000' AND status='ENABLED' AND deleted_at IS NULL",b.organizationId);
+  BusinessException.require(b.organizationId==null,422,"本期不支持活动组织归属");
   if(b.articleId!=null)db.one("SELECT id FROM article WHERE id=? AND tenant_id='000000'",b.articleId);
   long key=id==null?db.id():id;int version=1;
   if(id==null)db.update("INSERT INTO activity(id,title,organization_id,article_id,registration_start,registration_end,event_start,event_end,capacity,waitlist_enabled,status,created_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",key,b.title,b.organizationId,b.articleId,ts(b.registrationStart),ts(b.registrationEnd),ts(b.eventStart),ts(b.eventEnd),b.capacity,b.waitlistEnabled,b.status,actor.id());

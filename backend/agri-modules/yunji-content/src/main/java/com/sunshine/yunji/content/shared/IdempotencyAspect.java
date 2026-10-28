@@ -19,6 +19,9 @@ public class IdempotencyAspect {
   if(Set.of("GET","HEAD","OPTIONS").contains(method)||path.startsWith("/api/v1/auth/")||path.startsWith("/api/local/"))return join.proceed();
   String key=request.getHeader("Idempotency-Key");BusinessException.require(key!=null&&key.matches("[A-Za-z0-9_-]{8,128}"),422,"写请求需要8至128位Idempotency-Key");
   String principal=path.startsWith("/api/v1/admin/")?"STAFF:"+actors.staff().id():"CUSTOMER:"+actors.customer(request);
+  // Imports own durable batch receipts and independent row transactions. Wrapping the
+  // whole controller in this transaction would undo partial-success semantics.
+  if(path.equals("/api/v1/admin/articles/import")||path.equals("/api/v1/admin/articles/import-text"))return join.proceed();
   String route=method+" "+path;List<Object> args=new ArrayList<>();
   for(Object arg:join.getArgs()){
    if(arg instanceof HttpServletRequest)continue;

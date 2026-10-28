@@ -109,11 +109,19 @@ public class GlobalExceptionHandler {
     /**
      * 找不到路由
      */
+    @ResponseStatus(org.springframework.http.HttpStatus.NOT_FOUND)
     @ExceptionHandler(NoHandlerFoundException.class)
     public R<Void> handleNoHandlerFoundException(NoHandlerFoundException e, HttpServletRequest request) {
         String requestURI = request.getRequestURI();
         log.error("请求地址'{}'不存在.", requestURI);
         return R.fail(HttpStatus.HTTP_NOT_FOUND, e.getMessage());
+    }
+
+    /** Spring 6 resolves unmatched paths through the static resource handler. */
+    @ResponseStatus(org.springframework.http.HttpStatus.NOT_FOUND)
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    public R<Void> handleNoResourceFoundException(org.springframework.web.servlet.resource.NoResourceFoundException e) {
+        return R.fail(HttpStatus.HTTP_NOT_FOUND, "接口或资源不存在");
     }
 
     /**

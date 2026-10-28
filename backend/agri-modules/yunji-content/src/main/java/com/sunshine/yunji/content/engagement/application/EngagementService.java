@@ -27,19 +27,28 @@ public class EngagementService {
  public List<Map<String,Object>> moderation(String kind){var a=actors.staff();a.require("yunji:engagement:manage");String table=kind.equals("reports")?"user_report":kind.equals("feedback")?"feedback":null;BusinessException.require(table!=null,404,"不存在此工单类型");return db.rows("SELECT * FROM "+table+" ORDER BY created_at DESC,id DESC LIMIT 200");}
  @Transactional public void handle(String kind,long id,String status){var a=actors.staff();a.require("yunji:engagement:manage");BusinessException.require(Set.of("RESOLVED","DISMISSED").contains(status),422,"处理状态错误");String table=kind.equals("reports")?"user_report":kind.equals("feedback")?"feedback":null;BusinessException.require(table!=null,404,"不存在此工单类型");var ticket=db.one("SELECT * FROM "+table+" WHERE id=? AND status='PENDING'",id);if(table.equals("user_report"))db.one("SELECT id FROM article WHERE id=? FOR UPDATE",ticket.get("articleId"));db.one("SELECT id FROM "+table+" WHERE id=? AND status='PENDING' FOR UPDATE",id);db.update("UPDATE "+table+" SET status=?,"+(table.equals("feedback")?"handler_id":"handled_by")+"=?,handled_at=UTC_TIMESTAMP() WHERE id=?",status,a.id(),id);if(table.equals("user_report"))db.update("UPDATE article SET abnormal=EXISTS(SELECT 1 FROM user_report WHERE article_id=? AND status='PENDING') WHERE id=?",ticket.get("articleId"),ticket.get("articleId"));db.audit(a.id(),"STAFF","MODERATION_HANDLE",kind,id,Map.of("status",status));}
  @Transactional public void event(long user,String eventId,String type,Long objectId,Instant occurredAt,Map<String,Object> payload){
+  reminders.lock();
   BusinessException.require(eventId!=null&&eventId.matches("[A-Za-z0-9_-]{8,64}"),422,"事件ID错误");
   BusinessException.require(Set.of("VISIBLE_EXPOSURE","PAGE_VIEW","PAGE_STAY","SEARCH_CLICK","FILTER","BANNER_CLICK","DOWNLOAD_INTENT","SHARE").contains(type),422,"事件类型不支持");
   Instant now=Instant.now();BusinessException.require(occurredAt!=null&&occurredAt.isAfter(now.minusSeconds(86400))&&occurredAt.isBefore(now.plusSeconds(300)),422,"客户端时间超出允许范围");
   String json=db.json(payload==null?Map.of():payload);BusinessException.require(json.length()<=2000,422,"事件载荷过大");
   if(Set.of("VISIBLE_EXPOSURE","PAGE_VIEW","PAGE_STAY","SEARCH_CLICK","SHARE").contains(type)){BusinessException.require(objectId!=null,422,"需要内容ID");articles.readable(objectId);}
   if(type.equals("PAGE_STAY")){Object duration=payload==null?null:payload.get("durationMs");BusinessException.require(duration instanceof Number&&Db.number(duration)>=1000&&Db.number(duration)<=3600000,422,"停留时长必须为1000至3600000毫秒");}
+  if(type.equals("VISIBLE_EXPOSURE")){Object ratio=payload==null?null:payload.get("visibleRatio"),duration=payload==null?null:payload.get("durationMs");BusinessException.require(ratio instanceof Number&&((Number)ratio).doubleValue()>=.5&&((Number)ratio).doubleValue()<=1&&duration instanceof Number&&Db.number(duration)>=1000,422,"曝光需可视至少50%且停留至少1秒");}
+  if(type.equals("PAGE_VIEW")&&db.count("SELECT COUNT(*) FROM behavior_event WHERE user_id=? AND object_id=? AND event_type='PAGE_VIEW' AND ingested_at>UTC_TIMESTAMP()-INTERVAL 30 SECOND",user,objectId)>0){var current=articles.readable(objectId);read(user,objectId,Db.number(current.get("currentVersionId")));return;}
   var old=db.rows("SELECT event_type,object_id,payload FROM behavior_event WHERE user_id=? AND client_event_id=?",user,eventId);
   if(!old.isEmpty()){var r=old.get(0);BusinessException.require(type.equals(r.get("eventType"))&&Objects.equals(objectId==null?null:objectId.toString(),r.get("objectId"))&&db.object(json).equals(db.object(r.get("payload").toString())),409,"事件ID重复但内容不同");return;}
   db.update("INSERT INTO behavior_event(id,user_id,client_event_id,event_type,object_type,object_id,payload,occurred_at) VALUES(?,?,?,?,'ARTICLE',?,?,?)",db.id(),user,eventId,type,objectId,json,Timestamp.from(occurredAt));
+  if(type.equals("PAGE_VIEW")){var current=articles.readable(objectId);read(user,objectId,Db.number(current.get("currentVersionId")));}
   if(type.equals("VISIBLE_EXPOSURE")){
    db.update("INSERT IGNORE INTO exposure_receipt(event_id,user_id,article_id,request_hash) VALUES(?,?,?,?)",eventId,user,objectId,Db.hash(json));
    // Server receipt time controls cooldown; client cannot reset it through forged timestamps.
-   db.update("INSERT INTO user_exposure(user_id,article_id,window_key,visible_count,last_visible_at) VALUES(?,?,UTC_DATE(),1,UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE visible_count=visible_count+IF(last_visible_at<=UTC_TIMESTAMP()-INTERVAL 30 SECOND,1,0),last_visible_at=IF(last_visible_at<=UTC_TIMESTAMP()-INTERVAL 30 SECOND,UTC_TIMESTAMP(),last_visible_at)",user,objectId);
+   db.update("INSERT IGNORE INTO user_exposure_total(user_id,article_id,day_key) VALUES(?,?,DATE(UTC_TIMESTAMP()+INTERVAL 8 HOUR))",user,objectId);
+   var exposure=db.one("SELECT *,last_visible_at IS NULL OR last_visible_at<=UTC_TIMESTAMP()-INTERVAL 30 SECOND countable FROM user_exposure_total WHERE user_id=? AND article_id=? FOR UPDATE",user,objectId);
+   if(Db.number(exposure.get("countable"))==1){
+    db.update("UPDATE user_exposure_total SET visible_count=visible_count+1,day_count=IF(day_key=DATE(UTC_TIMESTAMP()+INTERVAL 8 HOUR),day_count+1,1),day_key=DATE(UTC_TIMESTAMP()+INTERVAL 8 HOUR),last_visible_at=UTC_TIMESTAMP(6) WHERE user_id=? AND article_id=?",user,objectId);
+    if(Db.number(exposure.get("visibleCount"))+1>=9){var current=articles.readable(objectId);reminders.read(user,objectId,Db.number(current.get("currentVersionId")));}
+   }
   }
  }
 }

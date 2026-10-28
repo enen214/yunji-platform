@@ -73,6 +73,10 @@
       "description": "Explicit editorial associations; the legacy article-derived discovery endpoint is unchanged."
     },
     {
+      "name": "One operational role. Foundation roles are not granted by this API.",
+      "description": "One operational role. Foundation roles are not granted by this API."
+    },
+    {
       "name": "文件上传 控制层",
       "description": "文件上传 控制层"
     },
@@ -103,6 +107,10 @@
     {
       "name": "缓存监控",
       "description": "缓存监控"
+    },
+    {
+      "name": "Business-day queries over source events, not fabricated aggregates.",
+      "description": "Business-day queries over source events, not fabricated aggregates."
     },
     {
       "name": "首页",
@@ -2302,122 +2310,6 @@
         }
       }
     },
-    "/api/v1/me/subscription-boxes/{id}/push": {
-      "put": {
-        "operationId": "push",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/State"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseVoid"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/me/subscription-boxes/{id}/hidden": {
-      "put": {
-        "operationId": "hide",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Hidden"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseVoid"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/me/reminders/settings": {
       "get": {
         "operationId": "settings",
@@ -3184,388 +3076,6 @@
         }
       }
     },
-    "/api/v1/admin/resources/subjects/{id}": {
-      "put": {
-        "operationId": "editSubject",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SubjectUpdate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseSubjectView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/resources/packages/{id}": {
-      "get": {
-        "operationId": "adminResource",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseResourceView"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "operationId": "edit_15",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Resource"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseResourceView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/resources/exams/{id}": {
-      "put": {
-        "operationId": "editExam",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ExamUpdate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseExamView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/resources/dimensions/{id}": {
-      "put": {
-        "operationId": "editDimension",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DimensionUpdate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseDimensionView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/resources/artifacts/{id}": {
-      "get": {
-        "operationId": "adminArtifact",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseArtifactView"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "operationId": "editArtifact",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ArtifactUpdate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseArtifactView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/admin/reminders/settings": {
       "get": {
         "operationId": "control",
@@ -3697,7 +3207,7 @@
         }
       },
       "put": {
-        "operationId": "edit_16",
+        "operationId": "edit_15",
         "parameters": [
           {
             "name": "id",
@@ -3813,7 +3323,7 @@
     },
     "/api/v1/admin/operation/banners/{id}": {
       "put": {
-        "operationId": "edit_17",
+        "operationId": "edit_16",
         "parameters": [
           {
             "name": "id",
@@ -3915,6 +3425,222 @@
         }
       }
     },
+    "/api/v1/admin/file-library/{id}": {
+      "get": {
+        "operationId": "detail_2",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseFile"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "edit_17",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Edit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "delete_2",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "expectedVersion",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/content-types/{code}": {
+      "put": {
+        "operationId": "save",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Type"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/catalog/{kind}/{id}": {
       "put": {
         "operationId": "edit_18",
@@ -3981,7 +3707,7 @@
         }
       },
       "delete": {
-        "operationId": "delete_2",
+        "operationId": "delete_3",
         "parameters": [
           {
             "name": "kind",
@@ -4098,7 +3824,7 @@
         "tags": [
           "Explicit editorial associations; the legacy article-derived discovery endpoint is unchanged."
         ],
-        "operationId": "save",
+        "operationId": "save_1",
         "parameters": [
           {
             "name": "id",
@@ -4155,6 +3881,110 @@
         }
       }
     },
+    "/api/v1/admin/articles/{id}": {
+      "get": {
+        "operationId": "detail_3",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseEditor"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "edit_20",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Draft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseEditor"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/activities/{id}": {
       "get": {
         "operationId": "adminDetail",
@@ -4203,7 +4033,7 @@
         }
       },
       "put": {
-        "operationId": "edit_20",
+        "operationId": "edit_21",
         "parameters": [
           {
             "name": "id",
@@ -4252,6 +4082,171 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseActivityView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/activities/{id}/functions": {
+      "get": {
+        "operationId": "refs",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseReferences"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "refs_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/References"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/accounts/{id}": {
+      "put": {
+        "tags": [
+          "One operational role. Foundation roles are not granted by this API."
+        ],
+        "operationId": "update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Change"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
                 }
               }
             }
@@ -4467,6 +4462,16 @@
           },
           "500": {
             "description": "Internal Server Error"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
           },
           "200": {
             "description": "OK",
@@ -5803,6 +5808,53 @@
         }
       }
     },
+    "/api/v1/me/library-downloads/complete": {
+      "post": {
+        "operationId": "complete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Complete"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/history/{id}": {
       "post": {
         "operationId": "browse",
@@ -5863,6 +5915,53 @@
             }
           }
         ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/follows/undo": {
+      "post": {
+        "operationId": "undo",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Undo"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "403": {
             "description": "Forbidden",
@@ -6160,53 +6259,6 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Event"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseVoid"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/me/consents": {
-      "post": {
-        "operationId": "consent",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ConsentRequest"
               }
             }
           },
@@ -6670,474 +6722,6 @@
         }
       }
     },
-    "/api/v1/admin/resources/subjects": {
-      "get": {
-        "operationId": "adminSubjects",
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseListSubjectView"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "operationId": "subject",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Subject"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseSubjectView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/resources/packages": {
-      "get": {
-        "operationId": "adminPackages",
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseListResourceView"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "operationId": "create_3",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Resource"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseResourceView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/resources/exams": {
-      "get": {
-        "operationId": "adminExams",
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseListExamView"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "operationId": "exam",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Exam"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseExamView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/resources/dimensions": {
-      "get": {
-        "operationId": "adminDimensions",
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseListDimensionView"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "operationId": "dimension",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Dimension"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseDimensionView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/resources/artifacts": {
-      "get": {
-        "operationId": "adminArtifacts",
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseListArtifactView"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "operationId": "createArtifact",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Artifact"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseArtifactView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/resources/artifacts/{id}/versions": {
-      "post": {
-        "operationId": "release",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Release"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseArtifactView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/admin/reminders/tick": {
       "post": {
         "operationId": "tick",
@@ -7389,7 +6973,7 @@
         }
       },
       "post": {
-        "operationId": "create_4",
+        "operationId": "create_3",
         "requestBody": {
           "content": {
             "application/json": {
@@ -8096,6 +7680,225 @@
         }
       }
     },
+    "/api/v1/admin/file-library": {
+      "get": {
+        "operationId": "list_1",
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListFile"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "upload_2",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "description",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "note",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseFile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/file-library/{id}/versions": {
+      "post": {
+        "operationId": "version",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "description",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "note",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "expectedVersion",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseFile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/exports": {
       "post": {
         "operationId": "export_11",
@@ -8145,7 +7948,7 @@
     },
     "/api/v1/admin/catalog/{kind}": {
       "get": {
-        "operationId": "list_1",
+        "operationId": "list_2",
         "parameters": [
           {
             "name": "kind",
@@ -8190,7 +7993,7 @@
         }
       },
       "post": {
-        "operationId": "create_5",
+        "operationId": "create_4",
         "parameters": [
           {
             "name": "kind",
@@ -8282,7 +8085,7 @@
         }
       },
       "post": {
-        "operationId": "create_6",
+        "operationId": "create_5",
         "requestBody": {
           "content": {
             "application/json": {
@@ -8434,7 +8237,7 @@
     },
     "/api/v1/admin/articles": {
       "get": {
-        "operationId": "list_2",
+        "operationId": "list_3",
         "responses": {
           "403": {
             "description": "Forbidden",
@@ -8461,7 +8264,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponseListArticleAdminView"
+                  "$ref": "#/components/schemas/ApiResponseListEditor"
                 }
               }
             }
@@ -8469,7 +8272,7 @@
         }
       },
       "post": {
-        "operationId": "create_7",
+        "operationId": "create_6",
         "requestBody": {
           "content": {
             "application/json": {
@@ -8506,7 +8309,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponseArticleAdminView"
+                  "$ref": "#/components/schemas/ApiResponseEditor"
                 }
               }
             }
@@ -8514,9 +8317,9 @@
         }
       }
     },
-    "/api/v1/admin/articles/{id}/versions": {
+    "/api/v1/admin/articles/{id}/state": {
       "post": {
-        "operationId": "edit_21",
+        "operationId": "state",
         "parameters": [
           {
             "name": "id",
@@ -8532,7 +8335,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Draft"
+                "$ref": "#/components/schemas/State"
               }
             }
           },
@@ -8564,65 +8367,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponseArticleAdminView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/articles/{id}/transitions": {
-      "post": {
-        "operationId": "transition",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Transition"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseArticleAdminView"
+                  "$ref": "#/components/schemas/ApiResponseVoid"
                 }
               }
             }
@@ -8680,7 +8425,215 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponseReplacementResultView"
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/articles/replacement-candidates/{id}/ignore": {
+      "post": {
+        "operationId": "ignore",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/articles/import": {
+      "post": {
+        "operationId": "file",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "导入文件"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/articles/import-text": {
+      "post": {
+        "operationId": "text",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Text"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/articles/archive-hot": {
+      "post": {
+        "operationId": "archive",
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseResult"
                 }
               }
             }
@@ -8772,7 +8725,7 @@
         }
       },
       "post": {
-        "operationId": "create_8",
+        "operationId": "create_7",
         "requestBody": {
           "content": {
             "application/json": {
@@ -8810,6 +8763,160 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseActivityView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/accounts": {
+      "get": {
+        "tags": [
+          "One operational role. Foundation roles are not granted by this API."
+        ],
+        "operationId": "list_4",
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListAccount"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "One operational role. Foundation roles are not granted by this API."
+        ],
+        "operationId": "create_8",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Change"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseString"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/activities/{id}/downloads/{file}": {
+      "post": {
+        "operationId": "download",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseLink"
                 }
               }
             }
@@ -9062,7 +9169,7 @@
         ],
         "summary": "获取用户列表",
         "description": "获取用户列表",
-        "operationId": "list_3",
+        "operationId": "list_5",
         "parameters": [
           {
             "name": "user",
@@ -9676,7 +9783,7 @@
         ],
         "summary": "查询租户套餐列表",
         "description": "查询租户套餐列表",
-        "operationId": "list_4",
+        "operationId": "list_6",
         "parameters": [
           {
             "name": "bo",
@@ -9736,7 +9843,7 @@
         ],
         "summary": "查询租户列表",
         "description": "查询租户列表",
-        "operationId": "list_5",
+        "operationId": "list_7",
         "parameters": [
           {
             "name": "bo",
@@ -9892,7 +9999,7 @@
         ],
         "summary": "查询社会化关系列表",
         "description": "查询社会化关系列表",
-        "operationId": "list_6",
+        "operationId": "list_8",
         "responses": {
           "403": {
             "description": "Forbidden",
@@ -10045,7 +10152,7 @@
         ],
         "summary": "获取角色信息列表",
         "description": "获取角色信息列表",
-        "operationId": "list_7",
+        "operationId": "list_9",
         "parameters": [
           {
             "name": "role",
@@ -10400,7 +10507,7 @@
         ],
         "summary": "获取岗位列表",
         "description": "获取岗位列表",
-        "operationId": "list_8",
+        "operationId": "list_10",
         "parameters": [
           {
             "name": "post",
@@ -10514,7 +10621,7 @@
         ],
         "summary": "获取通知公告列表",
         "description": "获取通知公告列表",
-        "operationId": "list_9",
+        "operationId": "list_11",
         "parameters": [
           {
             "name": "notice",
@@ -10840,7 +10947,7 @@
         ],
         "summary": "获取菜单列表",
         "description": "获取菜单列表",
-        "operationId": "list_10",
+        "operationId": "list_12",
         "parameters": [
           {
             "name": "menu",
@@ -11030,7 +11137,7 @@
         ],
         "summary": "查询字典类型列表",
         "description": "查询字典类型列表",
-        "operationId": "list_11",
+        "operationId": "list_13",
         "parameters": [
           {
             "name": "dictType",
@@ -11197,7 +11304,7 @@
         ],
         "summary": "查询字典数据列表",
         "description": "查询字典数据列表",
-        "operationId": "list_12",
+        "operationId": "list_14",
         "parameters": [
           {
             "name": "dictData",
@@ -11420,7 +11527,7 @@
         ],
         "summary": "获取部门列表",
         "description": "获取部门列表",
-        "operationId": "list_13",
+        "operationId": "list_15",
         "parameters": [
           {
             "name": "dept",
@@ -11580,7 +11687,7 @@
         ],
         "summary": "获取参数配置列表",
         "description": "获取参数配置列表",
-        "operationId": "list_14",
+        "operationId": "list_16",
         "parameters": [
           {
             "name": "config",
@@ -11747,7 +11854,7 @@
         ],
         "summary": "查询客户端管理列表",
         "description": "查询客户端管理列表",
-        "operationId": "list_15",
+        "operationId": "list_17",
         "parameters": [
           {
             "name": "bo",
@@ -11861,7 +11968,7 @@
         ],
         "summary": "查询OSS对象存储列表",
         "description": "查询OSS对象存储列表",
-        "operationId": "list_16",
+        "operationId": "list_18",
         "parameters": [
           {
             "name": "bo",
@@ -11978,7 +12085,7 @@
         ],
         "summary": "下载OSS对象",
         "description": "下载OSS对象",
-        "operationId": "download",
+        "operationId": "download_1",
         "parameters": [
           {
             "name": "ossId",
@@ -12082,7 +12189,7 @@
         ],
         "summary": "查询对象存储配置列表",
         "description": "查询对象存储配置列表",
-        "operationId": "list_17",
+        "operationId": "list_19",
         "parameters": [
           {
             "name": "bo",
@@ -12196,7 +12303,7 @@
         ],
         "summary": "获取操作日志记录列表",
         "description": "获取操作日志记录列表",
-        "operationId": "list_18",
+        "operationId": "list_20",
         "parameters": [
           {
             "name": "operLog",
@@ -12298,7 +12405,7 @@
         ],
         "summary": "获取在线用户监控列表",
         "description": "获取在线用户监控列表",
-        "operationId": "list_19",
+        "operationId": "list_21",
         "parameters": [
           {
             "name": "ipaddr",
@@ -12410,7 +12517,7 @@
         ],
         "summary": "获取系统访问记录列表",
         "description": "获取系统访问记录列表",
-        "operationId": "list_20",
+        "operationId": "list_22",
         "parameters": [
           {
             "name": "logininfor",
@@ -12495,6 +12602,16 @@
           "500": {
             "description": "Internal Server Error"
           },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
           "200": {
             "description": "OK",
             "content": {
@@ -12539,6 +12656,16 @@
           },
           "500": {
             "description": "Internal Server Error"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
           },
           "200": {
             "description": "租户列表",
@@ -12750,6 +12877,43 @@
         }
       }
     },
+    "/api/v1/search/popular": {
+      "get": {
+        "operationId": "popular",
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListPopular"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/search/hot": {
       "get": {
         "operationId": "hot",
@@ -12865,287 +13029,6 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponsePublicCampaignView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/resources/subjects": {
-      "get": {
-        "operationId": "subjects",
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseListPublicSubjectView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/resources/packages": {
-      "get": {
-        "operationId": "packages",
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseListPublicResourceView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/resources/packages/{id}": {
-      "get": {
-        "operationId": "resource",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponsePublicResourceView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/resources/exams": {
-      "get": {
-        "operationId": "exams",
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseListPublicExamView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/resources/dimensions": {
-      "get": {
-        "operationId": "dimensions",
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseListPublicDimensionView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/resources/artifacts": {
-      "get": {
-        "operationId": "artifacts",
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseListPublicArtifactView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/resources/artifacts/{id}": {
-      "get": {
-        "operationId": "artifact",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponsePublicArtifactView"
                 }
               }
             }
@@ -13324,7 +13207,7 @@
     },
     "/api/v1/me/review-applications/{id}": {
       "get": {
-        "operationId": "detail_2",
+        "operationId": "detail_4",
         "parameters": [
           {
             "name": "id",
@@ -13728,7 +13611,7 @@
     },
     "/api/v1/me/follows": {
       "get": {
-        "operationId": "list_21",
+        "operationId": "list_23",
         "responses": {
           "403": {
             "description": "Forbidden",
@@ -13948,7 +13831,7 @@
     },
     "/api/v1/files/download/{token}": {
       "get": {
-        "operationId": "download_1",
+        "operationId": "download_2",
         "parameters": [
           {
             "name": "token",
@@ -13987,6 +13870,43 @@
                 "schema": {
                   "type": "string",
                   "format": "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/content-types": {
+      "get": {
+        "operationId": "types",
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListType"
                 }
               }
             }
@@ -14033,7 +13953,7 @@
     },
     "/api/v1/catalog/labels": {
       "get": {
-        "operationId": "list_22",
+        "operationId": "list_24",
         "responses": {
           "403": {
             "description": "Forbidden",
@@ -14355,22 +14275,52 @@
             }
           },
           {
-            "name": "organizationId",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "format": "int64",
-              "exclusiveMinimum": 0
-            }
-          },
-          {
             "name": "hotOnly",
             "in": "query",
             "required": false,
             "schema": {
               "type": "boolean",
-              "default": false
+              "default": true
+            }
+          },
+          {
+            "name": "contentType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "minLength": 0
+            }
+          },
+          {
+            "name": "labelIds",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int64",
+                "exclusiveMinimum": 0
+              },
+              "maxItems": 30,
+              "minItems": 0
+            }
+          },
+          {
+            "name": "keywordIds",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int64",
+                "exclusiveMinimum": 0
+              },
+              "maxItems": 30,
+              "minItems": 0
             }
           },
           {
@@ -14430,7 +14380,7 @@
     },
     "/api/v1/articles/{id}": {
       "get": {
-        "operationId": "detail_3",
+        "operationId": "detail_5",
         "parameters": [
           {
             "name": "id",
@@ -14470,6 +14420,57 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseArticleDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/articles/{id}/statistics": {
+      "get": {
+        "tags": [
+          "Business-day queries over source events, not fabricated aggregates."
+        ],
+        "operationId": "counts",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseCounts"
                 }
               }
             }
@@ -14718,7 +14719,7 @@
     },
     "/api/v1/articles/archive": {
       "get": {
-        "operationId": "archive",
+        "operationId": "archive_1",
         "responses": {
           "403": {
             "description": "Forbidden",
@@ -14975,6 +14976,43 @@
         }
       }
     },
+    "/api/v1/admin/reminders/health": {
+      "get": {
+        "operationId": "health",
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseHealth"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/reminders/batches": {
       "get": {
         "operationId": "adminBatches",
@@ -15171,6 +15209,43 @@
         }
       }
     },
+    "/api/v1/admin/navigation": {
+      "get": {
+        "operationId": "navigation",
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListGroup"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/moderation/{kind}": {
       "get": {
         "operationId": "moderation",
@@ -15292,6 +15367,43 @@
         }
       }
     },
+    "/api/v1/admin/content-types": {
+      "get": {
+        "operationId": "admin_2",
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListType"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/catalog/curation": {
       "get": {
         "tags": [
@@ -15369,9 +15481,120 @@
         }
       }
     },
-    "/api/v1/admin/articles/{id}": {
+    "/api/v1/admin/articles/replacement-candidates": {
       "get": {
-        "operationId": "detail_4",
+        "operationId": "candidates",
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListCandidate"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/articles/page": {
+      "get": {
+        "operationId": "page_2",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1,
+              "maximum": 1000000,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "maxLength": 100,
+              "minLength": 0
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/articles/import-batches/{id}": {
+      "get": {
+        "operationId": "status_1",
         "parameters": [
           {
             "name": "id",
@@ -15409,7 +15632,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponseArticleAdminView"
+                  "$ref": "#/components/schemas/ApiResponseResult"
                 }
               }
             }
@@ -15491,9 +15714,180 @@
         }
       }
     },
+    "/api/v1/admin/analytics/product": {
+      "get": {
+        "tags": [
+          "Business-day queries over source events, not fabricated aggregates."
+        ],
+        "operationId": "dashboard",
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseDashboard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/analytics/product-metrics": {
+      "get": {
+        "tags": [
+          "Business-day queries over source events, not fabricated aggregates."
+        ],
+        "operationId": "metrics",
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMetrics"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/analytics/customer-frequency": {
+      "get": {
+        "tags": [
+          "Business-day queries over source events, not fabricated aggregates."
+        ],
+        "operationId": "users_1",
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListUser"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/analytics/customer-frequency/{id}": {
+      "get": {
+        "tags": [
+          "Business-day queries over source events, not fabricated aggregates."
+        ],
+        "operationId": "timeline",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTimeline"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/access/users": {
       "get": {
-        "operationId": "list_23",
+        "operationId": "list_25",
         "responses": {
           "403": {
             "description": "Forbidden",
@@ -15530,7 +15924,7 @@
     },
     "/api/v1/activities": {
       "get": {
-        "operationId": "list_24",
+        "operationId": "list_26",
         "responses": {
           "403": {
             "description": "Forbidden",
@@ -15567,7 +15961,7 @@
     },
     "/api/v1/activities/{id}": {
       "get": {
-        "operationId": "detail_5",
+        "operationId": "detail_6",
         "parameters": [
           {
             "name": "id",
@@ -15606,6 +16000,111 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponsePublicActivityView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/activities/{id}/downloads": {
+      "get": {
+        "operationId": "available",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListAvailable"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/activities/{id}/downloads/{file}/versions": {
+      "get": {
+        "operationId": "versions",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListVersion"
                 }
               }
             }
@@ -16781,18 +17280,16 @@
         }
       }
     },
-    "/api/v1/me/reminders/changes/{id}": {
+    "/api/v1/me/search-history/item": {
       "delete": {
-        "operationId": "dismiss",
+        "operationId": "remove_18",
         "parameters": [
           {
-            "name": "id",
-            "in": "path",
+            "name": "query",
+            "in": "query",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int64",
-              "exclusiveMinimum": 0
+              "type": "string"
             }
           }
         ],
@@ -16830,81 +17327,18 @@
         }
       }
     },
-    "/api/v1/me/account": {
+    "/api/v1/me/reminders/changes/{id}": {
       "delete": {
-        "operationId": "close",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CloseRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/RVoid"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseVoid"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/admin/resources/{kind}/{id}": {
-      "delete": {
-        "operationId": "withdraw",
+        "operationId": "dismiss",
         "parameters": [
-          {
-            "name": "kind",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
           {
             "name": "id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "integer",
-              "format": "int64"
-            }
-          },
-          {
-            "name": "expectedVersion",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
+              "format": "int64",
+              "exclusiveMinimum": 0
             }
           }
         ],
@@ -16992,7 +17426,7 @@
     },
     "/api/v1/admin/files/{id}": {
       "delete": {
-        "operationId": "delete_3",
+        "operationId": "delete_4",
         "parameters": [
           {
             "name": "id",
@@ -18346,35 +18780,6 @@
           "secretKey"
         ]
       },
-      "State": {
-        "type": "object",
-        "properties": {
-          "enabled": {
-            "type": "boolean"
-          }
-        }
-      },
-      "ApiResponseVoid": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "msg": {
-            "type": "string"
-          },
-          "data": {}
-        }
-      },
-      "Hidden": {
-        "type": "object",
-        "properties": {
-          "hidden": {
-            "type": "boolean"
-          }
-        }
-      },
       "Preference": {
         "type": "object",
         "properties": {
@@ -18520,6 +18925,19 @@
             "type": "integer",
             "format": "int64"
           }
+        }
+      },
+      "ApiResponseVoid": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {}
         }
       },
       "ProfileRequest": {
@@ -18743,6 +19161,17 @@
           "userId"
         ]
       },
+      "State": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "stopReminders": {
+            "type": "boolean"
+          }
+        }
+      },
       "Labels": {
         "type": "object",
         "properties": {
@@ -18962,554 +19391,6 @@
           "required",
           "requirementKey",
           "ruleVersion"
-        ]
-      },
-      "SubjectUpdate": {
-        "type": "object",
-        "properties": {
-          "organizationId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "code": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "expectedVersion": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "ApiResponseSubjectView": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "msg": {
-            "type": "string"
-          },
-          "data": {
-            "$ref": "#/components/schemas/SubjectView"
-          }
-        }
-      },
-      "SubjectView": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "tenantId": {
-            "type": "string"
-          },
-          "organizationId": {
-            "type": "string"
-          },
-          "code": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "lockVersion": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "required": [
-          "code",
-          "id",
-          "lockVersion",
-          "name",
-          "organizationId",
-          "status",
-          "tenantId"
-        ]
-      },
-      "Resource": {
-        "type": "object",
-        "properties": {
-          "organizationId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "subjectId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "title": {
-            "type": "string"
-          },
-          "type": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "articleId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "fileIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int64"
-            }
-          },
-          "expectedVersion": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "ApiResponseResourceView": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "msg": {
-            "type": "string"
-          },
-          "data": {
-            "$ref": "#/components/schemas/ResourceView"
-          }
-        }
-      },
-      "ResourceFileView": {
-        "type": "object",
-        "properties": {
-          "packageId": {
-            "type": "string"
-          },
-          "fileId": {
-            "type": "string"
-          },
-          "versionNo": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "displayName": {
-            "type": "string"
-          },
-          "sortOrder": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "sha256": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "sizeBytes": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "format": "int64"
-          },
-          "mediaType": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "displayName",
-          "fileId",
-          "packageId",
-          "sortOrder",
-          "versionNo"
-        ]
-      },
-      "ResourceView": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "tenantId": {
-            "type": "string"
-          },
-          "organizationId": {
-            "type": "string"
-          },
-          "subjectId": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "resourceType": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "DRAFT",
-              "PUBLISHED",
-              "OFFLINE"
-            ]
-          },
-          "articleId": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "lockVersion": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "currentVersionNo": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "subjectName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "files": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/ResourceFileView"
-            }
-          }
-        },
-        "required": [
-          "currentVersionNo",
-          "id",
-          "lockVersion",
-          "organizationId",
-          "resourceType",
-          "status",
-          "subjectId",
-          "tenantId",
-          "title"
-        ]
-      },
-      "ExamUpdate": {
-        "type": "object",
-        "properties": {
-          "organizationId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "subjectId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "startsAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "displayTimezone": {
-            "type": "string"
-          },
-          "sourceReference": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "expectedVersion": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "ApiResponseExamView": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "msg": {
-            "type": "string"
-          },
-          "data": {
-            "$ref": "#/components/schemas/ExamView"
-          }
-        }
-      },
-      "ExamView": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "tenantId": {
-            "type": "string"
-          },
-          "organizationId": {
-            "type": "string"
-          },
-          "subjectId": {
-            "type": "string"
-          },
-          "startsAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "displayTimezone": {
-            "type": "string"
-          },
-          "sourceReference": {
-            "type": "string"
-          },
-          "lockVersion": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "status": {
-            "type": "string"
-          },
-          "subjectName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "secondsRemaining": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "format": "int64"
-          }
-        },
-        "required": [
-          "displayTimezone",
-          "id",
-          "lockVersion",
-          "organizationId",
-          "sourceReference",
-          "startsAt",
-          "status",
-          "subjectId",
-          "tenantId"
-        ]
-      },
-      "DimensionUpdate": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string"
-          },
-          "code": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "expectedVersion": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "ApiResponseDimensionView": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "msg": {
-            "type": "string"
-          },
-          "data": {
-            "$ref": "#/components/schemas/DimensionView"
-          }
-        }
-      },
-      "DimensionView": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "tenantId": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string"
-          },
-          "code": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "lockVersion": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "required": [
-          "code",
-          "id",
-          "kind",
-          "lockVersion",
-          "name",
-          "status",
-          "tenantId"
-        ]
-      },
-      "ArtifactUpdate": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "platform": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "guideArticleId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "expectedVersion": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "ApiResponseArtifactView": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "msg": {
-            "type": "string"
-          },
-          "data": {
-            "$ref": "#/components/schemas/ArtifactView"
-          }
-        }
-      },
-      "ArtifactVersionView": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "artifactId": {
-            "type": "string"
-          },
-          "versionName": {
-            "type": "string"
-          },
-          "fileId": {
-            "type": "string"
-          },
-          "sha256": {
-            "type": "string"
-          },
-          "releaseNotes": {
-            "type": "string"
-          },
-          "publishedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "status": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "artifactId",
-          "fileId",
-          "id",
-          "publishedAt",
-          "releaseNotes",
-          "sha256",
-          "status",
-          "versionName"
-        ]
-      },
-      "ArtifactView": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "tenantId": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "platform": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "DRAFT",
-              "PUBLISHED",
-              "OFFLINE"
-            ]
-          },
-          "guideArticleId": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "lockVersion": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "versions": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/ArtifactVersionView"
-            }
-          }
-        },
-        "required": [
-          "id",
-          "lockVersion",
-          "name",
-          "platform",
-          "status",
-          "tenantId"
         ]
       },
       "Control": {
@@ -19824,6 +19705,60 @@
           "updatedAt"
         ]
       },
+      "Edit": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Type": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "renderer": {
+            "type": "string"
+          },
+          "requireOriginal": {
+            "type": "boolean"
+          },
+          "requireBody": {
+            "type": "boolean"
+          },
+          "requireSummary": {
+            "type": "boolean"
+          },
+          "requireImage": {
+            "type": "boolean"
+          },
+          "requireDates": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "lockVersion": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "ApiResponseCatalogEntryView": {
         "type": "object",
         "properties": {
@@ -20084,6 +20019,186 @@
           "lockVersion": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "ArticlePresentation": {
+        "type": "object",
+        "description": "Optional versioned fields; plain text is rendered as text, never executable markup.",
+        "properties": {
+          "fit": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 0
+          },
+          "duration": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "level": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            },
+            "maxItems": 30,
+            "minItems": 0
+          },
+          "tips": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1000,
+              "minLength": 0
+            },
+            "maxItems": 20,
+            "minItems": 0
+          },
+          "contacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Contact"
+            },
+            "maxItems": 10,
+            "minItems": 0
+          },
+          "relatedArticleIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "maxItems": 10,
+            "minItems": 0
+          }
+        }
+      },
+      "Contact": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ]
+      },
+      "Step": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 3000,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "description",
+          "title"
+        ]
+      },
+      "ApiResponseEditor": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Editor"
+          }
+        }
+      },
+      "Editor": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "richText": {
+            "type": "string"
+          },
+          "originalText": {
+            "type": "string"
+          },
+          "sourceName": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "type": "string"
+          },
+          "effectiveTo": {
+            "type": "string"
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "contentWeight": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hotWeight": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hotUntil": {
+            "type": "string"
+          },
+          "lifespan": {
+            "type": "string"
+          },
+          "urgent": {
+            "type": "boolean"
+          },
+          "pushEnabled": {
+            "type": "boolean"
+          },
+          "lockVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "relationSnapshot": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": "string"
           }
         }
       },
@@ -20402,6 +20517,65 @@
           "submittedAt",
           "userId"
         ]
+      },
+      "FileReference": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "showHistory": {
+            "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "References": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileReference"
+            }
+          },
+          "reviewIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Change": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string"
+          },
+          "nickName": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       },
       "Scope": {
         "type": "object",
@@ -21100,6 +21274,49 @@
           "targetType"
         ]
       },
+      "Complete": {
+        "type": "object",
+        "properties": {
+          "ticket": {
+            "type": "string"
+          }
+        }
+      },
+      "RestoreRule": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Undo": {
+        "type": "object",
+        "properties": {
+          "followId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "targetType": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestoreRule"
+            }
+          }
+        }
+      },
       "Replacement": {
         "type": "object",
         "properties": {
@@ -21270,22 +21487,6 @@
           "type"
         ]
       },
-      "ConsentRequest": {
-        "type": "object",
-        "properties": {
-          "versionId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "type": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "required": [
-          "type"
-        ]
-      },
       "Registration": {
         "type": "object",
         "properties": {
@@ -21440,91 +21641,6 @@
           "status",
           "title"
         ]
-      },
-      "Subject": {
-        "type": "object",
-        "properties": {
-          "organizationId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "code": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        }
-      },
-      "Exam": {
-        "type": "object",
-        "properties": {
-          "organizationId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "subjectId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "startsAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "displayTimezone": {
-            "type": "string"
-          },
-          "sourceReference": {
-            "type": "string"
-          }
-        }
-      },
-      "Dimension": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string"
-          },
-          "code": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        }
-      },
-      "Artifact": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "platform": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "guideArticleId": {
-            "type": "integer",
-            "format": "int64"
-          }
-        }
-      },
-      "Release": {
-        "type": "object",
-        "properties": {
-          "versionName": {
-            "type": "string"
-          },
-          "fileId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "releaseNotes": {
-            "type": "string"
-          }
-        }
       },
       "ApiResponseTick": {
         "type": "object",
@@ -22135,6 +22251,105 @@
           "retentionDays"
         ]
       },
+      "Activity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiResponseFile": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/File"
+          }
+        }
+      },
+      "File": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "currentVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lockVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "activityCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "downloadCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Version"
+            }
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Activity"
+            }
+          }
+        }
+      },
+      "Version": {
+        "type": "object",
+        "properties": {
+          "versionNo": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "note": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mediaType": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        }
+      },
       "Request": {
         "type": "object",
         "properties": {
@@ -22244,101 +22459,7 @@
           }
         }
       },
-      "ArticlePresentation": {
-        "type": "object",
-        "description": "Optional versioned fields; plain text is rendered as text, never executable markup.",
-        "properties": {
-          "fit": {
-            "type": "string",
-            "maxLength": 300,
-            "minLength": 0
-          },
-          "duration": {
-            "type": "string",
-            "maxLength": 100,
-            "minLength": 0
-          },
-          "level": {
-            "type": "string",
-            "maxLength": 100,
-            "minLength": 0
-          },
-          "steps": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Step"
-            },
-            "maxItems": 30,
-            "minItems": 0
-          },
-          "tips": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "maxLength": 1000,
-              "minLength": 0
-            },
-            "maxItems": 20,
-            "minItems": 0
-          },
-          "contacts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Contact"
-            },
-            "maxItems": 10,
-            "minItems": 0
-          },
-          "relatedArticleIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int64"
-            },
-            "maxItems": 10,
-            "minItems": 0
-          }
-        }
-      },
-      "Contact": {
-        "type": "object",
-        "properties": {
-          "label": {
-            "type": "string",
-            "maxLength": 100,
-            "minLength": 0
-          },
-          "value": {
-            "type": "string",
-            "maxLength": 500,
-            "minLength": 0
-          }
-        },
-        "required": [
-          "label",
-          "value"
-        ]
-      },
-      "Step": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string",
-            "maxLength": 150,
-            "minLength": 0
-          },
-          "description": {
-            "type": "string",
-            "maxLength": 3000,
-            "minLength": 0
-          }
-        },
-        "required": [
-          "description",
-          "title"
-        ]
-      },
-      "ApiResponseArticleAdminView": {
+      "ApiResponseResult": {
         "type": "object",
         "properties": {
           "code": {
@@ -22349,471 +22470,80 @@
             "type": "string"
           },
           "data": {
-            "$ref": "#/components/schemas/ArticleAdminView"
+            "$ref": "#/components/schemas/Result"
           }
         }
       },
-      "ArticleAdminView": {
+      "Failure": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string"
-          },
-          "tenantId": {
-            "type": "string"
+          "index": {
+            "type": "integer",
+            "format": "int32"
           },
           "title": {
             "type": "string"
           },
-          "summary": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "coverUrl": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "sourceType": {
+          "reason": {
             "type": "string"
-          },
-          "sourceName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "sourceUrl": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "contentType": {
+          }
+        }
+      },
+      "Result": {
+        "type": "object",
+        "properties": {
+          "batchId": {
             "type": "string"
           },
           "status": {
-            "type": "string",
-            "enum": [
-              "DRAFT",
-              "PUBLISHED",
-              "OFFLINE"
-            ]
-          },
-          "visibility": {
             "type": "string"
           },
-          "currentVersionId": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "latestVersionId": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "effectiveFrom": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          },
-          "effectiveTo": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          },
-          "pinned": {
-            "type": "boolean"
-          },
-          "contentWeight": {
+          "total": {
             "type": "integer",
             "format": "int32"
           },
-          "hotWeight": {
+          "processed": {
             "type": "integer",
             "format": "int32"
           },
-          "freshnessWeight": {
+          "successCount": {
             "type": "integer",
             "format": "int32"
           },
-          "publishedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          },
-          "offlineAt": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          },
-          "createdBy": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "createdDeptId": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updatedBy": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "versionNo": {
+          "failCount": {
             "type": "integer",
             "format": "int32"
           },
-          "deletedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          },
-          "lockVersion": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "submittedVersionId": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "versions": {
-            "type": [
-              "array",
-              "null"
-            ],
+          "failList": {
+            "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ArticleVersionView"
+              "$ref": "#/components/schemas/Failure"
             }
           },
-          "reviews": {
-            "type": [
-              "array",
-              "null"
-            ],
+          "createdKeywords": {
+            "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ArticleReviewView"
+              "type": "string"
             }
           },
-          "carrierType": {
-            "type": "string",
-            "enum": [
-              "TEXT_IMAGE",
-              "LONG_IMAGE",
-              "FILE"
-            ]
+          "duplicatedKeywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
-          "abnormal": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "abnormal",
-          "carrierType",
-          "contentType",
-          "contentWeight",
-          "createdAt",
-          "freshnessWeight",
-          "hotWeight",
-          "id",
-          "lockVersion",
-          "pinned",
-          "sourceType",
-          "status",
-          "tenantId",
-          "title",
-          "updatedAt",
-          "versionNo",
-          "visibility"
-        ]
-      },
-      "ArticleReviewView": {
-        "type": "object",
-        "properties": {
-          "id": {
+          "timezone": {
             "type": "string"
-          },
-          "articleId": {
-            "type": "string"
-          },
-          "versionId": {
-            "type": "string"
-          },
-          "action": {
-            "type": "string"
-          },
-          "comment": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "operatorId": {
-            "type": "string"
-          },
-          "operatorDeptId": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "requestId": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "action",
-          "articleId",
-          "createdAt",
-          "id",
-          "operatorId",
-          "versionId"
-        ]
-      },
-      "ArticleVersionView": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "articleId": {
-            "type": "string"
-          },
-          "versionNo": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "title": {
-            "type": "string"
-          },
-          "summary": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "coverUrl": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "sourceName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "sourceUrl": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "contentType": {
-            "type": "string"
-          },
-          "effectiveFrom": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          },
-          "effectiveTo": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          },
-          "richText": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "relationSnapshot": {
-            "type": "string"
-          },
-          "changeSummary": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "createdBy": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "reviewState": {
-            "type": "string"
-          },
-          "submittedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          },
-          "decidedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          },
-          "pinned": {
-            "type": "boolean"
-          },
-          "contentWeight": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "hotWeight": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "freshnessWeight": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "interpretation": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "originalText": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "carrierType": {
-            "type": "string",
-            "enum": [
-              "TEXT_IMAGE",
-              "LONG_IMAGE",
-              "FILE"
-            ]
-          }
-        },
-        "required": [
-          "articleId",
-          "carrierType",
-          "contentType",
-          "contentWeight",
-          "createdAt",
-          "freshnessWeight",
-          "hotWeight",
-          "id",
-          "pinned",
-          "relationSnapshot",
-          "reviewState",
-          "title",
-          "versionNo"
-        ]
-      },
-      "Transition": {
-        "type": "object",
-        "properties": {
-          "versionId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "expectedVersion": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 0
-          },
-          "action": {
-            "type": "string",
-            "minLength": 1
-          },
-          "comment": {
-            "type": "string",
-            "maxLength": 1000,
-            "minLength": 0
-          }
-        },
-        "required": [
-          "action"
-        ]
-      },
-      "ApiResponseReplacementResultView": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "msg": {
-            "type": "string"
-          },
-          "data": {
-            "$ref": "#/components/schemas/ReplacementResultView"
           }
         }
       },
-      "ReplacementResultView": {
+      "Text": {
         "type": "object",
         "properties": {
-          "oldArticleId": {
-            "type": "string"
-          },
-          "newArticleId": {
+          "content": {
             "type": "string"
           }
-        },
-        "required": [
-          "newArticleId",
-          "oldArticleId"
-        ]
+        }
       },
       "Day": {
         "type": "object",
@@ -22882,6 +22612,54 @@
           "metricKey",
           "value"
         ]
+      },
+      "ApiResponseString": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiResponseLink": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Link"
+          }
+        }
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "expiresIn": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ticket": {
+            "type": "string"
+          }
+        }
       },
       "Authorization": {
         "type": "object",
@@ -23394,12 +23172,12 @@
             "type": "integer",
             "format": "int64"
           },
-          "config": {
-            "$ref": "#/components/schemas/TreeNodeConfig"
-          },
           "parentId": {
             "type": "integer",
             "format": "int64"
+          },
+          "config": {
+            "$ref": "#/components/schemas/TreeNodeConfig"
           },
           "weight": {},
           "empty": {
@@ -24756,21 +24534,21 @@
             "type": "string",
             "description": "获取路由名称"
           },
+          "menuFrame": {
+            "type": "boolean",
+            "description": "是否为菜单内部跳转"
+          },
           "innerLink": {
             "type": "boolean",
             "description": "是否为内链组件"
-          },
-          "routerPath": {
-            "type": "string",
-            "description": "获取路由地址"
           },
           "componentInfo": {
             "type": "string",
             "description": "获取组件信息"
           },
-          "menuFrame": {
-            "type": "boolean",
-            "description": "是否为菜单内部跳转"
+          "routerPath": {
+            "type": "string",
+            "description": "获取路由地址"
           },
           "parentView": {
             "type": "boolean",
@@ -25672,6 +25450,39 @@
           }
         }
       },
+      "ApiResponseListPopular": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Popular"
+            }
+          }
+        }
+      },
+      "Popular": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "clicks": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "ApiResponseListKeyword": {
         "type": "object",
         "properties": {
@@ -25793,334 +25604,6 @@
           },
           "data": {
             "$ref": "#/components/schemas/PublicCampaignView"
-          }
-        }
-      },
-      "ApiResponseListPublicSubjectView": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "msg": {
-            "type": "string"
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PublicSubjectView"
-            }
-          }
-        }
-      },
-      "PublicSubjectView": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "organizationId": {
-            "type": "string"
-          },
-          "code": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "code",
-          "id",
-          "name",
-          "organizationId",
-          "status"
-        ]
-      },
-      "ApiResponseListPublicResourceView": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "msg": {
-            "type": "string"
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PublicResourceView"
-            }
-          }
-        }
-      },
-      "PublicResourceView": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "organizationId": {
-            "type": "string"
-          },
-          "subjectId": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "resourceType": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "DRAFT",
-              "PUBLISHED",
-              "OFFLINE"
-            ]
-          },
-          "articleId": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "currentVersionNo": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "subjectName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "files": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/ResourceFileView"
-            }
-          }
-        },
-        "required": [
-          "currentVersionNo",
-          "id",
-          "organizationId",
-          "resourceType",
-          "status",
-          "subjectId",
-          "title"
-        ]
-      },
-      "ApiResponsePublicResourceView": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "msg": {
-            "type": "string"
-          },
-          "data": {
-            "$ref": "#/components/schemas/PublicResourceView"
-          }
-        }
-      },
-      "ApiResponseListPublicExamView": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "msg": {
-            "type": "string"
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PublicExamView"
-            }
-          }
-        }
-      },
-      "PublicExamView": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "organizationId": {
-            "type": "string"
-          },
-          "subjectId": {
-            "type": "string"
-          },
-          "startsAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "displayTimezone": {
-            "type": "string"
-          },
-          "sourceReference": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "subjectName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "secondsRemaining": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "format": "int64"
-          }
-        },
-        "required": [
-          "displayTimezone",
-          "id",
-          "organizationId",
-          "sourceReference",
-          "startsAt",
-          "status",
-          "subjectId"
-        ]
-      },
-      "ApiResponseListPublicDimensionView": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "msg": {
-            "type": "string"
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PublicDimensionView"
-            }
-          }
-        }
-      },
-      "PublicDimensionView": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string"
-          },
-          "code": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "code",
-          "id",
-          "kind",
-          "name",
-          "status"
-        ]
-      },
-      "ApiResponseListPublicArtifactView": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "msg": {
-            "type": "string"
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PublicArtifactView"
-            }
-          }
-        }
-      },
-      "PublicArtifactView": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "platform": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "DRAFT",
-              "PUBLISHED",
-              "OFFLINE"
-            ]
-          },
-          "guideArticleId": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "versions": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/ArtifactVersionView"
-            }
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "platform",
-          "status"
-        ]
-      },
-      "ApiResponsePublicArtifactView": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "msg": {
-            "type": "string"
-          },
-          "data": {
-            "$ref": "#/components/schemas/PublicArtifactView"
           }
         }
       },
@@ -26467,32 +25950,6 @@
           },
           "data": {
             "$ref": "#/components/schemas/Changes"
-          }
-        }
-      },
-      "Change": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "articleId": {
-            "type": "string"
-          },
-          "versionId": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "eventType": {
-            "type": "string"
-          },
-          "state": {
-            "type": "string"
-          },
-          "createdAt": {
-            "type": "string"
           }
         }
       },
@@ -26962,23 +26419,6 @@
           }
         }
       },
-      "Activity": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "eventStart": {
-            "type": "string"
-          },
-          "eventEnd": {
-            "type": "string"
-          }
-        }
-      },
       "ApiResponseListActivity": {
         "type": "object",
         "properties": {
@@ -27113,6 +26553,24 @@
           "banners",
           "recommendations"
         ]
+      },
+      "ApiResponseListType": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Type"
+            }
+          }
+        }
       },
       "ApiResponseListCatalogItem": {
         "type": "object",
@@ -27338,6 +26796,12 @@
           "originalText": {
             "type": "string"
           },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Topic"
+            }
+          },
           "labels": {
             "type": "array",
             "items": {
@@ -27358,6 +26822,50 @@
             "items": {
               "$ref": "#/components/schemas/Topic"
             }
+          }
+        }
+      },
+      "ApiResponseCounts": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Counts"
+          }
+        }
+      },
+      "Counts": {
+        "type": "object",
+        "properties": {
+          "views": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "favorites": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "follows": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "shares": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "exposures": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "reports": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -27525,96 +27033,6 @@
           }
         }
       },
-      "ApiResponseListSubjectView": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "msg": {
-            "type": "string"
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SubjectView"
-            }
-          }
-        }
-      },
-      "ApiResponseListResourceView": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "msg": {
-            "type": "string"
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ResourceView"
-            }
-          }
-        }
-      },
-      "ApiResponseListExamView": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "msg": {
-            "type": "string"
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ExamView"
-            }
-          }
-        }
-      },
-      "ApiResponseListDimensionView": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "msg": {
-            "type": "string"
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DimensionView"
-            }
-          }
-        }
-      },
-      "ApiResponseListArtifactView": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "msg": {
-            "type": "string"
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ArtifactView"
-            }
-          }
-        }
-      },
       "ApiResponseStatistics": {
         "type": "object",
         "properties": {
@@ -27637,6 +27055,18 @@
             "type": "string"
           },
           "state": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Source": {
+        "type": "object",
+        "properties": {
+          "targetType": {
             "type": "string"
           },
           "total": {
@@ -27680,6 +27110,112 @@
           },
           "localSimulation": {
             "type": "boolean"
+          },
+          "taskCreated": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "confirmed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "trend": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Trend"
+            }
+          },
+          "failures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Failure"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          }
+        }
+      },
+      "Trend": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "created": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "confirmed": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ApiResponseHealth": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Health"
+          }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "incidents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "thresholdMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Incident"
+            }
+          },
+          "realProviderReady": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Incident": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "ageMinutes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "errorCode": {
+            "type": "string"
           }
         }
       },
@@ -27809,6 +27345,41 @@
           }
         }
       },
+      "ApiResponseListGroup": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Group"
+            }
+          }
+        }
+      },
+      "Group": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
       "ApiResponseListModerationView": {
         "type": "object",
         "properties": {
@@ -27930,6 +27501,24 @@
           }
         }
       },
+      "ApiResponseListFile": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/File"
+            }
+          }
+        }
+      },
       "ApiResponseCustomers": {
         "type": "object",
         "properties": {
@@ -27954,9 +27543,6 @@
           "nickname": {
             "type": "string"
           },
-          "organizationId": {
-            "type": "string"
-          },
           "status": {
             "type": "string"
           },
@@ -27965,6 +27551,17 @@
           },
           "lastLoginAt": {
             "type": "string"
+          },
+          "lastActiveAt": {
+            "type": "string"
+          },
+          "activeDays30": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "averageIntervalDays": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -28013,21 +27610,6 @@
           },
           "data": {
             "$ref": "#/components/schemas/Tree"
-          }
-        }
-      },
-      "Link": {
-        "type": "object",
-        "properties": {
-          "labelId": {
-            "type": "string"
-          },
-          "keywordId": {
-            "type": "string"
-          },
-          "sortOrder": {
-            "type": "integer",
-            "format": "int32"
           }
         }
       },
@@ -28143,7 +27725,7 @@
           "objectType"
         ]
       },
-      "ApiResponseListArticleAdminView": {
+      "ApiResponseListEditor": {
         "type": "object",
         "properties": {
           "code": {
@@ -28156,8 +27738,67 @@
           "data": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ArticleAdminView"
+              "$ref": "#/components/schemas/Editor"
             }
+          }
+        }
+      },
+      "ApiResponseListCandidate": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Candidate"
+            }
+          }
+        }
+      },
+      "Candidate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "oldArticleId": {
+            "type": "string"
+          },
+          "newArticleId": {
+            "type": "string"
+          },
+          "oldTitle": {
+            "type": "string"
+          },
+          "newTitle": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiResponsePage": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Page"
           }
         }
       },
@@ -28276,6 +27917,346 @@
           }
         }
       },
+      "ApiResponseDashboard": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Dashboard"
+          }
+        }
+      },
+      "Dashboard": {
+        "type": "object",
+        "properties": {
+          "activeDays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Day"
+            }
+          },
+          "searchGaps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Gap"
+            }
+          },
+          "replacements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Replacement"
+            }
+          },
+          "downloads": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Download"
+            }
+          }
+        }
+      },
+      "Download": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string"
+          },
+          "activityTitle": {
+            "type": "string"
+          },
+          "fileId": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "downloads": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Gap": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "requests": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "users": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ActivityMetric": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "registrations": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "confirmed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "waitlisted": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "cancelled": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ApiResponseMetrics": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Metrics"
+          }
+        }
+      },
+      "DownloadMetric": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string"
+          },
+          "fileId": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "downloads": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "users": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "EngagementMetric": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "clicks": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "viewers": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "favorites": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "shares": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "exposures": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "reports": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Metrics": {
+        "type": "object",
+        "properties": {
+          "replacement": {
+            "$ref": "#/components/schemas/ReplacementTotals"
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityMetric"
+            }
+          },
+          "downloads": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DownloadMetric"
+            }
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewMetric"
+            }
+          },
+          "engagement": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EngagementMetric"
+            }
+          }
+        }
+      },
+      "ReplacementTotals": {
+        "type": "object",
+        "properties": {
+          "confirmed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "involvedUsers": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "chained": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ReviewMetric": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "applications": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "submitted": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "approved": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "rejected": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "correction": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ApiResponseListUser": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/User"
+            }
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "lastActiveAt": {
+            "type": "string"
+          },
+          "activeDays30": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "averageIntervalDays": {
+            "type": "number",
+            "format": "double"
+          },
+          "events30": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ApiResponseTimeline": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Timeline"
+          }
+        }
+      },
+      "Timeline": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Day"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            }
+          }
+        }
+      },
       "ApiResponseListActivityView": {
         "type": "object",
         "properties": {
@@ -28290,6 +28271,60 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ActivityView"
+            }
+          }
+        }
+      },
+      "ApiResponseReferences": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/References"
+          }
+        }
+      },
+      "Account": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "nickName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "yunjiLockVersion": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ApiResponseListAccount": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Account"
             }
           }
         }
@@ -28492,17 +28527,66 @@
           }
         }
       },
-      "CloseRequest": {
+      "ApiResponseListAvailable": {
         "type": "object",
         "properties": {
-          "confirmation": {
-            "type": "string",
-            "minLength": 1
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Available"
+            }
           }
-        },
-        "required": [
-          "confirmation"
-        ]
+        }
+      },
+      "Available": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "currentVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "showHistory": {
+            "type": "boolean"
+          },
+          "downloadCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ApiResponseListVersion": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Version"
+            }
+          }
+        }
       }
     },
     "securitySchemes": {

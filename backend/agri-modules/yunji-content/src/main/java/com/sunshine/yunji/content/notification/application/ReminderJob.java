@@ -9,8 +9,8 @@ import org.slf4j.LoggerFactory;
 @org.springframework.scheduling.annotation.EnableScheduling
 @ConditionalOnProperty(name="yunji.reminder.scheduler-enabled",havingValue="true")
 public class ReminderJob {
-    private final ReminderWorker worker;
-    public ReminderJob(ReminderWorker worker){this.worker=worker;}
+    private final ReminderWorker worker;private final ReminderMonitor monitor;
+    public ReminderJob(ReminderWorker worker,ReminderMonitor monitor){this.worker=worker;this.monitor=monitor;}
     @Scheduled(fixedDelayString="${yunji.reminder.poll-ms:30000}",initialDelay=30000)
-    public void run(){try{worker.tick();}catch(Exception e){LoggerFactory.getLogger(getClass()).error("Reminder worker failed: {}",e.getClass().getSimpleName());}}
+    public void run(){try{worker.tick();}catch(Exception e){LoggerFactory.getLogger(getClass()).error("Reminder worker failed: {}",e.getClass().getSimpleName());}finally{try{monitor.logIncidents();}catch(Exception e){LoggerFactory.getLogger(getClass()).error("Reminder monitor failed: {}",e.getClass().getSimpleName());}}}
 }

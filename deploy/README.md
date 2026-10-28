@@ -1,5 +1,7 @@
 # 新部署方案
 
+> **2026-10-27 产品基线候选**：本轮迁移至V26，分支`feature/product-baseline-rebuild-20261027`未自动推送。按[现行开发与交接](../docs/产品基线重制开发与交接-20261027.md)及安装快照说明操作。已有库仅增量migrate，不得导入schema/seed；真实提醒传输未接线、云存储未实测，本机Windows不代表Linux/Docker验收。下方旧分支、迁移上限及功能描述为历史。
+
 > **2026-10-22 候选版交接更新**：当前分支 `feature/client-prototype-rebuild-20261021`，迁移最新为V23。按 [本轮升级与回退说明](../docs/C端反馈对齐设计与交接-20261022.md) 配套更新三端；下方旧日期的迁移上限/分支仅为历史。V1～V22禁止改写，已有V22新工程库增量执行V23。
 
 来源判断与边界见 `../docs/decisions/部署环境反推与选型.md`。这里的配置与工具为新编写，无旧 demo 脚本。目标是 Linux LTS + JDK21 + MySQL8 + Redis7 + Nginx；当前机器只有 Windows 原生运行环境，Linux/systemd/Nginx 尚待目标机实测。没有真实平台资源时不启用通知发送，不伪装成生产已就绪。

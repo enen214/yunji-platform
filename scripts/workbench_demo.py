@@ -59,9 +59,8 @@ def seed(runtime):
             if kind == 'NOTICE':
                 body['effectiveFrom'] = (now + datetime.timedelta(hours=12 if i == 4 else -1)).isoformat()
                 body['effectiveTo'] = (now + datetime.timedelta(days=3 if i == 4 else 2)).isoformat()
+            body.update({'hotDays': 7, 'longImageUrl': 'http://127.0.0.1:5173/static/testing/guide.png' if kind == 'GUIDE' else None})
             article = call('POST', '/api/v1/admin/articles', body, staff)
-            for action in ['SUBMIT', 'APPROVE', 'PUBLISH']:
-                article = call('POST', '/api/v1/admin/articles/' + article['id'] + '/transitions', {'action': action, 'versionId': article['latestVersionId'], 'expectedVersion': article['lockVersion']}, staff)
             articles.append(article)
             if i != 4:
                 call('POST', '/api/v1/admin/operation/recommendations', {'articleId': article['id'], 'coverUrl': '/static/testing/' + image + '.png', 'status': 'PUBLISHED', 'sortOrder': i}, staff)

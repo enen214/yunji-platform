@@ -27,6 +27,12 @@ def main():
         runtime.start_database();runtime.migrate();runtime.seed();runtime.start_redis();runtime.start_api()
         values = seed(runtime)
         check('demo-six-articles-three-types', lambda: require(get('/api/v1/articles/search?includeExpired=false')['total'] == 6 and {get('/api/v1/articles/' + a)['article']['contentType'] for a in values['articleIds']} == {'NOTICE', 'GUIDE', 'BASIC'}))
+        def taxonomy():
+            detail = get('/api/v1/articles/' + values['articleIds'][0])
+            require(len(detail['categories']) == 1 and len(detail['labels']) == 1 and len(detail['keywords']) == 1)
+            require(detail['categories'][0]['id'] == get('/api/v1/catalog/categories')[0]['id'])
+            require(detail['labels'][0]['name'] == '演示·办理指南' and detail['keywords'][0]['name'] == '演示·办理指南')
+        check('demo-article-detail-exposes-board-label-keyword', taxonomy)
         check('demo-three-visible-topic-banners', lambda: require(len(get('/api/v1/home')['banners']) == 3 and all(b['linkType'] == 'TOPIC' for b in get('/api/v1/home')['banners'])))
         check('demo-topics-contain-visible-articles', lambda: require(all(get('/api/v1/topics/' + t)['items'] for t in values['topicIds'])))
         check('demo-repeat-does-not-duplicate', lambda: require(seed(runtime) == values and get('/api/v1/articles/search?includeExpired=false')['total'] == 6 and len(get('/api/v1/home')['banners']) == 3))
@@ -40,8 +46,11 @@ def main():
         def browser():
             import subprocess, shutil
             from local_runtime import FLAGS
-            result = subprocess.run([shutil.which('node'), 'browser_workbench_demo.cjs'], cwd=ROOT/'tests', creationflags=FLAGS)
-            require(result.returncode == 0)
+            result = subprocess.run([shutil.which('node'), 'browser_workbench_demo.cjs'], cwd=ROOT/'tests', creationflags=FLAGS, capture_output=True, text=True, encoding='utf-8', errors='replace')
+            log = runtime.work / 'demo-browser.log'
+            log.write_text(result.stdout + result.stderr, encoding='utf-8')
+            if result.returncode != 0:
+                raise AssertionError(f'浏览器验收失败，详见 {log}:\n{(result.stdout + result.stderr)[-6000:]}')
         check('demo-default-home-carousel-and-detail-browser', browser)
     except Exception as error:
         report['fatal'] = str(error)

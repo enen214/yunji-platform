@@ -16,8 +16,8 @@ def export(base):
     with urlopen(base + '/v3/api-docs', timeout=120) as res:
         spec = json.load(res)
     directory = ROOT / 'contracts'; directory.mkdir(exist_ok=True)
-    (directory / 'openapi.json').write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding='utf-8')
-    (directory / 'openapi.yaml').write_text(yaml.safe_dump(spec, allow_unicode=True, sort_keys=False), encoding='utf-8')
+    (directory / 'openapi.json').write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding='utf-8', newline='\n')
+    (directory / 'openapi.yaml').write_text(yaml.safe_dump(spec, allow_unicode=True, sort_keys=False), encoding='utf-8', newline='\n')
     permissions = {}
     java = ROOT / 'backend/agri-modules/yunji-content/src/main/java'
     for source in java.rglob('*Service.java'):

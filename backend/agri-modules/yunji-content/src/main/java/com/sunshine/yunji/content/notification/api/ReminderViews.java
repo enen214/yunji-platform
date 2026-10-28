@@ -18,6 +18,9 @@ public final class ReminderViews {
                         String errorCode,String createdAt,String completedAt,Long itemCount){}
     public record Batches(List<Batch> items,long total,int page,int size,boolean localSimulation){}
     public record Count(String channel,String state,long total){}
-    public record Statistics(List<Count> states,long pendingChanges,long activeRules,long trackedUsers,long enabledUsers,long dailyUsers,long instantUsers,boolean localSimulation){}
+    public record Trend(String day,String channel,long created,long confirmed){}
+    public record Failure(String channel,String errorCode,long total){}
+    public record Source(String targetType,long total){}
+    public record Statistics(List<Count> states,long pendingChanges,long activeRules,long trackedUsers,long enabledUsers,long dailyUsers,long instantUsers,boolean localSimulation,long taskCreated,long confirmed,List<Trend> trend,List<Failure> failures,List<Source> sources){}
     public record Tick(int planned,int processed,boolean localSimulation,boolean realProviderReady){}
 }

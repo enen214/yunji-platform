@@ -27,8 +27,6 @@
       "isDirect": false,
       "via": [
         "@vue/server-renderer",
-        "chokidar",
-        "fast-glob",
         "postcss-selector-parser",
         "source-map-js"
       ],
@@ -56,8 +54,7 @@
       "severity": "high",
       "isDirect": false,
       "via": [
-        "@dcloudio/uni-cli-shared",
-        "fast-glob"
+        "@dcloudio/uni-cli-shared"
       ],
       "effects": [],
       "range": "*",
@@ -243,7 +240,7 @@
         "@vitejs/plugin-legacy",
         "@vitejs/plugin-vue",
         "@vitejs/plugin-vue-jsx",
-        "fast-glob",
+        "express",
         "source-map-js",
         "vite"
       ],
@@ -339,79 +336,49 @@
         "isSemVerMajor": true
       }
     },
-    "braces": {
-      "name": "braces",
+    "body-parser": {
+      "name": "body-parser",
       "severity": "high",
       "isDirect": false,
       "via": [
         {
-          "source": 1240992,
-          "name": "braces",
-          "dependency": "braces",
-          "title": "braces vulnerable to stack-exhaustion denial of service through deeply nested patterns",
-          "url": "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm",
+          "source": 1243073,
+          "name": "body-parser",
+          "dependency": "body-parser",
+          "title": "body-parser vulnerable to Denial of Service via trailing bytes after a compressed request body",
+          "url": "https://github.com/advisories/GHSA-27r3-jxmh-p828",
           "severity": "high",
           "cwe": [
-            "CWE-674"
+            "CWE-248"
           ],
           "cvss": {
             "score": 7.5,
             "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
           },
-          "range": "<=3.0.3"
-        }
+          "range": "<1.20.9"
+        },
+        "qs"
       ],
       "effects": [
-        "chokidar",
-        "micromatch"
+        "express"
       ],
-      "range": "*",
+      "range": "<=1.20.8 || 2.0.0-beta.1 - 2.0.2",
       "nodes": [
-        "node_modules/braces"
+        "node_modules/body-parser"
       ],
       "fixAvailable": true
     },
-    "chokidar": {
-      "name": "chokidar",
+    "express": {
+      "name": "express",
       "severity": "high",
       "isDirect": false,
       "via": [
-        "braces"
+        "body-parser"
       ],
       "effects": [],
-      "range": "2.0.0 - 3.6.0",
+      "range": "4.16.0 - 4.21.2",
       "nodes": [
-        "node_modules/chokidar"
-      ],
-      "fixAvailable": true
-    },
-    "fast-glob": {
-      "name": "fast-glob",
-      "severity": "high",
-      "isDirect": false,
-      "via": [
-        "micromatch"
-      ],
-      "effects": [],
-      "range": "*",
-      "nodes": [
-        "node_modules/fast-glob"
-      ],
-      "fixAvailable": true
-    },
-    "micromatch": {
-      "name": "micromatch",
-      "severity": "high",
-      "isDirect": false,
-      "via": [
-        "braces"
-      ],
-      "effects": [
-        "fast-glob"
-      ],
-      "range": ">=0.2.0",
-      "nodes": [
-        "node_modules/micromatch"
+        "node_modules/express"
       ],
       "fixAvailable": true
     },
@@ -421,7 +388,7 @@
       "isDirect": false,
       "via": [
         {
-          "source": 1241232,
+          "source": 1243379,
           "name": "postcss-selector-parser",
           "dependency": "postcss-selector-parser",
           "title": "PostCSS: Quadratic complexity in flat selector parsing allows CPU exhaustion",
@@ -435,13 +402,14 @@
             "score": 5.9,
             "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
           },
-          "range": "<7.1.6"
+          "range": "<6.1.5"
         }
       ],
       "effects": [
+        "@dcloudio/uni-cli-shared",
         "@dcloudio/uni-h5"
       ],
-      "range": "<7.1.6",
+      "range": "<6.1.5",
       "nodes": [
         "node_modules/postcss-selector-parser"
       ],
@@ -450,6 +418,38 @@
         "version": "0.9.0",
         "isSemVerMajor": true
       }
+    },
+    "qs": {
+      "name": "qs",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1243452,
+          "name": "qs",
+          "dependency": "qs",
+          "title": "qs : qs.stringify with arrayFormat 'comma' throws an uncaught TypeError on array elements carrying a non-callable own toString (DoS)",
+          "url": "https://github.com/advisories/GHSA-6pq8-jhm2-2vcw",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-248",
+            "CWE-704"
+          ],
+          "cvss": {
+            "score": 5.3,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+          },
+          "range": ">=6.7.0 <=6.16.0"
+        }
+      ],
+      "effects": [
+        "body-parser"
+      ],
+      "range": "6.7.0 - 6.16.0",
+      "nodes": [
+        "node_modules/qs"
+      ],
+      "fixAvailable": true
     },
     "source-map-js": {
       "name": "source-map-js",
@@ -474,7 +474,6 @@
         }
       ],
       "effects": [
-        "@dcloudio/uni-cli-shared",
         "@dcloudio/vite-plugin-uni"
       ],
       "range": "1.0.0 - 1.2.1",
@@ -612,10 +611,10 @@
     "vulnerabilities": {
       "info": 0,
       "low": 3,
-      "moderate": 1,
-      "high": 22,
+      "moderate": 2,
+      "high": 20,
       "critical": 0,
-      "total": 26
+      "total": 25
     },
     "dependencies": {
       "prod": 329,

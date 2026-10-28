@@ -6,45 +6,41 @@ onPageHide(cancelPageLogin)
 import LoginSheet from "../../components/LoginSheet.vue"
 
 import {ref,computed,nextTick,getCurrentInstance} from 'vue'
-import {onShow,onHide,onUnload,onReachBottom} from '@dcloudio/uni-app'
+import {onShow,onHide,onUnload,onReachBottom,onPageScroll} from '@dcloudio/uni-app'
 import {navigate,event,request,token,type Row} from '../../api/platform'
 import {content} from '../../features/content'
-import {contentLabel} from '../../features/catalog'
+import {contentLabel,contentTypes,loadContentTypes} from '../../features/catalog'
 import {visibleExposure,type NativeExposureScope} from '../../features/telemetry'
 import type {ArticleCard,ArticlePage} from '../../types/api'
 import type {HomeView} from '../../types/models'
 import PageState from '../../components/PageState.vue'
 const items=ref<ArticleCard[]>([]),home=ref<HomeView>({banners:[],recommendations:[],activityColumns:[]}),summary=ref<Row|null>(null)
 const busy=ref(false),error=ref(''),cursor=ref(''),snapshot=ref(''),more=ref(true),sheet=ref(false),selected=ref<string[]>([]),draft=ref<string[]>([])
-const options=[{name:'通知',values:['NOTICE','ACTIVITY']},{name:'攻略',values:['GUIDE']},{name:'普通信息',values:['BASIC','RESOURCE','REVIEW']}]
+const options=computed(()=>contentTypes.value.map(t=>({name:t.name,values:[t.code]})))
 const filterName=computed(()=>selected.value.length?selected.value.join('、'):'全部')
-const feed=computed(()=>{
- const types=options.filter(o=>selected.value.includes(o.name)).flatMap(o=>o.values)
- const featured=home.value.recommendations.filter(r=>!types.length||types.includes(r.contentType)).map(r=>({...r,id:r.articleId}))
- const ids=new Set(featured.map(r=>r.id))
- return [...featured,...items.value.filter(r=>!ids.has(r.id))]
-})
+const feed=computed(()=>items.value)
 const columns=computed(()=>[feed.value.filter((_,i)=>i%2===0),feed.value.filter((_,i)=>i%2===1)])
 const instance=getCurrentInstance(),exposure=visibleExposure(()=>(instance?.proxy as unknown as {$scope?:NativeExposureScope}|null)?.$scope)
 let pageActive=false,loaded=false
 async function load(reset=true){
  if(busy.value)return;busy.value=true;error.value=''
  try{
-  const types=options.filter(o=>selected.value.includes(o.name)).flatMap(o=>o.values)
-  let query='pageSize=20&includeExpired=false'+(types.length?'&contentType='+types.join(','):'')
+  const types=options.value.filter(o=>selected.value.includes(o.name)).flatMap(o=>o.values)
+  let query='pageSize=20&hotOnly=true'+(types.length?'&contentType='+types.join(','):'')
   if(!reset&&cursor.value)query+='&cursor='+encodeURIComponent(cursor.value)+'&snapshotAt='+encodeURIComponent(snapshot.value)
-  const result=await request<ArticlePage>('GET','/api/v1/articles/search?'+query)
+  const result=await request<ArticlePage>('GET','/api/v1/articles?'+query)
   if(reset){items.value=[];exposure.reset()}
   items.value.push(...result.items);cursor.value=result.nextCursor||'';snapshot.value=result.snapshotAt;more.value=!!result.nextCursor;loaded=true
   await nextTick();exposure.observe()
  }catch(e){error.value=(e as Error).message}finally{busy.value=false}
 }
-async function initialize(){try{home.value=await content.home();summary.value=token()?await request('GET','/api/v1/me/discovery-summary'):null;await load(true)}catch(e){error.value=(e as Error).message}}
+async function initialize(){try{await loadContentTypes();home.value=await content.home();summary.value=token()?await request('GET','/api/v1/me/discovery-summary'):null;await load(true)}catch(e){error.value=(e as Error).message}}
 function openFilter(){draft.value=[...selected.value];sheet.value=true}
 function toggle(name:string){draft.value=draft.value.includes(name)?draft.value.filter(n=>n!==name):[...draft.value,name]}
 function apply(){selected.value=[...draft.value];sheet.value=false;void load()}
 function banner(b:Row){void event('BANNER_CLICK',b.id);if(b.linkType==='TOPIC')navigate('activity-column','?id='+b.linkValue);else if(b.linkType==='ARTICLE')navigate('article','?id='+b.linkValue);else navigate('page','?key='+b.linkValue)}
-onShow(()=>{pageActive=true;exposure.show();if(!loaded)void initialize();else{void (async()=>{try{summary.value=token()?await request('GET','/api/v1/me/discovery-summary'):null}catch(e){error.value=(e as Error).message}})();void nextTick(()=>exposure.observe())}})
+onShow(()=>{pageActive=true;exposure.show();if(!loaded)void initialize();else{void load(true);void (async()=>{try{summary.value=token()?await request('GET','/api/v1/me/discovery-summary'):null}catch(e){error.value=(e as Error).message}})();void nextTick(()=>exposure.observe())}})
+onPageScroll(()=>exposure.scroll())
 onReachBottom(()=>{if(more.value)void load(false)})
 onHide(()=>{pageActive=false;exposure.hide()});onUnload(()=>{pageActive=false;exposure.hide()})
 // #ifdef H5

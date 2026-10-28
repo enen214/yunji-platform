@@ -1,15 +1,19 @@
 {
   "scope": "LOCAL_WORKBENCH_DEMO",
-  "startedAt": "2026-10-22T14:07:56.748447+00:00",
+  "startedAt": "2026-10-28T08:01:44.829479+00:00",
   "sourceFingerprints": {
-    "backend": "784c1b596f259c6cbe52670e0a92815d7749c65f1aa140bf0a15f8d6c57a5a48",
-    "admin": "9a8beb316a4e6016de701599285af19812f325af915c03370c68271248f0c4ed",
-    "client": "71cfb46669558e0c145a59121e7b88106f22959a749dbcb35cfabbad57476c97"
+    "backend": "174f59b4b9062c50536d196875be93e9583bf9d9ec0346575cb33762a7fa02ce",
+    "admin": "25e29947476c60b361d2b900fe64da7821a296654874b7349c0dcb03b340de1e",
+    "client": "08c1a2d19adb9c20055863b8ab6717c8b3ad30b80046e669a1250cb560c9d268"
   },
-  "testSourceSha256": "f3af8f6b92a538227195bc69d6fedcddab2c2ebf3bdb6e7ac94d9ce3685af33c",
+  "testSourceSha256": "8689c843d5d9f4c3af27f1c381a119c6fc8c895fda478872791a6b600662d925",
   "cases": [
     {
       "id": "demo-six-articles-three-types",
+      "status": "PASS"
+    },
+    {
+      "id": "demo-article-detail-exposes-board-label-keyword",
       "status": "PASS"
     },
     {
@@ -37,9 +41,9 @@
       "status": "PASS"
     }
   ],
-  "completedAt": "2026-10-22T14:08:39.426016+00:00",
+  "completedAt": "2026-10-28T08:02:29.528435+00:00",
   "sourceUnchanged": true,
-  "logDirectory": "D:\\yunjiwxCongxie\\yunji-platform\\.runtime\\run-c82655ea91",
-  "passed": 7,
+  "logDirectory": "D:\\yunjiwxCongxie\\yunji-platform\\.runtime\\run-9b72d75969",
+  "passed": 8,
   "failed": 0
 }

@@ -68,6 +68,14 @@ public class WechatGateway {
         return new Identity(appId, openid.asText(), masked);
     }
 
+    /** Internal cloud API only; callers cannot choose a provider host or arbitrary endpoint. */
+    public JsonNode cloud(String operation,Map<String,Object> body) {
+        BusinessException.require(java.util.Set.of("uploadfile","batchdownloadfile","batchdeletefile").contains(operation),422,"不支持的云存储操作");
+        BusinessException.require(!appId.isBlank()&&!secret.isBlank(),503,"微信云存储凭据尚未配置");
+        var result=send("/tcb/"+operation+"?access_token="+encode(accessToken()),body);
+        checkError(result,false);return result;
+    }
+
     private synchronized String accessToken() {
         if (token != null && System.nanoTime() < tokenExpiresAt) return token;
         // stable_token with force_refresh=false avoids invalidating an existing system's token.

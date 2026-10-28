@@ -23,11 +23,11 @@ export interface NativeExposureScope {
 }
 
 export function visibleExposure(nativeScope:()=>NativeExposureScope|undefined) {
- let active=false,observer:any=null,mutations:any=null,generation=0
+ let active=false,scrolled=false,observer:any=null,mutations:any=null,generation=0
  const pending=new Map<string,ReturnType<typeof setTimeout>>(),sent=new Set<string>()
  function cancel(){generation++;for(const timer of pending.values())clearTimeout(timer);pending.clear();observer?.disconnect();observer=null;mutations?.disconnect();mutations=null}
  function observeResult(id:string,ratio:number){
-  if(!active||!id||sent.has(id))return
+  if(!active||!scrolled||!id||sent.has(id))return
   if(ratio<0.5){const timer=pending.get(id);if(timer)clearTimeout(timer);pending.delete(id);return}
   if(pending.has(id))return
   const current=generation
@@ -40,7 +40,8 @@ export function visibleExposure(nativeScope:()=>NativeExposureScope|undefined) {
    // #endif
   },
   hide(){active=false;cancel()},
-  reset(){sent.clear();cancel()},
+  reset(){sent.clear();scrolled=false;cancel()},
+  scroll(){if(!scrolled){scrolled=true;this.observe()}},
   observe(){
    cancel();if(!active)return
    // #ifdef H5
