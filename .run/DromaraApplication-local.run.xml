@@ -21,7 +21,7 @@
       <env name="YUNJI_PUBLIC_TENANT" value="000000" />
       <env name="YUNJI_IDENTITY_HMAC_KEY" value="a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90" />
       <env name="YUNJI_IDENTITY_ENCRYPTION_KEY" value="YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY=" />
-      <env name="YUNJI_WECHAT_APP_ID" value="wx85fc3efe91ab6790" />
+      <env name="YUNJI_WECHAT_APP_ID" value="wxc626301045955007" />
       <env name="YUNJI_WECHAT_LOCAL_SIMULATE" value="true" />
     </envs>
     <method v="2">
