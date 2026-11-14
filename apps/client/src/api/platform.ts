@@ -26,6 +26,8 @@ export function request<T = any>(method: 'GET'|'POST'|'PUT'|'DELETE', path: stri
  })
 }
 export async function uploadFile(path: string): Promise<Row> { return new Promise((resolve,reject)=>uni.uploadFile({url:base+'/api/v1/me/files',filePath:path,name:'file',header:{Authorization:'Bearer '+token(),'Idempotency-Key':operationKey()},success(res){try{const body=JSON.parse(res.data);if(res.statusCode===200&&body.code===200)resolve(body.data);else reject(new Error(body.msg))}catch{reject(new Error('文件上传失败'))}},fail(){reject(new Error('文件上传失败'))}})) }
+export async function uploadAvatar(path: string): Promise<Row> { return new Promise((resolve,reject)=>uni.uploadFile({url:base+'/api/v1/me/avatar',filePath:path,name:'file',header:{Authorization:'Bearer '+token(),'Idempotency-Key':operationKey()},success(res){try{const body=JSON.parse(res.data);if(res.statusCode===200&&body.code===200)resolve(body.data);else reject(new Error(body.msg||'头像上传失败'))}catch{reject(new Error('头像上传失败'))}},fail(){reject(new Error('头像上传失败'))}})) }
+export function absoluteUrl(path: string): string { return /^https?:/i.test(path) ? path : base + path }
 export async function chooseMaterial(): Promise<Row> {
  // #ifdef H5
  return new Promise((resolve,reject)=>{

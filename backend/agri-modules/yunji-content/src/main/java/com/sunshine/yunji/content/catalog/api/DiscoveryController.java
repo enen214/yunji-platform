@@ -36,4 +36,5 @@ public class DiscoveryController {
     @PutMapping("/api/v1/me/activity-favorites/{id}") public ApiResponse<Void> favorite(HttpServletRequest r,@PathVariable @Positive long id,@RequestBody State b){s.favorite(actors.customer(r),id,b.enabled());return ApiResponse.ok(null);}
     @GetMapping("/api/v1/me/activity-favorites") public ApiResponse<List<Activity>> favorites(HttpServletRequest r){return ApiResponse.ok(ViewMapper.list(s.favorites(actors.customer(r)),Activity.class));}
     @GetMapping("/api/v1/admin/customers") public ApiResponse<Customers> customers(@RequestParam(defaultValue="1") @Min(1) @Max(10000) int page,@RequestParam(defaultValue="20") @Min(1) @Max(100) int size,@RequestParam(defaultValue="") @Size(max=100) String q){return ApiResponse.ok(ViewMapper.of(s.customers(page,size,q),Customers.class));}
+    @ExceptionHandler(org.springframework.web.bind.MissingServletRequestParameterException.class) public org.springframework.http.ResponseEntity<ApiResponse<Void>> missing(){return org.springframework.http.ResponseEntity.unprocessableEntity().body(new ApiResponse<>(422,"缺少必要参数",null));}
 }

@@ -36,6 +36,14 @@ public class FileService {
    db.audit(p.id,p.realm,"FILE_UPLOAD","FILE",id,Map.of("size",bytes.length,"sha256",sha));return db.one("SELECT id,sha256,size_bytes,media_type,display_name,privacy,status FROM file_object WHERE id=?",id);
   }catch(BusinessException e){throw e;}catch(Exception e){throw new BusinessException(422,"文件存储失败");}
  }
+ /** 头像读取：只能读自己名下的图片对象，不做公开授权，避免越权取他人文件。 */
+ public Download avatar(long ownerId,long objectId){
+  var f=db.one("SELECT * FROM file_object WHERE id=? AND owner_realm='CUSTOMER' AND owner_id=? AND tenant_id='000000' AND status='VERIFIED'",objectId,ownerId);
+  String type=String.valueOf(f.get("mediaType"));
+  BusinessException.require(type.startsWith("image/"),422,"头像必须是图片");
+  try{return new Download(Files.readAllBytes(root.resolve(String.valueOf(f.get("objectKey"))).normalize()),String.valueOf(f.get("displayName")),type);}
+  catch(Exception e){throw new BusinessException(404,"头像不存在");}
+ }
  public Map<String,Object> authorize(Principal p,long id){
   var f=db.one("SELECT * FROM file_object WHERE id=? AND tenant_id='000000' AND status='VERIFIED'",id);
   if(p.realm.equals(f.get("ownerRealm"))&&Long.toString(p.id).equals(f.get("ownerId")))return f;

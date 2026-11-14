@@ -17,13 +17,16 @@ import java.util.Map;
 /** Official WeChat login transport. Never logs codes, tokens, identifiers or phone numbers. */
 @Component
 public class WechatGateway {
-    public record Identity(String appId, String openid, String phoneMasked) {
-        public Identity(String appId, String openid) { this(appId, openid, null); }
+    public record Identity(String appId, String openid, String phoneMasked, String phoneHash) {
+        public Identity(String appId, String openid) { this(appId, openid, null, null); }
+        public Identity(String appId, String openid, String phoneMasked) { this(appId, openid, phoneMasked, null); }
         @Override public String toString() { return "WechatIdentity[redacted]"; }
     }
     private final String appId, secret;
     private final ObjectMapper mapper;
     private final URI origin;
+    /** 手机号只以 HMAC 形式作为账号唯一标识，明文不落库、不出进程。 */
+    private final IdentityCrypto crypto;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5))
         .followRedirects(HttpClient.Redirect.NEVER).build();
     private String token;
@@ -35,12 +38,18 @@ public class WechatGateway {
 
     @Autowired
     public WechatGateway(ObjectMapper mapper, @Value("${yunji.wechat.app-id:}") String appId,
-                         @Value("${yunji.wechat.secret:}") String secret) {
-        this(mapper, appId, secret, URI.create("https://api.weixin.qq.com"));
+                         @Value("${yunji.wechat.secret:}") String secret, IdentityCrypto crypto) {
+        this(mapper, appId, secret, URI.create("https://api.weixin.qq.com"), crypto);
+    }
+    public WechatGateway(ObjectMapper mapper, String appId, String secret) {
+        this(mapper, appId, secret, URI.create("https://api.weixin.qq.com"), null);
     }
     // Test seam is package-private; the public API cannot override the provider host.
     WechatGateway(ObjectMapper mapper, String appId, String secret, URI origin) {
-        this.mapper = mapper; this.appId = appId; this.secret = secret; this.origin = origin;
+        this(mapper, appId, secret, origin, null);
+    }
+    WechatGateway(ObjectMapper mapper, String appId, String secret, URI origin, IdentityCrypto crypto) {
+        this.mapper = mapper; this.appId = appId; this.secret = secret; this.origin = origin; this.crypto = crypto;
     }
     public Identity exchange(String code, String suppliedApp) { return exchange(code, suppliedApp, null); }
 
@@ -50,7 +59,8 @@ public class WechatGateway {
             Db.text(code, 100);
             if (phoneCode != null) Db.text(phoneCode, 100);
             String app = suppliedApp == null || suppliedApp.isBlank() ? "local-simulate" : suppliedApp;
-            return new Identity(app, "local-simulate-openid", phoneCode != null ? "138****0000" : null);
+            return new Identity(app, "local-simulate-openid", phoneCode != null ? "138****0000" : null,
+                phoneCode != null ? phoneHash("13800000000") : null);
         }
         BusinessException.require(!appId.isBlank() && !secret.isBlank(), 503, "微信应用凭据尚未配置");
         BusinessException.require(appId.equals(suppliedApp), 422, "微信应用ID不匹配");
@@ -63,6 +73,7 @@ public class WechatGateway {
         BusinessException.require(openid.isTextual() && !openid.asText().isBlank() && openid.asText().length() <= 128,
             503, "微信身份响应异常");
         String masked = null;
+        String hashed = null;
         if (phoneCode != null) {
             // No fallback and no automatic retry: both codes are single-use, phone calls may consume quota.
             var phone = send("/wxa/business/getuserphonenumber?access_token=" + encode(accessToken()), Map.of("code", phoneCode));
@@ -75,8 +86,15 @@ public class WechatGateway {
             // Keep a constant-size mask: no plaintext phone persists or leaves this gateway.
             masked = value.length() >= 10 ? value.substring(0, 3) + "****" + value.substring(value.length() - 4)
                 : value.substring(0, 1) + "****" + value.substring(value.length() - 2);
+            hashed = phoneHash(value);
         }
-        return new Identity(appId, openid.asText(), masked);
+        return new Identity(appId, openid.asText(), masked, hashed);
+    }
+
+    /** 手机号唯一标识：只保留不可逆 HMAC，同一号码在任何 appid 下得到同一个值。 */
+    private String phoneHash(String value) {
+        if (crypto == null) return null;
+        return crypto.hash("PHONE", "", value);
     }
 
     /** Internal cloud API only; callers cannot choose a provider host or arbitrary endpoint. */
