@@ -1267,7 +1267,6 @@ CREATE TABLE `reminder_batch` (
   `lease_token` varchar(64) DEFAULT NULL,
   `lease_until` datetime DEFAULT NULL,
   `next_attempt_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `quota_reserved` tinyint(1) NOT NULL DEFAULT '0',
   `created_at` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   `completed_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
@@ -1352,12 +1351,10 @@ CREATE TABLE `reminder_permission` (
   `user_id` bigint NOT NULL,
   `wecom_bound` tinyint(1) NOT NULL DEFAULT '0',
   `available` int NOT NULL DEFAULT '0',
-  `reserved` int NOT NULL DEFAULT '0',
-  `consumed` int NOT NULL DEFAULT '0',
+  `wecom_external_userid` varchar(64) DEFAULT NULL,
   `simulation_outcome` varchar(30) NOT NULL DEFAULT 'SUCCESS',
   PRIMARY KEY (`user_id`),
-  CONSTRAINT `reminder_permission_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `app_user` (`id`),
-  CONSTRAINT `reminder_permission_chk_1` CHECK (((`available` >= 0) and (`reserved` >= 0) and (`consumed` >= 0)))
+  CONSTRAINT `reminder_permission_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `app_user` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;

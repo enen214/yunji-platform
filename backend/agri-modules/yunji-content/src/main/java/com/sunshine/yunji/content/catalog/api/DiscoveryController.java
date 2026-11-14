@@ -19,7 +19,7 @@ public class DiscoveryController {
     public record State(boolean enabled){}
     public record Summary(long unreadCount,long sentToday,String timezone){}
     public record Activity(String id,String title,String eventStart,String eventEnd){}
-    public record Customer(String id,String nickname,String status,String createdAt,String lastLoginAt,String lastActiveAt,long activeDays30,Double averageIntervalDays){}
+    public record Customer(String id,String nickname,String status,String createdAt,String lastLoginAt,String lastActiveAt,long activeDays30,Double averageIntervalDays,long activeDays7,String segment){}
     public record Customers(long total,List<Customer> items){}
     private final DiscoveryService s; private final Actors actors;
     public DiscoveryController(DiscoveryService s,Actors actors){this.s=s;this.actors=actors;}

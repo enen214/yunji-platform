@@ -4,15 +4,15 @@ import java.util.List;
 /** Explicit public boundary: no SQL snapshots, lease tokens, or credentials. */
 public final class ReminderViews {
     private ReminderViews(){}
-    public record Permission(boolean wecomBound,int available,int reserved,int consumed){}
+    public record Permission(boolean wecomBound,boolean instantAuthorized){}
     public record Settings(List<String> slots,String timezone,boolean enabled,String slot,int lockVersion,
-                           boolean localSimulation,boolean realProviderReady,String instantTemplate,List<Permission> permissions){}
+                           String instantTemplate,List<Permission> permissions){}
     public record Control(boolean dailyEnabled,boolean instantEnabled,String timezone,List<String> slots,
                           String dailyTemplate,String instantTemplate,int lockVersion){}
     public record Tracking(String id,String userId,String targetType,String targetId,String title,String mode,
                            boolean enabled,int lockVersion,String createdAt){}
     public record Rules(List<Tracking> items,long total,Integer page,Integer size){}
-    public record Change(String id,String articleId,String versionId,String title,String eventType,String state,String createdAt){}
+    public record Change(String id,String articleId,String versionId,String title,String eventType,String createdAt){}
     public record Changes(List<Change> items,long total,int page,int size){}
     public record Batch(String id,String userId,String channel,String state,Integer attempts,String providerTaskId,
                         String errorCode,String createdAt,String completedAt,Long itemCount){}

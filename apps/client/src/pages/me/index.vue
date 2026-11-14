@@ -10,7 +10,7 @@ import {onShow} from '@dcloudio/uni-app'
 import {request,navigate,token,type Row} from '../../api/platform'
 import PageState from '../../components/PageState.vue'
 const profile=ref<Row|null>(null),error=ref(''),busy=ref(false)
-const entries=[{page:'favorites',title:'管理收藏',icon:'☆'},{page:'history',title:'浏览历史',icon:'◷'},{page:'feedback',title:'平台反馈',icon:'▢'},{page:'page',title:'关于我们',icon:'ⓘ',query:'?key=about'}]
+const entries=[{page:'history',title:'浏览历史',icon:'◷'},{page:'favorites',title:'收藏',icon:'☆'},{page:'feedback',title:'反馈',icon:'▢'},{page:'profile',title:'个人信息',icon:'◎'},{page:'page',title:'关于我们',icon:'ⓘ',query:'?key=about'}]
 async function load(){busy.value=true;error.value='';try{profile.value=token()?await request('GET','/api/v1/me/profile'):null}catch(e){error.value=(e as Error).message}finally{busy.value=false}}
 onShow(load)
 </script>

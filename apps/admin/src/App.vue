@@ -8,7 +8,7 @@ let sessionRequest=0
 const groups=ref<{title:string;items:string[][]}[]>([])
 function currentTitle(){return groups.value.flatMap(g=>g.items).find(i=>('/'+i[0]===route.path||i[0]===route.meta.section))?.[1]||'页面'}
 function currentGroup(){return groups.value.find(g=>g.items.some(i=>('/'+i[0]===route.path||i[0]===route.meta.section)))?.title||'工作台'}
-async function refreshSession(){const request=++sessionRequest;sessionError.value='';if(route.path==='/login')return;try{const value=await get('/api/v1/admin/session');if(request===sessionRequest){session.value=value;groups.value=await get('/api/v1/admin/navigation')}}catch(e){if(request!==sessionRequest)return;if((e as {status?:number}).status===401){session.value=null;await router.replace('/login')}else sessionError.value='暂时无法核验会话，请重试。'}}
+async function refreshSession(){const request=++sessionRequest;sessionError.value='';if(route.path==='/login')return;try{const value=await get('/api/v1/admin/session');if(request===sessionRequest){session.value=value;groups.value=await get('/api/v1/admin/navigation')}}catch(e){if(request!==sessionRequest)return;if((e as {status?:number}).status===401||(e as {status?:number}).status===403){session.value=null;await router.replace('/login')}else sessionError.value='暂时无法核验会话，请重试。'}}
 watch(() => route.path, refreshSession, { immediate: true })
 async function exit() { await logout(); session.value = null; router.push('/login') }
 </script>

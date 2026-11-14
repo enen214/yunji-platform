@@ -28,6 +28,10 @@ public class WechatGateway {
         .followRedirects(HttpClient.Redirect.NEVER).build();
     private String token;
     private long tokenExpiresAt;
+    /** 仅本地验收用：显式开启且未配置真实密钥时，跳过微信服务器，按固定 openid 生成会话。 */
+    @Value("${yunji.wechat.local-simulate:false}")
+    private boolean localSimulate;
+
 
     @Autowired
     public WechatGateway(ObjectMapper mapper, @Value("${yunji.wechat.app-id:}") String appId,
@@ -41,6 +45,13 @@ public class WechatGateway {
     public Identity exchange(String code, String suppliedApp) { return exchange(code, suppliedApp, null); }
 
     public Identity exchange(String code, String suppliedApp, String phoneCode) {
+        if (localSimulate && (appId.isBlank() || secret.isBlank())) {
+            // 本地验收通道：微信密钥缺失时按固定 openid 复用同一合成用户，不触达微信服务器。
+            Db.text(code, 100);
+            if (phoneCode != null) Db.text(phoneCode, 100);
+            String app = suppliedApp == null || suppliedApp.isBlank() ? "local-simulate" : suppliedApp;
+            return new Identity(app, "local-simulate-openid", phoneCode != null ? "138****0000" : null);
+        }
         BusinessException.require(!appId.isBlank() && !secret.isBlank(), 503, "微信应用凭据尚未配置");
         BusinessException.require(appId.equals(suppliedApp), 422, "微信应用ID不匹配");
         Db.text(code, 100);

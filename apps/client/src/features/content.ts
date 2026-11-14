@@ -5,7 +5,6 @@ import type { HomeView, FollowView, FavoriteView, BoxView, ReplacementHintView }
 export const content = {
  home:()=>request<HomeView>('GET','/api/v1/home'),
  categories:()=>request<CatalogItem[]>('GET','/api/v1/catalog/categories'),
- organizations:()=>request<CatalogItem[]>('GET','/api/v1/catalog/organizations'),
  page:(query:string)=>request<ArticlePage>('GET','/api/v1/articles?'+query),
  detail:(id:string)=>request<ArticleDetail>('GET','/api/v1/articles/'+id),
  replacement:(id:string)=>request<ReplacementHintView>('GET','/api/v1/articles/'+id+'/replacement'),

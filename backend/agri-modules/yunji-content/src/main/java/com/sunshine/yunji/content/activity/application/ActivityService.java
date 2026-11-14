@@ -38,7 +38,9 @@ public class ActivityService {
   db.audit(actor.id(),"STAFF","ACTIVITY_CONFIG","ACTIVITY",key,Map.of("version",version));return adminDetail(key);
  }
  public List<Map<String,Object>> list(){return db.rows("SELECT a.*,capacity-confirmed_count remaining FROM activity a WHERE tenant_id='000000' AND status='PUBLISHED' ORDER BY event_start,id LIMIT 200");}
- public Map<String,Object> detail(long id){var a=db.one("SELECT *,capacity-confirmed_count remaining FROM activity WHERE id=? AND tenant_id='000000' AND status='PUBLISHED'",id);a.put("form",db.one("SELECT id,version_no,schema_json FROM activity_form_version WHERE activity_id=? ORDER BY version_no DESC LIMIT 1",id));return a;}
+ public Map<String,Object> detail(long id){var a=db.one("SELECT *,capacity-confirmed_count remaining FROM activity WHERE id=? AND tenant_id='000000' AND status='PUBLISHED'",id);a.put("form",db.one("SELECT id,version_no,schema_json FROM activity_form_version WHERE activity_id=? ORDER BY version_no DESC LIMIT 1",id));a.put("reviewCampaignIds",db.rows("SELECT campaign_id id FROM activity_review WHERE activity_id=?",id).stream().map(r->r.get("id").toString()).toList());
+  var articles=a.get("articleId")==null?List.<Map<String,Object>>of():db.rows("SELECT summary,cover_url FROM article WHERE id=? AND deleted_at IS NULL",Db.number(a.get("articleId")));
+  a.put("description",articles.isEmpty()?null:articles.get(0).get("summary"));a.put("coverUrl",articles.isEmpty()?null:articles.get(0).get("coverUrl"));return a;}
  @Transactional public Map<String,Object> register(long user,long activity,Registration b){
   var a=db.one("SELECT * FROM activity WHERE id=? AND tenant_id='000000' FOR UPDATE",activity);
   var old=db.rows("SELECT * FROM activity_registration WHERE activity_id=? AND user_id=?",activity,user);if(!old.isEmpty()&&!old.get(0).get("status").equals("CANCELLED"))return old.get(0);

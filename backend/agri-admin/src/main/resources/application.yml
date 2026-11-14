@@ -5,14 +5,14 @@ spring:
   application:
     name: yunji-platform
   profiles:
-    active: ${YUNJI_PROFILE:prod}
+    active: ${YUNJI_PROFILE:local}
   messages:
     basename: i18n/messages
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: ${YUNJI_DB_URL}
-    username: ${YUNJI_DB_USERNAME}
-    password: ${YUNJI_DB_PASSWORD}
+    url: '${YUNJI_DB_URL:jdbc:mysql://127.0.0.1:3306/yunji_local?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8}'
+    username: ${YUNJI_DB_USERNAME:root}
+    password: ${YUNJI_DB_PASSWORD:root123}
     hikari:
       maximum-pool-size: ${YUNJI_DB_POOL_SIZE:20}
       minimum-idle: 2
@@ -22,7 +22,7 @@ spring:
     redis:
       host: ${YUNJI_REDIS_HOST:127.0.0.1}
       port: ${YUNJI_REDIS_PORT:16379}
-      password: ${YUNJI_REDIS_PASSWORD}
+      password: ${YUNJI_REDIS_PASSWORD:yunji_local_redis}
   servlet:
     multipart:
       max-file-size: 10MB
@@ -32,14 +32,14 @@ spring:
       client:
         enabled: false
         username: ${YUNJI_MONITOR_USERNAME:local-monitor}
-        password: ${YUNJI_MONITOR_PASSWORD}
+        password: ${YUNJI_MONITOR_PASSWORD:monitor-local-2026}
 mybatis-plus:
   mapperPackage: com.sunshine.**.mapper
   mapper-locations: classpath*:mapper/**/*Mapper.xml
   typeAliasesPackage: com.sunshine.**.domain
 sa-token:
   token-name: Authorization
-  jwt-secret-key: ${YUNJI_TOKEN_SECRET}
+  jwt-secret-key: ${YUNJI_TOKEN_SECRET:2d817c1712413876103f877b0f2a1057b8156d65b787d2875711380f7999321f}
   timeout: 7200
   active-timeout: 1800
   is-concurrent: true
@@ -98,14 +98,27 @@ yunji:
     poll-ms: ${YUNJI_HOT_ARCHIVE_POLL_MS:60000}
   public-tenant: '000000'
   local-enabled: false
+  reminder:
+    lead-minutes: ${YUNJI_REMINDER_LEAD_MINUTES:5}
+    overdue-minutes: ${YUNJI_REMINDER_OVERDUE_MINUTES:5}
+    scheduler-enabled: ${YUNJI_REMINDER_SCHEDULER_ENABLED:true}
+    poll-ms: ${YUNJI_REMINDER_POLL_MS:30000}
+    instant-template: ${YUNJI_REMINDER_INSTANT_TEMPLATE:}
+    subscribe-page: ${YUNJI_REMINDER_SUBSCRIBE_PAGE:pages/article/index}
+    miniprogram-state: ${YUNJI_REMINDER_MINIPROGRAM_STATE:developer}
+    subscribe-fields: ${YUNJI_REMINDER_SUBSCRIBE_FIELDS:}
   local-secret: ${YUNJI_LOCAL_SECRET:}
-  storage-root: ${YUNJI_STORAGE_ROOT}
+  storage-root: ${YUNJI_STORAGE_ROOT:/Users/rcj/.yunji/storage}
   identity:
     hmac-key: ${YUNJI_IDENTITY_HMAC_KEY:}
     encryption-key: ${YUNJI_IDENTITY_ENCRYPTION_KEY:}
   wechat:
     app-id: ${YUNJI_WECHAT_APP_ID:}
     secret: ${YUNJI_WECHAT_SECRET:}
+  wecom:
+    corp-id: ${YUNJI_WECOM_CORP_ID:}
+    secret: ${YUNJI_WECOM_SECRET:}
+    sender-userid: ${YUNJI_WECOM_SENDER_USERID:}
   cloud:
     environment: ${YUNJI_WECHAT_CLOUD_ENV:}
   weighted-ranking: false
@@ -123,3 +136,7 @@ springdoc:
       BearerAuth:
         type: HTTP
         scheme: bearer
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

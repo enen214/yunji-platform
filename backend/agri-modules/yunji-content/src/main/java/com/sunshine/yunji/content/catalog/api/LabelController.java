@@ -9,7 +9,7 @@ import java.util.List;
 
 @RestController
 public class LabelController {
-    public record LabelView(String id,String categoryId,String parentId,String name,String status,int sortOrder,int lockVersion){}
+    public record LabelView(String id,String categoryId,String parentId,String name,String status,int sortOrder,int lockVersion,long articleCount){}
     private final LabelService service;
     public LabelController(LabelService service){this.service=service;}
     @GetMapping("/api/v1/catalog/labels") public ApiResponse<List<LabelView>> list(){return ApiResponse.ok(ViewMapper.list(service.list(false),LabelView.class));}

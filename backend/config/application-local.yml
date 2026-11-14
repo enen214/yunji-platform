@@ -1,6 +1,6 @@
 server:
   address: 127.0.0.1
-  port: ${YUNJI_API_PORT:8088}
+  port: ${YUNJI_API_PORT:18088}
 spring:
   datasource:
     dynamic:
@@ -9,15 +9,15 @@ spring:
       datasource:
         master:
           driver-class-name: com.mysql.cj.jdbc.Driver
-          url: ${YUNJI_DB_URL:jdbc:mysql://127.0.0.1:3306/yunji_dev?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8}
-          username: ${YUNJI_DB_USERNAME}
-          password: ${YUNJI_DB_PASSWORD}
+          url: ${YUNJI_DB_URL:jdbc:mysql://127.0.0.1:3306/yunji_local?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8}
+          username: ${YUNJI_DB_USERNAME:root}
+          password: ${YUNJI_DB_PASSWORD:root123}
   data:
     redis:
       host: ${YUNJI_REDIS_HOST:127.0.0.1}
-      port: ${YUNJI_REDIS_PORT:6379}
+      port: ${YUNJI_REDIS_PORT:16379}
       database: ${YUNJI_REDIS_DATABASE:12}
-      password: ${YUNJI_REDIS_PASSWORD:}
+      password: ${YUNJI_REDIS_PASSWORD:yunji_local_redis}
   boot:
     admin:
       client:
@@ -31,5 +31,7 @@ snail-job:
 warm-flow:
   enabled: false
 yunji:
+  wechat:
+    local-simulate: true
   public-tenant-id: ${YUNJI_PUBLIC_TENANT:000000}
 # 该文件只覆盖环境连接与开关。框架 application.yml 的必需基础属性见配置集成说明。

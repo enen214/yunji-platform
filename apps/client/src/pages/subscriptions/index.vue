@@ -7,14 +7,14 @@ import {contentLabel} from '../../features/catalog'
 import {visibleExposure,type NativeExposureScope} from '../../features/telemetry'
 import LoginSheet from '../../components/LoginSheet.vue'
 import PageState from '../../components/PageState.vue'
-const boxes=ref<Row[]>([]),tab=ref('CATEGORY'),grouped=ref(false),expanded=ref<string[]>([]),error=ref(''),loading=ref(false),busy=ref(false),signedIn=ref(false),revealed=ref('')
+const boxes=ref<Row[]>([]),tab=ref('CATEGORY'),grouped=ref(uni.getStorageSync('boxGrouped')==='1'),expanded=ref<string[]>([]),error=ref(''),loading=ref(false),busy=ref(false),signedIn=ref(false),revealed=ref('')
 const visible=computed(()=>boxes.value.filter(b=>b.boxKind===tab.value))
 const flat=computed(()=>[...new Map(visible.value.flatMap(b=>b.items).map((item:Row)=>[item.id,item])).values()])
 const instance=getCurrentInstance(),exposure=visibleExposure(()=>(instance?.proxy as unknown as {$scope?:NativeExposureScope})?.$scope)
 async function load(){signedIn.value=!!token();if(!signedIn.value){boxes.value=[];return}loading.value=true;error.value='';try{boxes.value=await content.boxes();await nextTick();exposure.reset();exposure.observe()}catch(e){error.value=(e as Error).message}finally{loading.value=false}}
 async function markRead(item:Row){if(busy.value)return;busy.value=true;error.value='';try{await request('PUT','/api/v1/me/read/'+item.id,{versionId:item.currentVersionId});await load();revealed.value=''}catch(e){error.value=(e as Error).message}finally{busy.value=false}}
 function expand(id:string){expanded.value=expanded.value.includes(id)?expanded.value.filter(x=>x!==id):[...expanded.value,id];void nextTick(()=>exposure.observe())}
-watch([tab,grouped],()=>nextTick(()=>exposure.observe()))
+watch([tab,grouped],()=>{uni.setStorageSync('boxGrouped',grouped.value?'1':'0');void nextTick(()=>exposure.observe())})
 let startX=0,startY=0
 function touchStart(e:Row){startX=e.changedTouches?.[0]?.clientX||0;startY=e.changedTouches?.[0]?.clientY||0}
 function touchEnd(e:Row,item:Row){const x=e.changedTouches?.[0]?.clientX??startX,y=e.changedTouches?.[0]?.clientY??startY;if(Math.abs(x-startX)>60&&Math.abs(y-startY)<30)revealed.value=item.id}

@@ -8,7 +8,7 @@ const rows=ref<Row[]>([]),error=ref(''),busy=ref(false),signedIn=ref(false)
 const paths={favorites:'favorites',history:'history',registrations:'registrations',applications:'review-applications'}
 async function load(){signedIn.value=!!token();if(!signedIn.value){rows.value=[];return}rows.value=await request('GET','/api/v1/me/'+paths[props.kind])}
 async function act(fn:()=>Promise<void>){if(busy.value)return;busy.value=true;error.value='';try{await fn();await load()}catch(e){error.value=(e as Error).message}finally{busy.value=false}}
-function open(r:Row){navigate(props.kind==='registrations'?'activity':props.kind==='applications'?'review':'article','?id='+(r.activityId||r.campaignId||r.id))}
+function open(r:Row){navigate(props.kind==='registrations'?'activity-event':props.kind==='applications'?'review':'article','?id='+(r.activityId||r.campaignId||r.id))}
 async function remove(r:Row){await act(async()=>{if(props.kind==='favorites')await request('PUT','/api/v1/me/favorites/'+r.id,{enabled:false});else await request('DELETE','/api/v1/me/history/'+r.id)})}
 function clear(){uni.showModal({title:'清空'+props.title,content:'仅清除当前账号的记录，确认继续？',success:r=>{if(r.confirm)void act(async()=>{await request('DELETE','/api/v1/me/'+props.kind)})}})}
 defineExpose({refresh:()=>act(load)})

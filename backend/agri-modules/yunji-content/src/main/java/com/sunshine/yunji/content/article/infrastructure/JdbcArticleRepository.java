@@ -70,7 +70,7 @@ public class JdbcArticleRepository implements ArticleRepository {
                 BusinessException.require(snapshotAt==null||snapshotAt.isBlank(),400,"重新查询请清除旧快照");
                 String tier="CASE WHEN a.urgent=1 THEN 2 WHEN a.pinned=1 THEN 1 ELSE 0 END";
                 if(hotOnly&&categoryId==null&&filter.categoryIds().isEmpty())tier="CASE WHEN EXISTS(SELECT 1 FROM home_recommendation hr WHERE hr.article_id=a.id AND hr.status='PUBLISHED' AND (hr.effective_from IS NULL OR hr.effective_from<=UTC_TIMESTAMP()) AND (hr.effective_to IS NULL OR hr.effective_to>UTC_TIMESTAMP())) THEN 3 WHEN a.urgent=1 THEN 2 WHEN a.pinned=1 THEN 1 ELSE 0 END";
-                frozen=jdbc.query("SELECT a.*,("+FeedSql.score(customerId!=null)+") score FROM article a WHERE "+where(p,q,categoryId,organizationId,customerId,hotOnly,filter)+" ORDER BY "+tier+" DESC,score DESC,a.published_at DESC,a.id DESC LIMIT 10001",p,CARD);
+                frozen=jdbc.query("SELECT a.*,("+FeedSql.score(customerId!=null)+") score FROM article a WHERE "+where(p,q,categoryId,organizationId,customerId,hotOnly,filter)+" ORDER BY "+tier+" DESC,CASE WHEN a.effective_from>UTC_TIMESTAMP() THEN a.effective_from ELSE '9999-12-31 00:00:00' END ASC,score DESC,a.published_at DESC,a.id DESC LIMIT 10001",p,CARD);
                 BusinessException.require(frozen.size()<=10000,422,"结果超过10000条，请按分类或组织缩小查询");
                 jdbc.update("DELETE FROM article_feed_snapshot WHERE tenant_id=:tenant AND token_hash NOT IN (SELECT token_hash FROM (SELECT token_hash FROM article_feed_snapshot WHERE tenant_id=:tenant ORDER BY issued_at DESC LIMIT 999) keepers)",p);
                 token=UUID.randomUUID().toString(); issued=Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS);

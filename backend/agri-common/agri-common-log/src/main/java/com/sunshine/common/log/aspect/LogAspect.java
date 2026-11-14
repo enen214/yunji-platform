@@ -20,6 +20,7 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
 import com.sunshine.common.log.annotation.Log;
 import com.sunshine.common.log.enums.BusinessStatus;
+import com.sunshine.common.log.enums.BusinessType;
 import com.sunshine.common.log.event.OperLogEvent;
 import com.sunshine.common.satoken.utils.LoginHelper;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -85,6 +86,14 @@ public class LogAspect {
 
     protected void handleLog(final JoinPoint joinPoint, Log controllerLog, final Exception e, Object jsonResult) {
         try {
+
+            // 只记录增删改三类操作
+            BusinessType businessType = controllerLog.businessType();
+            if (businessType != BusinessType.INSERT
+                && businessType != BusinessType.UPDATE
+                && businessType != BusinessType.DELETE) {
+                return;
+            }
 
             // *========数据库日志=========*//
             OperLogEvent operLog = new OperLogEvent();

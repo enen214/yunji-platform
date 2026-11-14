@@ -25,7 +25,7 @@ public class Actors {
             for(var row:db.rows("SELECT DISTINCT m.perms FROM sys_user_role ur JOIN sys_role r ON r.role_id=ur.role_id JOIN sys_role_menu rm ON rm.role_id=r.role_id JOIN sys_menu m ON m.menu_id=rm.menu_id WHERE ur.user_id=? AND r.tenant_id='000000' AND r.status='0' AND r.del_flag='0' AND m.status='0' AND m.perms IS NOT NULL",user.getUserId())){
                 for(String permission:row.get("perms").toString().split(","))if(!permission.isBlank())permissions.add(permission.strip());
             }
-            return new Staff(user.getUserId(),live.get("deptId")==null?0:Db.number(live.get("deptId")),true,permissions);
+            return new Staff(user.getUserId(),live.get("deptId")==null?0:Db.number(live.get("deptId")),LoginHelper.isSuperAdmin(user.getUserId()),permissions);
         }catch(BusinessException e){throw e;}catch(Exception e){throw new BusinessException(401,"请先登录后台");}
     }
     public long customer(HttpServletRequest request){

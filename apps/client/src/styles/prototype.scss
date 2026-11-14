@@ -42,3 +42,8 @@ body .uni-picker-container,body uni-modal,body uni-toast{z-index:1500}
 
 /* 2026-10-22 feedback alignment */
 .detail-kv{display:flex;justify-content:space-between;gap:18px;font-size:13px;line-height:24px;margin:5px 0}.detail-kv>text:first-child{color:#8c939d;flex-shrink:0}.detail-kv>text:last-child{text-align:right;overflow-wrap:anywhere}.guide-step{display:flex;gap:10px;padding:12px 0;border-bottom:1px dashed #edf0ee}.guide-step:last-child{border:0}.step-number{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:24px;height:24px;border-radius:50%;background:#eaf5ee;color:#398753;font-weight:600;font-size:12px}.step-description{display:block;white-space:pre-wrap;font-size:13px;line-height:1.65;color:#737c88;margin:4px 0}.tips-card{background:#fffbf2;border-color:#ffe7ba}.tips-card .card-title{color:#b76a00}.follow-board>.group-header{justify-content:space-between;min-height:40px}.follow-label{padding:8px 0 4px 12px;border-top:1px solid #edf0ee}.topic-cover{width:100%;height:200px;border-radius:12px}.topic-page .card-title{display:block;margin:8px 0}.topic-page .box-time{display:block;margin-top:8px}.article-status{flex-wrap:wrap}.article-status .muted{overflow-wrap:anywhere}
+
+/* 侧边栏状态配色：收藏=琥珀黄，关注=红，强提醒=主色绿 */
+.page .rail-button.is-fav{color:#d29b3b}
+.page .rail-button.is-follow{color:#d94b3d}
+.page .rail-button.is-remind{color:#398753}

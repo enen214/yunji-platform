@@ -7,6 +7,8 @@ import com.sunshine.yunji.content.article.domain.ReplacementView;
 @Service
 public class ArticleAccess {
  public static final String VISIBLE=" a.tenant_id='000000' AND a.deleted_at IS NULL AND a.status='PUBLISHED' AND a.published_at<=UTC_TIMESTAMP() AND (a.effective_from IS NULL OR a.effective_from<=UTC_TIMESTAMP()) AND (a.effective_to IS NULL OR a.effective_to>UTC_TIMESTAMP()) AND a.current_version_id IS NOT NULL ";
+ // 与 VISIBLE 相同，但允许尚未到 effective_from 的「未开始」条目；仅供首页推荐位使用。
+ public static final String VISIBLE_INCLUDING_SCHEDULED=" a.tenant_id='000000' AND a.deleted_at IS NULL AND a.status='PUBLISHED' AND a.published_at<=UTC_TIMESTAMP() AND (a.effective_to IS NULL OR a.effective_to>UTC_TIMESTAMP()) AND a.current_version_id IS NOT NULL ";
  public static final String READABLE=" a.tenant_id='000000' AND a.deleted_at IS NULL AND a.status='PUBLISHED' AND a.published_at<=UTC_TIMESTAMP() AND a.current_version_id IS NOT NULL ";
  public static final String CURRENT=READABLE+" AND (a.effective_to IS NULL OR a.effective_to>UTC_TIMESTAMP()) ";
  public Map<String,Object> readable(long id){return db.one("SELECT a.id,a.title,a.current_version_id FROM article a WHERE "+READABLE+" AND a.id=?",id);}

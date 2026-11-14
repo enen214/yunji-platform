@@ -1,4 +1,29 @@
 captcha:
   enable: false
+spring:
+  datasource:
+    url: 'jdbc:mysql://127.0.0.1:3306/yunji_local?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8'
+    username: root
+    password: root123
+  data:
+    redis:
+      password: yunji_local_redis
+  boot:
+    admin:
+      client:
+        password: monitor-local-2026
+sa-token:
+  jwt-secret-key: 2d817c1712413876103f877b0f2a1057b8156d65b787d2875711380f7999321f
 yunji:
   local-enabled: true
+  local-secret: yunji-local-secret-2026
+  storage-root: /Users/rcj/.yunji/storage
+  identity:
+    hmac-key: a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90
+    encryption-key: YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY=
+  wechat:
+    app-id: wx85fc3efe91ab6790
+    # secret 留空：微信 AppSecret 未拿到有效值（现有值调用 cgi-bin/token 返回 40125）。
+    # secret 为空且 local-simulate=true 时走本地验收通道；拿到真实 secret 后填在这里并去掉这行注释。
+    # secret:
+    local-simulate: true

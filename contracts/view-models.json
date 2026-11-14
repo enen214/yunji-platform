@@ -2727,6 +2727,18 @@
       "name": "publishedAt",
       "type": "String",
       "nullable": true
+    },
+    {
+      "name": "effectiveFrom",
+      "type": "String",
+      "nullable": true,
+      "format": "date-time"
+    },
+    {
+      "name": "effectiveTo",
+      "type": "String",
+      "nullable": true,
+      "format": "date-time"
     }
   ],
   "ModerationView": [
@@ -2963,6 +2975,21 @@
     {
       "name": "form",
       "type": "ActivityFormView",
+      "nullable": true
+    },
+    {
+      "name": "reviewCampaignIds",
+      "type": "List<String>",
+      "nullable": true
+    },
+    {
+      "name": "description",
+      "type": "String",
+      "nullable": true
+    },
+    {
+      "name": "coverUrl",
+      "type": "String",
       "nullable": true
     }
   ],

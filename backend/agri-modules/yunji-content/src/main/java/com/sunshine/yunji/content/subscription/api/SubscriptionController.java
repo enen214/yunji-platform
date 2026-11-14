@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 public class SubscriptionController {
  private final SubscriptionService s;private final Actors actors;
  public SubscriptionController(SubscriptionService s,Actors actors){this.s=s;this.actors=actors;}
- public record State(boolean enabled,Boolean stopReminders){}public record Hidden(boolean hidden){}
+ public record State(boolean enabled,Boolean stopReminders){}
  public record Replacement(String targetId){}
  @PostMapping("/follows/undo") public ApiResponse<Void> undo(HttpServletRequest r,@RequestBody SubscriptionService.Undo b){s.undo(actors.customer(r),b);return ApiResponse.ok(null);}
  public record Labels(@jakarta.validation.constraints.NotEmpty @jakarta.validation.constraints.Size(max=100) java.util.List<@jakarta.validation.constraints.Positive Long> labelIds,boolean enabled){}

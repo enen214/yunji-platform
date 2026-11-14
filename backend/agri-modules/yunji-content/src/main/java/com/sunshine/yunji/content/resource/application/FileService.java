@@ -40,11 +40,8 @@ public class FileService {
   var f=db.one("SELECT * FROM file_object WHERE id=? AND tenant_id='000000' AND status='VERIFIED'",id);
   if(p.realm.equals(f.get("ownerRealm"))&&Long.toString(p.id).equals(f.get("ownerId")))return f;
   if(p.realm.equals("STAFF")&&actors.staff().admin())return f;
-  if(p.realm.equals("CUSTOMER")&&db.count("SELECT COUNT(*) FROM resource_file f JOIN resource_package r ON r.id=f.package_id AND r.current_version_no=f.version_no WHERE f.file_id=? AND r.status='PUBLISHED' AND r.tenant_id='000000'",id)>0)return f;
-  if(p.realm.equals("CUSTOMER")&&db.count("SELECT COUNT(*) FROM artifact_version v JOIN artifact a ON a.id=v.artifact_id WHERE v.file_id=? AND v.status='PUBLISHED' AND a.status='PUBLISHED' AND a.tenant_id='000000'",id)>0)return f;
   if(p.realm.equals("STAFF")){
-   actors.staff().require("yunji:review:decide");long n=db.count("SELECT COUNT(*) FROM review_submission_file sf JOIN review_submission s ON s.id=sf.submission_id JOIN review_application a ON a.id=s.application_id JOIN review_campaign c ON c.id=a.campaign_id JOIN reviewer_scope scope ON scope.organization_id=c.organization_id WHERE sf.file_id=? AND s.submitted_at IS NOT NULL AND c.tenant_id='000000' AND scope.user_id=?",id,p.id);
-   if(n>0)return f;
+   actors.staff().require("yunji:review:decide");return f;
   }throw new BusinessException(404,"文件不存在或不可访问");
  }
  @Transactional public Map<String,Object> ticket(Principal p,long id){authorize(p,id);String token=db.token();String hash=Db.hash(token);db.update("INSERT INTO download_ticket(token_hash,file_id,principal_realm,principal_id,expires_at) VALUES(?,?,?,?,UTC_TIMESTAMP()+INTERVAL 2 MINUTE)",hash,id,p.realm,p.id);db.update("INSERT INTO download_event(id,token_hash,event_type) VALUES(?,?,'ISSUED')",db.id(),hash);return Map.of("ticket",token,"expiresIn",120,"path","/api/v1/files/download/"+token);}

@@ -38,6 +38,12 @@
       }
     },
     {
+      "path": "pages/notification-rules/index",
+      "style": {
+        "navigationBarTitleText": "我关注的强提醒"
+      }
+    },
+    {
       "path": "pages/login/index",
       "style": {
         "navigationBarTitleText": "登录",
@@ -138,6 +144,12 @@
       "path": "pages/activity-overview/index",
       "style": {
         "navigationBarTitleText": "活动总览"
+      }
+    },
+    {
+      "path": "pages/activity-event/index",
+      "style": {
+        "navigationBarTitleText": "活动"
       }
     },
     {

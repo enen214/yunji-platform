@@ -10,10 +10,12 @@ const requestedMode=ref('')
 const id=ref(''),targetId=ref(''),targetType=ref('ARTICLE'),mode=ref('DAILY'),enabled=ref(true),version=ref(0),title=ref(''),settings=ref<Row|null>(null),error=ref(''),busy=ref(false),signedIn=ref(false)
 onLoad(q=>{requestedMode.value=String(q?.mode||'');id.value=String(q?.id||'');targetId.value=String(q?.targetId||q?.articleId||'');targetType.value=String(q?.targetType||'ARTICLE')})
 onShow(async()=>{signedIn.value=!!token();if(!signedIn.value)return;try{error.value='';settings.value=await request('GET','/api/v1/me/reminders/settings');if(!id.value&&targetId.value){const found=await request('GET','/api/v1/me/reminders/rules?size=1&targetType='+targetType.value+'&targetId='+targetId.value);if(found.items.length)id.value=found.items[0].id}if(id.value){const r=await request('GET','/api/v1/me/reminders/rules/'+id.value);targetId.value=r.targetId;targetType.value=r.targetType;mode.value=r.mode;enabled.value=!!r.enabled;version.value=r.lockVersion;title.value=r.title||''}else if(targetId.value&&targetType.value==='ARTICLE'){const d=await request('GET','/api/v1/articles/'+targetId.value);title.value=d.article.title}if(requestedMode.value==='INSTANT')mode.value='INSTANT'}catch(e){error.value=(e as Error).message}})
-async function save(){if(busy.value)return;busy.value=true;error.value='';try{if(mode.value==='INSTANT'&&!settings.value?.localSimulation){
+async function save(){if(busy.value)return;busy.value=true;error.value='';try{if(mode.value==='INSTANT'){
 // #ifdef MP-WEIXIN
-if(!settings.value?.realProviderReady||!settings.value?.instantTemplate)throw new Error('平台接入尚未完成，暂不能开启即时提醒');
-const template=settings.value.instantTemplate;const response=await new Promise<Row>((resolve,reject)=>uni.requestSubscribeMessage({tmplIds:[template],success:resolve,fail:reject}));if(response[template]!=='accept')throw new Error('尚未获得本次订阅授权，提醒方式未改变');
+const template=String(settings.value?.instantTemplate||'');if(!template)throw new Error('订阅消息模板尚未配置，暂不能开启及时提醒');
+const response=await new Promise<Row>((resolve,reject)=>uni.requestSubscribeMessage({tmplIds:[template],success:resolve,fail:reject}));
+await request('POST','/api/v1/me/reminders/instant-consent',{templateId:template,result:String(response[template]||'reject')});
+if(response[template]!=='accept')throw new Error('尚未获得本次订阅授权，提醒方式未改变');
 // #endif
 // #ifndef MP-WEIXIN
 throw new Error('请在微信小程序中授权即时提醒');

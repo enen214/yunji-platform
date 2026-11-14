@@ -620,6 +620,8 @@ export interface HomeRecommendationView {
  contentType: string;
  sourceName: string | null;
  publishedAt: string | null;
+ effectiveFrom: string | null;
+ effectiveTo: string | null;
 }
 export interface ModerationView {
  id: string | null;
@@ -671,6 +673,9 @@ export interface PublicActivityView {
  createdAt: string;
  remaining: number | null;
  form: ActivityFormView | null;
+ reviewCampaignIds: string[] | null;
+ description: string | null;
+ coverUrl: string | null;
 }
 export interface PublicCampaignView {
  id: string;

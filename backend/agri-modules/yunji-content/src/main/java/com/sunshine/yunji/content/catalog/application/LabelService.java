@@ -2,6 +2,7 @@ package com.sunshine.yunji.content.catalog.application;
 
 import com.sunshine.yunji.content.shared.*;
 import com.sunshine.yunji.content.identity.application.Actors;
+import com.sunshine.yunji.content.article.application.ArticleAccess;
 import jakarta.validation.constraints.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,7 +17,7 @@ public class LabelService {
                         @NotBlank String status,int sortOrder,@Min(0) int expectedVersion){}
     public List<Map<String,Object>> list(boolean admin){
         if(admin)actors.staff().require("yunji:catalog:manage");
-        return db.rows("SELECT l.* FROM content_label l JOIN content_category c ON c.id=l.category_id WHERE l.tenant_id='000000' AND l.deleted_at IS NULL AND c.deleted_at IS NULL"+(admin?"":" AND l.status='ENABLED' AND c.status='ENABLED'")+" ORDER BY l.sort_order,l.id LIMIT 1000");
+        return db.rows("SELECT l.*, (SELECT COUNT(*) FROM article_label_rel r JOIN article a ON a.id=r.article_id WHERE r.label_id=l.id AND"+ArticleAccess.VISIBLE+") AS article_count FROM content_label l JOIN content_category c ON c.id=l.category_id WHERE l.tenant_id='000000' AND l.deleted_at IS NULL AND c.deleted_at IS NULL"+(admin?"":" AND l.status='ENABLED' AND c.status='ENABLED'")+" ORDER BY l.sort_order,l.id LIMIT 1000");
     }
     @Transactional public Map<String,Object> save(Long id,Input b){
         var actor=actors.staff();actor.require("yunji:catalog:manage");

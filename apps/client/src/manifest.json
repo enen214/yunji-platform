@@ -5,5 +5,5 @@
   "versionCode": "100",
   "vueVersion": "3",
   "h5": { "router": { "mode": "hash" } },
-  "mp-weixin": { "appid": "", "setting": { "urlCheck": true }, "usingComponents": true }
+  "mp-weixin": { "appid": "wx85fc3efe91ab6790", "setting": { "urlCheck": false }, "usingComponents": true }
 }
