@@ -10,12 +10,11 @@ import com.sunshine.yunji.content.identity.infrastructure.*;
 @Service
 public class IdentityService {
     private final Db db;
-    private final com.sunshine.yunji.content.notification.application.ReminderTrackingService reminders;
     private final boolean local;
     private final String secret;
     private final IdentityCrypto crypto;
     private final com.sunshine.yunji.content.resource.application.FileService files;
-    public IdentityService(Db db,com.sunshine.yunji.content.notification.application.ReminderTrackingService reminders,IdentityCrypto crypto,com.sunshine.yunji.content.resource.application.FileService files,@Value("${yunji.local-enabled:false}") boolean local,@Value("${yunji.local-secret:}") String secret){this.db=db;this.reminders=reminders;this.crypto=crypto;this.files=files;this.local=local;this.secret=secret;}
+    public IdentityService(Db db,IdentityCrypto crypto,com.sunshine.yunji.content.resource.application.FileService files,@Value("${yunji.local-enabled:false}") boolean local,@Value("${yunji.local-secret:}") String secret){this.db=db;this.crypto=crypto;this.files=files;this.local=local;this.secret=secret;}
     public boolean isLocal(){return local;}
     @Transactional public Map<String,Object> providerLogin(WechatGateway.Identity identity){
         String hash=crypto.hash("WECHAT",identity.appId(),identity.openid());
@@ -57,7 +56,7 @@ public class IdentityService {
         db.update("UPDATE app_user SET last_login_at=UTC_TIMESTAMP() WHERE id=?",user);
         db.audit(user,"CUSTOMER","CUSTOMER_LOGIN","USER",user,Map.of("local",local));return Map.of("accessToken",token,"expiresIn",7200,"userId",Long.toString(user),"realm","CUSTOMER");
     }
-    public Map<String,Object> profile(long user){return db.one("SELECT id,nickname,avatar_url,avatar_object_id,phone_masked,organization_id,status FROM app_user WHERE id=? AND tenant_id='000000' AND deleted_at IS NULL",user);}
+    public Map<String,Object> profile(long user){return db.one("SELECT id,nickname,avatar_url,avatar_object_id,phone_masked,status FROM app_user WHERE id=? AND tenant_id='000000' AND deleted_at IS NULL",user);}
     /** 头像上传：内容进本地对象库，只回写引用和地址，不存 base64。 */
     @Transactional public Map<String,Object> avatar(long user,org.springframework.web.multipart.MultipartFile file){
         profile(user);
@@ -74,28 +73,10 @@ public class IdentityService {
         BusinessException.require(!objectId.isBlank(),404,"尚未设置头像");
         return files.avatar(user,Long.parseLong(objectId));
     }
-    @Transactional public Map<String,Object> profile(long user,String nickname,Long organization){        if(organization!=null)db.one("SELECT id FROM organization WHERE id=? AND tenant_id='000000' AND deleted_at IS NULL AND status='ENABLED'",organization);
-        db.update("UPDATE app_user SET nickname=?,organization_id=? WHERE id=?",Db.text(nickname,100),organization,user);
+    /** 个人资料编辑：只改昵称。组织维度（2-09）已停用，不再接受 organizationId。 */
+    @Transactional public Map<String,Object> profile(long user,String nickname){
+        db.update("UPDATE app_user SET nickname=? WHERE id=?",Db.text(nickname,100),user);
         db.audit(user,"CUSTOMER","PROFILE_EDIT","USER",user,Map.of("changed",true));return profile(user);
     }
     @Transactional public void logout(String token){var session=db.one("SELECT user_id FROM customer_session WHERE token_hash=? FOR UPDATE",Db.hash(token));long user=Db.number(session.get("userId"));db.update("DELETE FROM customer_session WHERE token_hash=?",Db.hash(token));db.audit(user,"CUSTOMER","CUSTOMER_LOGOUT","USER",user,Map.of());}
-    @Transactional public void consent(long user,long version,String type){
-        db.one("SELECT v.id FROM content_page_version v JOIN content_page p ON p.id=v.page_id WHERE v.id=? AND p.tenant_id='000000'",version);
-        BusinessException.require(Set.of("TERMS","PRIVACY").contains(type),422,"协议类型错误");
-        db.update("INSERT IGNORE INTO user_consent(user_id,page_version_id,consent_type) VALUES(?,?,?)",user,version,type);
-        db.audit(user,"CUSTOMER","CONSENT_ACCEPT","PAGE_VERSION",version,Map.of("type",type));
-    }
-    @Transactional public void close(long user,String confirmation){
-        reminders.lock();
-        BusinessException.require("注销账号".equals(confirmation),422,"需要明确确认注销");
-        db.update("UPDATE app_user SET status='CLOSED',nickname=NULL,avatar_url=NULL,avatar_object_id=NULL,phone_masked=NULL,phone_hash=NULL,deleted_at=UTC_TIMESTAMP() WHERE id=?",user);
-        db.update("DELETE FROM customer_session WHERE user_id=?",user);
-        db.update("DELETE FROM customer_search_history WHERE user_id=?",user);
-        db.update("DELETE FROM activity_favorite WHERE user_id=?",user);
-        db.update("UPDATE user_follow SET deleted_at=UTC_TIMESTAMP() WHERE user_id=?",user);
-        db.update("UPDATE notification_rule SET enabled=0 WHERE user_id=?",user);
-        reminders.close(user);
-        db.update("UPDATE notification_binding SET binding_state='CLOSED' WHERE user_id=?",user);
-        db.audit(user,"CUSTOMER","ACCOUNT_CLOSE","USER",user,Map.of("closed",true));db.event("USER",user,"ACCOUNT_CLOSED",Map.of("userId",Long.toString(user)));
-    }
 }

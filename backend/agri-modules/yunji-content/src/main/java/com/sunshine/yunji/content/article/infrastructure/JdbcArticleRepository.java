@@ -30,7 +30,7 @@ public class JdbcArticleRepository implements ArticleRepository {
     private static ArticleCard card(ResultSet r) throws SQLException {
         return new ArticleCard(r.getString("id"),r.getString("title"),r.getString("summary"),r.getString("cover_url"),r.getString("content_type"),r.getString("source_name"),time(r,"published_at"),time(r,"effective_to"),r.getInt("score"),time(r,"effective_from"),r.getString("carrier_type"),r.getBoolean("abnormal"),r.getTimestamp("effective_to")!=null&&time(r,"effective_to").isBefore(Instant.now())?"EXPIRED":r.getTimestamp("effective_from")!=null&&time(r,"effective_from").isAfter(Instant.now())?"UPCOMING":"ACTIVE");
     }
-    private String where(MapSqlParameterSource p,String q,Long categoryId,Long organizationId,Long customerId,boolean hotOnly,ArticleFilter filter) {
+    private String where(MapSqlParameterSource p,String q,Long categoryId,Long customerId,boolean hotOnly,ArticleFilter filter) {
         String where=(filter.includeExpired()!=null?filter.includeExpired():(q!=null&&!q.isBlank()&&!hotOnly))?VISIBLE.replace(" AND (a.effective_to IS NULL OR a.effective_to>UTC_TIMESTAMP())",""):VISIBLE;
         if(!filter.contentTypes().isEmpty()){where+=" AND a.content_type IN (:contentTypes)";p.addValue("contentTypes",filter.contentTypes());}
         if(!filter.keywordIds().isEmpty()){where+=" AND EXISTS(SELECT 1 FROM article_keyword_rel kr JOIN keyword k ON k.id=kr.keyword_id WHERE kr.article_id=a.id AND kr.keyword_id IN (:keywords) AND k.tenant_id=:tenant AND k.status='ENABLED' AND k.deleted_at IS NULL)";p.addValue("keywords",filter.keywordIds());}
@@ -46,22 +46,18 @@ public class JdbcArticleRepository implements ArticleRepository {
             where+=" AND EXISTS (SELECT 1 FROM article_category_rel r JOIN content_category c ON c.id=r.category_id WHERE r.article_id=a.id AND r.category_id=:category AND c.tenant_id=:tenant AND c.deleted_at IS NULL AND c.status='ENABLED')";
             p.addValue("category",categoryId);
         }
-        if(organizationId!=null) {
-            where+=" AND EXISTS (SELECT 1 FROM article_organization_rel r JOIN organization o ON o.id=r.organization_id WHERE r.article_id=a.id AND r.organization_id=:organization AND o.tenant_id=:tenant AND o.deleted_at IS NULL AND o.status='ENABLED')";
-            p.addValue("organization",organizationId);
-        }
         if(hotOnly&&customerId!=null) {
             p.addValue("customer",customerId);
             where+=" AND (a.pinned=1 OR ("+FeedSql.unread(":customer")+" AND NOT EXISTS(SELECT 1 FROM user_exposure_total e WHERE e.user_id=:customer AND e.article_id=a.id AND e.day_key="+FeedSql.DAY+" AND e.day_count>=3)))";
         }
         return where;
     }
-    @Override @Transactional public ArticlePage page(String tenantId,int pageNum,int pageSize,String q,Long categoryId,Long organizationId,Long customerId,boolean hotOnly,String cursor,String snapshotAt) {
-        return search(tenantId,pageNum,pageSize,q,categoryId,organizationId,customerId,hotOnly,cursor,snapshotAt,ArticleFilter.legacy());
+    @Override @Transactional public ArticlePage page(String tenantId,int pageNum,int pageSize,String q,Long categoryId,Long customerId,boolean hotOnly,String cursor,String snapshotAt) {
+        return search(tenantId,pageNum,pageSize,q,categoryId,customerId,hotOnly,cursor,snapshotAt,ArticleFilter.legacy());
     }
-    @Override @Transactional public ArticlePage search(String tenantId,int pageNum,int pageSize,String q,Long categoryId,Long organizationId,Long customerId,boolean hotOnly,String cursor,String snapshotAt,ArticleFilter filter) {
+    @Override @Transactional public ArticlePage search(String tenantId,int pageNum,int pageSize,String q,Long categoryId,Long customerId,boolean hotOnly,String cursor,String snapshotAt,ArticleFilter filter) {
         var p=new MapSqlParameterSource("tenant",tenantId);
-        String fingerprint=Db.hash(tenantId+"|"+Objects.toString(q,"")+"|"+categoryId+"|"+organizationId+"|"+customerId+"|"+hotOnly+"|"+pageSize+"|"+filter);
+        String fingerprint=Db.hash(tenantId+"|"+Objects.toString(q,"")+"|"+categoryId+"|"+customerId+"|"+hotOnly+"|"+pageSize+"|"+filter);
         List<ArticleCard> frozen;
         String token; Instant issued; int offset=(pageNum-1)*pageSize;
         try {
@@ -70,14 +66,14 @@ public class JdbcArticleRepository implements ArticleRepository {
                 BusinessException.require(snapshotAt==null||snapshotAt.isBlank(),400,"重新查询请清除旧快照");
                 String tier="CASE WHEN a.urgent=1 THEN 2 WHEN a.pinned=1 THEN 1 ELSE 0 END";
                 if(hotOnly&&categoryId==null&&filter.categoryIds().isEmpty())tier="CASE WHEN EXISTS(SELECT 1 FROM home_recommendation hr WHERE hr.article_id=a.id AND hr.status='PUBLISHED' AND (hr.effective_from IS NULL OR hr.effective_from<=UTC_TIMESTAMP()) AND (hr.effective_to IS NULL OR hr.effective_to>UTC_TIMESTAMP())) THEN 3 WHEN a.urgent=1 THEN 2 WHEN a.pinned=1 THEN 1 ELSE 0 END";
-                frozen=jdbc.query("SELECT a.*,("+FeedSql.score(customerId!=null)+") score FROM article a WHERE "+where(p,q,categoryId,organizationId,customerId,hotOnly,filter)+" ORDER BY "+tier+" DESC,CASE WHEN a.effective_from>UTC_TIMESTAMP() THEN a.effective_from ELSE '9999-12-31 00:00:00' END ASC,score DESC,a.published_at DESC,a.id DESC LIMIT 10001",p,CARD);
+                frozen=jdbc.query("SELECT a.*,("+FeedSql.score(customerId!=null)+") score FROM article a WHERE "+where(p,q,categoryId,customerId,hotOnly,filter)+" ORDER BY "+tier+" DESC,CASE WHEN a.effective_from>UTC_TIMESTAMP() THEN a.effective_from ELSE '9999-12-31 00:00:00' END ASC,score DESC,a.published_at DESC,a.id DESC LIMIT 10001",p,CARD);
                 BusinessException.require(frozen.size()<=10000,422,"结果超过10000条，请按分类或组织缩小查询");
                 jdbc.update("DELETE FROM article_feed_snapshot WHERE tenant_id=:tenant AND token_hash NOT IN (SELECT token_hash FROM (SELECT token_hash FROM article_feed_snapshot WHERE tenant_id=:tenant ORDER BY issued_at DESC LIMIT 999) keepers)",p);
                 token=UUID.randomUUID().toString(); issued=Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS);
                 p.addValue("token",Db.hash(token)).addValue("fingerprint",fingerprint).addValue("issued",Timestamp.from(issued))
                     .addValue("cards",mapper.writeValueAsString(frozen));
                 jdbc.update("DELETE FROM article_feed_snapshot WHERE expires_at<UTC_TIMESTAMP() LIMIT 100",p);
-                // TODO: 快照保留 1 天为暂定值，待产品确认后定稿
+                // TODO: 待确认（快照保留 1 天为暂定值，待产品确认后定稿）
                 jdbc.update("INSERT INTO article_feed_snapshot(token_hash,tenant_id,query_hash,issued_at,expires_at,cards_json) VALUES(:token,:tenant,:fingerprint,:issued,UTC_TIMESTAMP()+INTERVAL 1 DAY,:cards)",p);
             } else {
                 String[] parts=cursor.split(":",-1);
@@ -86,7 +82,7 @@ public class JdbcArticleRepository implements ArticleRepository {
                 var found=jdbc.queryForList("SELECT *,DATE_FORMAT(issued_at,'%Y-%m-%dT%H:%i:%s.%fZ') issued_iso FROM article_feed_snapshot WHERE token_hash=:token AND tenant_id=:tenant AND expires_at>UTC_TIMESTAMP()",p);
                 BusinessException.require(!found.isEmpty(),409,"资讯快照已过期，请刷新列表");
                 var row=found.get(0);BusinessException.require(fingerprint.equals(row.get("query_hash")),400,"cursor 与查询条件不匹配");
-                // TODO: 快照保留 1 天为暂定值，待产品确认后定稿
+                // TODO: 待确认（快照保留 1 天为暂定值，待产品确认后定稿）
                 jdbc.update("UPDATE article_feed_snapshot SET expires_at=UTC_TIMESTAMP()+INTERVAL 1 DAY WHERE token_hash=:token",p);
                 issued=Instant.parse(row.get("issued_iso").toString());
                 BusinessException.require(snapshotAt!=null&&issued.equals(Instant.parse(snapshotAt)),400,"快照标识不匹配");
@@ -102,7 +98,7 @@ public class JdbcArticleRepository implements ArticleRepository {
             p.addValue("ids",frozen.stream().map(ArticleCard::id).toList());
             // Exposure membership is frozen with ranking at query start. Only content
             // revocation/expiry changes membership while a cursor is being consumed.
-            visible.addAll(jdbc.query("SELECT a.id FROM article a WHERE "+where(p,q,categoryId,organizationId,null,hotOnly,filter)+" AND a.id IN (:ids)",p,(r,i)->r.getString(1)));
+            visible.addAll(jdbc.query("SELECT a.id FROM article a WHERE "+where(p,q,categoryId,null,hotOnly,filter)+" AND a.id IN (:ids)",p,(r,i)->r.getString(1)));
         }
         List<ArticleCard> items=new ArrayList<>();int next=offset;
         while(next<frozen.size()&&items.size()<pageSize) { ArticleCard item=frozen.get(next++);if(visible.contains(item.id()))items.add(item); }

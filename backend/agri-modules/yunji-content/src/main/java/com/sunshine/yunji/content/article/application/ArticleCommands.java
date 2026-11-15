@@ -16,7 +16,7 @@ import java.util.*;
 public class ArticleCommands {
     private final Db db;private final Actors actors;private final com.sunshine.yunji.content.notification.application.ReminderTrackingService reminders;
     public ArticleCommands(Db db,Actors actors,com.sunshine.yunji.content.notification.application.ReminderTrackingService reminders){this.db=db;this.actors=actors;this.reminders=reminders;}
-    public record Draft(@NotBlank @Size(max=255) String title,@Size(max=1000) String summary,@Size(max=100000) String richText,@Size(max=150) String sourceName,@Size(max=500) String sourceUrl,@NotBlank String contentType,Instant effectiveFrom,Instant effectiveTo,List<Long> categoryIds,List<Long> organizationIds,List<Long> keywordIds,@Size(max=500) String changeSummary,Boolean pinned,Integer contentWeight,Integer hotWeight,Integer freshnessWeight,@Size(max=30000) String interpretation,@Size(max=100000) String originalText,String carrierType,int expectedVersion,List<Long> labelIds,@jakarta.validation.Valid com.sunshine.yunji.content.article.domain.ArticlePresentation presentation,@Size(max=30) List<@NotBlank @Size(max=100) String> keywordNames,Integer hotDays,String lifespan,Boolean urgent,Boolean pushEnabled,@Size(max=500) String longImageUrl,@Size(max=500) String coverUrl){}
+    public record Draft(@NotBlank @Size(max=255) String title,@Size(max=1000) String summary,@Size(max=100000) String richText,@Size(max=150) String sourceName,@Size(max=500) String sourceUrl,@NotBlank String contentType,Instant effectiveFrom,Instant effectiveTo,List<Long> categoryIds,List<Long> keywordIds,@Size(max=500) String changeSummary,Boolean pinned,Integer contentWeight,/* hotWeight 是 hotDays 的兼容别名，不是独立权重 */Integer hotWeight,@Size(max=30000) String interpretation,@Size(max=100000) String originalText,String carrierType,int expectedVersion,List<Long> labelIds,@jakarta.validation.Valid com.sunshine.yunji.content.article.domain.ArticlePresentation presentation,@Size(max=30) List<@NotBlank @Size(max=100) String> keywordNames,Integer hotDays,String lifespan,Boolean urgent,Boolean pushEnabled,@Size(max=500) String longImageUrl,@Size(max=500) String coverUrl){}
     private Timestamp time(Instant t){return t==null?null:Timestamp.from(t);}
     private Map<String,Object> lock(long id,Actors.Staff a){return db.one("SELECT * FROM article WHERE id=? AND tenant_id='000000' AND deleted_at IS NULL FOR UPDATE",id);}
     private List<Long> references(List<Long> ids,String table){
@@ -61,7 +61,7 @@ public class ArticleCommands {
         String life=b.lifespan()==null?(b.contentType().equals("NOTICE")?"SCHEDULED":"LONG"):b.lifespan();
         BusinessException.require(Set.of("URGENT","SHORT","LONG","SCHEDULED").contains(life),422,"时限类型错误");
         BusinessException.require(!life.equals("SCHEDULED")||b.effectiveFrom()!=null,422,"定时资讯需要生效时间");
-        var rel=new LinkedHashMap<String,Object>();rel.put("categoryIds",categories);rel.put("labelIds",labels);rel.put("keywordIds",List.copyOf(words));rel.put("organizationIds",List.of());
+        var rel=new LinkedHashMap<String,Object>();rel.put("categoryIds",categories);rel.put("labelIds",labels);rel.put("keywordIds",List.copyOf(words));
         rel.put("presentation",b.presentation()==null?com.sunshine.yunji.content.article.domain.ArticlePresentation.empty():b.presentation());
         rel.put("importance",importance);rel.put("hotDays",hot);rel.put("lifespan",life);
         rel.put("renderer",type.get("renderer"));return rel;
@@ -72,7 +72,7 @@ public class ArticleCommands {
         var rel=validate(b,batch);long id=db.id(),content=db.id();
         db.update("INSERT INTO article(id,title,content_type,created_by,created_dept_id,import_batch_id,cover_url) VALUES(?,?,?,?,?,?,?)",id,b.title(),b.contentType(),actor.id(),actor.department(),batch,b.coverUrl());
         // One mutable content row, never appended on edits. The FK identity is not a product version.
-        db.update("INSERT INTO article_version(id,article_id,version_no,title,relation_snapshot,review_state) VALUES(?,?,1,?,?,'APPROVED')",content,id,b.title(),db.json(rel));
+        db.update("INSERT INTO article_version(id,article_id,version_no,title,relation_snapshot,review_state,cover_url) VALUES(?,?,1,?,?,'APPROVED',?)",content,id,b.title(),db.json(rel),b.coverUrl());
         write(id,content,b,rel,actor,true);
         if(detect)detect(id,null);
         if(b.pushEnabled()==null||b.pushEnabled())reminders.published(id,content,true);
@@ -93,6 +93,7 @@ public class ArticleCommands {
         db.update("UPDATE article_version SET title=?,summary=?,rich_text=?,source_name=?,source_url=?,content_type=?,effective_from=?,effective_to=?,relation_snapshot=?,original_text=?,interpretation=NULL,carrier_type=?,pinned=?,content_weight=?,hot_weight=? WHERE id=?",b.title(),b.summary(),html,b.sourceName(),"LONG_IMAGE".equals(rel.get("renderer"))?null:b.sourceUrl(),b.contentType(),time(b.effectiveFrom()),time(b.effectiveTo()),db.json(rel),"LONG_IMAGE".equals(rel.get("renderer"))?null:b.originalText(),"LONG_IMAGE".equals(rel.get("renderer"))?"LONG_IMAGE":"TEXT_IMAGE",b.pinned()!=null&&b.pinned(),rel.get("importance"),rel.get("hotDays"),content);
         String taxonomy=Db.hash(rel.get("categoryIds")+"|"+new TreeSet<>((List<Long>)rel.get("labelIds"))+"|"+new TreeSet<>((List<Long>)rel.get("keywordIds")));
         var today=LocalDate.now(com.sunshine.yunji.content.discovery.domain.FeedRanking.BUSINESS_ZONE);int hot=((Number)rel.get("hotDays")).intValue();
+        // TODO: 待确认（URGENT 时限是否应自动置 urgent）
         db.update("UPDATE article SET title=?,summary=?,source_name=?,source_url=?,content_type=?,effective_from=?,effective_to=?,pinned=?,content_weight=?,hot_weight=?,hot_until=?,hot_archived_at=NULL,lifespan=?,urgent=?,push_enabled=?,taxonomy_hash=?,carrier_type=?,status=IF(?,'PUBLISHED',status),current_version_id=?,latest_version_id=?,version_no=1,submitted_version_id=NULL,published_at=COALESCE(published_at,UTC_TIMESTAMP()),lock_version=lock_version+1,updated_by=?,cover_url=? WHERE id=?",b.title(),b.summary(),b.sourceName(),"LONG_IMAGE".equals(rel.get("renderer"))?null:b.sourceUrl(),b.contentType(),time(b.effectiveFrom()),time(b.effectiveTo()),b.pinned()!=null&&b.pinned(),rel.get("importance"),hot,hotUntil(id,first,hot,today),rel.get("lifespan"),b.urgent()!=null&&b.urgent()||"URGENT".equals(rel.get("lifespan")),b.pushEnabled()==null||b.pushEnabled(),taxonomy,"LONG_IMAGE".equals(rel.get("renderer"))?"LONG_IMAGE":"TEXT_IMAGE",first,content,content,a.id(),b.coverUrl(),id);
         for(var pair:List.of(new String[]{"categoryIds","article_category_rel","category_id"},new String[]{"labelIds","article_label_rel","label_id"},new String[]{"keywordIds","article_keyword_rel","keyword_id"})){
             db.update("DELETE FROM "+pair[1]+" WHERE article_id=?",id);for(long value:(List<Long>)rel.get(pair[0]))db.update("INSERT INTO "+pair[1]+"(article_id,"+pair[2]+") VALUES(?,?)",id,value);

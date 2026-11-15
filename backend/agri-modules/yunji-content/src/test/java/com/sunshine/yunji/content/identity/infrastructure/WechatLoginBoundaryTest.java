@@ -3,7 +3,6 @@ package com.sunshine.yunji.content.identity.infrastructure;
 import com.sunshine.yunji.content.identity.api.IdentityController;
 import com.sunshine.yunji.content.identity.application.IdentityService;
 import com.sunshine.yunji.content.identity.application.Actors;
-import com.sunshine.yunji.content.notification.application.ReminderTrackingService;
 import com.sunshine.yunji.content.shared.*;
 import org.junit.jupiter.api.Test;
 import java.util.*;
@@ -26,7 +25,7 @@ class WechatLoginBoundaryTest {
         when(db.rows(anyString(), any(Object[].class))).thenReturn(List.of(Map.of("userId", "71")));
         when(db.one(anyString(), any(Object[].class))).thenReturn(Map.of("id", "71"));
         when(db.token()).thenReturn("synthetic-session");
-        var service = new IdentityService(db, mock(ReminderTrackingService.class), crypto, mock(com.sunshine.yunji.content.resource.application.FileService.class), true, "local-secret");
+        var service = new IdentityService(db, crypto, mock(com.sunshine.yunji.content.resource.application.FileService.class), true, "local-secret");
         var session = service.providerLogin(new WechatGateway.Identity("app", "openid", "138****1234"));
         assertEquals("71", session.get("userId"));
         assertEquals(Set.of("accessToken", "expiresIn", "userId", "realm"), session.keySet());

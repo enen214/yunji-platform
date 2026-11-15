@@ -23,7 +23,7 @@ public class ProviderDispatch {
 
     private final Db db; private final ObjectMapper mapper; private final IdentityCrypto crypto;
     private final AccessTokenCache wecomToken; private final AccessTokenCache miniToken;
-    private final WecomTaskTransport wecom; private final SubscribeMessageTransport subscribe;
+    private final WecomTaskTransport wecom; private final ProviderHttpTransport transport;
     private final boolean local;
     private final String senderUserId, fallbackTemplate, articlePage, miniprogramState, fieldMap;
     private final boolean wecomConfigured, wechatConfigured;
@@ -43,7 +43,7 @@ public class ProviderDispatch {
         this.wecomToken = AccessTokenCache.forWecom(mapper, corpId, corpSecret);
         this.miniToken = AccessTokenCache.forMiniProgram(mapper, wechatAppId, wechatSecret);
         this.wecom = new WecomTaskTransport(mapper);
-        this.subscribe = new SubscribeMessageTransport(mapper);
+        this.transport = new ProviderHttpTransport(mapper);
         this.senderUserId = senderUserId == null ? "" : senderUserId.strip();
         this.fallbackTemplate = instantTemplate == null ? "" : instantTemplate.strip();
         this.articlePage = subscribePage == null ? "pages/article/index" : subscribePage.strip();
@@ -114,12 +114,19 @@ public class ProviderDispatch {
         var items = items(batch);
         if (items.isEmpty()) return new Outcome("FAILURE", null, "EMPTY_SNAPSHOT");
         String page = articlePage + "?id=" + Objects.toString(items.get(0).get("articleId"), "");
-        var result = subscribe.send(token, openid, template, subscribeData(items), page, miniprogramState);
-        return switch (result.state()) {
-            case "SUCCESS" -> new Outcome("SUCCESS", result.messageId(), "0");
-            case "RETRY" -> new Outcome("RETRY", null, result.code());
-            case "FAILURE" -> new Outcome("FAILURE", null, result.code());
-            default -> new Outcome("UNKNOWN", null, result.code());
+        var payload = new LinkedHashMap<String, Object>();
+        payload.put("touser", openid);
+        payload.put("template_id", template);
+        payload.put("page", page);
+        payload.put("data", subscribeData(items));
+        payload.put("miniprogram_state", miniprogramState);
+        payload.put("lang", "zh_CN");
+        var reply = transport.send(ProviderHttpTransport.Channel.WECHAT_SUBSCRIBE, token, payload);
+        return switch (reply.outcome()) {
+            case SENT -> new Outcome("SUCCESS", reply.messageId(), "0");
+            case RETRYABLE_FAILURE -> new Outcome("RETRY", null, reply.code());
+            case PERMANENT_FAILURE -> new Outcome("FAILURE", null, reply.code());
+            default -> new Outcome("UNKNOWN", null, reply.code());
         };
     }
 

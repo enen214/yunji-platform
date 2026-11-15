@@ -29,7 +29,7 @@ public class ActivityService {
   BusinessException.require(b.organizationId==null,422,"本期不支持活动组织归属");
   if(b.articleId!=null)db.one("SELECT id FROM article WHERE id=? AND tenant_id='000000'",b.articleId);
   long key=id==null?db.id():id;int version=1;
-  if(id==null)db.update("INSERT INTO activity(id,title,organization_id,article_id,registration_start,registration_end,event_start,event_end,capacity,waitlist_enabled,status,created_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",key,b.title,b.organizationId,b.articleId,ts(b.registrationStart),ts(b.registrationEnd),ts(b.eventStart),ts(b.eventEnd),b.capacity,b.waitlistEnabled,b.status,actor.id());
+  if(id==null)db.update("INSERT INTO activity(id,title,article_id,registration_start,registration_end,event_start,event_end,capacity,waitlist_enabled,status,created_by) VALUES(?,?,?,?,?,?,?,?,?,?,?)",key,b.title,b.articleId,ts(b.registrationStart),ts(b.registrationEnd),ts(b.eventStart),ts(b.eventEnd),b.capacity,b.waitlistEnabled,b.status,actor.id());
   else{var old=db.one("SELECT * FROM activity WHERE id=? AND tenant_id='000000' FOR UPDATE",key);BusinessException.require(Db.number(old.get("lockVersion"))==b.expectedVersion&&Db.number(old.get("confirmedCount"))<=b.capacity,409,"活动版本或容量冲突");
    db.update("UPDATE activity SET title=?,registration_start=?,registration_end=?,event_start=?,event_end=?,capacity=?,waitlist_enabled=?,status=?,lock_version=lock_version+1 WHERE id=?",b.title,ts(b.registrationStart),ts(b.registrationEnd),ts(b.eventStart),ts(b.eventEnd),b.capacity,b.waitlistEnabled,b.status,key);
    version=(int)db.count("SELECT MAX(version_no)+1 FROM activity_form_version WHERE activity_id=?",key);

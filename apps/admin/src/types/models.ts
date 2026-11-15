@@ -14,7 +14,6 @@ export interface ProfileView {
  nickname: string | null;
  avatarUrl: string | null;
  phoneMasked: string | null;
- organizationId: string | null;
  status: string;
 }
 export interface StaffSessionView {
@@ -47,7 +46,6 @@ export interface ArticleVersionView {
  pinned: boolean;
  contentWeight: number;
  hotWeight: number;
- freshnessWeight: number;
  interpretation: string | null;
  originalText: string | null;
  carrierType: 'TEXT_IMAGE' | 'LONG_IMAGE' | 'FILE';
@@ -62,57 +60,6 @@ export interface ArticleReviewView {
  operatorDeptId: string | null;
  createdAt: string;
  requestId: string | null;
-}
-export interface SubjectView {
- id: string;
- tenantId: string;
- organizationId: string;
- code: string;
- name: string;
- status: string;
- lockVersion: number;
-}
-export interface DimensionView {
- id: string;
- tenantId: string;
- kind: string;
- code: string;
- name: string;
- status: string;
- lockVersion: number;
-}
-export interface ExamView {
- id: string;
- tenantId: string;
- organizationId: string;
- subjectId: string;
- startsAt: string;
- displayTimezone: string;
- sourceReference: string;
- lockVersion: number;
- status: string;
- subjectName: string | null;
- secondsRemaining: number | null;
-}
-export interface ArtifactVersionView {
- id: string;
- artifactId: string;
- versionName: string;
- fileId: string;
- sha256: string;
- releaseNotes: string;
- publishedAt: string;
- status: string;
-}
-export interface ResourceFileView {
- packageId: string;
- fileId: string;
- versionNo: number;
- displayName: string;
- sortOrder: number;
- sha256: string | null;
- sizeBytes: number | null;
- mediaType: string | null;
 }
 export interface ActivityFormView {
  id: string;
@@ -202,17 +149,6 @@ export interface ColumnView {
  sortOrder: number;
  status: string;
 }
-export interface ConsentPageView {
- id: string;
- tenantId: string;
- pageKey: string;
- title: string;
- content: string;
- versionNo: number;
- status: string;
- updatedBy: string | null;
- updatedAt: string;
-}
 export interface FeedbackView {
  id: string;
  tenantId: string;
@@ -297,30 +233,6 @@ export interface AliasView {
  normalizedAlias: string;
  keywordId: string;
 }
-export interface ResourceView {
- id: string;
- tenantId: string;
- organizationId: string;
- subjectId: string;
- title: string;
- resourceType: string;
- status: 'DRAFT' | 'PUBLISHED' | 'OFFLINE';
- articleId: string | null;
- lockVersion: number;
- currentVersionNo: number;
- subjectName: string | null;
- files: ResourceFileView[] | null;
-}
-export interface ArtifactView {
- id: string;
- tenantId: string;
- name: string;
- platform: string;
- status: 'DRAFT' | 'PUBLISHED' | 'OFFLINE';
- guideArticleId: string | null;
- lockVersion: number;
- versions: ArtifactVersionView[] | null;
-}
 export interface ArticleAdminView {
  id: string;
  tenantId: string;
@@ -340,7 +252,6 @@ export interface ArticleAdminView {
  pinned: boolean;
  contentWeight: number;
  hotWeight: number;
- freshnessWeight: number;
  publishedAt: string | null;
  offlineAt: string | null;
  createdBy: string | null;
@@ -687,51 +598,6 @@ export interface PublicCampaignView {
  ruleVersion: number;
  status: 'DRAFT' | 'PUBLISHED' | 'CLOSED';
  requirements: ReviewRequirementView[] | null;
-}
-export interface PublicResourceView {
- id: string;
- organizationId: string;
- subjectId: string;
- title: string;
- resourceType: string;
- status: 'DRAFT' | 'PUBLISHED' | 'OFFLINE';
- articleId: string | null;
- currentVersionNo: number;
- subjectName: string | null;
- files: ResourceFileView[] | null;
-}
-export interface PublicArtifactView {
- id: string;
- name: string;
- platform: string;
- status: 'DRAFT' | 'PUBLISHED' | 'OFFLINE';
- guideArticleId: string | null;
- versions: ArtifactVersionView[] | null;
-}
-export interface PublicSubjectView {
- id: string;
- organizationId: string;
- code: string;
- name: string;
- status: string;
-}
-export interface PublicDimensionView {
- id: string;
- kind: string;
- code: string;
- name: string;
- status: string;
-}
-export interface PublicExamView {
- id: string;
- organizationId: string;
- subjectId: string;
- startsAt: string;
- displayTimezone: string;
- sourceReference: string;
- status: string;
- subjectName: string | null;
- secondsRemaining: number | null;
 }
 export interface FollowLabelView {
  id: string;

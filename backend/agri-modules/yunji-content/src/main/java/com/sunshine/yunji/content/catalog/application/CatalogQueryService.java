@@ -15,6 +15,5 @@ public class CatalogQueryService {
         this.tenantId = tenantId;
     }
     public List<CatalogItem> categories() { return repository.categories(tenantId); }
-    public List<CatalogItem> organizations() { return repository.organizations(tenantId); }
     public List<CatalogItem> keywords(String query, int limit) { return repository.keywords(tenantId, query, limit); }
 }

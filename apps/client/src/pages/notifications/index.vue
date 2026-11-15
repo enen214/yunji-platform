@@ -6,7 +6,7 @@ import {abandonLogin} from '../../features/auth'
 import LoginSheet from '../../components/LoginSheet.vue'
 import PageState from '../../components/PageState.vue'
 const tab=ref('replacement'),rows=ref<Row[]>([]),counts=ref<Record<string,number>>({replacement:0,keyword:0,instant:0}),error=ref(''),notice=ref(''),loading=ref(false),busy=ref(false),signedIn=ref(false),page=ref(1),total=ref(0),instantAuthorized=ref(false)
-const filters:Record<string,string>={replacement:'mode=DAILY&targetType=ARTICLE',keyword:'mode=DAILY&targetType=KEYWORD',instant:'mode=INSTANT'}
+const filters:Record<string,string>={replacement:'eventType=REPLACED',keyword:'mode=DAILY&targetType=KEYWORD',instant:'mode=INSTANT'}
 const emptyText:Record<string,string>={replacement:'暂无更替提醒。关注的信息被更替时会出现在这里。',keyword:'暂无关键词提醒。在某个关键词上单独开启强提醒后，该词有新信息时会出现在这里。',instant:'暂无及时提醒。'}
 async function load(){signedIn.value=!!token();if(!signedIn.value){rows.value=[];return}loading.value=true;error.value='';notice.value='';try{const result=await request('GET','/api/v1/me/reminders/changes?page='+page.value+'&size=20&'+filters[tab.value]);rows.value=result.items;total.value=result.total;const c=await request<Record<string,number>>('GET','/api/v1/me/reminders/change-counts');for(const key of Object.keys(filters))counts.value[key]=Number(c[key]||0);const s=await request('GET','/api/v1/me/reminders/settings');instantAuthorized.value=Boolean(s.permissions&&s.permissions[0]&&s.permissions[0].instantAuthorized)}catch(e){error.value=(e as Error).message}finally{loading.value=false}}
 function switchTab(value:string){if(loading.value||busy.value)return;tab.value=value;page.value=1;void load()}

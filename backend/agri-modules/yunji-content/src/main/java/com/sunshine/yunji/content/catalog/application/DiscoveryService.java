@@ -22,6 +22,7 @@ public class DiscoveryService {
         for(var row:rows)db.update("DELETE FROM customer_search_history WHERE user_id=? AND query=?",user,row.get("query"));
     }
     @Transactional public void clear(long user){db.update("DELETE FROM customer_search_history WHERE user_id=?",user);db.audit(user,"CUSTOMER","SEARCH_HISTORY_CLEAR","USER",user,Map.of());}
+    // TODO: 待确认（热搜候选池 LIMIT 20、统计窗口 7 天）
     // Only published, managed keywords may appear publicly. Arbitrary private queries never become hot terms.
     public List<Map<String,Object>> hot(){return db.rows("SELECT k.id,k.display_name name,COUNT(DISTINCT h.user_id) searchers FROM keyword k JOIN customer_search_log h ON h.query=k.display_name JOIN app_user u ON u.id=h.user_id AND u.status='ACTIVE' AND u.deleted_at IS NULL WHERE h.searched_at>=UTC_TIMESTAMP()-INTERVAL 7 DAY AND k.tenant_id='000000' AND k.status='ENABLED' AND k.deleted_at IS NULL AND EXISTS(SELECT 1 FROM article_keyword_rel r JOIN article a ON a.id=r.article_id WHERE r.keyword_id=k.id AND "+ArticleAccess.VISIBLE+") GROUP BY k.id,k.display_name ORDER BY searchers DESC,k.id LIMIT 20");}
     @Transactional public void removeHistory(long user,String query){db.update("DELETE FROM customer_search_history WHERE user_id=? AND query=?",user,Db.text(query,100));}

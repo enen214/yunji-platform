@@ -205,7 +205,9 @@ CREATE TABLE `app_user` (
   `tenant_id` varchar(20) NOT NULL DEFAULT '000000',
   `nickname` varchar(100) DEFAULT NULL,
   `avatar_url` varchar(500) DEFAULT NULL,
+  `avatar_object_id` bigint DEFAULT NULL,
   `phone_masked` varchar(32) DEFAULT NULL,
+  `phone_hash` char(64) DEFAULT NULL,
   `organization_id` bigint DEFAULT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'ACTIVE',
   `last_login_at` datetime DEFAULT NULL,
@@ -215,6 +217,7 @@ CREATE TABLE `app_user` (
   PRIMARY KEY (`id`),
   KEY `idx_app_user_org` (`organization_id`),
   KEY `idx_app_user_status` (`tenant_id`,`status`),
+  UNIQUE KEY `uk_user_phone_hash` (`tenant_id`,`phone_hash`),
   CONSTRAINT `fk_app_user_organization` FOREIGN KEY (`organization_id`) REFERENCES `organization` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='C端用户';
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -252,13 +255,12 @@ CREATE TABLE `article` (
   `status` varchar(30) NOT NULL DEFAULT 'DRAFT',
   `visibility` varchar(20) NOT NULL DEFAULT 'PUBLIC',
   `current_version_id` bigint DEFAULT NULL COMMENT '当前发布版本',
-  `latest_version_id` bigint DEFAULT NULL COMMENT '最新编辑版本',
+  `latest_version_id` bigint DEFAULT NULL COMMENT '兼容残留：不做版本追加，发布仍走主表 version_no=1',
   `effective_from` datetime DEFAULT NULL,
   `effective_to` datetime DEFAULT NULL,
   `pinned` tinyint NOT NULL DEFAULT '0',
   `content_weight` tinyint NOT NULL DEFAULT '1',
   `hot_weight` tinyint NOT NULL DEFAULT '0',
-  `freshness_weight` tinyint NOT NULL DEFAULT '1',
   `published_at` datetime DEFAULT NULL,
   `offline_at` datetime DEFAULT NULL,
   `created_by` bigint DEFAULT NULL,
@@ -269,7 +271,7 @@ CREATE TABLE `article` (
   `version_no` int NOT NULL DEFAULT '0',
   `deleted_at` datetime DEFAULT NULL,
   `lock_version` int NOT NULL DEFAULT '0',
-  `submitted_version_id` bigint DEFAULT NULL,
+  `submitted_version_id` bigint DEFAULT NULL COMMENT '兼容残留：不做版本追加，发布仍走主表 version_no=1',
   `carrier_type` varchar(20) NOT NULL DEFAULT 'TEXT_IMAGE',
   `abnormal` tinyint NOT NULL DEFAULT '0',
   `hot_until` date DEFAULT NULL,
@@ -297,7 +299,7 @@ CREATE TABLE `article` (
   CONSTRAINT `chk_article_carrier` CHECK ((`carrier_type` in (_utf8mb4'TEXT_IMAGE',_utf8mb4'LONG_IMAGE',_utf8mb4'FILE'))),
   CONSTRAINT `chk_article_effective` CHECK (((`effective_to` is null) or (`effective_from` is null) or (`effective_to` > `effective_from`))),
   CONSTRAINT `chk_article_status` CHECK ((`status` in (_utf8mb4'DRAFT',_utf8mb4'PENDING_REVIEW',_utf8mb4'REJECTED',_utf8mb4'PUBLISHED',_utf8mb4'OFFLINE'))),
-  CONSTRAINT `chk_article_weights` CHECK (((`pinned` in (0,1)) and (`content_weight` between 1 and 5) and (`hot_weight` between 0 and 30) and (`freshness_weight` between 0 and 5)))
+  CONSTRAINT `chk_article_weights` CHECK (((`pinned` in (0,1)) and (`content_weight` between 1 and 5) and (`hot_weight` between 0 and 30)))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='资讯主表';
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -391,7 +393,7 @@ CREATE TABLE `article_organization_rel` (
   KEY `idx_article_org_org` (`organization_id`,`article_id`),
   CONSTRAINT `fk_ao_article` FOREIGN KEY (`article_id`) REFERENCES `article` (`id`),
   CONSTRAINT `fk_ao_organization` FOREIGN KEY (`organization_id`) REFERENCES `organization` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='资讯-组织关系';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='云迹 2-09 已停用组织维度，仅为外键兼容保留，不做业务写入';
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -477,13 +479,12 @@ CREATE TABLE `article_version` (
   `change_summary` varchar(500) DEFAULT NULL,
   `created_by` bigint DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `review_state` varchar(20) NOT NULL DEFAULT 'DRAFT',
+  `review_state` varchar(20) NOT NULL DEFAULT 'DRAFT' COMMENT '兼容残留：不做版本追加，发布仍走主表 version_no=1',
   `submitted_at` datetime DEFAULT NULL,
   `decided_at` datetime DEFAULT NULL,
   `pinned` tinyint NOT NULL DEFAULT '0',
   `content_weight` tinyint NOT NULL DEFAULT '1',
   `hot_weight` tinyint NOT NULL DEFAULT '0',
-  `freshness_weight` tinyint NOT NULL DEFAULT '1',
   `interpretation` longtext,
   `original_text` longtext,
   `carrier_type` varchar(20) NOT NULL DEFAULT 'TEXT_IMAGE',
@@ -492,43 +493,10 @@ CREATE TABLE `article_version` (
   UNIQUE KEY `uk_article_version_owner` (`article_id`,`id`),
   KEY `idx_article_version_article` (`article_id`,`created_at`),
   CONSTRAINT `fk_version_article` FOREIGN KEY (`article_id`) REFERENCES `article` (`id`),
-  CONSTRAINT `chk_article_version_weights` CHECK (((`pinned` in (0,1)) and (`content_weight` between 1 and 5) and (`hot_weight` between 0 and 30) and (`freshness_weight` between 0 and 5))),
+  CONSTRAINT `chk_article_version_weights` CHECK (((`pinned` in (0,1)) and (`content_weight` between 1 and 5) and (`hot_weight` between 0 and 30))),
   CONSTRAINT `chk_version_carrier` CHECK ((`carrier_type` in (_utf8mb4'TEXT_IMAGE',_utf8mb4'LONG_IMAGE',_utf8mb4'FILE'))),
   CONSTRAINT `chk_version_review` CHECK ((`review_state` in (_utf8mb4'DRAFT',_utf8mb4'SUBMITTED',_utf8mb4'APPROVED',_utf8mb4'REJECTED',_utf8mb4'WITHDRAWN')))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='不可变版本，发布后投影到主表和关联索引';
-/*!40101 SET character_set_client = @saved_cs_client */;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `artifact` (
-  `id` bigint NOT NULL,
-  `tenant_id` varchar(20) NOT NULL DEFAULT '000000',
-  `name` varchar(150) NOT NULL,
-  `platform` varchar(40) NOT NULL,
-  `status` varchar(20) NOT NULL DEFAULT 'DRAFT',
-  `guide_article_id` bigint DEFAULT NULL,
-  `lock_version` int NOT NULL DEFAULT '0',
-  PRIMARY KEY (`id`),
-  KEY `guide_article_id` (`guide_article_id`),
-  CONSTRAINT `artifact_ibfk_1` FOREIGN KEY (`guide_article_id`) REFERENCES `article` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `artifact_version` (
-  `id` bigint NOT NULL,
-  `artifact_id` bigint NOT NULL,
-  `version_name` varchar(64) NOT NULL,
-  `file_id` bigint NOT NULL,
-  `sha256` char(64) NOT NULL,
-  `release_notes` varchar(2000) NOT NULL,
-  `published_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `status` varchar(20) NOT NULL DEFAULT 'PUBLISHED',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `artifact_id` (`artifact_id`,`version_name`),
-  KEY `file_id` (`file_id`),
-  CONSTRAINT `artifact_version_ibfk_1` FOREIGN KEY (`artifact_id`) REFERENCES `artifact` (`id`),
-  CONSTRAINT `artifact_version_ibfk_2` FOREIGN KEY (`file_id`) REFERENCES `file_object` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -755,25 +723,6 @@ CREATE TABLE `event_consumer_receipt` (
   `processed_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`consumer_name`,`event_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='消费者去重收据';
-/*!40101 SET character_set_client = @saved_cs_client */;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `exam_schedule` (
-  `id` bigint NOT NULL,
-  `tenant_id` varchar(20) NOT NULL DEFAULT '000000',
-  `organization_id` bigint NOT NULL,
-  `subject_id` bigint NOT NULL,
-  `starts_at` datetime NOT NULL,
-  `display_timezone` varchar(64) NOT NULL DEFAULT 'Asia/Shanghai',
-  `source_reference` varchar(500) NOT NULL,
-  `lock_version` int NOT NULL DEFAULT '0',
-  `status` varchar(20) NOT NULL DEFAULT 'PUBLISHED',
-  PRIMARY KEY (`id`),
-  KEY `organization_id` (`organization_id`),
-  KEY `subject_id` (`subject_id`),
-  CONSTRAINT `exam_schedule_ibfk_1` FOREIGN KEY (`organization_id`) REFERENCES `organization` (`id`),
-  CONSTRAINT `exam_schedule_ibfk_2` FOREIGN KEY (`subject_id`) REFERENCES `study_subject` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -1218,7 +1167,7 @@ CREATE TABLE `organization` (
   UNIQUE KEY `uk_org_parent_name` (`tenant_id`,`parent_id`,`name`),
   UNIQUE KEY `uk_org_code` (`tenant_id`,`code`),
   KEY `idx_org_parent_type` (`tenant_id`,`parent_id`,`type`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='学校/学院/部门组织树';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='云迹 2-09 已停用组织维度，仅为外键兼容保留，不做业务写入';
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -1266,7 +1215,7 @@ CREATE TABLE `reminder_batch` (
   `error_code` varchar(100) DEFAULT NULL,
   `lease_token` varchar(64) DEFAULT NULL,
   `lease_until` datetime DEFAULT NULL,
-  `next_attempt_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `next_attempt_at` datetime NOT NULL DEFAULT (UTC_TIMESTAMP()),
   `created_at` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   `completed_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
@@ -1386,42 +1335,6 @@ CREATE TABLE `reminder_tracking` (
   CONSTRAINT `reminder_tracking_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `app_user` (`id`),
   CONSTRAINT `reminder_tracking_chk_1` CHECK ((`target_type` in (_utf8mb4'ARTICLE',_utf8mb4'KEYWORD'))),
   CONSTRAINT `reminder_tracking_chk_2` CHECK ((`mode` in (_utf8mb4'DAILY',_utf8mb4'INSTANT')))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `resource_file` (
-  `package_id` bigint NOT NULL,
-  `file_id` bigint NOT NULL,
-  `version_no` int NOT NULL,
-  `display_name` varchar(150) NOT NULL,
-  `sort_order` int NOT NULL DEFAULT '0',
-  PRIMARY KEY (`package_id`,`file_id`,`version_no`),
-  KEY `file_id` (`file_id`),
-  CONSTRAINT `resource_file_ibfk_1` FOREIGN KEY (`package_id`) REFERENCES `resource_package` (`id`),
-  CONSTRAINT `resource_file_ibfk_2` FOREIGN KEY (`file_id`) REFERENCES `file_object` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `resource_package` (
-  `id` bigint NOT NULL,
-  `tenant_id` varchar(20) NOT NULL DEFAULT '000000',
-  `organization_id` bigint NOT NULL,
-  `subject_id` bigint NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `resource_type` varchar(20) NOT NULL,
-  `status` varchar(20) NOT NULL DEFAULT 'DRAFT',
-  `article_id` bigint DEFAULT NULL,
-  `lock_version` int NOT NULL DEFAULT '0',
-  `current_version_no` int NOT NULL DEFAULT '1',
-  PRIMARY KEY (`id`),
-  KEY `organization_id` (`organization_id`),
-  KEY `subject_id` (`subject_id`),
-  KEY `article_id` (`article_id`),
-  CONSTRAINT `resource_package_ibfk_1` FOREIGN KEY (`organization_id`) REFERENCES `organization` (`id`),
-  CONSTRAINT `resource_package_ibfk_2` FOREIGN KEY (`subject_id`) REFERENCES `study_subject` (`id`),
-  CONSTRAINT `resource_package_ibfk_3` FOREIGN KEY (`article_id`) REFERENCES `article` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -2071,19 +1984,6 @@ CREATE TABLE `user_browse_history` (
   CONSTRAINT `fk_browse_article` FOREIGN KEY (`article_id`) REFERENCES `article` (`id`),
   CONSTRAINT `fk_browse_user` FOREIGN KEY (`user_id`) REFERENCES `app_user` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='用户浏览历史';
-/*!40101 SET character_set_client = @saved_cs_client */;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `user_consent` (
-  `user_id` bigint NOT NULL,
-  `page_version_id` bigint NOT NULL,
-  `consent_type` varchar(40) NOT NULL,
-  `accepted_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`user_id`,`page_version_id`,`consent_type`),
-  KEY `page_version_id` (`page_version_id`),
-  CONSTRAINT `user_consent_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `app_user` (`id`),
-  CONSTRAINT `user_consent_ibfk_2` FOREIGN KEY (`page_version_id`) REFERENCES `content_page_version` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;

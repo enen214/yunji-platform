@@ -156,22 +156,24 @@ public class ReminderTrackingService {
     public Map<String,Object> changes(long user,int page,int size,String mode,String targetType,String eventType) {
         BusinessException.require(Set.of("","DAILY","INSTANT").contains(mode),422,"提醒方式无效");
         BusinessException.require(Set.of("","ARTICLE","KEYWORD").contains(targetType),422,"提醒来源无效");
-        // 实际枚举只有 PUBLISHED / REVISED（历史数据里还有旧的 ARTICLE_UPDATED），REPLACED 是旧文档口径。
-        BusinessException.require(Set.of("","PUBLISHED","REVISED").contains(eventType),422,"提醒事件无效");
+        // reminder_change.event_type 实际取值：REPLACED（内容被更替）、PUBLISHED、REVISED。
+        BusinessException.require(Set.of("","PUBLISHED","REVISED","REPLACED").contains(eventType),422,"提醒事件无效");
         StringBuilder scope=new StringBuilder();
-        if(!mode.isBlank()||!targetType.isBlank()||!eventType.isBlank()){
+        // 更替栏按 event_type=REPLACED 单独成栏，不要求仍挂着启用的追踪规则（与 change-counts 口径一致）；
+        // 关键词 / 及时栏由 mode、targetType 决定，仍要求命中启用的追踪规则。
+        if(!mode.isBlank()||!targetType.isBlank()){
             scope.append(" AND EXISTS(SELECT 1 FROM reminder_match m JOIN reminder_tracking t ON t.id=m.tracking_id WHERE m.change_id=c.id AND t.enabled=1 AND m.tracking_version=t.lock_version");
             if(!mode.isBlank())scope.append(" AND t.mode='").append(mode).append("'");
             if(!targetType.isBlank())scope.append(" AND t.target_type='").append(targetType).append("'");
             scope.append(") ");
-            if(!eventType.isBlank())scope.append(" AND c.event_type='").append(eventType).append("'");
         }
+        if(!eventType.isBlank())scope.append(" AND c.event_type='").append(eventType).append("'");
         String scoped=scope.toString();
         return page("SELECT c.*,v.title FROM reminder_change c JOIN article_version v ON v.id=c.version_id JOIN article a ON a.id=c.article_id WHERE c.user_id=? AND c.state IN('PENDING','BATCHED') AND "+ArticleAccess.VISIBLE+scoped+" ORDER BY c.created_at DESC,c.id DESC",
             "SELECT COUNT(*) FROM reminder_change c JOIN article a ON a.id=c.article_id WHERE c.user_id=? AND c.state IN('PENDING','BATCHED') AND "+ArticleAccess.VISIBLE+scoped,user,page,size);
     }
     public Map<String,Object> countChanges(long user) {
-        var row=db.one("SELECT COALESCE(SUM(CASE WHEN EXISTS(SELECT 1 FROM reminder_match m JOIN reminder_tracking t ON t.id=m.tracking_id WHERE m.change_id=c.id AND t.enabled=1 AND m.tracking_version=t.lock_version AND t.mode='DAILY' AND t.target_type='ARTICLE') THEN 1 ELSE 0 END),0) replacement,COALESCE(SUM(CASE WHEN EXISTS(SELECT 1 FROM reminder_match m JOIN reminder_tracking t ON t.id=m.tracking_id WHERE m.change_id=c.id AND t.enabled=1 AND m.tracking_version=t.lock_version AND t.mode='DAILY' AND t.target_type='KEYWORD') THEN 1 ELSE 0 END),0) keyword,COALESCE(SUM(CASE WHEN EXISTS(SELECT 1 FROM reminder_match m JOIN reminder_tracking t ON t.id=m.tracking_id WHERE m.change_id=c.id AND t.enabled=1 AND m.tracking_version=t.lock_version AND t.mode='INSTANT') THEN 1 ELSE 0 END),0) instant FROM reminder_change c JOIN article a ON a.id=c.article_id WHERE c.user_id=? AND c.state IN('PENDING','BATCHED') AND "+ArticleAccess.VISIBLE,user);
+        var row=db.one("SELECT COALESCE(SUM(CASE WHEN c.event_type='REPLACED' THEN 1 ELSE 0 END),0) replacement,COALESCE(SUM(CASE WHEN EXISTS(SELECT 1 FROM reminder_match m JOIN reminder_tracking t ON t.id=m.tracking_id WHERE m.change_id=c.id AND t.enabled=1 AND m.tracking_version=t.lock_version AND t.mode='DAILY' AND t.target_type='KEYWORD') THEN 1 ELSE 0 END),0) keyword,COALESCE(SUM(CASE WHEN EXISTS(SELECT 1 FROM reminder_match m JOIN reminder_tracking t ON t.id=m.tracking_id WHERE m.change_id=c.id AND t.enabled=1 AND m.tracking_version=t.lock_version AND t.mode='INSTANT') THEN 1 ELSE 0 END),0) instant FROM reminder_change c JOIN article a ON a.id=c.article_id WHERE c.user_id=? AND c.state IN('PENDING','BATCHED') AND "+ArticleAccess.VISIBLE,user);
         var result=new LinkedHashMap<String,Object>();
         result.put("replacement",Db.number(row.get("replacement")));
         result.put("keyword",Db.number(row.get("keyword")));

@@ -30,7 +30,12 @@ public class ReminderBatchService {
         for(var user:users) {
             long uid=Db.number(user.get("userId"));var settings=tracking.settings(uid);if(!Boolean.TRUE.equals(settings.get("enabled")))continue;
             ZonedDateTime now=ZonedDateTime.now(ZoneId.of(control.get("timezone").toString()));
-            var pref=db.one("SELECT * FROM reminder_preference WHERE user_id=?",uid);
+            // 偏好行可能不存在（用户从未设置过提醒时段）。缺行时用 settings() 算出的默认时段，
+            // 不能让一条缺失的用户偏好把整轮 tick 抛异常——那样所有用户这一轮都不发。
+            var prefRows=db.rows("SELECT * FROM reminder_preference WHERE user_id=?",uid);
+            Map<String,Object> pref;
+            if(prefRows.isEmpty()){pref=new HashMap<>();pref.put("slot",Objects.toString(settings.get("slot"),"08:00:00"));}
+            else pref=prefRows.get(0);
             ZonedDateTime taskTime=now.toLocalDate().atTime(LocalTime.parse(pref.get("slot").toString())).atZone(now.getZone()).minusMinutes(leadMinutes);
             boolean due=yes(control.get("dailyEnabled"))&&!now.isBefore(taskTime)&&!now.toLocalDate().toString().equals(Objects.toString(pref.get("lastBatchDate"),""));
             var daily=new ArrayList<Map<String,Object>>();
@@ -47,7 +52,9 @@ public class ReminderBatchService {
         return planned;
     }
     private void batch(long user,String channel,List<Map<String,Object>> changes) {
-        long id=db.id();db.update("INSERT INTO reminder_batch(id,user_id,channel,snapshot) VALUES(?,?,?,?)",id,user,channel,snapshot(changes));
+        // next_attempt_at 显式写 UTC_TIMESTAMP()：表默认值是 CURRENT_TIMESTAMP（服务器本地时间），
+        // 而 claim() 用 next_attempt_at<=UTC_TIMESTAMP() 比较，时区非 UTC 时新批次会被判定成"未到时间"永远领不到。
+        long id=db.id();db.update("INSERT INTO reminder_batch(id,user_id,channel,snapshot,next_attempt_at) VALUES(?,?,?,?,UTC_TIMESTAMP())",id,user,channel,snapshot(changes));
         for(var c:changes){db.update("INSERT INTO reminder_batch_item(batch_id,change_id) VALUES(?,?)",id,c.get("id"));db.update("UPDATE reminder_change SET state='BATCHED' WHERE id=?",c.get("id"));}
     }
     private String snapshot(List<Map<String,Object>> changes) {

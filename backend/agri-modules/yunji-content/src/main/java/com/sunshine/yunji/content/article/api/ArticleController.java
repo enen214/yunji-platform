@@ -34,7 +34,6 @@ public class ArticleController {
         @RequestParam(defaultValue="20") @Min(1) @Max(100) int pageSize,
         @RequestParam(defaultValue="") @Size(max=100) String q,
         @RequestParam(required=false) @Positive Long categoryId,
-        @RequestParam(required=false) @Positive Long organizationId,
         @io.swagger.v3.oas.annotations.Parameter(description="内容类型，可逗号分隔多选，类型之间为 OR")
         @RequestParam(required=false) @Size(max=80) String contentType,
         @RequestParam(required=false) @Size(max=30) java.util.List<@Positive Long> labelIds,
@@ -47,7 +46,7 @@ public class ArticleController {
         @RequestParam(required=false) @Size(max=80) String snapshotAt) {
         var labels=labelIds==null?java.util.List.<Long>of():labelIds.stream().distinct().sorted().toList();
         var keywords=keywordIds==null?java.util.List.<Long>of():keywordIds.stream().distinct().sorted().toList();
-        return ApiResponse.ok(service.search(request,pageNum,pageSize,q,categoryId,organizationId,cursor,snapshotAt,new ArticleFilter(contentType,labels,keywordId,includeExpired,keywords,categoryIds==null?java.util.List.of():categoryIds.stream().distinct().sorted().toList())));
+        return ApiResponse.ok(service.search(request,pageNum,pageSize,q,categoryId,cursor,snapshotAt,new ArticleFilter(contentType,labels,keywordId,includeExpired,keywords,categoryIds==null?java.util.List.of():categoryIds.stream().distinct().sorted().toList())));
     }
     @GetMapping("/{id}") public ApiResponse<ArticleDetail> detail(@PathVariable @Positive long id) { return ApiResponse.ok(service.detail(id)); }
     @GetMapping("/{id}/replacement") public ApiResponse<ReplacementView> replacement(@PathVariable @Positive long id){return ApiResponse.ok(access.replacement(id));}

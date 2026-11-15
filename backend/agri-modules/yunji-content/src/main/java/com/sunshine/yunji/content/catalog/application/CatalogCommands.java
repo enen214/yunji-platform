@@ -12,7 +12,7 @@ public class CatalogCommands {
     private final Db db;private final Actors actors;
     public CatalogCommands(Db db,Actors actors){this.db=db;this.actors=actors;}
     public record Item(@NotBlank @Size(max=100) String name,@Size(max=64) String code,Long parentId,String type,@NotBlank String status,int sortOrder,int expectedVersion){}
-    private String table(String kind){return switch(kind){case "categories"->"content_category";case "organizations"->"organization";case "keywords"->"keyword";default->throw new BusinessException(404,"目录不存在");};}
+    private String table(String kind){return switch(kind){case "categories"->"content_category";case "keywords"->"keyword";default->throw new BusinessException(404,"目录不存在");};}
     public static String normalize(String text){return Normalizer.normalize(Db.text(text,100),Normalizer.Form.NFKC).toLowerCase(Locale.ROOT);}
     public List<Map<String,Object>> list(String kind){var a=actors.staff();a.require("yunji:catalog:manage");return db.rows("SELECT * FROM "+table(kind)+" WHERE tenant_id='000000' ORDER BY sort_order,id LIMIT 500");}
     @Transactional public Map<String,Object> save(String kind,Long id,Item b){
@@ -25,13 +25,8 @@ public class CatalogCommands {
             BusinessException.require(parent!=key,422,"不能以自身作为父级");Set<Long> seen=new HashSet<>();seen.add(key);long cursor=parent;
             while(cursor!=0){BusinessException.require(seen.add(cursor),422,"目录形成循环");cursor=Db.number(db.one("SELECT parent_id FROM "+table+" WHERE id=? AND tenant_id='000000' AND deleted_at IS NULL",cursor).get("parentId"));}
             String code=Db.text(b.code,64);
-            if(kind.equals("organizations")){BusinessException.require(Set.of("SCHOOL","COLLEGE","DEPARTMENT").contains(b.type),422,"组织类型错误");
-                if(create)db.update("INSERT INTO organization(id,parent_id,type,code,name,status,sort_order,created_by) VALUES(?,?,?,?,?,?,?,?)",key,parent,b.type,code,b.name,b.status,b.sortOrder,actor.id());
-                else db.update("UPDATE organization SET parent_id=?,type=?,code=?,name=?,status=?,sort_order=?,lock_version=lock_version+1 WHERE id=?",parent,b.type,code,b.name,b.status,b.sortOrder,key);
-            }else{
-                if(create)db.update("INSERT INTO content_category(id,parent_id,code,name,status,sort_order,created_by) VALUES(?,?,?,?,?,?,?)",key,parent,code,b.name,b.status,b.sortOrder,actor.id());
-                else db.update("UPDATE content_category SET parent_id=?,code=?,name=?,status=?,sort_order=?,lock_version=lock_version+1 WHERE id=?",parent,code,b.name,b.status,b.sortOrder,key);
-            }
+            if(create)db.update("INSERT INTO content_category(id,parent_id,code,name,status,sort_order,created_by) VALUES(?,?,?,?,?,?,?)",key,parent,code,b.name,b.status,b.sortOrder,actor.id());
+            else db.update("UPDATE content_category SET parent_id=?,code=?,name=?,status=?,sort_order=?,lock_version=lock_version+1 WHERE id=?",parent,code,b.name,b.status,b.sortOrder,key);
         }else{
             String normalized=normalize(b.name);BusinessException.require(db.count("SELECT COUNT(*) FROM keyword_blacklist WHERE tenant_id='000000' AND normalized_name=?",normalized)==0,422,"关键词已禁用");
             if(create)db.update("INSERT INTO keyword(id,display_name,normalized_name,status,sort_order,created_by) VALUES(?,?,?,?,?,?)",key,b.name,normalized,b.status,b.sortOrder,actor.id());
@@ -42,7 +37,7 @@ public class CatalogCommands {
     @Transactional public void delete(String kind,long id){
         var a=actors.staff();a.require("yunji:catalog:manage");String table=table(kind);db.one("SELECT id FROM "+table+" WHERE id=? AND tenant_id='000000' AND deleted_at IS NULL FOR UPDATE",id);
         if(!kind.equals("keywords"))BusinessException.require(db.count("SELECT COUNT(*) FROM "+table+" WHERE parent_id=? AND deleted_at IS NULL",id)==0,409,"请先处理子级目录");
-        String relation=switch(kind){case "categories"->"article_category_rel";case "organizations"->"article_organization_rel";default->"article_keyword_rel";};String column=switch(kind){case "categories"->"category_id";case "organizations"->"organization_id";default->"keyword_id";};
+        String relation=switch(kind){case "categories"->"article_category_rel";default->"article_keyword_rel";};String column=switch(kind){case "categories"->"category_id";default->"keyword_id";};
         BusinessException.require(db.count("SELECT COUNT(*) FROM "+relation+" r JOIN article a ON a.id=r.article_id WHERE r."+column+"=? AND a.status='PUBLISHED'",id)==0,409,"目录仍被已发布内容引用");
         db.update("UPDATE "+table+" SET deleted_at=UTC_TIMESTAMP(),status='DISABLED',lock_version=lock_version+1 WHERE id=?",id);db.audit(a.id(),"STAFF","CATALOG_DELETE",kind,id,Map.of());
     }
