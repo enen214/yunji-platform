@@ -20,6 +20,7 @@ public class CatalogCommands {
         BusinessException.require(Set.of("ENABLED","DISABLED").contains(b.status),422,"目录状态错误");
         db.rows("SELECT id FROM "+table+" WHERE tenant_id='000000' ORDER BY id FOR UPDATE");
         if(!create){var current=db.one("SELECT * FROM "+table+" WHERE id=? AND tenant_id='000000' AND deleted_at IS NULL",key);BusinessException.require(Db.number(current.get("lockVersion"))==b.expectedVersion,409,"目录已变化");}
+        if(kind.equals("categories")&&b.parentId!=null)throw new BusinessException(422,"板块不分级");
         long parent=b.parentId==null?0:b.parentId;
         if(!kind.equals("keywords")){
             BusinessException.require(parent!=key,422,"不能以自身作为父级");Set<Long> seen=new HashSet<>();seen.add(key);long cursor=parent;

@@ -76,7 +76,6 @@
 |GET|`/api/v1/admin/moderation/{kind}`|STAFF_AND_SERVICE_PERMISSION|
 |POST|`/api/v1/admin/moderation/{kind}/{id}`|STAFF_AND_SERVICE_PERMISSION|
 |GET|`/api/v1/admin/navigation`|STAFF_AND_SERVICE_PERMISSION|
-|GET|`/api/v1/admin/notifications/capabilities`|STAFF_AND_SERVICE_PERMISSION|
 |GET|`/api/v1/admin/notifications/ledger`|STAFF_AND_SERVICE_PERMISSION|
 |GET|`/api/v1/admin/notifications/rules`|STAFF_AND_SERVICE_PERMISSION|
 |POST|`/api/v1/admin/notifications/tick`|STAFF_AND_SERVICE_PERMISSION|

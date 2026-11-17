@@ -515,13 +515,6 @@
     },
     {
       "method": "GET",
-      "path": "/api/v1/admin/notifications/capabilities",
-      "operationId": "capabilities",
-      "boundary": "STAFF_AND_SERVICE_PERMISSION",
-      "tags": []
-    },
-    {
-      "method": "GET",
       "path": "/api/v1/admin/notifications/ledger",
       "operationId": "ledger",
       "boundary": "STAFF_AND_SERVICE_PERMISSION",

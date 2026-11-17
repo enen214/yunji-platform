@@ -9327,28 +9327,6 @@ paths:
             '*/*':
               schema:
                 $ref: '#/components/schemas/ApiResponseListDeliveryView'
-  /api/v1/admin/notifications/capabilities:
-    get:
-      operationId: capabilities
-      responses:
-        '403':
-          description: Forbidden
-          content:
-            '*/*':
-              schema:
-                $ref: '#/components/schemas/RVoid'
-        '401':
-          description: Unauthorized
-          content:
-            '*/*':
-              schema:
-                $ref: '#/components/schemas/RVoid'
-        '200':
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: '#/components/schemas/ApiResponseCapabilities'
   /api/v1/admin/navigation:
     get:
       operationId: navigation

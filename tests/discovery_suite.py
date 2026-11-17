@@ -53,7 +53,7 @@ def run(s):
     s.check('retired-official-channel-rejected', [], lambda: s.call('POST', '/api/v1/me/notifications/rules', {'targetType': 'ARTICLE', 'targetId': a['id'], 'mode': 'INSTANT', 'channel': 'WECHAT_OFFICIAL', 'timezone': 'Asia/Shanghai', 'enabled': True}, actor='discovery', status=422))
     s.check('customers-admin-paging', [], lambda: equal(len(s.call('GET', '/api/v1/admin/customers?size=1', actor='admin')['items']), 1))
     s.check('customers-reject-customer-token', [], lambda: s.call('GET', '/api/v1/admin/customers', actor='discovery', status=401))
-    s.check('notification-capabilities-honest', [], lambda: equal(s.call('GET', '/api/v1/admin/notifications/capabilities', actor='admin')['realProviderReady'], False))
+    s.check('reminder-capabilities-honest', [], lambda: equal(s.call('GET', '/api/v1/admin/reminders/capabilities', actor='admin')['realProviderReady'], False))
     # These are foundation endpoints, not substitute business APIs.
     for endpoint in ['/system/post/list', '/system/dict/type/list', '/system/dict/data/list', '/system/config/list', '/system/notice/list', '/system/client/list', '/monitor/cache', '/monitor/online/list', '/monitor/logininfor/list']:
         s.check('foundation-read-' + endpoint.replace('/', '-'), [], lambda endpoint=endpoint: s.call('GET', endpoint, actor='admin'))

@@ -15,5 +15,4 @@ public class NotificationService {
   String at=scheduledAt.isBlank()?"":Instant.parse(scheduledAt).truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString();
   return Db.hash(db.json(new TreeMap<>(Map.of("targetType",targetType,"targetId",Long.toString(targetId),"mode",mode,"channel",channel,"zone",timezone,"at",at,"time",localSendTime))));
  }
- public Map<String,Object> capabilities(){actors.staff().require("yunji:notification:manage");return Map.of("localSimulation",local,"realProviderReady",dispatch.realProviderReady(),"wecomReady",dispatch.wecomConfigured(),"wechatReady",dispatch.wechatConfigured());}
 }
