@@ -175,6 +175,36 @@
       "style": {
         "navigationBarTitleText": "新增强提醒"
       }
+    },
+    {
+      "path": "pages/notification-history/index",
+      "style": {
+        "navigationBarTitleText": "发送记录"
+      }
+    },
+    {
+      "path": "pages/notification-legacy/index",
+      "style": {
+        "navigationBarTitleText": "兼容日程提醒"
+      }
+    },
+    {
+      "path": "pages/notification-status/index",
+      "style": {
+        "navigationBarTitleText": "通道与授权"
+      }
+    },
+    {
+      "path": "pages/review/index",
+      "style": {
+        "navigationBarTitleText": "学生申报"
+      }
+    },
+    {
+      "path": "pages/services/index",
+      "style": {
+        "navigationBarTitleText": "校园服务"
+      }
     }
   ],
   "globalStyle": {

@@ -21,6 +21,11 @@ public class JdbcArticleRepository implements ArticleRepository {
     private final NamedParameterJdbcTemplate jdbc;
     private final ObjectMapper mapper;
     private static final String VISIBLE = " a.tenant_id=:tenant AND a.deleted_at IS NULL AND a.status='PUBLISHED' AND a.published_at <= UTC_TIMESTAMP() AND (a.effective_to IS NULL OR a.effective_to>UTC_TIMESTAMP()) AND a.current_version_id IS NOT NULL ";
+    private static final String REPLACEMENT_TAIL = "WITH RECURSIVE replacement_chain AS ("
+        +"SELECT r.old_article_id root,r.new_article_id tail,1 depth FROM article_replacement r WHERE r.status='RESOLVED' AND r.id=(SELECT r2.id FROM article_replacement r2 WHERE r2.old_article_id=r.old_article_id AND r2.status='RESOLVED' ORDER BY r2.resolved_at DESC,r2.id DESC LIMIT 1) "
+        +"UNION ALL "
+        +"SELECT c.root,r.new_article_id,c.depth+1 FROM replacement_chain c JOIN article_replacement r ON r.old_article_id=c.tail AND r.status='RESOLVED' WHERE c.depth<32 AND r.id=(SELECT r2.id FROM article_replacement r2 WHERE r2.old_article_id=c.tail AND r2.status='RESOLVED' ORDER BY r2.resolved_at DESC,r2.id DESC LIMIT 1)"
+        +"), replacement_tail AS (SELECT root,tail,ROW_NUMBER() OVER(PARTITION BY root ORDER BY depth DESC) rn FROM replacement_chain) ";
     private static final RowMapper<ArticleCard> CARD = (r,i) -> card(r);
     public JdbcArticleRepository(NamedParameterJdbcTemplate jdbc,ObjectMapper mapper) { this.jdbc=jdbc;this.mapper=mapper; }
     private static Instant time(ResultSet r,String name) throws SQLException {
@@ -28,7 +33,7 @@ public class JdbcArticleRepository implements ArticleRepository {
         return t==null?null:t.toInstant();
     }
     private static ArticleCard card(ResultSet r) throws SQLException {
-        return new ArticleCard(r.getString("id"),r.getString("title"),r.getString("summary"),r.getString("cover_url"),r.getString("content_type"),r.getString("source_name"),time(r,"published_at"),time(r,"effective_to"),r.getInt("score"),time(r,"effective_from"),r.getString("carrier_type"),r.getBoolean("abnormal"),r.getTimestamp("effective_to")!=null&&time(r,"effective_to").isBefore(Instant.now())?"EXPIRED":r.getTimestamp("effective_from")!=null&&time(r,"effective_from").isAfter(Instant.now())?"UPCOMING":"ACTIVE");
+        return new ArticleCard(r.getString("id"),r.getString("title"),r.getString("summary"),r.getString("cover_url"),r.getString("content_type"),r.getString("source_name"),time(r,"published_at"),time(r,"effective_to"),r.getInt("score"),time(r,"effective_from"),r.getString("carrier_type"),r.getBoolean("abnormal"),r.getTimestamp("effective_to")!=null&&time(r,"effective_to").isBefore(Instant.now())?"EXPIRED":r.getTimestamp("effective_from")!=null&&time(r,"effective_from").isAfter(Instant.now())?"UPCOMING":"ACTIVE",r.getString("replaced_by_article_id"));
     }
     private String where(MapSqlParameterSource p,String q,Long categoryId,Long customerId,boolean hotOnly,ArticleFilter filter) {
         String where=(filter.includeExpired()!=null?filter.includeExpired():(q!=null&&!q.isBlank()&&!hotOnly))?VISIBLE.replace(" AND (a.effective_to IS NULL OR a.effective_to>UTC_TIMESTAMP())",""):VISIBLE;
@@ -39,7 +44,11 @@ public class JdbcArticleRepository implements ArticleRepository {
         if(!filter.categoryIds().isEmpty()){where+=" AND EXISTS(SELECT 1 FROM article_category_rel cr JOIN content_category cc ON cc.id=cr.category_id WHERE cr.article_id=a.id AND cr.category_id IN (:categories) AND cc.tenant_id=:tenant AND cc.status='ENABLED' AND cc.deleted_at IS NULL)";p.addValue("categories",filter.categoryIds());}
         if(hotOnly)where+=" AND a.hot_until>"+FeedSql.DAY;
         if(q!=null&&!q.isBlank()) {
-            where+=" AND (a.title LIKE :q ESCAPE '!' OR a.summary LIKE :q ESCAPE '!' OR a.source_name LIKE :q ESCAPE '!')";
+            where+=" AND (a.title LIKE :q ESCAPE '!' OR a.summary LIKE :q ESCAPE '!' "
+                  +"OR EXISTS(SELECT 1 FROM article_keyword_rel kr JOIN keyword k ON k.id=kr.keyword_id WHERE kr.article_id=a.id AND k.display_name LIKE :q ESCAPE '!' AND k.tenant_id=:tenant AND k.status='ENABLED' AND k.deleted_at IS NULL) "
+                  +"OR EXISTS(SELECT 1 FROM article_label_rel lr JOIN content_label l ON l.id=lr.label_id JOIN content_category lc ON lc.id=l.category_id WHERE lr.article_id=a.id AND l.name LIKE :q ESCAPE '!' AND l.tenant_id=:tenant AND l.status='ENABLED' AND l.deleted_at IS NULL AND lc.status='ENABLED' AND lc.deleted_at IS NULL) "
+                  +"OR EXISTS(SELECT 1 FROM article_category_rel cr JOIN content_category cc ON cc.id=cr.category_id WHERE cr.article_id=a.id AND cc.name LIKE :q ESCAPE '!' AND cc.tenant_id=:tenant AND cc.status='ENABLED' AND cc.deleted_at IS NULL) "
+                  +"OR EXISTS(SELECT 1 FROM article_version v WHERE v.article_id=a.id AND v.id=a.current_version_id AND v.rich_text LIKE :q ESCAPE '!'))";
             p.addValue("q","%"+q.replace("!","!!").replace("%","!%").replace("_","!_")+"%");
         }
         if(categoryId!=null) {
@@ -66,7 +75,7 @@ public class JdbcArticleRepository implements ArticleRepository {
                 BusinessException.require(snapshotAt==null||snapshotAt.isBlank(),400,"重新查询请清除旧快照");
                 String tier="CASE WHEN a.urgent=1 THEN 2 WHEN a.pinned=1 THEN 1 ELSE 0 END";
                 if(hotOnly&&categoryId==null&&filter.categoryIds().isEmpty())tier="CASE WHEN EXISTS(SELECT 1 FROM home_recommendation hr WHERE hr.article_id=a.id AND hr.status='PUBLISHED' AND (hr.effective_from IS NULL OR hr.effective_from<=UTC_TIMESTAMP()) AND (hr.effective_to IS NULL OR hr.effective_to>UTC_TIMESTAMP())) THEN 3 WHEN a.urgent=1 THEN 2 WHEN a.pinned=1 THEN 1 ELSE 0 END";
-                frozen=jdbc.query("SELECT a.*,("+FeedSql.score(customerId!=null)+") score FROM article a WHERE "+where(p,q,categoryId,customerId,hotOnly,filter)+" ORDER BY "+tier+" DESC,CASE WHEN a.effective_from>UTC_TIMESTAMP() THEN a.effective_from ELSE '9999-12-31 00:00:00' END ASC,score DESC,a.published_at DESC,a.id DESC LIMIT 10001",p,CARD);
+                frozen=jdbc.query(REPLACEMENT_TAIL+"SELECT a.*,rt.tail AS replaced_by_article_id,("+FeedSql.score(customerId!=null)+") score FROM article a LEFT JOIN replacement_tail rt ON rt.root=a.id AND rt.rn=1 WHERE "+where(p,q,categoryId,customerId,hotOnly,filter)+" ORDER BY "+tier+" DESC,CASE WHEN a.effective_from>UTC_TIMESTAMP() THEN a.effective_from ELSE '9999-12-31 00:00:00' END ASC,score DESC,a.published_at DESC,a.id DESC LIMIT 10001",p,CARD);
                 BusinessException.require(frozen.size()<=10000,422,"结果超过10000条，请按分类或组织缩小查询");
                 jdbc.update("DELETE FROM article_feed_snapshot WHERE tenant_id=:tenant AND token_hash NOT IN (SELECT token_hash FROM (SELECT token_hash FROM article_feed_snapshot WHERE tenant_id=:tenant ORDER BY issued_at DESC LIMIT 999) keepers)",p);
                 token=UUID.randomUUID().toString(); issued=Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS);
@@ -111,7 +120,7 @@ public class JdbcArticleRepository implements ArticleRepository {
     }
     @Override public Optional<ArticleDetail> detail(String tenantId,long id) {
         var p=new MapSqlParameterSource("tenant",tenantId).addValue("id",id);
-        List<ArticleDetail> rows=jdbc.query("SELECT a.*,("+FeedSql.score(false)+") score,v.rich_text,v.interpretation,v.original_text,v.relation_snapshot FROM article a JOIN article_version v ON v.id=a.current_version_id AND v.article_id=a.id WHERE "+VISIBLE.replace(" AND (a.effective_to IS NULL OR a.effective_to>UTC_TIMESTAMP())","")+" AND a.id=:id",p,(r,i)->new ArticleDetail(card(r),r.getString("rich_text"),r.getString("source_url"),r.getString("current_version_id"),r.getString("interpretation"),r.getString("original_text"),java.util.List.of(),java.util.List.of(),java.util.List.of(),presentation(r.getString("relation_snapshot")),java.util.List.of()));
+        List<ArticleDetail> rows=jdbc.query(REPLACEMENT_TAIL+"SELECT a.*,rt.tail AS replaced_by_article_id,("+FeedSql.score(false)+") score,v.rich_text,v.interpretation,v.original_text,v.relation_snapshot FROM article a LEFT JOIN replacement_tail rt ON rt.root=a.id AND rt.rn=1 JOIN article_version v ON v.id=a.current_version_id AND v.article_id=a.id WHERE "+VISIBLE.replace(" AND (a.effective_to IS NULL OR a.effective_to>UTC_TIMESTAMP())","")+" AND a.id=:id",p,(r,i)->new ArticleDetail(card(r),r.getString("rich_text"),r.getString("source_url"),r.getString("current_version_id"),r.getString("interpretation"),r.getString("original_text"),java.util.List.of(),java.util.List.of(),java.util.List.of(),presentation(r.getString("relation_snapshot")),java.util.List.of()));
         if(rows.isEmpty())return Optional.empty();
         ArticleDetail item=rows.get(0);
         var categories=jdbc.query("SELECT CAST(c.id AS CHAR) id,c.name FROM article_category_rel r JOIN content_category c ON c.id=r.category_id WHERE r.article_id=:id AND c.tenant_id=:tenant AND c.status='ENABLED' AND c.deleted_at IS NULL ORDER BY c.sort_order,c.id",p,(r,i)->new ArticleDetail.Topic(r.getString("id"),r.getString("name")));

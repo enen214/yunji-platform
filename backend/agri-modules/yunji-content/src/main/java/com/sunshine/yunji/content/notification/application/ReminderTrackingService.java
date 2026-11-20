@@ -14,10 +14,11 @@ import java.util.*;
 @Service
 public class ReminderTrackingService {
     private final Db db; private final Actors actors; private final ArticleAccess articles;
+    private final ProviderDispatch dispatch;
     private final boolean local; private final String secret;
-    public ReminderTrackingService(Db db, Actors actors, ArticleAccess articles,
+    public ReminderTrackingService(Db db, Actors actors, ArticleAccess articles, ProviderDispatch dispatch,
             @Value("${yunji.local-enabled:false}") boolean local, @Value("${yunji.local-secret:}") String secret) {
-        this.db=db; this.actors=actors; this.articles=articles; this.local=local; this.secret=secret;
+        this.db=db; this.actors=actors; this.articles=articles; this.dispatch=dispatch; this.local=local; this.secret=secret;
     }
     public record Tracking(@NotBlank String targetType,@Positive long targetId,@NotBlank String mode,boolean enabled,@Min(0) int expectedVersion) {}
     public record Preference(boolean enabled,@NotBlank String slot,@Min(0) int expectedVersion) {}
@@ -58,10 +59,13 @@ public class ReminderTrackingService {
         result.put("slot",p.isEmpty()?slots(c).get(0):time(p.get(0).get("slot").toString()).toString());
         result.put("lockVersion",p.isEmpty()?0:p.get(0).get("lockVersion"));
         result.put("instantTemplate",c.get("instantTemplate"));
+        result.put("localSimulation",local);result.put("realProviderReady",dispatch.realProviderReady());
         // One-time subscription consent is a yes/no fact, never a quota balance.
         var permissions=new ArrayList<Map<String,Object>>();
         var perms=db.rows("SELECT wecom_bound,available FROM reminder_permission WHERE user_id=?",user);
-        if(!perms.isEmpty()){var row=perms.get(0);permissions.add(Map.of("wecomBound",Db.number(row.get("wecomBound"))==1,"instantAuthorized",Db.number(row.get("available"))==1));}
+        if(!perms.isEmpty()){var row=perms.get(0);
+            permissions.add(Map.of("wecomBound",Db.number(row.get("wecomBound"))==1,"instantAuthorized",Db.number(row.get("available"))==1,"available",Db.number(row.get("available")),"reserved",0,"consumed",0));}
+        result.put("wecomState",perms.isEmpty()?"NONE":(Db.number(perms.get(0).get("wecomBound"))==1?"BOUND":"NONE"));
         result.put("permissions",permissions);return result;
     }
     @Transactional public Map<String,Object> preference(long user,Preference b) {
@@ -70,6 +74,11 @@ public class ReminderTrackingService {
         BusinessException.require((rows.isEmpty()?0:Db.number(rows.get(0).get("lockVersion")))==b.expectedVersion(),409,"设置已变化，请刷新");
         db.update("INSERT INTO reminder_preference(user_id,enabled,slot,lock_version) VALUES(?,?,?,1) ON DUPLICATE KEY UPDATE enabled=VALUES(enabled),slot=VALUES(slot),lock_version=lock_version+1",user,b.enabled(),slot);
         db.audit(user,"CUSTOMER","REMINDER_PREFERENCE","USER",user,b);return settings(user);
+    }
+    /** 客户自助“我已添加企微”只记录意向，绑定事实必须由企微回调写入，这里不改动绑定状态。 */
+    @Transactional public Map<String,Object> requestWecomContact(long user) {
+        lock();active(user);
+        db.audit(user,"CUSTOMER","REMINDER_WECOM_REQUEST","USER",user,Map.of());return settings(user);
     }
     /** Self-reported binding is a local-acceptance channel only; production must verify via WeCom callback. */
     @Transactional public Map<String,Object> wecomLink(long user) {
@@ -140,15 +149,15 @@ public class ReminderTrackingService {
         String condition=" WHERE user_id=? AND (?='' OR mode=?) AND (?='' OR target_type=?) AND (? IS NULL OR target_id=?)"+(enabledOnly?" AND enabled=1":"");
         Object[] args={user,mode,mode,type,type,target,target};
         var values=new ArrayList<Object>(Arrays.asList(args));values.add(size);values.add((page-1)*size);
-        return Map.of("items",db.rows("SELECT t.*,CASE WHEN target_type='ARTICLE' THEN (SELECT title FROM article WHERE id=t.target_id) ELSE (SELECT display_name FROM keyword WHERE id=t.target_id) END title FROM reminder_tracking t"+condition+" ORDER BY id DESC LIMIT ? OFFSET ?",values.toArray()),"total",db.count("SELECT COUNT(*) FROM reminder_tracking"+condition,args),"page",page,"size",size);
+        return Map.of("items",db.rows("SELECT t.*,CASE WHEN target_type='ARTICLE' THEN (SELECT title FROM article WHERE id=t.target_id) ELSE (SELECT display_name FROM keyword WHERE id=t.target_id) END title,CASE WHEN target_type='ARTICLE' THEN (SELECT content_type FROM article WHERE id=t.target_id) ELSE 'KEYWORD' END content_type,(SELECT slot FROM reminder_preference WHERE user_id=t.user_id) slot,(SELECT available FROM reminder_permission WHERE user_id=t.user_id) available,(SELECT COUNT(*) FROM reminder_change c WHERE c.user_id=t.user_id AND c.article_id=t.target_id AND c.state='PENDING') pending_count FROM reminder_tracking t"+condition+" ORDER BY id DESC LIMIT ? OFFSET ?",values.toArray()),"total",db.count("SELECT COUNT(*) FROM reminder_tracking"+condition,args),"page",page,"size",size);
     }
     public Map<String,Object> detail(long user,long id) {
         return db.one("SELECT t.*,CASE WHEN target_type='ARTICLE' THEN (SELECT title FROM article WHERE id=t.target_id) ELSE (SELECT display_name FROM keyword WHERE id=t.target_id) END title FROM reminder_tracking t WHERE user_id=? AND id=?",user,id);
     }
-    public record KeywordSummary(String id,String name,long newCount,String latestArticleId,String latestTitle,boolean enabled){}
+    public record KeywordSummary(String id,String name,long newCount,String latestArticleId,String latestTitle,String latestDate,Long trackingId,boolean enabled){}
     public List<KeywordSummary> keywords(long user){
         // Window aggregation avoids one article query per followed keyword and returns exact counts.
-        return db.rows("SELECT * FROM (SELECT f.target_id id,k.display_name name,COALESCE(t.enabled,0) enabled,f.created_at followed_at,COUNT(a.id) OVER(PARTITION BY f.id) new_count,a.id latest_article_id,a.title latest_title,ROW_NUMBER() OVER(PARTITION BY f.id ORDER BY a.published_at DESC,a.id DESC) position_no FROM user_follow f JOIN keyword k ON k.id=f.target_id LEFT JOIN reminder_tracking t ON t.user_id=f.user_id AND t.target_type='KEYWORD' AND t.target_id=f.target_id LEFT JOIN article_keyword_rel ak ON ak.keyword_id=f.target_id LEFT JOIN article a ON a.id=ak.article_id AND COALESCE((SELECT MIN(pr.created_at) FROM article_review pr WHERE pr.article_id=a.id AND pr.action='PUBLISH'),a.published_at)>=f.created_at AND "+ArticleAccess.VISIBLE+" AND NOT EXISTS(SELECT 1 FROM user_read_state r WHERE r.user_id=f.user_id AND r.article_id=a.id AND r.read_version_id=a.current_version_id) WHERE f.user_id=? AND f.target_type='KEYWORD' AND f.deleted_at IS NULL AND k.tenant_id='000000' AND k.status='ENABLED' AND k.deleted_at IS NULL) ranked WHERE position_no=1 ORDER BY followed_at DESC,id DESC LIMIT 200",user).stream().map(r->new KeywordSummary(r.get("id").toString(),r.get("name").toString(),Db.number(r.get("newCount")),(String)r.get("latestArticleId"),(String)r.get("latestTitle"),Db.number(r.get("enabled"))==1)).toList();
+        return db.rows("SELECT * FROM (SELECT f.target_id id,k.display_name name,COALESCE(t.enabled,0) enabled,t.id tracking_id,f.created_at followed_at,COUNT(a.id) OVER(PARTITION BY f.id) new_count,a.id latest_article_id,a.title latest_title,a.published_at latest_date,ROW_NUMBER() OVER(PARTITION BY f.id ORDER BY a.published_at DESC,a.id DESC) position_no FROM user_follow f JOIN keyword k ON k.id=f.target_id LEFT JOIN reminder_tracking t ON t.user_id=f.user_id AND t.target_type='KEYWORD' AND t.target_id=f.target_id LEFT JOIN article_keyword_rel ak ON ak.keyword_id=f.target_id LEFT JOIN article a ON a.id=ak.article_id AND COALESCE((SELECT MIN(pr.created_at) FROM article_review pr WHERE pr.article_id=a.id AND pr.action='PUBLISH'),a.published_at)>=f.created_at AND "+ArticleAccess.VISIBLE+" AND NOT EXISTS(SELECT 1 FROM user_read_state r WHERE r.user_id=f.user_id AND r.article_id=a.id AND r.read_version_id=a.current_version_id) WHERE f.user_id=? AND f.target_type='KEYWORD' AND f.deleted_at IS NULL AND k.tenant_id='000000' AND k.status='ENABLED' AND k.deleted_at IS NULL) ranked WHERE position_no=1 ORDER BY followed_at DESC,id DESC LIMIT 200",user).stream().map(r->new KeywordSummary(r.get("id").toString(),r.get("name").toString(),Db.number(r.get("newCount")),(String)r.get("latestArticleId"),(String)r.get("latestTitle"),Objects.toString(r.get("latestDate"),""),r.get("trackingId")==null?null:Db.number(r.get("trackingId")),Db.number(r.get("enabled"))==1)).toList();
     }
     public Map<String,Object> changes(long user,int page,int size) {return changes(user,page,size,"");}
     public Map<String,Object> changes(long user,int page,int size,String mode) {return changes(user,page,size,mode,"");}

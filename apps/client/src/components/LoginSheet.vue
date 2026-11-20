@@ -54,8 +54,8 @@ onUnmounted(dismissOwned)
         <view v-if="agreed" class="ls-check-dot"></view>
       </view>
       <text class="ls-agree-text">我已阅读并同意</text>
-      <text class="ls-link" @click.stop="legal('terms')">《用户协议》</text>
-      <text class="ls-link" @click.stop="legal('privacy')">《隐私政策》</text>
+      <text class="ls-link" @click.stop="legal('user_agreement')">《用户协议》</text>
+      <text class="ls-link" @click.stop="legal('privacy_policy')">《隐私政策》</text>
     </view>
     <text v-if="loginState.error" role="alert" class="ls-error">{{ loginState.error }}</text>
     <button role="button" class="ls-skip" :disabled="loginState.busy" @click="cancelLogin">暂不登录</button>

@@ -16,6 +16,11 @@ import java.util.*;
 public class ArticleCommands {
     private final Db db;private final Actors actors;private final com.sunshine.yunji.content.notification.application.ReminderTrackingService reminders;
     public ArticleCommands(Db db,Actors actors,com.sunshine.yunji.content.notification.application.ReminderTrackingService reminders){this.db=db;this.actors=actors;this.reminders=reminders;}
+    private static final String REPLACEMENT_TAIL = "WITH RECURSIVE replacement_chain AS ("
+        +"SELECT r.old_article_id root,r.new_article_id tail,1 depth FROM article_replacement r WHERE r.status='RESOLVED' AND r.id=(SELECT r2.id FROM article_replacement r2 WHERE r2.old_article_id=r.old_article_id AND r2.status='RESOLVED' ORDER BY r2.resolved_at DESC,r2.id DESC LIMIT 1) "
+        +"UNION ALL "
+        +"SELECT c.root,r.new_article_id,c.depth+1 FROM replacement_chain c JOIN article_replacement r ON r.old_article_id=c.tail AND r.status='RESOLVED' WHERE c.depth<32 AND r.id=(SELECT r2.id FROM article_replacement r2 WHERE r2.old_article_id=c.tail AND r2.status='RESOLVED' ORDER BY r2.resolved_at DESC,r2.id DESC LIMIT 1)"
+        +"), replacement_tail AS (SELECT root,tail,ROW_NUMBER() OVER(PARTITION BY root ORDER BY depth DESC) rn FROM replacement_chain) ";
     public record Draft(@NotBlank @Size(max=255) String title,@Size(max=1000) String summary,@Size(max=100000) String richText,@Size(max=150) String sourceName,@Size(max=500) String sourceUrl,@NotBlank String contentType,Instant effectiveFrom,Instant effectiveTo,List<Long> categoryIds,List<Long> keywordIds,@Size(max=500) String changeSummary,Boolean pinned,Integer contentWeight,/* hotWeight 是 hotDays 的兼容别名，不是独立权重 */Integer hotWeight,@Size(max=30000) String interpretation,@Size(max=100000) String originalText,String carrierType,int expectedVersion,List<Long> labelIds,@jakarta.validation.Valid com.sunshine.yunji.content.article.domain.ArticlePresentation presentation,@Size(max=30) List<@NotBlank @Size(max=100) String> keywordNames,Integer hotDays,String lifespan,Boolean urgent,Boolean pushEnabled,@Size(max=500) String longImageUrl,@Size(max=500) String coverUrl){}
     private Timestamp time(Instant t){return t==null?null:Timestamp.from(t);}
     private Map<String,Object> lock(long id,Actors.Staff a){return db.one("SELECT * FROM article WHERE id=? AND tenant_id='000000' AND deleted_at IS NULL FOR UPDATE",id);}
@@ -114,7 +119,7 @@ public class ArticleCommands {
     public Map<String,Object> page(int page,int size,String query){
         actors.staff();String term="%"+query.replace("!","!!").replace("%","!%").replace("_","!_")+"%";
         String where="tenant_id='000000' AND deleted_at IS NULL AND title LIKE ? ESCAPE '!'";
-        return Map.of("items",db.rows("SELECT * FROM article WHERE "+where+" ORDER BY updated_at DESC,id DESC LIMIT ? OFFSET ?",term,size,(page-1)*size),"total",db.count("SELECT COUNT(*) FROM article WHERE "+where,term),"page",page,"size",size);
+        return Map.of("items",db.rows(REPLACEMENT_TAIL+"SELECT a.*,rt.tail AS replaced_by_article_id FROM article a LEFT JOIN replacement_tail rt ON rt.root=a.id AND rt.rn=1 WHERE "+where+" ORDER BY a.updated_at DESC,a.id DESC LIMIT ? OFFSET ?",term,size,(page-1)*size),"total",db.count("SELECT COUNT(*) FROM article WHERE "+where,term),"page",page,"size",size);
     }
     public Map<String,Object> detail(long id){actors.staff();var row=db.one("SELECT a.*,v.rich_text,v.original_text,v.relation_snapshot FROM article a LEFT JOIN article_version v ON v.id=a.current_version_id WHERE a.id=? AND a.tenant_id='000000' AND a.deleted_at IS NULL",id);return row;}
     @Transactional public Map<String,Object> state(long id,int expected,String action){

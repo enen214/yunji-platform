@@ -12,6 +12,7 @@ import {content} from '../../features/content'
 import {contentLabel,contentTypes,loadContentTypes} from '../../features/catalog'
 import {visibleExposure,type NativeExposureScope} from '../../features/telemetry'
 import {lifecycleText} from '../../features/format'
+import {ACTIVITY_PAGES} from '../../features/activity-pages'
 import type {ArticleCard,ArticlePage} from '../../types/api'
 import type {HomeView} from '../../types/models'
 import PageState from '../../components/PageState.vue'
@@ -66,7 +67,7 @@ async function initialize(){try{await loadContentTypes();home.value=await conten
 function openFilter(){draft.value=[...selected.value];sheet.value=true}
 function toggle(name:string){draft.value=draft.value.includes(name)?draft.value.filter(n=>n!==name):[...draft.value,name]}
 function apply(){selected.value=[...draft.value];sheet.value=false;void load()}
-function banner(b:Row){void event('BANNER_CLICK',b.id);if(b.linkType==='TOPIC')navigate('activity-column','?id='+b.linkValue);else if(b.linkType==='ARTICLE')navigate('article','?id='+b.linkValue);else navigate('page','?key='+b.linkValue)}
+function banner(b:Row){void event('BANNER_CLICK',b.id);if(b.linkType==='TOPIC')navigate('activity-column','?id='+b.linkValue);else if(b.linkType==='ARTICLE')navigate('article','?id='+b.linkValue);else if(b.linkType==='ACTIVITY')navigate(ACTIVITY_PAGES[String(b.linkValue)]||'activity-event','?id='+b.linkValue);else navigate('page','?key='+b.linkValue)}
 onShow(()=>{pageActive=true;exposure.show();if(!loaded)void initialize();else{void load(true);void (async()=>{try{summary.value=token()?await request('GET','/api/v1/me/discovery-summary'):null}catch(e){error.value=(e as Error).message}})();void nextTick(()=>exposure.observe())}})
 onPageScroll(()=>exposure.scroll())
 onReachBottom(()=>{if(more.value)void load(false)})

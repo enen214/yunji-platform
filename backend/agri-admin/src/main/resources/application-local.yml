@@ -22,8 +22,8 @@ yunji:
     hmac-key: a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90
     encryption-key: YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY=
   wechat:
-    app-id: wx85fc3efe91ab6790
-    # secret 留空：微信 AppSecret 未拿到有效值（现有值调用 cgi-bin/token 返回 40125）。
-    # secret 为空且 local-simulate=true 时走本地验收通道；拿到真实 secret 后填在这里并去掉这行注释。
-    # secret:
-    local-simulate: true
+    app-id: wxa0842a9b01c0464b
+    # secret 走环境变量 YUNJI_WECHAT_SECRET 注入，本仓库中不保存明文。
+    # 本地运行时由 IDEA 运行配置（.run/*.run.xml）或 config 目录下的本地覆盖文件注入真实 secret。
+    secret: ${YUNJI_WECHAT_SECRET:}
+    local-simulate: false

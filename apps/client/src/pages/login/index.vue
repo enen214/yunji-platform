@@ -65,10 +65,11 @@ function legal(key:string){navigate('page','?key='+key)}
         <view v-if="agreed" class="ls-check-dot"></view>
       </view>
       <text class="ls-agree-text">我已阅读并同意</text>
-      <text class="ls-link" @click.stop="legal('terms')">《用户协议》</text>
-      <text class="ls-link" @click.stop="legal('privacy')">《隐私政策》</text>
+      <text class="ls-link" @click.stop="legal('user_agreement')">《用户协议》</text>
+      <text class="ls-link" @click.stop="legal('privacy_policy')">《隐私政策》</text>
     </view>
     <text v-if="error" role="alert" class="ls-error">{{ error }}</text>
+    <button role="button" class="login-skip" :disabled="busy" @click="abandon();goBack()">暂不登录</button>
   </view>
 </view>
 </template>
@@ -119,4 +120,6 @@ function legal(key:string){navigate('page','?key='+key)}
 .ls-link { font-size: 12px; color: #50a770; }
 .ls-error { display: block; font-size: 13px; color: #bd5847; text-align: center; margin-top: 8px; }
 .ls-error:empty { display: none; }
+.login-skip { background: transparent; border: none; color: #1a1a1a; font-size: 15px; font-weight: 600; line-height: 1.4; margin-top: 14px; }
+.login-skip::after { border: none; }
 </style>

@@ -273,7 +273,7 @@ export interface ActivityView {
  tenantId: string;
  articleId: string | null;
  title: string;
- organizationId: string;
+ organizationId: string | null;
  registrationStart: string;
  registrationEnd: string;
  eventStart: string;
@@ -292,7 +292,7 @@ export interface ActivityView {
 export interface CampaignView {
  id: string;
  tenantId: string;
- organizationId: string;
+ organizationId: string | null;
  articleId: string | null;
  title: string;
  openAt: string;
@@ -483,7 +483,7 @@ export interface DepartmentScopeView {
  departmentId: string;
 }
 export interface ReviewScopeView {
- organizationId: string;
+ organizationId: string | null;
 }
 export interface AccessUserView {
  id: string;
@@ -572,7 +572,7 @@ export interface PublicActivityView {
  id: string;
  articleId: string | null;
  title: string;
- organizationId: string;
+ organizationId: string | null;
  registrationStart: string;
  registrationEnd: string;
  eventStart: string;
@@ -590,7 +590,7 @@ export interface PublicActivityView {
 }
 export interface PublicCampaignView {
  id: string;
- organizationId: string;
+ organizationId: string | null;
  articleId: string | null;
  title: string;
  openAt: string;

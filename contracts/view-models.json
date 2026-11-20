@@ -1259,7 +1259,7 @@
     {
       "name": "organizationId",
       "type": "String",
-      "nullable": false
+      "nullable": true
     },
     {
       "name": "registrationStart",
@@ -1356,7 +1356,7 @@
     {
       "name": "organizationId",
       "type": "String",
-      "nullable": false
+      "nullable": true
     },
     {
       "name": "articleId",
@@ -2129,7 +2129,7 @@
     {
       "name": "organizationId",
       "type": "String",
-      "nullable": false
+      "nullable": true
     }
   ],
   "AccessUserView": [
@@ -2516,7 +2516,7 @@
     {
       "name": "organizationId",
       "type": "String",
-      "nullable": false
+      "nullable": true
     },
     {
       "name": "registrationStart",
@@ -2608,7 +2608,7 @@
     {
       "name": "organizationId",
       "type": "String",
-      "nullable": false
+      "nullable": true
     },
     {
       "name": "articleId",

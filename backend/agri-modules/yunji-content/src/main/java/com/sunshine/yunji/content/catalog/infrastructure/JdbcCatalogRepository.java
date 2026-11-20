@@ -15,7 +15,10 @@ public class JdbcCatalogRepository implements CatalogRepository {
         r.getString("id"), "0".equals(r.getString("parent_id")) ? null : r.getString("parent_id"), r.getString("name"), r.getString("type"), r.getInt("sort_order"));
     public JdbcCatalogRepository(NamedParameterJdbcTemplate jdbc) { this.jdbc = jdbc; }
     @Override public List<CatalogItem> categories(String tenantId) {
-        return jdbc.query("SELECT id,parent_id,name,'CATEGORY' type,sort_order FROM content_category WHERE tenant_id=:tenant AND deleted_at IS NULL AND status='ENABLED' ORDER BY sort_order,id", Map.of("tenant",tenantId), ROW);
+        return jdbc.query("SELECT id,NULL parent_id,name,'CATEGORY' type,sort_order FROM content_category WHERE tenant_id=:tenant AND deleted_at IS NULL AND status='ENABLED' ORDER BY sort_order,id", Map.of("tenant",tenantId), ROW);
+    }
+    @Override public List<CatalogItem> organizations(String tenantId) {
+        return jdbc.query("SELECT id,parent_id,name,type,sort_order FROM organization WHERE tenant_id=:tenant AND deleted_at IS NULL AND status='ENABLED' ORDER BY sort_order,id", Map.of("tenant",tenantId), ROW);
     }
     @Override public List<CatalogItem> keywords(String tenantId, String query, int limit) {
         String escaped = query.replace("!", "!!").replace("%", "!%").replace("_", "!_");

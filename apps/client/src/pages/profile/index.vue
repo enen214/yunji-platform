@@ -5,16 +5,16 @@ onPageHide(cancelPageLogin)
 
 import LoginSheet from "../../components/LoginSheet.vue"
 
-import {ref} from 'vue';import {onShow} from '@dcloudio/uni-app';import {request,navigate,token,setToken,uploadAvatar,absoluteUrl,type Row} from '../../api/platform'
+import {ref} from 'vue';import {onShow} from '@dcloudio/uni-app';import {request,navigate,token,setToken,uploadAvatar,downloadWithAuth,type Row} from '../../api/platform'
 const profile=ref<Row|null>(null),nickname=ref(''),error=ref(''),busy=ref(false),avatar=ref('')
-async function load(){if(!token()){profile.value=null;return}profile.value=await request('GET','/api/v1/me/profile');nickname.value=profile.value!.nickname||'';avatar.value=profile.value!.avatarUrl?absoluteUrl(profile.value!.avatarUrl):''}
+async function load(){if(!token()){profile.value=null;avatar.value='';return}profile.value=await request('GET','/api/v1/me/profile');nickname.value=profile.value!.nickname||'';avatar.value=profile.value!.avatarUrl?await downloadWithAuth(String(profile.value!.avatarUrl)).catch(()=>''):''}
 async function pickAvatar(){
   if(busy.value)return
   let path=''
   try{const picked=await new Promise<any>((resolve,reject)=>uni.chooseImage({count:1,sizeType:['compressed'],sourceType:['album','camera'],success:resolve,fail:reject}));path=(picked?.tempFilePaths&&picked.tempFilePaths[0])||''}catch{return}
   if(!path)return
   busy.value=true;error.value=''
-  try{profile.value=await uploadAvatar(path);avatar.value=profile.value!.avatarUrl?absoluteUrl(profile.value!.avatarUrl):'';uni.showToast({title:'头像已更新'})}
+  try{profile.value=await uploadAvatar(path);avatar.value=profile.value!.avatarUrl?await downloadWithAuth(String(profile.value!.avatarUrl)).catch(()=>''):'';uni.showToast({title:'头像已更新'})}
   catch(e){error.value=(e as Error).message}finally{busy.value=false}
 }
 async function act(fn:()=>Promise<void>){if(busy.value)return;busy.value=true;error.value='';try{await fn();await load()}catch(e){error.value=(e as Error).message}finally{busy.value=false}}

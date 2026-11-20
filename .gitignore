@@ -1,6 +1,7 @@
 **/target/
 **/node_modules/
 **/dist/
+**/config/local/
 **/.flattened-pom.xml
 **/__pycache__/
 .runtime/
