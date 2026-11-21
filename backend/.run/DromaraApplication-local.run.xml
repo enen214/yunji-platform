@@ -4,7 +4,7 @@
     <option name="SPRING_BOOT_MAIN_CLASS" value="com.sunshine.DromaraApplication" />
     <option name="ACTIVE_PROFILES" value="local" />
     <option name="VM_PARAMETERS" value="-Dfile.encoding=UTF-8" />
-    <option name="PROGRAM_PARAMETERS" value="--server.port=18088 --server.address=127.0.0.1 --yunji.weighted-ranking=false" />
+    <option name="PROGRAM_PARAMETERS" value="--server.port=18088 --server.address=127.0.0.1" />
     <!-- 凭据值一律留空，由本机环境变量注入，仓库中不保存任何明文凭据。
          本地运行前请自行填写：YUNJI_DB_PASSWORD、YUNJI_TOKEN_SECRET、YUNJI_IDENTITY_HMAC_KEY、YUNJI_WECHAT_SECRET。
          WeChat AppSecret 从本地环境变量注入，不写入仓库。 -->

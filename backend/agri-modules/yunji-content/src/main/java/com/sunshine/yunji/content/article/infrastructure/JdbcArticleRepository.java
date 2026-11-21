@@ -5,6 +5,7 @@ import com.sunshine.yunji.content.shared.BusinessException;
 import com.sunshine.yunji.content.shared.Db;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.*;
 import org.springframework.stereotype.Repository;
@@ -20,6 +21,14 @@ import java.util.*;
 public class JdbcArticleRepository implements ArticleRepository {
     private final NamedParameterJdbcTemplate jdbc;
     private final ObjectMapper mapper;
+    private final boolean weightedRanking;
+    // 文字搜索五档相关性权重（甲方 2026-11 确认版）；数值调整只改这里。
+    private static final int WEIGHT_TITLE = 50;
+    private static final int WEIGHT_KEYWORD = 45;
+    private static final int WEIGHT_LABEL = 35;
+    private static final int WEIGHT_CATEGORY = 25;
+    private static final int WEIGHT_SUMMARY = 20;
+    private static final int WEIGHT_BODY = 10;
     private static final String VISIBLE = " a.tenant_id=:tenant AND a.deleted_at IS NULL AND a.status='PUBLISHED' AND a.published_at <= UTC_TIMESTAMP() AND (a.effective_to IS NULL OR a.effective_to>UTC_TIMESTAMP()) AND a.current_version_id IS NOT NULL ";
     private static final String REPLACEMENT_TAIL = "WITH RECURSIVE replacement_chain AS ("
         +"SELECT r.old_article_id root,r.new_article_id tail,1 depth FROM article_replacement r WHERE r.status='RESOLVED' AND r.id=(SELECT r2.id FROM article_replacement r2 WHERE r2.old_article_id=r.old_article_id AND r2.status='RESOLVED' ORDER BY r2.resolved_at DESC,r2.id DESC LIMIT 1) "
@@ -27,7 +36,7 @@ public class JdbcArticleRepository implements ArticleRepository {
         +"SELECT c.root,r.new_article_id,c.depth+1 FROM replacement_chain c JOIN article_replacement r ON r.old_article_id=c.tail AND r.status='RESOLVED' WHERE c.depth<32 AND r.id=(SELECT r2.id FROM article_replacement r2 WHERE r2.old_article_id=c.tail AND r2.status='RESOLVED' ORDER BY r2.resolved_at DESC,r2.id DESC LIMIT 1)"
         +"), replacement_tail AS (SELECT root,tail,ROW_NUMBER() OVER(PARTITION BY root ORDER BY depth DESC) rn FROM replacement_chain) ";
     private static final RowMapper<ArticleCard> CARD = (r,i) -> card(r);
-    public JdbcArticleRepository(NamedParameterJdbcTemplate jdbc,ObjectMapper mapper) { this.jdbc=jdbc;this.mapper=mapper; }
+    public JdbcArticleRepository(NamedParameterJdbcTemplate jdbc,ObjectMapper mapper,@Value("${yunji.weighted-ranking:true}") boolean weightedRanking) { this.jdbc=jdbc;this.mapper=mapper;this.weightedRanking=weightedRanking; }
     private static Instant time(ResultSet r,String name) throws SQLException {
         Timestamp t=r.getTimestamp(name, Calendar.getInstance(TimeZone.getTimeZone("UTC")));
         return t==null?null:t.toInstant();
@@ -61,6 +70,15 @@ public class JdbcArticleRepository implements ArticleRepository {
         }
         return where;
     }
+    /** 五档相关性分值：命中的维度累加，未命中记 0；仅在带 q 的文字搜索里参与排序。 */
+    private static String relevance() {
+        return "((CASE WHEN a.title LIKE :q ESCAPE '!' THEN "+WEIGHT_TITLE+" ELSE 0 END)"
+            +"+(CASE WHEN EXISTS(SELECT 1 FROM article_keyword_rel kr JOIN keyword k ON k.id=kr.keyword_id WHERE kr.article_id=a.id AND k.display_name LIKE :q ESCAPE '!' AND k.tenant_id=:tenant AND k.status='ENABLED' AND k.deleted_at IS NULL) THEN "+WEIGHT_KEYWORD+" ELSE 0 END)"
+            +"+(CASE WHEN EXISTS(SELECT 1 FROM article_label_rel lr JOIN content_label l ON l.id=lr.label_id JOIN content_category lc ON lc.id=l.category_id WHERE lr.article_id=a.id AND l.name LIKE :q ESCAPE '!' AND l.tenant_id=:tenant AND l.status='ENABLED' AND l.deleted_at IS NULL AND lc.status='ENABLED' AND lc.deleted_at IS NULL) THEN "+WEIGHT_LABEL+" ELSE 0 END)"
+            +"+(CASE WHEN EXISTS(SELECT 1 FROM article_category_rel cr JOIN content_category cc ON cc.id=cr.category_id WHERE cr.article_id=a.id AND cc.name LIKE :q ESCAPE '!' AND cc.tenant_id=:tenant AND cc.status='ENABLED' AND cc.deleted_at IS NULL) THEN "+WEIGHT_CATEGORY+" ELSE 0 END)"
+            +"+(CASE WHEN a.summary LIKE :q ESCAPE '!' THEN "+WEIGHT_SUMMARY+" ELSE 0 END)"
+            +"+(CASE WHEN EXISTS(SELECT 1 FROM article_version v WHERE v.article_id=a.id AND v.id=a.current_version_id AND v.rich_text LIKE :q ESCAPE '!') THEN "+WEIGHT_BODY+" ELSE 0 END))";
+    }
     @Override @Transactional public ArticlePage page(String tenantId,int pageNum,int pageSize,String q,Long categoryId,Long customerId,boolean hotOnly,String cursor,String snapshotAt) {
         return search(tenantId,pageNum,pageSize,q,categoryId,customerId,hotOnly,cursor,snapshotAt,ArticleFilter.legacy());
     }
@@ -75,7 +93,8 @@ public class JdbcArticleRepository implements ArticleRepository {
                 BusinessException.require(snapshotAt==null||snapshotAt.isBlank(),400,"重新查询请清除旧快照");
                 String tier="CASE WHEN a.urgent=1 THEN 2 WHEN a.pinned=1 THEN 1 ELSE 0 END";
                 if(hotOnly&&categoryId==null&&filter.categoryIds().isEmpty())tier="CASE WHEN EXISTS(SELECT 1 FROM home_recommendation hr WHERE hr.article_id=a.id AND hr.status='PUBLISHED' AND (hr.effective_from IS NULL OR hr.effective_from<=UTC_TIMESTAMP()) AND (hr.effective_to IS NULL OR hr.effective_to>UTC_TIMESTAMP())) THEN 3 WHEN a.urgent=1 THEN 2 WHEN a.pinned=1 THEN 1 ELSE 0 END";
-                frozen=jdbc.query(REPLACEMENT_TAIL+"SELECT a.*,rt.tail AS replaced_by_article_id,("+FeedSql.score(customerId!=null)+") score FROM article a LEFT JOIN replacement_tail rt ON rt.root=a.id AND rt.rn=1 WHERE "+where(p,q,categoryId,customerId,hotOnly,filter)+" ORDER BY "+tier+" DESC,CASE WHEN a.effective_from>UTC_TIMESTAMP() THEN a.effective_from ELSE '9999-12-31 00:00:00' END ASC,score DESC,a.published_at DESC,a.id DESC LIMIT 10001",p,CARD);
+                String relevanceOrder=weightedRanking&&q!=null&&!q.isBlank()?relevance()+" DESC,":"";
+                frozen=jdbc.query(REPLACEMENT_TAIL+"SELECT a.*,rt.tail AS replaced_by_article_id,("+FeedSql.score(customerId!=null)+") score FROM article a LEFT JOIN replacement_tail rt ON rt.root=a.id AND rt.rn=1 WHERE "+where(p,q,categoryId,customerId,hotOnly,filter)+" ORDER BY "+relevanceOrder+tier+" DESC,CASE WHEN a.effective_from>UTC_TIMESTAMP() THEN a.effective_from ELSE '9999-12-31 00:00:00' END ASC,score DESC,a.published_at DESC,a.id DESC LIMIT 10001",p,CARD);
                 BusinessException.require(frozen.size()<=10000,422,"结果超过10000条，请按分类或组织缩小查询");
                 jdbc.update("DELETE FROM article_feed_snapshot WHERE tenant_id=:tenant AND token_hash NOT IN (SELECT token_hash FROM (SELECT token_hash FROM article_feed_snapshot WHERE tenant_id=:tenant ORDER BY issued_at DESC LIMIT 999) keepers)",p);
                 token=UUID.randomUUID().toString(); issued=Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS);

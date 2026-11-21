@@ -121,7 +121,7 @@ yunji:
     sender-userid: ${YUNJI_WECOM_SENDER_USERID:}
   cloud:
     environment: ${YUNJI_WECHAT_CLOUD_ENV:}
-  weighted-ranking: false
+  weighted-ranking: ${YUNJI_WEIGHTED_RANKING:true}
   file-cleanup:
     enabled: ${YUNJI_FILE_CLEANUP_ENABLED:false}
 logging:

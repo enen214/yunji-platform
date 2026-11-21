@@ -174,7 +174,7 @@ class LocalRuntime:
                     'YUNJI_DB_URL': f'jdbc:mysql://127.0.0.1:{self.dbport}/{self.database}?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8'})
         env.update(extra_env or {})
         self.apiproc = subprocess.Popen([str(self.java), '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8', '-jar', str(jar),
-                          f'--server.port={self.apiport}', '--server.address=127.0.0.1', '--yunji.weighted-ranking=false'] + (extra_args or []),
+                          f'--server.port={self.apiport}', '--server.address=127.0.0.1'] + (extra_args or []),
                           env=env, cwd=self.work, stdout=self._log('api.log'), stderr=subprocess.STDOUT,
                           creationflags=FLAGS)
         # Readiness is emitted only after ApplicationRunner guards finish. An HTTP socket
