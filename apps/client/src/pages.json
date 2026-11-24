@@ -10,7 +10,11 @@
     {
       "path": "pages/article/index",
       "style": {
-        "navigationBarTitleText": "资讯详情"
+        "navigationBarTitleText": "资讯详情",
+        "navigationBarBackgroundColor": "#F7FBF8",
+        "navigationStyle": "custom",
+        "navigationBarTextStyle": "black",
+        "backgroundColor": "#F7FBF8"
       }
     },
     {
@@ -28,7 +32,11 @@
     {
       "path": "pages/me/index",
       "style": {
-        "navigationBarTitleText": "我的"
+        "navigationBarTitleText": "我的",
+        "navigationBarBackgroundColor": "#F7FBF8",
+        "navigationStyle": "custom",
+        "navigationBarTextStyle": "black",
+        "backgroundColor": "#F7FBF8"
       }
     },
     {
@@ -83,7 +91,11 @@
     {
       "path": "pages/search/index",
       "style": {
-        "navigationBarTitleText": "搜索资讯"
+        "navigationBarTitleText": "搜索资讯",
+        "navigationBarBackgroundColor": "#F7FBF8",
+        "navigationStyle": "custom",
+        "navigationBarTextStyle": "black",
+        "backgroundColor": "#F7FBF8"
       }
     },
     {
@@ -213,8 +225,9 @@
     "backgroundColor": "#f5f7f6"
   },
   "tabBar": {
-    "color": "#71847d",
-    "selectedColor": "#50a770",
+    "custom": true,
+    "color": "#5F7167",
+    "selectedColor": "#2E6B4F",
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [
@@ -235,6 +248,12 @@
         "text": "板块",
         "iconPath": "static/tabs/board.png",
         "selectedIconPath": "static/tabs/board-active.png"
+      },
+      {
+        "pagePath": "pages/search/index",
+        "text": "搜索",
+        "iconPath": "static/tabs/search.png",
+        "selectedIconPath": "static/tabs/search-active.png"
       },
       {
         "pagePath": "pages/me/index",

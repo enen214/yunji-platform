@@ -7,6 +7,7 @@ import LoginSheet from "../../components/LoginSheet.vue"
 
 import {ref,computed,nextTick,getCurrentInstance} from 'vue'
 import {onShow,onHide,onUnload,onReachBottom,onPageScroll} from '@dcloudio/uni-app'
+import {syncTabBar} from '../../features/tabbar'
 import {navigate,event,request,token,type Row} from '../../api/platform'
 import {content} from '../../features/content'
 import {contentLabel,contentTypes,loadContentTypes} from '../../features/catalog'
@@ -68,7 +69,7 @@ function openFilter(){draft.value=[...selected.value];sheet.value=true}
 function toggle(name:string){draft.value=draft.value.includes(name)?draft.value.filter(n=>n!==name):[...draft.value,name]}
 function apply(){selected.value=[...draft.value];sheet.value=false;void load()}
 function banner(b:Row){void event('BANNER_CLICK',b.id);if(b.linkType==='TOPIC')navigate('activity-column','?id='+b.linkValue);else if(b.linkType==='ARTICLE')navigate('article','?id='+b.linkValue);else if(b.linkType==='ACTIVITY')navigate(ACTIVITY_PAGES[String(b.linkValue)]||'activity-event','?id='+b.linkValue);else navigate('page','?key='+b.linkValue)}
-onShow(()=>{pageActive=true;exposure.show();if(!loaded)void initialize();else{void load(true);void (async()=>{try{summary.value=token()?await request('GET','/api/v1/me/discovery-summary'):null}catch(e){error.value=(e as Error).message}})();void nextTick(()=>exposure.observe())}})
+onShow(()=>{syncTabBar(0);pageActive=true;exposure.show();if(!loaded)void initialize();else{void load(true);void (async()=>{try{summary.value=token()?await request('GET','/api/v1/me/discovery-summary'):null}catch(e){error.value=(e as Error).message}})();void nextTick(()=>exposure.observe())}})
 onPageScroll(()=>exposure.scroll())
 onReachBottom(()=>{if(more.value)void load(false)})
 onHide(()=>{pageActive=false;exposure.hide()});onUnload(()=>{pageActive=false;exposure.hide()})
@@ -82,8 +83,8 @@ statusBarHeight=uni.getSystemInfoSync().statusBarHeight||0
 capsulePadding=uni.getSystemInfoSync().windowWidth-uni.getMenuButtonBoundingClientRect().left+8
 // #endif
 </script>
-<template><view class="page feed-page" :style="{paddingTop:statusBarHeight+'px'}">
-<view class="feed-toolbar" :style="{paddingRight:capsulePadding+'px'}"><text class="feed-brand" data-testid="feed-title">云迹</text><view class="feed-search" role="button" aria-label="搜索资讯" @click="navigate('search')"><text class="search-symbol"></text><text class="search-placeholder">输入关键字或标签以搜索</text></view></view>
+<template><view class="page feed-page tab-page" :style="{paddingTop:statusBarHeight+'px'}">
+<view class="feed-toolbar" :style="{paddingRight:capsulePadding+'px'}"><text class="feed-brand" data-testid="feed-title">云迹</text></view>
 <view v-if="summary" class="update-strip" @click="navigate('subscriptions')"><text>▣</text><text>您的关注更新了 <text class="update-count">{{ summary.unreadCount }}</text> 条 · 今日新推送 <text class="update-count">{{ summary.sentToday }}</text> 条</text><text class="chevron">›</text></view>
 <swiper v-if="home.banners.length" class="home-carousel" indicator-dots indicator-active-color="#50a770" autoplay circular><swiper-item v-for="b in home.banners" :key="b.id"><view class="feature-banner" @click="banner(b)"><image v-if="b.imageUrl" :src="b.imageUrl" class="banner-image" mode="aspectFill"/><text class="banner-tag">精选活动</text><view class="banner-caption"><text class="banner-title">{{ b.title }}</text><text class="banner-arrow">点击进入</text></view></view></swiper-item></swiper>
 <view v-if="hotPicks.length" class="section-head"><text class="section-title">重点推荐</text></view>
