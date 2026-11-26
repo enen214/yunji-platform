@@ -79,7 +79,28 @@ async function unfollow(type:string,target:string){
 async function toggleFollow(){await act(async()=>{if(following.value)await unfollow('ARTICLE',id.value);else await request('PUT','/api/v1/me/follows/ARTICLE/'+id.value,{enabled:true});await personal()})}
 async function followTopic(target:string){await act(async()=>{if(followedKeywords.value.includes(target))await unfollow('KEYWORD',target);else await request('PUT','/api/v1/me/follows/KEYWORD/'+target,{enabled:true});await personal()})}
 
-async function enableReminder(){if(wecomBound.value==='UNKNOWN')await refreshBound();if(wecomBound.value==='UNBOUND'){const decision=await uni.showModal({title:'需要先绑定企业微信',content:'日常强提醒通过企业微信发送，绑定后回到本页即可开启',confirmText:'去绑定',cancelText:'稍后'});if(decision.confirm)navigate('notification-settings');return}await act(async()=>{await request('POST','/api/v1/me/reminders/daily',{targetType:'ARTICLE',targetId:id.value});await personal();panel.value='';uni.showToast({title:'已开启强提醒并关注'})})}
+// 详情页「提醒」先要一次性订阅授权；模板 ID 只从后端设置里取，不写死。
+// #ifdef MP-WEIXIN
+async function requestInstantConsent():Promise<boolean>{
+ try{
+  const settings=await request('GET','/api/v1/me/reminders/settings')
+  const permission=((settings.permissions as Row[])||[])[0]
+  const templateId=String(permission?.templateId||settings.instantTemplate||'')
+  if(!templateId)return true
+  const result=await new Promise<Row>((resolve,reject)=>uni.requestSubscribeMessage({tmplIds:[templateId],success:resolve,fail:reject}))
+  const status=String(result?.[templateId]||'')
+  if(status==='accept')return true
+  if(status==='reject'||status==='ban'){uni.showToast({title:'未授权订阅消息，提醒无法送达',icon:'none'});return false}
+  return true
+ }catch{return true}
+}
+// #endif
+
+async function enableReminder(){
+ // #ifdef MP-WEIXIN
+ if(!await requestInstantConsent())return
+ // #endif
+ if(wecomBound.value==='UNKNOWN')await refreshBound();if(wecomBound.value==='UNBOUND'){const decision=await uni.showModal({title:'需要先绑定企业微信',content:'日常强提醒通过企业微信发送，绑定后回到本页即可开启',confirmText:'去绑定',cancelText:'稍后'});if(decision.confirm)navigate('notification-settings');return}await act(async()=>{await request('POST','/api/v1/me/reminders/daily',{targetType:'ARTICLE',targetId:id.value});await personal();panel.value='';uni.showToast({title:'已开启强提醒并关注'})})}
 async function pauseReminder(){await act(async()=>{if(!rule.value)return;await request('PUT','/api/v1/me/reminders/rules/'+rule.value.id,{...rule.value,enabled:false,expectedVersion:rule.value.lockVersion});await personal();panel.value=''})}
 function sharePath(){return '/pages/article/index?id='+id.value}
 async function copyShare(){let link=sharePath()
