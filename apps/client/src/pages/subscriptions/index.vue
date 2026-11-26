@@ -172,11 +172,7 @@ function shortName(n:string){return String(n||'').replace(' · 板块盒子','')
 /* 毛玻璃兜底：不支持模糊时补不透明底，避免深色封面透上来 */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .v34-statcard{background:rgba(252,254,253,.96)}
-}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .v34-opbtn{background:rgba(252,254,253,.96)}
-}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .v34-boxgrp{background:rgba(252,254,253,.96)}
 }
 </style>

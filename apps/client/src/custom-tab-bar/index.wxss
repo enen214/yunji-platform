@@ -60,10 +60,11 @@
   transition: transform 440ms cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
-/* 不支持背景模糊的机型（部分安卓）：把面纱加厚，避免透出一团花背景 */
+/* 不支持背景模糊的机型（部分安卓）：把面纱加厚到接近实色。
+   底栏是 fixed 压在所有内容上的，90% 仍会透出深色封面，故提到 96%。 */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .tb {
-    background: rgba(252, 254, 253, 0.9);
+    background: rgba(252, 254, 253, 0.96);
   }
 }
 

@@ -199,11 +199,7 @@ const today=computed(()=>{const d=new Date();return {day:d.getDate(),label:`${d.
 /* 毛玻璃兜底：不支持模糊时补不透明底，避免深色封面透上来 */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .v29-searchbar{background:rgba(252,254,253,.96)}
-}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .v29-statcard{background:rgba(252,254,253,.96)}
-}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .v29-frost-bg{background:rgba(252,254,253,.96)}
 }
 </style>
