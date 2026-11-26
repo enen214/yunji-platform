@@ -90,8 +90,9 @@ const privatePages=new Set(['profile','favorites','history','registrations','app
 export function navigate(page: string,query='') {
  if(page==='login'){requestLogin();return}
  if(privatePages.has(page)&&!token()){requestLogin(()=>navigate(page,query));return}
- // tabBar 页面（含搜索）：switchTab 不接受 query，带条件时先暂存，由落地页自己取
- const tabPages=['index','subscriptions','boards','me','search']
+ // tabBar 页面：switchTab 不接受 query，带条件时先暂存，由落地页自己取
+ // 注意：search 不是 tabBar 页（见 pages.json），必须走 navigateTo，否则 switchTab 会报「can not switch to no-tabBar page」
+ const tabPages=['index','subscriptions','boards','me']
  if(tabPages.includes(page)){
   if(query)uni.setStorageSync('yj:tab-query:'+page,query)
   uni.switchTab({url:'/pages/'+page+'/index'})

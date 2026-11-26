@@ -73,6 +73,9 @@ body .uni-picker-container,body uni-modal,body uni-toast{z-index:1500}
 /* 抽屉是页面内的层，被 uni-page 的层叠上下文关在里面，压不到 fixed 的底栏。
    干脆打开抽屉时把底栏淡出——模态本来就该盖住 tab bar（小程序端 z-index 够，不用这段）。 */
 body.yj-sheet-open .uni-tabbar{opacity:0 !important;pointer-events:none !important;transition:opacity 160ms var(--yj-ease)}
+/* 抽屉打开时锁住背景：原来只淡出了底栏，页面本身还能滚（实测滚轮把背景滚了 102px）。
+   body 上的 overflow 会传播到视口，不会重置滚动位置。 */
+body.yj-sheet-open{overflow:hidden}
 .uni-tabbar{transition:opacity 160ms var(--yj-ease)}
 .uni-tabbar-border,.uni-tabbar::before,.uni-tabbar::after{display:none !important}
 .uni-tabbar__item,.uni-tabbar__bd{height:68px !important}
@@ -172,7 +175,35 @@ page, .page{
   --yj-ink3:#93A69A;
   --yj-line:#E9F1EC;
   --yj-ease:cubic-bezier(.22,.9,.3,1);
+  /* ===== Liquid Glass Token（与团队包同源，绿白精炼版）===== */
+  --glass-bg-base: rgba(246,251,248,.72);
+  --glass-bg: rgba(255,255,255,.62);
+  --glass-bg-strong: rgba(255,255,255,.82);
+  --glass-highlight: rgba(255,255,255,.7);
+  --glass-border: rgba(255,255,255,.7);
+  --glass-border-dim: rgba(46,125,79,.13);
+  --glass-text: #1C2B22;
+  --glass-text-2: #5A6B60;
+  --glass-text-3: #9AA89F;
+  --glass-primary: #3FA96B;
+  --glass-primary-deep: #2E7D4F;
+  --glass-radius-card: 18px;
+  --glass-radius-button: 14px;
+  --glass-radius-input: 14px;
+  --glass-radius-modal: 24px;
+  --glass-blur: 18px;
+  --glass-shadow-outer: 0 6px 18px rgba(46,125,79,.10);
+  --glass-shadow-inner: inset 0 1px 0 rgba(255,255,255,.7);
+  --glass-shadow-pressed: 0 2px 6px rgba(46,125,79,.08);
+  --glass-motion: 140ms cubic-bezier(.2,.8,.3,1);
 }
+
+/* H5 的 .uni-tabbar 是 uni-page 的兄弟节点，不在 page / .page 作用域内，取不到 --yj-ease。
+   变量取不到时整条 transition 声明失效，实测计算值是 all 0s ease——抽屉打开时底栏是"啪"地消失。
+   这里在根节点补一份，只给 H5 用（小程序没有 :root）。 */
+/* #ifdef H5 */
+:root{--yj-ease:cubic-bezier(.22,.9,.3,1)}
+/* #endif */
 
 /* 玻璃质感：顶部高光 + 底部厚度 + 落地阴影，三层缺一层就像贴纸 */
 .yj-glass{
@@ -185,6 +216,10 @@ page, .page{
 /* 按压反馈：按下瞬间就缩放，0.97 不塌陷 */
 .yj-press{transition:transform 100ms ease-out,box-shadow 100ms ease-out}
 .yj-press:active{transform:scale(.97);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 6px -6px rgba(22,86,58,.5)}
+/* 按下反馈：H5 的 view 走 CSS :active，微信小程序的 view 只认 hover-class，
+   两边各写一套必然对不上。模板统一写 hover-class="yj-hover"，用一个类兜住两端。
+   只用 opacity 不碰 transform，这样不会和已有的 :active 缩放打架。 */
+.yj-hover{opacity:.62 !important;transition:opacity 80ms linear}
 /* 按钮自带底色，玻璃规格需提高一级选择器才能覆盖 */
 .page button.yj-glass,.page uni-button.yj-glass{
   background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(240,250,245,.66));
@@ -328,6 +363,7 @@ page,body{
 
 .search-page .hot-cap{font-size:12px;color:#93A69A;margin:0 0 6px}
 .search-page .hot-list,.search-page .pop-list{display:flex;flex-direction:column}
+.search-page .rec-block{padding:4px 0}
 .search-page .hot-row{display:flex;align-items:center;gap:10px;min-height:40px;border-bottom:1px solid var(--yj-line)}
 .search-page .hot-row:last-child{border-bottom:0}
 .search-page .hot-row:active{background:rgba(222,245,232,.72)}
@@ -504,14 +540,14 @@ page{height:100%}
 }
 /* 菜单卡：比服务卡更透，几乎和背景同色，靠亮线与阴影分层 */
 .profile-page .menu-card{
-  flex:1 1 auto;display:flex;flex-direction:column;min-height:0;
+  flex:0 0 auto;display:flex;flex-direction:column;min-height:0;
   margin:14px 20px 0;border-radius:16px;overflow:hidden;
   background:linear-gradient(170deg,#FFFFFF 0%,#F8FCFA 100%);
   border:1px solid #FFFFFF;
   box-shadow:0 1px 2px rgba(24,74,52,.05),0 18px 36px -32px rgba(24,74,52,.42);
 }
 .profile-page .menu-row{
-  display:flex;align-items:center;gap:15px;padding:0 18px;flex:1 1 auto;min-height:62px;box-sizing:border-box;
+  display:flex;align-items:center;gap:15px;padding:0 18px;flex:0 0 auto;min-height:62px;box-sizing:border-box;
   border-bottom:0;position:relative;
   transition:background-color 120ms ease-out;
 }

@@ -12,7 +12,6 @@ Component({
       { pagePath: '/pages/index/index', text: '主页', icon: '/static/tabs/home.png', active: '/static/tabs/home-active.png' },
       { pagePath: '/pages/subscriptions/index', text: '信息盒子', icon: '/static/tabs/box.png', active: '/static/tabs/box-active.png' },
       { pagePath: '/pages/boards/index', text: '板块', icon: '/static/tabs/board.png', active: '/static/tabs/board-active.png' },
-      { pagePath: '/pages/search/index', text: '搜索', icon: '/static/tabs/search.png', active: '/static/tabs/search-active.png' },
       { pagePath: '/pages/me/index', text: '我的', icon: '/static/tabs/my.png', active: '/static/tabs/my-active.png' },
     ]
   },

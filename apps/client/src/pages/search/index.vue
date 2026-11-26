@@ -8,7 +8,6 @@ import PageNav from "../../components/PageNav.vue"
 
 import { ref,computed,watch } from 'vue'
 import { onLoad,onShow,onReachBottom } from '@dcloudio/uni-app'
-import {syncTabBar} from '../../features/tabbar'
 import { request,navigate,token,event,type Row } from '../../api/platform'
 import type { ArticleCard,ArticlePage } from '../../types/api'
 import {contentTypes,loadContentTypes} from '../../features/catalog'
@@ -76,32 +75,32 @@ onLoad(o=>init(o||{}))
 watch(sheet,v=>document.body.classList.toggle('yj-sheet-open',v))
 // #endif
 // 从详情页/信息盒子带条件进来：清空旧条件再按新条件搜
-onShow(()=>{syncTabBar(3);const preset=takeTabQuery();if(!preset)return;q.value='';categoryIds.value=[];keywordIds.value=[];labelIds.value=[];typeCodes.value=[];expired.value=false;echoOnly.value=false;void init(preset)})
+onShow(()=>{const preset=takeTabQuery();if(!preset)return;q.value='';categoryIds.value=[];keywordIds.value=[];labelIds.value=[];typeCodes.value=[];expired.value=false;echoOnly.value=false;void init(preset)})
 onReachBottom(()=>{if(cursor.value)void search(false)})
 </script>
 <template>
 <view class="page search-page tab-page">
   <view class="page-aurora"/>
-  <PageNav title="搜索" :back="false"/>
+  <PageNav title="搜索" :back="true"/>
   <view class="search-row">
     <view class="sbox" :class="{focused}">
       <view class="sicon"/>
       <input v-model="q" :placeholder="hot[0]?.name||'输入关键字或标签以搜索'" maxlength="100" confirm-type="search" @focus="focused=true" @blur="focused=false" @input="onInput" @confirm="search(true,true)"/>
-      <view v-if="q" class="sclear" @click="clearQuery"><text>×</text></view>
-      <view class="sfilter" :class="{on:filterCount>0}" @click="openFilter">
+      <view v-if="q" class="sclear" hover-class="yj-hover" @click="clearQuery"><text>×</text></view>
+      <view class="sfilter" :class="{on:filterCount>0}" hover-class="yj-hover" @click="openFilter">
         <view class="slider s1"/><view class="slider s2"/>
       </view>
     </view>
   </view>
   <view v-if="filterCount" class="active-filters">
-    <view v-for="f in filterChips" :key="f.key" class="afchip" @click="dropFilter(f)"><text class="afchip-t">{{ f.label }}</text><text class="afchip-x">×</text></view>
-    <view class="afchip afreset" @click="resetFilters">清空</view>
+    <view v-for="f in filterChips" :key="f.key" class="afchip" hover-class="yj-hover" @click="dropFilter(f)"><text class="afchip-t">{{ f.label }}</text><text class="afchip-x">×</text></view>
+    <view class="afchip afreset" hover-class="yj-hover" @click="resetFilters">清空</view>
   </view>
   <PageState :busy="busy" :error="error" @retry="search()"/>
   <template v-if="!searched">
     <view class="hist-head"><text class="hist-title">历史搜索</text><text class="hist-clear" @click="clear">清空</text></view>
     <view class="chipflow">
-      <view v-for="h in history" :key="h.query" class="chip yj-glass yj-press" :class="{removing:removingKey===h.query}" @click="q=h.query;search()">
+      <view v-for="h in history" :key="h.query" class="chip yj-glass yj-press" :class="{removing:removingKey===h.query}" hover-class="yj-hover" @click="q=h.query;search()">
         <text class="chip-text">{{ h.query }}</text>
         <text class="chip-x" :aria-label="'删除搜索记录'+h.query" @click.stop="removeHistory(h.query)">×</text>
       </view>
@@ -111,20 +110,20 @@ onReachBottom(()=>{if(cursor.value)void search(false)})
     <view class="section-head"><text class="section-title">热搜榜</text></view>
     <text class="hot-cap">近七天用户搜索过的公开关键词</text>
     <view class="hot-list">
-      <view v-for="(h,i) in hot" :key="h.id" class="hot-row" @click="q=h.name;search()">
+      <view v-for="(h,i) in hot" :key="h.id" class="hot-row" hover-class="yj-hover" @click="q=h.name;search()">
         <text class="hot-no" :class="{top:i<3}">{{ i+1 }}</text>
         <text class="hot-name">{{ h.name }}</text>
       </view>
     </view>
     <view v-if="!hot.length" class="rec-block">
       <view class="chipflow">
-        <view v-for="k in keywords.slice(0,12)" :key="k.id" class="kw-pill yj-glass yj-press" @click="q=k.name;search()">{{ k.name }}</view>
+        <view v-for="k in keywords.slice(0,12)" :key="k.id" class="kw-pill yj-glass yj-press" hover-class="yj-hover" @click="q=k.name;search()">{{ k.name }}</view>
       </view>
     </view>
 
     <view class="section-head"><text class="section-title">热门资讯</text></view>
     <view class="pop-list">
-      <view v-for="(a,i) in popular" :key="a.id" class="pop-item" @click="navigate('article','?id='+a.id)">
+      <view v-for="(a,i) in popular" :key="a.id" class="pop-item" hover-class="yj-hover" @click="navigate('article','?id='+a.id)">
         <view class="pop-cover"><image class="pop-cover-img" :src="popCover(a,i)" mode="aspectFill"/></view>
         <view class="pop-copy"><text class="pop-title">{{ a.title }}</text><view v-if="a.sourceName||a.publishedAt" class="pop-meta"><text v-if="a.sourceName">{{ a.sourceName }}</text><text v-if="a.publishedAt">{{ String(a.publishedAt).slice(0,10) }}</text></view></view>
       </view>
@@ -133,37 +132,37 @@ onReachBottom(()=>{if(cursor.value)void search(false)})
   <template v-else>
     <view class="result-head"><text>找到 {{ total }} 条资讯</text><text class="muted">{{ expired?'含过期历史':'当前有效与未开始' }}</text></view>
     <DiscoveryCards :items="items"/>
-    <view v-if="!items.length&&!busy" class="empty">暂无匹配内容<button role="button" class="quiet" @click="missing">缺失信息申报</button></view>
-    <button role="button" v-if="cursor" :disabled="busy" class="secondary" @click="search(false)">加载更多</button>
+    <view v-if="!items.length&&!busy" class="empty">暂无匹配内容<button role="button" class="quiet" hover-class="yj-hover" @click="missing">缺失信息申报</button></view>
+    <button role="button" v-if="cursor" :disabled="busy" class="secondary" hover-class="yj-hover" @click="search(false)">加载更多</button>
     <view v-if="items.length" class="list-fade"/>
   </template>
 
-  <view v-if="sheet" class="sheet-mask" @click="sheet=false">
-    <view class="filter-sheet" @click.stop>
-      <view class="row"><text class="section-title">筛选资讯</text><button role="button" class="quiet" @click="sheet=false">关闭</button></view>
+  <view v-if="sheet" class="sheet-mask" hover-class="yj-hover" @click="sheet=false">
+    <view class="filter-sheet" hover-class="yj-hover" @click.stop>
+      <view class="row"><text class="section-title">筛选资讯</text><button role="button" class="quiet" hover-class="yj-hover" @click="sheet=false">关闭</button></view>
       <text class="field-label">信息类型</text>
       <view class="actions">
-        <button role="button" class="fchip yj-glass yj-press" v-for="t in types" :key="t.code" :class="{on:t.code===''?!draft.typeCodes.length:draft.typeCodes.includes(t.code)}" @click="t.code===''?draft.typeCodes=[]:toggleContentType(t.code)">{{ t.name }}</button>
+        <button role="button" class="fchip yj-glass yj-press" v-for="t in types" :key="t.code" :class="{on:t.code===''?!draft.typeCodes.length:draft.typeCodes.includes(t.code)}" hover-class="yj-hover" @click="t.code===''?draft.typeCodes=[]:toggleContentType(t.code)">{{ t.name }}</button>
       </view>
       <text class="field-label">板块（可多选）</text>
       <view class="tag-grid">
-        <button role="button" class="fchip yj-glass yj-press" :class="{on:!draft.categoryIds.length}" @click="draft.categoryIds=[];draft.labelIds=[]">全部板块</button>
-        <button role="button" class="fchip yj-glass yj-press" v-for="c in categories" :key="c.id" :class="{on:draft.categoryIds.includes(c.id)}" @click="toggleBoard(c.id)">{{ c.name }}</button>
+        <button role="button" class="fchip yj-glass yj-press" :class="{on:!draft.categoryIds.length}" hover-class="yj-hover" @click="draft.categoryIds=[];draft.labelIds=[]">全部板块</button>
+        <button role="button" class="fchip yj-glass yj-press" v-for="c in categories" :key="c.id" :class="{on:draft.categoryIds.includes(c.id)}" hover-class="yj-hover" @click="toggleBoard(c.id)">{{ c.name }}</button>
       </view>
       <text class="field-label">标签（可多选）</text>
       <text v-if="!draft.categoryIds.length" class="muted">先选择板块，再选择该板块下的标签</text>
       <view v-for="board in categories.filter(c=>draft.categoryIds.includes(c.id))" :key="board.id">
         <text class="field-label">{{ board.name }}</text>
         <view class="tag-grid">
-          <button role="button" class="fchip yj-glass yj-press" v-for="l in visibleLabels.filter(l=>l.categoryId===board.id)" :key="l.id" :class="{on:draft.labelIds.includes(l.id)}" @click="toggle(l.id)">{{ l.name }}</button>
+          <button role="button" class="fchip yj-glass yj-press" v-for="l in visibleLabels.filter(l=>l.categoryId===board.id)" :key="l.id" :class="{on:draft.labelIds.includes(l.id)}" hover-class="yj-hover" @click="toggle(l.id)">{{ l.name }}</button>
         </view>
       </view>
       <text class="field-label">关键词（可多选）</text>
       <view class="tag-grid">
-        <button role="button" class="fchip yj-glass yj-press" v-for="k in keywords" :key="k.id" :class="{on:draft.keywordIds.includes(k.id)}" @click="toggleKeyword(k.id)">{{ k.name }}</button>
+        <button role="button" class="fchip yj-glass yj-press" v-for="k in keywords" :key="k.id" :class="{on:draft.keywordIds.includes(k.id)}" hover-class="yj-hover" @click="toggleKeyword(k.id)">{{ k.name }}</button>
       </view>
       <view class="row"><text>启用过期历史信息搜索</text><switch :checked="draft.expired" @change="draft.expired=($event as any).detail.value"/></view>
-      <view class="filter-actions"><button role="button" class="quiet" @click="draft={typeCodes:[],categoryIds:[],labelIds:[],keywordIds:[],expired:false}">重置筛选</button><button role="button" :disabled="busy" @click="apply">应用筛选</button></view>
+      <view class="filter-actions"><button role="button" class="quiet" hover-class="yj-hover" @click="draft={typeCodes:[],categoryIds:[],labelIds:[],keywordIds:[],expired:false}">重置筛选</button><button role="button" :disabled="busy" hover-class="yj-hover" @click="apply">应用筛选</button></view>
     </view>
   </view>
   <LoginSheet/>
