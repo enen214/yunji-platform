@@ -26,17 +26,17 @@ async function load(){
   if(!signedIn.value){rules.value=[];keywords.value=[];return}
   loading.value=true;error.value='';notice.value=''
   try{
-    const [daily,instant,settings]=await Promise.all([
+    const [daily,instant,settings,keywordsResult]=await Promise.all([
       request('GET','/api/v1/me/reminders/rules?size=1&mode=DAILY&targetType=ARTICLE'),
       request('GET','/api/v1/me/reminders/rules?size=1&mode=INSTANT'),
-      request('GET','/api/v1/me/reminders/settings')
+      request('GET','/api/v1/me/reminders/settings'),
+      request<Row[]>('GET','/api/v1/me/reminders/keywords')
     ])
     counts.value.daily=Number(daily.total||0);counts.value.instant=Number(instant.total||0)
+    keywords.value=keywordsResult||[];counts.value.follow=keywords.value.length
     slot.value=String(settings.slot||'')
     instantAuthorized.value=Boolean(((settings.permissions as Row[])||[])[0]?.instantAuthorized)
     if(tab.value==='follow'){
-      keywords.value=await request<Row[]>('GET','/api/v1/me/reminders/keywords')
-      counts.value.follow=keywords.value.length
       rules.value=[];total.value=0
     }else{
       const result=await request('GET','/api/v1/me/reminders/rules?page='+page.value+'&size=20&'+filters[tab.value])
