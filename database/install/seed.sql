@@ -131,7 +131,7 @@ INSERT INTO `content_type_definition` (`code`, `name`, `renderer`, `require_orig
 
 
 
-INSERT INTO `reminder_control` (`id`, `daily_enabled`, `instant_enabled`, `timezone`, `slots`, `daily_template`, `instant_template`, `lock_version`, `plan_after_user`) VALUES (1,1,1,'Asia/Shanghai','[\"08:00\", \"13:00\", \"17:00\"]','','',0,0);
+INSERT INTO `reminder_control` (`id`, `daily_enabled`, `instant_enabled`, `timezone`, `slots`, `daily_template`, `instant_template`, `lock_version`, `plan_after_user`) VALUES (1,1,1,'Asia/Shanghai','[\"08:00\", \"13:00\", \"17:00\"]','','L48fUm7h8u5Y6Ol6y1W80ClKaMScNPAtf7hO04M1WNY',0,0);
 
 
 
