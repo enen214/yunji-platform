@@ -169,4 +169,14 @@ function shortName(n:string){return String(n||'').replace(' · 板块盒子','')
 .v34-rp-body{margin-top:8px;padding:10px;background:rgba(247,251,248,.9);border-radius:8px;display:flex;flex-direction:column;gap:10px;}
 .v34-rp-title{font-size:13px;color:#3d8b5f;line-height:20px;}
 .v34-rp-go{align-self:flex-start;display:inline-flex;align-items:center;padding:6px 14px;border-radius:999px;background:#3e8559;color:#fff;font-size:12px;font-weight:600;}
+/* 毛玻璃兜底：不支持模糊时补不透明底，避免深色封面透上来 */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .v34-statcard{background:rgba(252,254,253,.96)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .v34-opbtn{background:rgba(252,254,253,.96)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .v34-boxgrp{background:rgba(252,254,253,.96)}
+}
 </style>

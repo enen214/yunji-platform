@@ -254,6 +254,12 @@ page,body{
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .card{background:rgba(255,255,255,.94)}
+  /* 底栏面纱只有 42%/26% 的白，模糊一旦不生效就等于全透明，
+     文字会直接压在滚动内容上，部分安卓机根本读不清。退回近不透明实色。
+     必须带 !important —— 上面那条背景规则带了 !important，不带压不住。 */
+  .uni-tabbar{background:rgba(252,254,253,.97) !important}
+  /* .yj-glass 只垫到 .92 白，没有模糊时背后深色封面会透成一块脏灰 */
+  .yj-glass{background:rgba(252,254,253,.96)}
 }
 /* 提醒类卡片保留暖色语义，不被玻璃底覆盖 */
 .notice-card{
