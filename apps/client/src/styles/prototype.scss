@@ -463,8 +463,10 @@ page,body{
   min-height:calc(100vh - 74px);padding-top:0;padding-bottom:0;overflow:hidden;background:transparent;
 }
 /* #ifdef H5 */
-/* 浏览器没有状态栏，给标题留一点呼吸，避免顶到窗口边 */
-.profile-page{padding-top:4px}
+/* 浏览器没有状态栏，给标题留一点呼吸，避免顶到窗口边。
+   H5 端悬浮底栏同样不占文档流（68 + 距底 10 = 78px），这里必须让出底部，
+   否则最后一项会被底栏压住 —— 上面 84px 那条只在 #ifndef H5 里生效。 */
+.profile-page{padding-top:4px;padding-bottom:calc(84px + env(safe-area-inset-bottom));min-height:100vh}
 /* #endif */
 /* 微信端 vh 不可靠：用百分比撑满；custom tabBar 不占位，故用 padding 让出 84px */
 /* #ifndef H5 */
