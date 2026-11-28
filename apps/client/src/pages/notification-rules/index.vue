@@ -19,9 +19,9 @@ async function load(){
   loading.value=true;error.value=''
   try{
     const [daily,instant,follow]=await Promise.all([
-      request('GET','/api/v1/me/reminders/rules?size=1&'+filters.daily),
-      request('GET','/api/v1/me/reminders/rules?size=1&'+filters.instant),
-      request('GET','/api/v1/me/reminders/rules?size=1&'+filters.follow)
+      request('GET','/api/v1/me/reminders/rules?size=1&'+filters.daily+'&enabledOnly=true'),
+      request('GET','/api/v1/me/reminders/rules?size=1&'+filters.instant+'&enabledOnly=true'),
+      request('GET','/api/v1/me/reminders/rules?size=1&'+filters.follow+'&enabledOnly=true')
     ])
     counts.value={daily:Number(daily.total||0),instant:Number(instant.total||0),follow:Number(follow.total||0)}
     const result=await request('GET','/api/v1/me/reminders/rules?page='+page.value+'&size=20&'+filters[tab.value])

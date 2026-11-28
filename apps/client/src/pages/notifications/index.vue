@@ -27,8 +27,8 @@ async function load(){
   loading.value=true;error.value='';notice.value=''
   try{
     const [daily,instant,settings,keywordsResult]=await Promise.all([
-      request('GET','/api/v1/me/reminders/rules?size=1&mode=DAILY&targetType=ARTICLE'),
-      request('GET','/api/v1/me/reminders/rules?size=1&mode=INSTANT'),
+      request('GET','/api/v1/me/reminders/rules?size=1&mode=DAILY&targetType=ARTICLE&enabledOnly=true'),
+      request('GET','/api/v1/me/reminders/rules?size=1&mode=INSTANT&enabledOnly=true'),
       request('GET','/api/v1/me/reminders/settings'),
       request<Row[]>('GET','/api/v1/me/reminders/keywords')
     ])
@@ -39,7 +39,7 @@ async function load(){
     if(tab.value==='follow'){
       rules.value=[];total.value=0
     }else{
-      const result=await request('GET','/api/v1/me/reminders/rules?page='+page.value+'&size=20&'+filters[tab.value])
+      const result=await request('GET','/api/v1/me/reminders/rules?page='+page.value+'&size=20&'+filters[tab.value]+'&enabledOnly=true')
       rules.value=result.items||[];total.value=Number(result.total||0)
     }
   }catch(e){error.value=(e as Error).message}finally{loading.value=false}
