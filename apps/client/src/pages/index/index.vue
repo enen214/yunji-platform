@@ -59,8 +59,11 @@ async function load(reset=true){
   let query='pageSize=20&hotOnly=true'+(types.length?'&contentType='+types.join(','):'')
   if(!reset&&cursor.value)query+='&cursor='+encodeURIComponent(cursor.value)+'&snapshotAt='+encodeURIComponent(snapshot.value)
   const result=await request<ArticlePage>('GET','/api/v1/articles?'+query)
-  if(reset){items.value=[];exposure.reset()}
-  items.value.push(...result.items);cursor.value=result.nextCursor||'';snapshot.value=result.snapshotAt;more.value=!!result.nextCursor;loaded=true
+  // 不能在请求前清空 items：清空会让文档高度瞬间归零，浏览器把 scrollTop 钳回 0，
+  // 表现就是「切页回来 / 滑到一半突然回到顶部」。改成拿到数据后一次性替换。
+  if(reset){exposure.reset();items.value=[...result.items]}
+  else items.value=[...items.value,...result.items]
+  cursor.value=result.nextCursor||'';snapshot.value=result.snapshotAt;more.value=!!result.nextCursor;loaded=true
   await nextTick();exposure.observe()
  }catch(e){error.value=(e as Error).message}finally{busy.value=false}
 }
@@ -70,7 +73,15 @@ function toggle(name:string){draft.value=draft.value.includes(name)?draft.value.
 function apply(){selected.value=[...draft.value];sheet.value=false;void load()}
 function banner(b:Row){void event('BANNER_CLICK',b.id);if(b.linkType==='TOPIC')navigate('activity-column','?id='+b.linkValue);else if(b.linkType==='ARTICLE')navigate('article','?id='+b.linkValue);else if(b.linkType==='ACTIVITY')navigate(ACTIVITY_PAGES[String(b.linkValue)]||'activity-event','?id='+b.linkValue);else navigate('page','?key='+b.linkValue)}
 onShow(()=>{syncTabBar(0);pageActive=true;exposure.show();if(!loaded)void initialize();else{void load(true);void (async()=>{try{summary.value=token()?await request('GET','/api/v1/me/discovery-summary'):null}catch(e){error.value=(e as Error).message}})();void nextTick(()=>exposure.observe())}})
-onPageScroll((e)=>{exposure.scroll();const t=(e as any)?.scrollTop??0;const threshold=statusBarHeight+150;const next=t>threshold;if(next!==scrolled.value)scrolled.value=next})
+// 阈值带滞回（收起 150 / 展开 90）再加 280ms 冷却：手指停在边界线上时不会反复触发动画
+let lastToggleAt=0
+onPageScroll((e)=>{
+ exposure.scroll()
+ const t=(e as any)?.scrollTop??0
+ const on=statusBarHeight+150,off=statusBarHeight+90,now=Date.now()
+ if(!scrolled.value&&t>on&&now-lastToggleAt>280){scrolled.value=true;lastToggleAt=now}
+ else if(scrolled.value&&t<off&&now-lastToggleAt>280){scrolled.value=false;lastToggleAt=now}
+})
 onReachBottom(()=>{if(more.value)void load(false)})
 onHide(()=>{pageActive=false;exposure.hide()});onUnload(()=>{pageActive=false;exposure.hide()})
 // #ifdef H5
@@ -100,16 +111,12 @@ const statCards=computed(()=>[{n:summary.value?.sentToday??0,t:'今日推送'},{
 const today=computed(()=>{const d=new Date();return {day:d.getDate(),label:`${d.getMonth()+1}月 · 周${'日一二三四五六'[d.getDay()]}`}})
 </script>
 <template><view class="page feed-page tab-page v29-home" :style="{paddingTop:scrolled?'0':statusBarHeight+'px'}">
-<!-- 上滑态：整幅贯通毛玻璃头部 -->
-<view v-if="scrolled" class="v29-frosttop" :style="{paddingTop:statusBarHeight+'px'}">
-  <image v-if="home.banners[curBanner]&&home.banners[curBanner].imageUrl" :src="home.banners[curBanner].imageUrl" class="v29-frost-img" mode="aspectFill"/>
-  <view v-else class="v29-frost-img v29-frost-img-ph" :style="{background:coverTint('ACTIVITY')}"></view>
-  <view class="v29-frost-bg"></view>
-  <view class="v29-searchbar v29-searchbar-frost" :style="{right:capsulePadding+'px',top:searchTop+'px'}" hover-class="yj-hover" @click="goSearch"><text class="v29-search-ic"></text><text class="v29-search-ph">搜索资讯 / 板块 / 关键词</text></view>
-  <view class="v29-frost-brand"><text class="v29-frost-name">云迹</text><text class="v29-frost-en">YUNJI · 云岭学院</text></view>
-</view>
+<!-- 顶部区：高度由 CSS 过渡从 440 收到 150。
+     原来是 v-if 直接换块，文档高度瞬间少 290px，浏览器会把滚动位置钳回去，
+     表现就是「滑到底突然回到顶部」。改成同一容器高度过渡，变化是连续的。 -->
+<view class="v29-hero-wrap" :class="{compact:scrolled}">
 <!-- 初始态：轮播出血到顶 + 搜索顶置 -->
-<view v-else class="v29-heros">
+<view class="v29-heros">
   <swiper class="v29-carousel" :indicator-dots="false" autoplay circular @change="onSwiper">
     <swiper-item v-for="b in home.banners" :key="b.id">
       <view class="v29-banner" hover-class="yj-hover" @click="banner(b)">
@@ -122,6 +129,15 @@ const today=computed(()=>{const d=new Date();return {day:d.getDate(),label:`${d.
   </swiper>
   <view class="v29-searchbar" :style="{right:capsulePadding+'px',top:searchTop+'px'}" hover-class="yj-hover" @click="goSearch"><text class="v29-search-ic"></text><text class="v29-search-ph">搜索资讯 / 板块 / 关键词</text><view class="v29-search-go">⌕</view></view>
   <view class="v29-pager"><text v-for="(b,i) in home.banners" :key="i" :class="['v29-dot',{on:i===curBanner}]"></text></view>
+</view>
+<!-- 收起态：整幅贯通毛玻璃头部（叠在上面，靠透明度渐显，不占文档流） -->
+<view class="v29-frosttop" :style="{paddingTop:statusBarHeight+'px'}">
+  <image v-if="home.banners[curBanner]&&home.banners[curBanner].imageUrl" :src="home.banners[curBanner].imageUrl" class="v29-frost-img" mode="aspectFill"/>
+  <view v-else class="v29-frost-img v29-frost-img-ph" :style="{background:coverTint('ACTIVITY')}"></view>
+  <view class="v29-frost-bg"></view>
+  <view class="v29-searchbar v29-searchbar-frost" :style="{right:capsulePadding+'px',top:searchTop+'px'}" hover-class="yj-hover" @click="goSearch"><text class="v29-search-ic"></text><text class="v29-search-ph">搜索资讯 / 板块 / 关键词</text></view>
+  <view class="v29-frost-brand"><text class="v29-frost-name">云迹</text><text class="v29-frost-en">YUNJI · 云岭学院</text></view>
+</view>
 </view>
 <!-- 数字卡压住轮播底边 -->
 <view class="v29-statcard" :class="{frost:scrolled}">
@@ -145,7 +161,9 @@ const today=computed(()=>{const d=new Date();return {day:d.getDate(),label:`${d.
 /* ===== v29 融合主页 ===== */
 .v29-home{background:transparent;padding-left:0;padding-right:0;}
 /* 初始态：轮播出血到顶 */
-.v29-heros{position:relative;height:440px;overflow:hidden;}
+/* 高度恒定 440px：滚动全程不改变文档高度，滚动位置就不会被浏览器钳回去 */
+.v29-hero-wrap{position:relative;height:440px;overflow:hidden;}
+.v29-heros{position:absolute;inset:0;height:440px;overflow:hidden;}
 .v29-carousel{width:100%;height:440px;}
 .v29-banner{position:relative;width:100%;height:440px;}
 .v29-banner-img{width:100%;height:440px;}
@@ -166,7 +184,7 @@ const today=computed(()=>{const d=new Date();return {day:d.getDate(),label:`${d.
 .v29-dot.on{width:14px;background:#fff;}
 /* 数字卡 */
 .v29-statcard{position:relative;margin:-52px 20px 0;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.74));border:1px solid var(--glass-border-dim);border-radius:18px;box-shadow:var(--glass-shadow-inner), 0 10px 24px rgba(46,125,79,.12);padding:13px 16px 12px;z-index:6;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);}
-.v29-statcard.frost{margin:-34px 20px 0;}
+/* 收起态不再单独改 margin：容器高度恒定后，-52 与 -34 的差值只会让数字卡在切换瞬间上下跳 18px */
 .v29-row3{display:flex;}
 .v29-stt{flex:1;text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;}
 .v29-stt-n{font-size:22px;font-weight:900;color:#141414;line-height:1;}
@@ -188,7 +206,9 @@ const today=computed(()=>{const d=new Date();return {day:d.getDate(),label:`${d.
 .v29-rcard-m{font-size:11px;color:#737c88;display:flex;align-items:center;gap:6px;}
 .v29-pill{font-size:10px;color:#2e7d4f;background:#edf7f0;border-radius:4px;padding:2px 6px;font-weight:600;}
 /* 上滑毛玻璃头部 */
-.v29-frosttop{position:relative;height:150px;margin-left:-14px;margin-right:-14px;box-shadow:0 4px 14px rgba(20,40,30,.10);z-index:4;overflow:hidden;}
+/* 收起态头部吸附在视口顶部：原来它是普通流元素，页面一滚就跟着滚走，搜索栏直接消失 */
+.v29-frosttop{position:fixed;left:0;right:0;top:0;height:150px;opacity:0;transition:opacity 220ms ease;box-shadow:0 4px 14px rgba(20,40,30,.10);z-index:20;overflow:hidden;pointer-events:none;}
+.v29-hero-wrap.compact .v29-frosttop{opacity:1;pointer-events:auto;}
 .v29-frost-img{position:absolute;inset:0;width:100%;height:100%;filter:blur(18px);transform:scale(1.4);opacity:.9;}
 .v29-frost-img-ph{filter:none;transform:none;}
 .v29-frost-bg{position:absolute;inset:0;background:rgba(255,255,255,.62);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
