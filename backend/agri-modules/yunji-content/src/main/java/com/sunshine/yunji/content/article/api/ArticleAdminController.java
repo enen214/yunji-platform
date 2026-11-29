@@ -31,6 +31,8 @@ public class ArticleAdminController {
     @PutMapping("/{id}/guide-layout") public ApiResponse<Editor> saveGuideLayout(@PathVariable long id,@Valid @RequestBody GuideLayoutSave body){return ApiResponse.ok(ViewMapper.of(service.saveGuideLayout(id,body.layout(),body.expectedVersion()),Editor.class));}
     /** 编辑器实时校验：只读，不落库，阻断项与警告项一起返回。 */
     @PostMapping("/guide-layout/validate") public ApiResponse<com.sunshine.yunji.content.article.domain.GuideLayoutValidator.Result> validateGuideLayout(@Valid @RequestBody GuideLayoutProbe body){return ApiResponse.ok(com.sunshine.yunji.content.article.domain.GuideLayoutValidator.validate(body.layout()));}
+    /** 预览通道：返回规范化文档 + 编译后的 StylePlan，只读、不脏化指纹；管理端画布与预览都吃这份产物。 */
+    @PostMapping("/guide-layout/preview") public ApiResponse<java.util.Map<String,Object>> previewGuideLayout(@Valid @RequestBody GuideLayoutProbe body){return ApiResponse.ok(service.previewGuideLayout(body.layout()));}
     @PostMapping("/{id}/replacement") public ApiResponse<Void> replace(@PathVariable long id,@Valid @RequestBody Replacement body){service.replace(id,body.newArticleId());return ApiResponse.ok(null);}
     @GetMapping("/reminder-counts") public ApiResponse<java.util.Map<Long,Long>> reminderCounts(){return ApiResponse.ok(service.reminderCounts());}
     @GetMapping("/replacement-candidates") public ApiResponse<java.util.List<Candidate>> candidates(){return ApiResponse.ok(ViewMapper.list(service.candidates(),Candidate.class));}

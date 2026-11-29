@@ -18,6 +18,9 @@ const selectedId=ref('')
 const check=ref<CheckResult|null>(null)
 const preview=ref(false)
 const loaded=ref(false)
+/** 服务端编译的 StylePlan：画布与预览都只吃这份产物，前端不再自己合并样式 */
+const plan=ref<Row|null>(null)
+const previewState=ref<'idle'|'running'|'stale'>('idle')
 
 /* ---------------- 文档骨架 ---------------- */
 
@@ -68,6 +71,7 @@ function withHistory(fn:()=>void){
   rebuild()
   dirty.value=true
   notice.value=''
+  schedulePreview()
 }
 
 function undo(){
@@ -76,6 +80,7 @@ function undo(){
   doc.value=JSON.parse(past.value.pop() as string)
   dirty.value=true
   ensureSelection()
+  schedulePreview()
 }
 function redo(){
   if(!future.value.length)return
@@ -83,6 +88,7 @@ function redo(){
   doc.value=JSON.parse(future.value.pop() as string)
   dirty.value=true
   ensureSelection()
+  schedulePreview()
 }
 function ensureSelection(){
   if(!elements.value.some(e=>e.id===selectedId.value))selectedId.value=elements.value[0]?.id||''
@@ -113,6 +119,7 @@ async function load(){
     rebuild()
     ensureSelection()
     loaded.value=true
+    schedulePreview(true)
   })
 }
 
@@ -226,13 +233,8 @@ function moveSentence(s:Row,delta:number){
   withHistory(()=>{const [item]=own.splice(from,1);own.splice(to,0,item);own.forEach((x,i)=>{x.order=i})})
 }
 
-/* ---------------- 样式读写（写在 inlineStyle，覆盖样式表） ---------------- */
+/* ---------------- 样式写入（写进 inlineStyle，编译由服务端统一做） ---------------- */
 
-function styleOf(el:Row){
-  const merged:Row={}
-  for(const ref of el.styleRefIds||[])Object.assign(merged,(doc.value.styles||{})[ref]||{})
-  return Object.assign(merged,el.inlineStyle||{})
-}
 function setSentenceText(s:Row,value:string){
   if(String(s.text||'')===value)return
   withHistory(()=>{s.text=value})
@@ -248,19 +250,50 @@ function setStyle(el:Row,key:string,value:unknown){
 }
 const NUM_STYLE=[{k:'fontSize',n:'字号',min:10,max:72,step:1},{k:'lineHeight',n:'行高',min:1,max:3,step:0.1}]
 
-/* ---------------- 画布渲染（与读者端同一套算法） ---------------- */
+/* ---------------- 渲染：只吃服务端编译的 StylePlan ---------------- */
+
+/** 编辑器改动后重新编译；350ms 防抖，避免每敲一个字都打接口。 */
+let previewTimer:ReturnType<typeof setTimeout>|undefined
+function schedulePreview(now=false){
+  previewState.value='running'
+  if(previewTimer)clearTimeout(previewTimer)
+  const run=async()=>{
+    try{
+      const data:Row=await request('POST','/api/v1/admin/articles/guide-layout/preview',{layout:JSON.stringify(doc.value)})
+      plan.value=data.plan
+      previewState.value='idle'
+    }catch(e){
+      // 文档还不合法（422）时保留上一版画面，不打断编辑
+      previewState.value='stale'
+    }
+  }
+  if(now)void run()
+  else previewTimer=setTimeout(()=>void run(),350)
+}
 
 function pct(v:unknown,fallback=0){
   const n=Number(v)
   return Number.isFinite(n)?n:fallback
 }
-function blockStyle(el:Row){
-  const r=el.rect||{}
-  const x=Math.min(1,Math.max(0,pct(r.x))),w=Math.min(1,Math.max(0.02,pct(r.w,1))),y=Math.max(0,pct(r.y))
-  return {marginLeft:(x*100).toFixed(2)+'%',width:(w*100).toFixed(2)+'%',marginTop:(y*100).toFixed(2)+'%'}
+
+const planBlocks=computed<Row[]>(()=>Array.isArray(plan.value?.blocks)?(plan.value as Row).blocks:[])
+const sentenceText=computed<Record<string,string>>(()=>{
+  const map:Record<string,string>={}
+  for(const s of (doc.value.sentences||[])) map[String(s.id)]=String(s.text??'')
+  return map
+})
+
+/** 块外框：直接用编译产物里的百分比，不再在前端算一遍坐标 */
+function boxStyle(block:Row){
+  const out:Row={marginLeft:pct(block.ml)+'%',width:pct(block.w,100)+'%',marginTop:pct(block.mt)+'%'}
+  const z=Number(block.z)
+  if(Number.isFinite(z)&&z!==0)out.zIndex=String(z)
+  return out
 }
-function sentenceStyle(el:Row){
-  const s=styleOf(el)
+
+/** 句子样式：只认 plan.styles，前端不再做 styleRefIds / inlineStyle 合并 */
+function styleForSid(sid:string){
+  const s:(Row)=(plan.value?.styles||{})[sid]||{}
   const out:Row={display:'block'}
   const size=Number(s.fontSize)
   if(Number.isFinite(size)&&size>0)out.fontSize=size+'px'
@@ -271,8 +304,16 @@ function sentenceStyle(el:Row){
   if(s.textAlign)out.textAlign=String(s.textAlign)
   if(s.letterSpacing!=null)out.letterSpacing=String(s.letterSpacing)+'px'
   if(s.backgroundColor)out.backgroundColor=String(s.backgroundColor)
+  if(s.textDecoration)out.textDecoration=String(s.textDecoration)
   return out
 }
+
+/** 属性面板回显：取该元素第一句已编译出来的样式 */
+function styleOf(el:Row){
+  const first=(doc.value.sentences||[]).find((s:Row)=>s.elementId===el.id)
+  return first?((plan.value?.styles||{})[first.id]||{}):{}
+}
+
 function label(el:Row){
   if(el.type==='image')return '图片块'
   const first=sentencesOf(el.id)[0]?.text||'（空）'
@@ -327,14 +368,14 @@ onMounted(load)
    <div class="canvas-bar"><h2>画布</h2><span class="muted small">750 设计稿宽 · 按手机宽度等比缩放</span></div>
    <div class="canvas-wrap">
     <div class="canvas">
-     <template v-for="el in elements" :key="el.id">
-      <img v-if="el.type==='image'" class="c-img" :src="el.imageUrl||''" :style="blockStyle(el)" :class="{on:el.id===selectedId}" @click="selectedId=el.id" alt=""/>
-      <div v-else class="c-block" :class="{on:el.id===selectedId}" :style="blockStyle(el)" @click="selectedId=el.id">
-       <span v-for="s in sentencesOf(el.id)" :key="s.id" class="c-s" :style="sentenceStyle(el)">{{ s.text }}</span>
-       <span v-if="!sentencesOf(el.id).length" class="c-ph">（空块，右侧加一句）</span>
+     <template v-for="b in planBlocks" :key="b.id">
+      <img v-if="b.img!==undefined&&b.img!==null" class="c-img" :src="b.img" :style="boxStyle(b)" :class="{on:b.id===selectedId}" @click="selectedId=b.id" alt=""/>
+      <div v-else class="c-block" :class="{on:b.id===selectedId}" :style="boxStyle(b)" @click="selectedId=b.id">
+       <span v-for="sid in (b.sids||[])" :key="sid" class="c-s" :style="styleForSid(sid)">{{ sentenceText[sid] }}</span>
+       <span v-if="!(b.sids||[]).length" class="c-ph">（空块，右侧加一句）</span>
       </div>
      </template>
-     <p v-if="!elements.length" class="empty">还没有内容块，从左侧添加。</p>
+     <p v-if="!planBlocks.length" class="empty">{{ previewState==='stale'?'文档还有阻断项，先按右侧提示改完再编译':'正在编译排版…' }}</p>
     </div>
    </div>
   </div>
@@ -403,12 +444,13 @@ onMounted(load)
    <div class="title-row"><h2>读者视角预览</h2><button class="quiet" @click="preview=false">关闭</button></div>
    <div class="phone">
     <div class="phone-body">
-     <template v-for="el in elements" :key="el.id">
-      <img v-if="el.type==='image'" class="c-img" :src="el.imageUrl||''" :style="blockStyle(el)" alt=""/>
-      <div v-else :style="blockStyle(el)">
-       <span v-for="s in sentencesOf(el.id)" :key="s.id" class="c-s" :style="sentenceStyle(el)">{{ s.text }}</span>
+     <template v-for="b in planBlocks" :key="b.id">
+      <img v-if="b.img!==undefined&&b.img!==null" class="c-img" :src="b.img" :style="boxStyle(b)" alt=""/>
+      <div v-else :style="boxStyle(b)">
+       <span v-for="sid in (b.sids||[])" :key="sid" class="c-s" :style="styleForSid(sid)">{{ sentenceText[sid] }}</span>
       </div>
      </template>
+     <p v-if="!planBlocks.length" class="empty">还在编译，稍等一秒再点。</p>
     </div>
    </div>
   </div>

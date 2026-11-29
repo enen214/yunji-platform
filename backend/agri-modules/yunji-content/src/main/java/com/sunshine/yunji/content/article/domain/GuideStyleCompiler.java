@@ -1,0 +1,176 @@
+package com.sunshine.yunji.content.article.domain;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * 攻略排版样式编译的唯一出口（StyleCompiler）。
+ *
+ * <p>把 elements 的 styleRefIds / inlineStyle 编译成 StylePlan，管理端预览与小程序读者端
+ * 都只认这份产物，不再各自实现一遍样式合并——避免两端各写一份、改一处忘一处。</p>
+ *
+ * <p>StylePlan 只放"渲染需要的确定值"，不放 ClassName：</p>
+ * <pre>
+ * {
+ *   "order":    ["s_1","s_2"],                       // 阅读顺序
+ *   "blocks":   [{"id":"e_t","type":"title","ml":4.0,"w":92.0,"mt":0.0,"z":0,"sids":["s_1"]},
+ *                {"id":"e_i","type":"image","ml":4.0,"w":92.0,"mt":2.0,"z":1,"img":"https://…"}],
+ *   "styles":   {"s_1":{"fontSize":24,"color":"#1F3A2E","lineHeight":1.4,"fontWeight":"600"}}
+ * }
+ * </pre>
+ *
+ * <p>坐标一律换成百分比（0-100），读者端直接当 margin/width 用；字号按 750 设计稿的 px 原值透传。</p>
+ */
+public final class GuideStyleCompiler {
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+    /** 与前端保持一致的允许透传的样式键。 */
+    private static final List<String> STYLE_KEYS = List.of(
+        "fontSize", "color", "lineHeight", "fontWeight", "textAlign", "letterSpacing", "backgroundColor", "textDecoration");
+
+    private GuideStyleCompiler() {}
+
+    /** 入参为规范化后的文档 JSON；文档结构不合法时抛 422。 */
+    public static JsonNode compile(String canonicalLayout) {
+        JsonNode root;
+        try {
+            root = JSON.readTree(canonicalLayout);
+        } catch (Exception e) {
+            throw new com.sunshine.yunji.content.shared.BusinessException(422, "攻略排版文档不是合法 JSON");
+        }
+        if (root == null || !root.isObject()) throw new com.sunshine.yunji.content.shared.BusinessException(422, "攻略排版文档根节点必须是对象");
+
+        JsonNode stylesTable = root.path("styles");
+        Map<String, JsonNode> elements = new LinkedHashMap<>();
+        for (JsonNode el : root.path("elements")) {
+            String id = el.path("id").asText("");
+            if (!id.isEmpty()) elements.putIfAbsent(id, el);
+        }
+        Map<String, JsonNode> sentences = new LinkedHashMap<>();
+        for (JsonNode s : root.path("sentences")) {
+            String id = s.path("id").asText("");
+            if (!id.isEmpty()) sentences.putIfAbsent(id, s);
+        }
+
+        // 阅读顺序：readingOrder 优先，漏掉的句子按 order 追加，一句都不能丢
+        List<String> order = new ArrayList<>();
+        Set<String> seen = new LinkedHashSet<>();
+        for (JsonNode n : root.path("readingOrder")) {
+            String sid = n.asText("");
+            if (sentences.containsKey(sid) && seen.add(sid)) order.add(sid);
+        }
+        List<String> rest = new ArrayList<>();
+        for (String sid : sentences.keySet()) if (!seen.contains(sid)) rest.add(sid);
+        rest.sort(Comparator.comparingInt(sid -> sentences.get(sid).path("order").asInt(0)));
+        order.addAll(rest);
+
+        // 句子归属：按阅读顺序分组，块内顺序恒定
+        Map<String, List<String>> byElement = new LinkedHashMap<>();
+        for (String sid : order) {
+            String eid = sentences.get(sid).path("elementId").asText("");
+            byElement.computeIfAbsent(eid, k -> new ArrayList<>()).add(sid);
+        }
+
+        // 块顺序：先按 y、再按 x，最后按 childIndex 兜底，保证稳定
+        List<JsonNode> ordered = new ArrayList<>();
+        for (JsonNode el : root.path("elements")) {
+            if (el.path("id").asText("").isEmpty()) continue;
+            if (!el.path("visible").asBoolean(true)) continue;
+            ordered.add(el);
+        }
+        ordered.sort(Comparator
+            .comparingDouble((JsonNode el) -> num(el.path("rect"), "y", 0))
+            .thenComparingDouble(el -> num(el.path("rect"), "x", 0))
+            .thenComparingInt(el -> el.path("childIndex").asInt(0)));
+
+        ObjectNode plan = JsonNodeFactory.instance.objectNode();
+        ArrayNode orderNode = plan.putArray("order");
+        order.forEach(orderNode::add);
+
+        ArrayNode blocks = plan.putArray("blocks");
+        ObjectNode styles = plan.putObject("styles");
+        for (JsonNode el : ordered) {
+            String id = el.path("id").asText("");
+            String type = el.path("type").asText("");
+            ObjectNode block = blocks.addObject();
+            block.put("id", id);
+            block.put("type", type);
+            JsonNode rect = el.path("rect");
+            block.put("ml", round1(clamp01(num(rect, "x", 0)) * 100));
+            block.put("w", round1(clamp01(num(rect, "w", 1)) * 100));
+            block.put("mt", round1(Math.max(0, num(rect, "y", 0)) * 100));
+            block.put("z", el.path("zOrder").asInt(0));
+            if ("image".equals(type) || "sticker".equals(type) || "texture".equals(type)) {
+                block.put("img", el.path("imageUrl").asText(""));
+            }
+            List<String> sids = byElement.getOrDefault(id, List.of());
+            if (!sids.isEmpty()) {
+                ArrayNode sidNode = block.putArray("sids");
+                sids.forEach(sidNode::add);
+                Map<String, Object> merged = mergeStyles(el, stylesTable);
+                for (String sid : sids) {
+                    ObjectNode s = styles.putObject(sid);
+                    merged.forEach((k, v) -> {
+                        if (v instanceof Long l) s.put(k, l);
+                        else if (v instanceof Number n) s.put(k, n.doubleValue());
+                        else if (v instanceof Boolean b) s.put(k, b);
+                        else s.put(k, String.valueOf(v));
+                    });
+                }
+            }
+        }
+        return plan;
+    }
+
+    /** styleRefIds 依次叠加，inlineStyle 最后覆盖——样式优先级只在这一处定义。 */
+    private static Map<String, Object> mergeStyles(JsonNode el, JsonNode stylesTable) {
+        Map<String, Object> merged = new LinkedHashMap<>();
+        for (JsonNode ref : el.path("styleRefIds")) {
+            JsonNode style = stylesTable.get(ref.asText(""));
+            if (style == null || !style.isObject()) continue;
+            style.fields().forEachRemaining(e -> {
+                if (STYLE_KEYS.contains(e.getKey())) merged.put(e.getKey(), plain(e.getValue()));
+            });
+        }
+        JsonNode inline = el.path("inlineStyle");
+        if (inline.isObject()) {
+            inline.fields().forEachRemaining(e -> {
+                if (!STYLE_KEYS.contains(e.getKey())) return;
+                Object value = plain(e.getValue());
+                if (value == null || String.valueOf(value).isBlank()) merged.remove(e.getKey());
+                else merged.put(e.getKey(), value);
+            });
+        }
+        return merged;
+    }
+
+    private static Object plain(JsonNode node) {
+        if (node == null || node.isNull() || node.isMissingNode()) return null;
+        // 整数保持整数（fontWeight 600 不要写成 600.0），小数保持小数
+        if (node.isIntegralNumber()) return node.asLong();
+        if (node.isNumber()) return node.asDouble();
+        if (node.isBoolean()) return node.booleanValue();
+        return node.asText("");
+    }
+
+    private static double num(JsonNode node, String field, double fallback) {
+        if (node == null || !node.has(field) || node.get(field).isNull()) return fallback;
+        JsonNode v = node.get(field);
+        return v.isNumber() ? v.asDouble() : fallback;
+    }
+
+    private static double clamp01(double v) { return Math.min(1, Math.max(0, v)); }
+
+    private static double round1(double v) { return Math.round(v * 10d) / 10d; }
+}

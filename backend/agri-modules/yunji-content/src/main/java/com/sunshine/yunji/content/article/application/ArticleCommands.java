@@ -17,13 +17,23 @@ public class ArticleCommands {
     private final Db db;private final Actors actors;private final com.sunshine.yunji.content.notification.application.ReminderTrackingService reminders;
     public ArticleCommands(Db db,Actors actors,com.sunshine.yunji.content.notification.application.ReminderTrackingService reminders){this.db=db;this.actors=actors;this.reminders=reminders;}
     private static final com.fasterxml.jackson.databind.ObjectMapper JSON=new com.fasterxml.jackson.databind.ObjectMapper();
-    /** 攻略自由排版：校验并规范化 guide_layout。空串视为未提供；有阻断项直接 422，不写半成品。 */
+    /** 攻略自由排版：规范化后校验。空串视为未提供；有阻断项直接 422，不写半成品。 */
     private static String canonicalLayout(String raw){
         if(raw==null||raw.isBlank())return null;
-        var result=com.sunshine.yunji.content.article.domain.GuideLayoutValidator.validate(raw);
+        String canonical=com.sunshine.yunji.content.article.domain.GuideLayoutCanonicalizer.canonicalize(raw);
+        var result=com.sunshine.yunji.content.article.domain.GuideLayoutValidator.validate(canonical);
         if(!result.ok()){var first=result.blocking().get(0);throw new BusinessException(422,"["+first.rule()+"] "+first.message());}
-        try{return JSON.writeValueAsString(JSON.readTree(raw));}
-        catch(Exception e){throw new BusinessException(422,"攻略排版文档不是合法 JSON");}
+        return canonical;
+    }
+    /** 只读预览：校验 + 编译 StylePlan，不落库、不影响指纹。 */
+    public Map<String,Object> previewGuideLayout(String raw){
+        actors.staff();
+        String canonical=canonicalLayout(raw);
+        BusinessException.require(canonical!=null,422,"排版文档不能为空");
+        var result=new LinkedHashMap<String,Object>();
+        result.put("layout",canonical);
+        result.put("plan",com.sunshine.yunji.content.article.domain.GuideStyleCompiler.compile(canonical));
+        return result;
     }
     /** 从排版文档取正文纯文本（按 readingOrder，缺省按 order），供搜索与老客户端降级显示。 */
     private static String plainFromLayout(String layout){
@@ -137,8 +147,9 @@ public class ArticleCommands {
         Map<String,Object> rel=version.get("relationSnapshot")==null?Map.of():db.object(String.valueOf(version.get("relationSnapshot")));
         String carrier="FREE_LAYOUT";
         String html=Jsoup.clean(plainFromLayout(layout),Safelist.basicWithImages());
+        String stored=com.sunshine.yunji.content.article.domain.GuideLayoutCanonicalizer.withPlan(layout,com.sunshine.yunji.content.article.domain.GuideStyleCompiler.compile(layout));
         db.update("UPDATE article_version SET guide_layout=?,rich_text=?,carrier_type=?,content_digest=?,governance_digest=? WHERE id=?",
-            layout,html,carrier,Db.hash(layout),Db.hash(carrier+"|"+row.get("title")+"|"+rel.get("categoryIds")+"|"+rel.get("labelIds")),content);
+            stored,html,carrier,Db.hash(layout),Db.hash(carrier+"|"+row.get("title")+"|"+rel.get("categoryIds")+"|"+rel.get("labelIds")),content);
         db.update("UPDATE article SET carrier_type=?,lock_version=lock_version+1,updated_by=? WHERE id=?",carrier,a.id(),id);
         db.audit(a.id(),"STAFF","ARTICLE_GUIDE_LAYOUT","ARTICLE",id,Map.of("title",String.valueOf(row.get("title")),"contentDigest",Db.hash(layout)));return detail(id);
     }
@@ -150,7 +161,7 @@ public class ArticleCommands {
         if(layout!=null)html=plainFromLayout(layout);
         else if(legacyImage)html="<img src=\""+org.jsoup.nodes.Entities.escape(b.longImageUrl())+"\" />";
         html=Jsoup.clean(html,Safelist.basicWithImages());
-        db.update("UPDATE article_version SET title=?,summary=?,rich_text=?,source_name=?,source_url=?,content_type=?,effective_from=?,effective_to=?,relation_snapshot=?,original_text=?,interpretation=NULL,carrier_type=?,pinned=?,content_weight=?,hot_weight=?,guide_layout=?,content_digest=?,governance_digest=? WHERE id=?",b.title(),b.summary(),html,b.sourceName(),legacyImage?null:b.sourceUrl(),b.contentType(),time(b.effectiveFrom()),time(b.effectiveTo()),db.json(rel),legacyImage?null:b.originalText(),carrier,b.pinned()!=null&&b.pinned(),rel.get("importance"),rel.get("hotDays"),layout,layout==null?null:Db.hash(layout),layout==null?null:Db.hash(carrier+"|"+b.title()+"|"+rel.get("categoryIds")+"|"+rel.get("labelIds")),content);
+        db.update("UPDATE article_version SET title=?,summary=?,rich_text=?,source_name=?,source_url=?,content_type=?,effective_from=?,effective_to=?,relation_snapshot=?,original_text=?,interpretation=NULL,carrier_type=?,pinned=?,content_weight=?,hot_weight=?,guide_layout=?,content_digest=?,governance_digest=? WHERE id=?",b.title(),b.summary(),html,b.sourceName(),legacyImage?null:b.sourceUrl(),b.contentType(),time(b.effectiveFrom()),time(b.effectiveTo()),db.json(rel),legacyImage?null:b.originalText(),carrier,b.pinned()!=null&&b.pinned(),rel.get("importance"),rel.get("hotDays"),layout==null?null:com.sunshine.yunji.content.article.domain.GuideLayoutCanonicalizer.withPlan(layout,com.sunshine.yunji.content.article.domain.GuideStyleCompiler.compile(layout)),layout==null?null:Db.hash(layout),layout==null?null:Db.hash(carrier+"|"+b.title()+"|"+rel.get("categoryIds")+"|"+rel.get("labelIds")),content);
         String taxonomy=Db.hash(rel.get("categoryIds")+"|"+new TreeSet<>((List<Long>)rel.get("labelIds"))+"|"+new TreeSet<>((List<Long>)rel.get("keywordIds")));
         var today=LocalDate.now(com.sunshine.yunji.content.discovery.domain.FeedRanking.BUSINESS_ZONE);int hot=((Number)rel.get("hotDays")).intValue();
         // TODO: 待确认（URGENT 时限是否应自动置 urgent）

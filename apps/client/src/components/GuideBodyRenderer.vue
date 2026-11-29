@@ -1,13 +1,19 @@
 <template>
-  <view class="guide-body" :style="rootStyle">
-    <template v-for="el in visibleElements" :key="el.id">
-      <!-- 图片：宽度按百分比，高度自适应，保持原比例 -->
-      <image v-if="el.type==='image'&&el.imageUrl" class="gl-img" :src="el.imageUrl" mode="widthFix"
-        :style="elementBox(el)" :data-eid="el.id"/>
-      <!-- 正文：每句一个原生 text 节点，长按可逐句复制，顺序恒等于 readingOrder -->
-      <view v-else class="gl-block" :style="elementBox(el)">
-        <text v-for="s in sentencesOf(el.id)" :key="s.id" class="gl-s" user-select :data-sid="s.id"
-          :style="sentenceStyle(el)">{{ s.text }}</text>
+  <view class="guide-body">
+    <!-- 有 StylePlan：块顺序、坐标、样式全部按服务端编译结果渲染，前端不做任何样式合并 -->
+    <template v-if="planBlocks.length">
+      <template v-for="b in planBlocks" :key="b.id">
+        <image v-if="b.img" class="gl-img" :src="b.img" mode="widthFix" :style="boxStyle(b)" :data-eid="b.id"/>
+        <view v-else class="gl-block" :style="boxStyle(b)">
+          <text v-for="sid in (b.sids||[])" :key="sid" class="gl-s" user-select :data-sid="sid"
+            :style="styleForSid(sid)">{{ textOf(sid) }}</text>
+        </view>
+      </template>
+    </template>
+    <!-- 老文档没有 plan（本次升级前保存的）：按阅读顺序降级成纯文本，样式交给页面默认值 -->
+    <template v-else>
+      <view v-for="s in fallbackSentences" :key="s.id" class="gl-block">
+        <text class="gl-s" user-select :data-sid="s.id">{{ s.text }}</text>
       </view>
     </template>
   </view>
@@ -16,84 +22,75 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-type Rect = { x?: number | null; y?: number | null; w?: number | null; h?: number | null }
-type El = {
-  id: string; type?: string; role?: string; parentId?: string | null; zOrder?: number
-  rect?: Rect; hStrategy?: string; styleRefIds?: string[]; inlineStyle?: Record<string, unknown>
-  imageUrl?: string | null; visible?: boolean
+type Row = Record<string, any>
+type Doc = {
+  schema?: string
+  elements?: Row[]
+  sentences?: Row[]
+  readingOrder?: string[]
+  styles?: Record<string, Row>
+  plan?: Row
 }
-type Sentence = { id: string; elementId: string; order?: number; text?: string }
-type Doc = { schema?: string; elements?: El[]; sentences?: Sentence[]; styles?: Record<string, Record<string, unknown>>; readingOrder?: string[] }
 
 const props = defineProps<{ doc: Doc | null }>()
 
-/** 句子按 readingOrder 排；文档没给 readingOrder 时退回每句的 order 字段 */
-const orderedSentences = computed<Sentence[]>(() => {
-  const list = props.doc?.sentences || []
-  const byId = new Map(list.map(s => [String(s.id), s]))
-  const out: Sentence[] = []
-  for (const id of props.doc?.readingOrder || []) {
-    const s = byId.get(String(id))
-    if (s) { out.push(s); byId.delete(String(id)) }
-  }
-  // readingOrder 漏掉的句子按 order 补在后面，避免丢内容
-  const rest = [...byId.values()].sort((a, b) => Number(a.order || 0) - Number(b.order || 0))
-  return out.concat(rest)
+/** 服务端编译产物；没有就退回降级渲染 */
+const plan = computed<Row | null>(() => {
+  const p = props.doc?.plan
+  return p && Array.isArray(p.blocks) && p.blocks.length ? p : null
+})
+const planBlocks = computed<Row[]>(() => (plan.value?.blocks as Row[]) || [])
+
+const sentenceById = computed<Record<string, Row>>(() => {
+  const map: Record<string, Row> = {}
+  for (const s of props.doc?.sentences || []) if (s && s.id != null) map[String(s.id)] = s
+  return map
 })
 
-/** 可见元素：按 y 再按 x 排序，和画布上的阅读顺序一致 */
-const visibleElements = computed<El[]>(() => {
-  const els = (props.doc?.elements || []).filter(e => e && e.id && e.visible !== false)
-  return els.slice().sort((a, b) => {
-    const ay = Number(a.rect?.y ?? 0), by = Number(b.rect?.y ?? 0)
-    if (ay !== by) return ay - by
-    return Number(a.rect?.x ?? 0) - Number(b.rect?.x ?? 0)
-  })
-})
-
-const rootStyle = computed(() => 'position:relative;width:100%;')
-
-function sentencesOf(elementId: string) {
-  return orderedSentences.value.filter(s => String(s.elementId) === String(elementId))
+function textOf(sid: string) {
+  return String(sentenceById.value[String(sid)]?.text ?? '')
 }
 
-/** 元素外框：百分比坐标换算成左右缩进与宽度，正文高度由内容决定 */
-function elementBox(el: El) {
-  const r = el.rect || {}
-  const x = clamp01(r.x), w = clamp01(r.w)
-  const parts = [`margin-left:${(x * 100).toFixed(4)}%`, `width:${(w * 100).toFixed(4)}%`]
-  if (Number.isFinite(Number(r.y))) parts.push(`margin-top:${Math.max(0, Number(r.y) * 100).toFixed(2)}%`)
-  const z = Number(el.zOrder)
+/** 块外框：百分比直接落到 margin / width，高度由内容撑开 */
+function boxStyle(block: Row) {
+  const ml = Number(block.ml) || 0
+  const w = Number(block.w) || 100
+  const mt = Number(block.mt) || 0
+  const parts = [`margin-left:${ml}%`, `width:${w}%`]
+  if (mt > 0) parts.push(`margin-top:${mt}%`)
+  const z = Number(block.z)
   if (Number.isFinite(z) && z !== 0) parts.push(`z-index:${z}`)
   return parts.join(';')
 }
 
-/** 句子样式：样式表 + 内联样式依次覆盖；字号按 px 处理，超大值按 750 设计稿折半 */
-function sentenceStyle(el: El) {
-  const merged: Record<string, unknown> = {}
-  const refs = el.styleRefIds || []
-  const styles = props.doc?.styles || {}
-  for (const id of refs) Object.assign(merged, styles[id] || {})
-  Object.assign(merged, el.inlineStyle || {})
+/** 句子样式：只认 plan.styles，不再读 styleRefIds / inlineStyle */
+function styleForSid(sid: string) {
+  const s: Row = (plan.value?.styles || {})[sid] || {}
   const out: string[] = ['display:block']
-  const size = Number(merged.fontSize)
-  if (Number.isFinite(size) && size > 0) out.push(`font-size:${size > 40 ? (size / 2) : size}px`)
-  if (merged.color) out.push(`color:${String(merged.color)}`)
-  const lh = Number(merged.lineHeight)
+  const size = Number(s.fontSize)
+  if (Number.isFinite(size) && size > 0) out.push(`font-size:${size}px`)
+  if (s.color) out.push(`color:${String(s.color)}`)
+  const lh = Number(s.lineHeight)
   if (Number.isFinite(lh) && lh > 0) out.push(`line-height:${lh}`)
-  if (merged.fontWeight) out.push(`font-weight:${String(merged.fontWeight)}`)
-  if (merged.textAlign) out.push(`text-align:${String(merged.textAlign)}`)
-  if (merged.letterSpacing != null) out.push(`letter-spacing:${String(merged.letterSpacing)}`)
-  if (merged.backgroundColor) out.push(`background-color:${String(merged.backgroundColor)}`)
-  if (merged.textDecoration) out.push(`text-decoration:${String(merged.textDecoration)}`)
+  if (s.fontWeight) out.push(`font-weight:${String(s.fontWeight)}`)
+  if (s.textAlign) out.push(`text-align:${String(s.textAlign)}`)
+  if (s.letterSpacing != null) out.push(`letter-spacing:${s.letterSpacing}px`)
+  if (s.backgroundColor) out.push(`background-color:${String(s.backgroundColor)}`)
+  if (s.textDecoration) out.push(`text-decoration:${String(s.textDecoration)}`)
   return out.join(';')
 }
 
-function clamp01(value: unknown) {
-  const n = Number(value)
-  if (!Number.isFinite(n)) return 0
-  return Math.min(1, Math.max(0, n))
-}
+/** 降级：只保证句子顺序与原文一致，读得出内容 */
+const fallbackSentences = computed<Row[]>(() => {
+  const list = props.doc?.sentences || []
+  const byId = new Map(list.map(s => [String(s.id), s]))
+  const out: Row[] = []
+  for (const id of props.doc?.readingOrder || []) {
+    const s = byId.get(String(id))
+    if (s) { out.push(s); byId.delete(String(id)) }
+  }
+  return out.concat([...byId.values()].sort((a, b) => Number(a.order || 0) - Number(b.order || 0)))
+})
 </script>
 
 <style lang="scss" scoped>
