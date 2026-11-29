@@ -190,6 +190,11 @@ public class ArticleCommands {
         db.update("UPDATE article_version SET guide_layout=?,guide_layout_draft=NULL,guide_layout_draft_at=NULL,rich_text=?,carrier_type=?,content_digest=?,governance_digest=? WHERE id=?",
             stored,html,carrier,digest,Db.hash(carrier+"|"+row.get("title")+"|"+rel.get("categoryIds")+"|"+rel.get("labelIds")),content);
         db.update("UPDATE article SET carrier_type=?,status='PUBLISHED',published_at=COALESCE(published_at,UTC_TIMESTAMP()),lock_version=lock_version+1,updated_by=? WHERE id=?",carrier,a.id(),id);
+        // 注意：这里不能调 reminders.published(id,content,false)。
+        // capture() 的幂等键是 (user_id, article_id, version_id)，而本项目 content 行是
+        // 「一条可变行、编辑不追加版本」，version_id 恒定 → INSERT IGNORE 一定被吞，
+        // 调了也不产生任何变更记录，属于假接线。真要支持「攻略更新提醒」，
+        // 得改 capture 的幂等语义（影响强提醒全链路），不在排版这条线里顺手改。
         db.audit(a.id(),"STAFF","ARTICLE_GUIDE_PUBLISH","ARTICLE",id,Map.of("title",String.valueOf(row.get("title")),"contentDigest",digest,"changeSummary",Objects.toString(changeSummary,"")));
         db.event("ARTICLE",id,"ARTICLE_PUBLISHED",Map.of("articleId",Long.toString(id),"contentId",Long.toString(content)));
         return detail(id);

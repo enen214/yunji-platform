@@ -153,7 +153,7 @@ public final class GuideLayoutValidator {
         JsonNode sentences = root.get("sentences");
         Map<String, String> sentenceElement = new LinkedHashMap<>();
         Set<String> textElementIds = new LinkedHashSet<>();
-        Set<Integer> sentenceOrders = new LinkedHashSet<>();
+        Map<String, Set<Integer>> ordersByElement = new LinkedHashMap<>();
         if (sentences == null || !sentences.isArray() || sentences.isEmpty()) {
             blocking.add(block("SENTENCES_EMPTY", null, "排版文档缺少正文句子（sentences 为空）"));
         } else if (sentences.size() > MAX_SENTENCES) {
@@ -177,8 +177,12 @@ public final class GuideLayoutValidator {
                 else if (text.length() > MAX_SENTENCE_CHARS) blocking.add(block("SENTENCE_TEXT_TOO_LONG", elementId, "句子 " + sid + " 长度 " + text.length() + " 超过 " + MAX_SENTENCE_CHARS + " 字"));
                 else if (GuideSentenceSplitter.splitText(text).size() > 1)
                     warnings.add(warn("SENTENCE_NOT_SPLIT", elementId, "句子 " + sid + " 含多个句末标点，发布时会按标点自动切分"));
-                if (s.has("order") && !sentenceOrders.add(s.path("order").asInt(0)))
-                    warnings.add(warn("SENTENCE_ORDER_INVALID", elementId, "句子 " + sid + " 的 order 与前文重复"));
+                // order 只在同一元素内比：不同块各自从 0 编号是常见写法，不该算重复
+                if (s.has("order")) {
+                    String bucket = elementId.isEmpty() ? "_" : elementId;
+                    if (!ordersByElement.computeIfAbsent(bucket, k -> new LinkedHashSet<>()).add(s.path("order").asInt(0)))
+                        warnings.add(warn("SENTENCE_ORDER_INVALID", elementId, "句子 " + sid + " 的 order 在同块内重复"));
+                }
             }
         }
         for (String id : bodyIds) {
