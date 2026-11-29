@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref,computed,onMounted} from 'vue'
+import {ref,computed,onMounted,onBeforeUnmount} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {get,request} from '../api/client'
 
@@ -14,7 +14,11 @@ const version=ref(0)
 const title=ref('')
 const busy=ref(false),dirty=ref(false),error=ref(''),notice=ref('')
 const past=ref<string[]>([]),future=ref<string[]>([])
-const selectedId=ref('')
+const selection=ref<string[]>([])
+/** 单选视图：旧代码里的 selectedId.value=xxx 仍然有效，多选直接改 selection。 */
+const selectedId=computed<string>({get:()=>selection.value[0]||'',set(v:string){selection.value=v?[v]:[]}})
+const draftSaved=ref(false)
+const splitInfo=ref<{before:number;after:number}|null>(null)
 const check=ref<CheckResult|null>(null)
 const preview=ref(false)
 const loaded=ref(false)
@@ -91,7 +95,9 @@ function redo(){
   schedulePreview()
 }
 function ensureSelection(){
-  if(!elements.value.some(e=>e.id===selectedId.value))selectedId.value=elements.value[0]?.id||''
+  const alive=selection.value.filter((id:string)=>elements.value.some(e=>e.id===id))
+  if(alive.length!==selection.value.length)selection.value=alive
+  if(!selection.value.length)selection.value=elements.value[0]?.id?[elements.value[0].id]:[]
 }
 
 /* ---------------- 载入 / 保存 ---------------- */
@@ -102,25 +108,30 @@ async function act(fn:()=>Promise<void>){
   try{await fn()}catch(e){error.value=(e as Error).message}finally{busy.value=false}
 }
 
-async function load(){
-  await act(async()=>{
+async function load(skipGuard=false){
+  const run=async()=>{
     const data:Row=await get('/api/v1/admin/articles/'+id.value)
     title.value=data.title||''
     version.value=Number(data.lockVersion||0)
-    if(data.guideLayout){
+    // 有未发布草稿时优先编辑草稿，避免运营以为改动丢了
+    const source=data.guideLayoutDraft||data.guideLayout
+    if(source){
       try{
-        const parsed=JSON.parse(data.guideLayout)
+        const parsed=JSON.parse(source)
         doc.value={schema:parsed.schema||'guide-layout/1',elements:parsed.elements||[],sentences:parsed.sentences||[],styles:parsed.styles||{},readingOrder:parsed.readingOrder||[],assets:parsed.assets||[]}
       }catch(e){error.value='库里存的排版文档不是合法 JSON，已从空白开始';doc.value=blank()}
     }else{
       doc.value=seed()
     }
     if(!elements.value.length)doc.value=seed()
+    draftSaved.value=!!data.guideLayoutDraft
+    dirty.value=false
     rebuild()
     ensureSelection()
     loaded.value=true
     schedulePreview(true)
-  })
+  }
+  if(skipGuard)await run();else await act(run)
 }
 
 /** 空白攻略的默认三段：标题 / 正文 / 提示，直接可改，比纯空画布好用。 */
@@ -149,14 +160,51 @@ function seed():Row{
   }
 }
 
-async function save(){
+/** 存草稿：只写草稿区，读者端看不到（方案 §1.4 saveDraft）。 */
+async function saveDraft(){
   if(!loaded.value)return
   await act(async()=>{
     const body={layout:JSON.stringify(doc.value),expectedVersion:version.value}
     const data:Row=await request('PUT','/api/v1/admin/articles/'+id.value+'/guide-layout',body)
     version.value=Number(data.lockVersion||version.value+1)
     dirty.value=false
-    notice.value='已保存。读者端刷新后即为新排版。'
+    draftSaved.value=true
+    notice.value='草稿已保存。读者端还是上一版，点「发布」才上线。'
+  })
+}
+
+/** 发布：校验 → 服务端按标点切句固化 → 编译上线（方案 §1.4 publish）。 */
+async function publish(){
+  if(!loaded.value)return
+  await act(async()=>{
+    const chk:CheckResult=await request('POST','/api/v1/admin/articles/guide-layout/validate',{layout:JSON.stringify(doc.value)})
+    check.value=chk
+    if(chk.blocking.length){
+      error.value='有 '+chk.blocking.length+' 项阻断，按校验结果改完再发布'
+      return
+    }
+    const data:Row=await request('POST','/api/v1/admin/articles/'+id.value+'/guide-layout/publish',{layout:JSON.stringify(doc.value),expectedVersion:version.value,changeSummary:''})
+    version.value=Number(data.lockVersion||version.value+1)
+    dirty.value=false
+    draftSaved.value=false
+    notice.value='已发布。服务端已按标点固化句子边界，读者端刷新即为新排版。'
+    // 发布后文档会被切句，重新载入拿固化后的版本（句子 id 会变）
+    await load(true)
+  })
+}
+
+/** 按标点重切（只读接口）：把当前文档就地换成服务端切句结果。 */
+async function splitByPunctuation(){
+  await act(async()=>{
+    const data:Row=await request('POST','/api/v1/admin/articles/guide-layout/split',{layout:JSON.stringify(doc.value)})
+    const parsed=JSON.parse(data.layout)
+    withHistory(()=>{
+      doc.value.elements=parsed.elements||doc.value.elements
+      doc.value.sentences=parsed.sentences||doc.value.sentences
+      doc.value.readingOrder=parsed.readingOrder||[]
+    })
+    splitInfo.value={before:Number(data.before||0),after:Number(data.after||0)}
+    notice.value=`已按标点重切：${data.before} 句 → ${data.after} 句`
   })
 }
 
@@ -250,6 +298,131 @@ function setStyle(el:Row,key:string,value:unknown){
 }
 const NUM_STYLE=[{k:'fontSize',n:'字号',min:10,max:72,step:1},{k:'lineHeight',n:'行高',min:1,max:3,step:0.1}]
 
+/* ---------------- 画布交互：拖动 / 缩放宽度 / 框选 / 画布缩放 ----------------
+ * 坐标语义沿用数据模型：rect.x=左缩进、rect.w=宽度、rect.y=与上一块的间距（都是百分比）。
+ * 拖动过程只改本地 override 立即反馈，松手才写回文档并触发一次重编译，
+ * 否则每个 pointermove 都打一次预览接口，画布会明显卡。
+ */
+const zoom=ref(1)
+const dragOverride=ref<Record<string,{x:number;y:number;w:number}>>({})
+const marquee=ref<{x:number;y:number;w:number;h:number}|null>(null)
+let dragState:{mode:'move'|'resize'|'marquee';startX:number;startY:number;canvasW:number;ids:string[];base:Record<string,{x:number;y:number;w:number}>}|null=null
+
+function elementById(eid:string){return elements.value.find((e:Row)=>e.id===eid)||null}
+function rectOf(eid:string){
+  const el=elementById(eid)
+  return {x:pct(el?.rect?.x),y:pct(el?.rect?.y),w:pct(el?.rect?.w,1)}
+}
+function clamp(v:number,min:number,max:number){return Math.min(Math.max(v,min),max)}
+function round3(v:number){return Math.round(v*1000)/1000}
+
+function onCanvasDown(ev:PointerEvent){
+  if(ev.button!==0)return
+  const canvasEl=ev.currentTarget as HTMLElement
+  const box=canvasEl.getBoundingClientRect()
+  const canvasW=box.width/zoom.value
+  const target=ev.target as HTMLElement
+  const handle=target.closest('.rs-handle') as HTMLElement|null
+  const blockEl=target.closest('[data-bid]') as HTMLElement|null
+
+  if(handle){
+    const bid=handle.dataset.bid||''
+    if(!bid)return
+    dragState={mode:'resize',startX:ev.clientX,startY:ev.clientY,canvasW,ids:[bid],base:{[bid]:rectOf(bid)}}
+    canvasEl.setPointerCapture(ev.pointerId)
+    ev.preventDefault();return
+  }
+  if(blockEl){
+    const bid=blockEl.dataset.bid||''
+    if(!bid)return
+    if(ev.shiftKey)selection.value=selection.value.includes(bid)?selection.value.filter((x:string)=>x!==bid):[...selection.value,bid]
+    else if(!selection.value.includes(bid))selection.value=[bid]
+    const ids=selection.value.slice()
+    const base:Record<string,{x:number;y:number;w:number}>={}
+    ids.forEach((x:string)=>{base[x]=rectOf(x)})
+    // 块顺序由图层（childIndex）决定，y 只是这一块的上间距，所以纵向可以自由拖、不会跳位。
+    dragState={mode:'move',startX:ev.clientX,startY:ev.clientY,canvasW,ids,base}
+    canvasEl.setPointerCapture(ev.pointerId)
+    ev.preventDefault();return
+  }
+  // 空白处按下：框选
+  if(!ev.shiftKey)selection.value=[]
+  dragState={mode:'marquee',startX:ev.clientX,startY:ev.clientY,canvasW,ids:[],base:{}}
+  marquee.value={x:ev.clientX-box.left,y:ev.clientY-box.top,w:0,h:0}
+  canvasEl.setPointerCapture(ev.pointerId)
+}
+
+function onCanvasMove(ev:PointerEvent){
+  const st=dragState
+  if(!st)return
+  const dx=ev.clientX-st.startX,dy=ev.clientY-st.startY
+  if(st.mode==='marquee'){
+    const box=(ev.currentTarget as HTMLElement).getBoundingClientRect()
+    marquee.value={x:Math.min(st.startX-box.left,ev.clientX-box.left),y:Math.min(st.startY-box.top,ev.clientY-box.top),w:Math.abs(dx),h:Math.abs(dy)}
+    return
+  }
+  const next:Record<string,{x:number;y:number;w:number}>={}
+  for(const eid of st.ids){
+    const b=st.base[eid]
+    if(!b)continue
+    if(st.mode==='move')next[eid]={x:clamp(b.x+dx/st.canvasW,0,1-b.w),y:clamp(b.y+dy/st.canvasW,0,0.95),w:b.w}
+    else next[eid]={x:b.x,y:b.y,w:clamp(b.w+dx/st.canvasW,0.05,1-b.x)}
+  }
+  dragOverride.value=next
+}
+
+function onCanvasUp(ev:PointerEvent){
+  const st=dragState
+  dragState=null
+  if(!st)return
+  const canvasEl=ev.currentTarget as HTMLElement
+  try{canvasEl.releasePointerCapture(ev.pointerId)}catch(e){}
+  if(st.mode==='marquee'){
+    const m=marquee.value
+    marquee.value=null
+    if(!m||m.w<4||m.h<4)return
+    const box=canvasEl.getBoundingClientRect()
+    const hit:string[]=[]
+    canvasEl.querySelectorAll('[data-bid]').forEach((node)=>{
+      const r=(node as HTMLElement).getBoundingClientRect()
+      const bx=r.left-box.left,by=r.top-box.top
+      if(bx<m.x+m.w&&bx+r.width>m.x&&by<m.y+m.h&&by+r.height>m.y){
+        const bid=(node as HTMLElement).dataset.bid||''
+        if(bid)hit.push(bid)
+      }
+    })
+    selection.value=[...new Set(hit)]
+    return
+  }
+  const next=dragOverride.value
+  dragOverride.value={}
+  const changed=st.ids.some((eid)=>{
+    const b=st.base[eid],n=next[eid]
+    return !!n&&(Math.abs(b.x-n.x)>0.001||Math.abs(b.y-n.y)>0.001||Math.abs(b.w-n.w)>0.001)
+  })
+  if(!changed)return
+  withHistory(()=>{
+    for(const eid of st.ids){
+      const n=next[eid],el=elementById(eid)
+      if(!n||!el)continue
+      el.rect=Object.assign({},el.rect,{x:round3(n.x),y:round3(n.y),w:round3(n.w)})
+    }
+  })
+}
+
+/** 方向键微调：选中块时 1% 步进，按住 shift 5%。 */
+function nudge(dx:number,dy:number){
+  if(!selection.value.length)return
+  withHistory(()=>{
+    for(const eid of selection.value){
+      const el=elementById(eid)
+      if(!el)continue
+      const r=rectOf(eid)
+      el.rect=Object.assign({},el.rect,{x:round3(clamp(r.x+dx,0,1-r.w)),y:round3(clamp(r.y+dy,0,1))})
+    }
+  })
+}
+
 /* ---------------- 渲染：只吃服务端编译的 StylePlan ---------------- */
 
 /** 编辑器改动后重新编译；350ms 防抖，避免每敲一个字都打接口。 */
@@ -261,6 +434,7 @@ function schedulePreview(now=false){
     try{
       const data:Row=await request('POST','/api/v1/admin/articles/guide-layout/preview',{layout:JSON.stringify(doc.value)})
       plan.value=data.plan
+      splitInfo.value={before:Number(data.sentenceCount||0),after:Number(data.publishedSentenceCount||0)}
       previewState.value='idle'
     }catch(e){
       // 文档还不合法（422）时保留上一版画面，不打断编辑
@@ -283,9 +457,13 @@ const sentenceText=computed<Record<string,string>>(()=>{
   return map
 })
 
-/** 块外框：直接用编译产物里的百分比，不再在前端算一遍坐标 */
+/** 块外框：编译产物给百分比；拖动过程中用本地 override，避免等接口回来才跟手 */
 function boxStyle(block:Row){
-  const out:Row={marginLeft:pct(block.ml)+'%',width:pct(block.w,100)+'%',marginTop:pct(block.mt)+'%'}
+  const o=dragOverride.value[block.id]
+  const x=o?o.x:pct(block.ml)/100
+  const y=o?o.y:pct(block.mt)/100
+  const w=o?o.w:pct(block.w,100)/100
+  const out:Row={marginLeft:round3(x*100)+'%',width:round3(w*100)+'%',marginTop:round3(y*100)+'%'}
   const z=Number(block.z)
   if(Number.isFinite(z)&&z!==0)out.zIndex=String(z)
   return out
@@ -320,7 +498,17 @@ function label(el:Row){
   return (el.type==='title'?'标题：':'正文：')+first.slice(0,12)
 }
 
-onMounted(load)
+function onKey(ev:KeyboardEvent){
+  const tag=(ev.target as HTMLElement|null)?.tagName||''
+  if(['INPUT','TEXTAREA','SELECT'].includes(tag))return
+  const step=ev.shiftKey?5:1
+  if(ev.key==='ArrowLeft'){nudge(-step/100,0);ev.preventDefault()}
+  else if(ev.key==='ArrowRight'){nudge(step/100,0);ev.preventDefault()}
+  else if(ev.key==='ArrowUp'){nudge(0,-step/100);ev.preventDefault()}
+  else if(ev.key==='ArrowDown'){nudge(0,step/100);ev.preventDefault()}
+}
+onMounted(()=>{void load();window.addEventListener('keydown',onKey)})
+onBeforeUnmount(()=>window.removeEventListener('keydown',onKey))
 </script>
 
 <template>
@@ -328,19 +516,22 @@ onMounted(load)
  <div class="title-row">
   <div>
    <h1>自由排版 · {{ title||'攻略' }}</h1>
-   <p class="muted">正文每句是独立的原生文本节点，读者可逐句长按复制；保存后立即生效，不改动标题与板块。</p>
+   <p class="muted">正文每句是独立的原生文本节点，读者可逐句长按复制。「保存草稿」只进草稿区，读者看不到；「发布」才按标点切句固化并上线。</p>
   </div>
   <div class="actions">
    <button class="quiet" :disabled="busy" @click="router.push('/articles')">返回列表</button>
    <button class="quiet" :disabled="busy||!past.length" @click="undo">撤销</button>
    <button class="quiet" :disabled="busy||!future.length" @click="redo">重做</button>
    <button class="secondary" :disabled="busy" @click="validate">校验</button>
+   <button class="secondary" :disabled="busy" @click="splitByPunctuation">按标点重切</button>
    <button class="secondary" :disabled="busy" @click="preview=true">预览</button>
-   <button :disabled="busy||!loaded" @click="save">{{ busy?'处理中…':(dirty?'保存':'已保存') }}</button>
+   <button class="quiet" :disabled="busy||!loaded" @click="saveDraft">{{ draftSaved&&!dirty?'草稿已存':'保存草稿' }}</button>
+   <button :disabled="busy||!loaded" @click="publish">{{ busy?'处理中…':'发布' }}</button>
   </div>
  </div>
  <p class="error" role="alert">{{ error }}</p>
  <p role="status">{{ notice }}</p>
+ <p v-if="draftSaved" class="draft-hint">草稿未发布：读者端仍是上一版{{ splitInfo&&splitInfo.after!==splitInfo.before?'；发布后句子会切为 '+splitInfo.after+' 句（当前 '+splitInfo.before+' 句）':'' }}</p>
 
  <div class="ge-grid">
   <!-- 图层 -->
@@ -348,7 +539,7 @@ onMounted(load)
    <h2>图层顺序</h2>
    <p class="muted small">从上到下就是读者的阅读顺序，可拖动排序。</p>
    <div class="layer-list">
-    <div v-for="el in elements" :key="el.id" class="layer" :class="{on:el.id===selectedId}" draggable="true"
+    <div v-for="el in elements" :key="el.id" class="layer" :class="{on:selection.includes(el.id)}" draggable="true"
       @dragstart="dragStart($event,el);movingId=el.id" @dragover.prevent @drop.prevent="dropOn(el)" @click="selectedId=el.id">
      <span class="grip">⋮⋮</span>
      <span class="layer-name">{{ label(el) }}</span>
@@ -365,16 +556,20 @@ onMounted(load)
 
   <!-- 画布 -->
   <div class="panel ge-col canvas-col">
-   <div class="canvas-bar"><h2>画布</h2><span class="muted small">750 设计稿宽 · 按手机宽度等比缩放</span></div>
+   <div class="canvas-bar"><h2>画布</h2><span class="muted small">拖块改位置 · 右下手柄改宽度 · 空白处拖拽框选 · 方向键微调</span>
+    <span class="zoom"><button class="quiet mini" @click="zoom=Math.max(0.6,Math.round((zoom-0.1)*10)/10)">−</button><b>{{ Math.round(zoom*100) }}%</b><button class="quiet mini" @click="zoom=Math.min(1.4,Math.round((zoom+0.1)*10)/10)">+</button></span>
+   </div>
    <div class="canvas-wrap">
-    <div class="canvas">
+    <div class="canvas" :style="{zoom:zoom}" @pointerdown="onCanvasDown" @pointermove="onCanvasMove" @pointerup="onCanvasUp" @pointercancel="onCanvasUp">
      <template v-for="b in planBlocks" :key="b.id">
-      <img v-if="b.img!==undefined&&b.img!==null" class="c-img" :src="b.img" :style="boxStyle(b)" :class="{on:b.id===selectedId}" @click="selectedId=b.id" alt=""/>
-      <div v-else class="c-block" :class="{on:b.id===selectedId}" :style="boxStyle(b)" @click="selectedId=b.id">
+      <img v-if="b.img!==undefined&&b.img!==null" class="c-img" :data-bid="b.id" :src="b.img" :style="boxStyle(b)" :class="{on:selection.includes(b.id)}" alt=""/>
+      <div v-else class="c-block" :data-bid="b.id" :class="{on:selection.includes(b.id)}" :style="boxStyle(b)">
        <span v-for="sid in (b.sids||[])" :key="sid" class="c-s" :style="styleForSid(sid)">{{ sentenceText[sid] }}</span>
        <span v-if="!(b.sids||[]).length" class="c-ph">（空块，右侧加一句）</span>
+       <span v-if="selection.includes(b.id)" class="rs-handle" :data-bid="b.id"></span>
       </div>
      </template>
+     <div v-if="marquee" class="marquee" :style="{left:marquee.x+'px',top:marquee.y+'px',width:marquee.w+'px',height:marquee.h+'px'}"></div>
      <p v-if="!planBlocks.length" class="empty">{{ previewState==='stale'?'文档还有阻断项，先按右侧提示改完再编译':'正在编译排版…' }}</p>
     </div>
    </div>
@@ -386,6 +581,7 @@ onMounted(load)
    <p v-if="!selected" class="muted">先在画布或图层里选中一个块。</p>
    <template v-if="selected">
     <p class="badge">{{ selected.type }} · {{ selected.id }}</p>
+    <p v-if="selection.length>1" class="muted small">已选 {{ selection.length }} 个块：拖动会整体移动，下面属性只改第一个。</p>
     <div class="form-grid">
      <label>左缩进 %<input type="number" min="0" max="100" step="1" :value="Math.round(pct(current.rect?.x)*100)" @change="withHistory(()=>{current.rect=Object.assign({},current.rect,{x:Number(($event.target as HTMLInputElement).value)/100})})"/></label>
      <label>宽度 %<input type="number" min="2" max="100" step="1" :value="Math.round(pct(current.rect?.w,1)*100)" @change="withHistory(()=>{current.rect=Object.assign({},current.rect,{w:Number(($event.target as HTMLInputElement).value)/100})})"/></label>
@@ -427,7 +623,7 @@ onMounted(load)
  <!-- 校验结果 -->
  <div v-if="check" class="panel check-panel">
   <div class="title-row"><h2>校验结果</h2><button class="quiet" @click="check=null">收起</button></div>
-  <p v-if="!check.blocking.length" class="ok">阻断项 0 条，可以保存。</p>
+  <p v-if="!check.blocking.length" class="ok">阻断项 0 条，可以发布。</p>
   <div v-if="check.blocking.length">
    <h3>阻断（{{ check.blocking.length }}）</h3>
    <ul><li v-for="f in check.blocking" :key="f.rule+f.message"><code>{{ f.rule }}</code> {{ f.message }}<button v-if="f.elementId" class="quiet mini" @click="selectedId=f.elementId">定位</button></li></ul>
@@ -442,6 +638,7 @@ onMounted(load)
  <div v-if="preview" class="overlay" @click.self="preview=false">
   <div class="dialog phone-dialog">
    <div class="title-row"><h2>读者视角预览</h2><button class="quiet" @click="preview=false">关闭</button></div>
+   <p v-if="splitInfo" class="muted small">发布后句子数 {{ splitInfo.before }} → {{ splitInfo.after }}（服务端按标点固化）</p>
    <div class="phone">
     <div class="phone-body">
      <template v-for="b in planBlocks" :key="b.id">
@@ -475,8 +672,14 @@ onMounted(load)
 .canvas-col{overflow:visible}
 .canvas-bar{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
 .canvas-wrap{display:flex;justify-content:center;background:#f5f8f6;border-radius:12px;padding:16px}
-.canvas{width:375px;background:#fff;border-radius:14px;padding:18px 16px 26px;box-shadow:0 10px 30px #1f3a2e12;min-height:360px}
-.c-block{box-sizing:border-box;border-radius:4px;cursor:pointer;padding:1px 0}
+.canvas{position:relative;width:375px;background:#fff;border-radius:14px;padding:18px 16px 26px;box-shadow:0 10px 30px #1f3a2e12;min-height:360px;touch-action:none;user-select:none}
+.c-block{position:relative;box-sizing:border-box;border-radius:4px;cursor:grab;padding:1px 0}
+.c-block:active{cursor:grabbing}
+.rs-handle{position:absolute;right:-5px;bottom:-5px;width:11px;height:11px;border-radius:3px;background:#176b61;border:2px solid #fff;box-shadow:0 0 0 1px #176b61;cursor:nwse-resize}
+.marquee{position:absolute;border:1px dashed #176b61;background:#176b6114;pointer-events:none;z-index:99}
+.draft-hint{margin:2px 0 10px;padding:7px 10px;border-radius:8px;background:#fff7e6;border:1px solid #f0d9a8;color:#8a6100;font-size:13px}
+.canvas-bar .zoom{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:#6a817f}
+.canvas-bar .zoom b{font-weight:600;min-width:38px;text-align:center}
 .c-block.on{outline:1px dashed #176b61;outline-offset:3px}
 .c-s{display:block;word-break:break-word}
 .c-ph{color:#b3c2bd;font-size:13px}

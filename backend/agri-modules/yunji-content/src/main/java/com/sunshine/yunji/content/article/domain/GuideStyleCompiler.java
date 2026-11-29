@@ -82,7 +82,9 @@ public final class GuideStyleCompiler {
             byElement.computeIfAbsent(eid, k -> new ArrayList<>()).add(sid);
         }
 
-        // 块顺序：先按 y、再按 x，最后按 childIndex 兜底，保证稳定
+        // 块顺序：以 childIndex（= 图层顺序 = elements 数组顺序）为准，y/x 只做兜底。
+        // 早先按 y 排序，结果编辑器里把某块的间距调大一点，它就会挤到邻块前面去，
+        // 视觉上整块跳位；顺序本来就该由图层决定，y 只是这一块的上间距。
         List<JsonNode> ordered = new ArrayList<>();
         for (JsonNode el : root.path("elements")) {
             if (el.path("id").asText("").isEmpty()) continue;
@@ -90,9 +92,9 @@ public final class GuideStyleCompiler {
             ordered.add(el);
         }
         ordered.sort(Comparator
-            .comparingDouble((JsonNode el) -> num(el.path("rect"), "y", 0))
-            .thenComparingDouble(el -> num(el.path("rect"), "x", 0))
-            .thenComparingInt(el -> el.path("childIndex").asInt(0)));
+            .comparingInt((JsonNode el) -> el.path("childIndex").asInt(0))
+            .thenComparingDouble(el -> num(el.path("rect"), "y", 0))
+            .thenComparingDouble(el -> num(el.path("rect"), "x", 0)));
 
         ObjectNode plan = JsonNodeFactory.instance.objectNode();
         ArrayNode orderNode = plan.putArray("order");

@@ -17,6 +17,19 @@ public class ArticleCommands {
     private final Db db;private final Actors actors;private final com.sunshine.yunji.content.notification.application.ReminderTrackingService reminders;
     public ArticleCommands(Db db,Actors actors,com.sunshine.yunji.content.notification.application.ReminderTrackingService reminders){this.db=db;this.actors=actors;this.reminders=reminders;}
     private static final com.fasterxml.jackson.databind.ObjectMapper JSON=new com.fasterxml.jackson.databind.ObjectMapper();
+    /**
+     * 发布用的规范化：先校验并规范化，再按标点切句固化句子边界（方案 §1.3），
+     * 切完重新校验一次——切句是纯增量变换，切坏了必须当场暴露，不能把坏文档发出去。
+     */
+    private static String publishableLayout(String raw){
+        String canonical=canonicalLayout(raw);
+        if(canonical==null)return null;
+        var split=com.sunshine.yunji.content.article.domain.GuideSentenceSplitter.split(canonical);
+        String out=com.sunshine.yunji.content.article.domain.GuideLayoutCanonicalizer.canonicalize(split.layout());
+        var check=com.sunshine.yunji.content.article.domain.GuideLayoutValidator.validate(out);
+        if(!check.ok()){var first=check.blocking().get(0);throw new BusinessException(422,"[SPLIT_"+first.rule()+"] "+first.message());}
+        return out;
+    }
     /** 攻略自由排版：规范化后校验。空串视为未提供；有阻断项直接 422，不写半成品。 */
     private static String canonicalLayout(String raw){
         if(raw==null||raw.isBlank())return null;
@@ -25,14 +38,19 @@ public class ArticleCommands {
         if(!result.ok()){var first=result.blocking().get(0);throw new BusinessException(422,"["+first.rule()+"] "+first.message());}
         return canonical;
     }
-    /** 只读预览：校验 + 编译 StylePlan，不落库、不影响指纹。 */
+    /** 只读预览：校验 + 编译 StylePlan，不落库、不影响指纹；顺带告诉编辑器发布时会切出多少句。 */
     public Map<String,Object> previewGuideLayout(String raw){
         actors.staff();
         String canonical=canonicalLayout(raw);
         BusinessException.require(canonical!=null,422,"排版文档不能为空");
+        var split=com.sunshine.yunji.content.article.domain.GuideSentenceSplitter.split(canonical);
         var result=new LinkedHashMap<String,Object>();
         result.put("layout",canonical);
         result.put("plan",com.sunshine.yunji.content.article.domain.GuideStyleCompiler.compile(canonical));
+        result.put("publishPlan",com.sunshine.yunji.content.article.domain.GuideStyleCompiler.compile(split.layout()));
+        result.put("sentenceCount",split.before());
+        result.put("publishedSentenceCount",split.after());
+        result.put("splitCount",split.split());
         return result;
     }
     /** 从排版文档取正文纯文本（按 readingOrder，缺省按 order），供搜索与老客户端降级显示。 */
@@ -132,29 +150,52 @@ public class ArticleCommands {
         db.audit(a.id(),"STAFF","ARTICLE_CORRECTION","ARTICLE",id,Map.of("title",b.title()));return detail(id);
     }
     /**
-     * 只保存攻略自由排版文档（管理端编辑器专用）。
-     * 不动标题/板块/标签等字段，只写 guide_layout、正文纯文本、两个指纹和载体类型；
-     * 乐观锁沿用现有 lockVersion，不另造事务机制。
+     * 保存草稿（方案 §1.4 saveDraft）：只写草稿区，线上正文/指纹/载体一字不动。
+     * 编辑过程中的半成品不会被读者看到；发布时再把草稿提升为正式文档。
      */
-    @Transactional public Map<String,Object> saveGuideLayout(long id,String raw,int expectedVersion){
+    @Transactional public Map<String,Object> saveGuideDraft(long id,String raw,int expectedVersion){
         var a=actors.staff();var row=lock(id,a);
         BusinessException.require(Db.number(row.get("lockVersion"))==expectedVersion,409,"内容已变化，请刷新后重试");
         BusinessException.require(db.count("SELECT COUNT(*) FROM article_replacement WHERE old_article_id=? AND status='RESOLVED'",id)==0,409,"已更替资讯不可编辑，请编辑当前信息");
         String layout=canonicalLayout(raw);
         BusinessException.require(layout!=null,422,"排版文档不能为空");
         long content=Db.number(row.get("currentVersionId"));
+        db.update("UPDATE article_version SET guide_layout_draft=?,guide_layout_draft_at=UTC_TIMESTAMP() WHERE id=?",layout,content);
+        db.update("UPDATE article SET lock_version=lock_version+1,updated_by=? WHERE id=?",a.id(),id);
+        db.audit(a.id(),"STAFF","ARTICLE_GUIDE_DRAFT","ARTICLE",id,Map.of("title",String.valueOf(row.get("title")),"contentDigest",Db.hash(layout)));
+        return detail(id);
+    }
+    /**
+     * 发布（方案 §1.4 publish）：校验 → 按标点切句固化 → 编译 StylePlan → 提升为正式文档。
+     * 不传 layout 时用已保存的草稿；没有草稿则用当前正式文档重新发布一遍。
+     */
+    @Transactional public Map<String,Object> publishGuideLayout(long id,String raw,int expectedVersion,String changeSummary){
+        var a=actors.staff();var row=lock(id,a);
+        BusinessException.require(Db.number(row.get("lockVersion"))==expectedVersion,409,"内容已变化，请刷新后重试");
+        BusinessException.require(db.count("SELECT COUNT(*) FROM article_replacement WHERE old_article_id=? AND status='RESOLVED'",id)==0,409,"已更替资讯不可编辑，请编辑当前信息");
+        long content=Db.number(row.get("currentVersionId"));
+        String source=raw;
+        if(source==null||source.isBlank()){
+            var v=db.one("SELECT guide_layout_draft,guide_layout FROM article_version WHERE id=?",content);
+            source=v.get("guideLayoutDraft")!=null?String.valueOf(v.get("guideLayoutDraft")):Objects.toString(v.get("guideLayout"),"");
+        }
+        BusinessException.require(!source.isBlank(),422,"没有可发布的排版文档");
+        String layout=publishableLayout(source);
         var version=db.one("SELECT relation_snapshot FROM article_version WHERE id=?",content);
         Map<String,Object> rel=version.get("relationSnapshot")==null?Map.of():db.object(String.valueOf(version.get("relationSnapshot")));
         String carrier="FREE_LAYOUT";
         String html=Jsoup.clean(plainFromLayout(layout),Safelist.basicWithImages());
         String stored=com.sunshine.yunji.content.article.domain.GuideLayoutCanonicalizer.withPlan(layout,com.sunshine.yunji.content.article.domain.GuideStyleCompiler.compile(layout));
-        db.update("UPDATE article_version SET guide_layout=?,rich_text=?,carrier_type=?,content_digest=?,governance_digest=? WHERE id=?",
-            stored,html,carrier,Db.hash(layout),Db.hash(carrier+"|"+row.get("title")+"|"+rel.get("categoryIds")+"|"+rel.get("labelIds")),content);
-        db.update("UPDATE article SET carrier_type=?,lock_version=lock_version+1,updated_by=? WHERE id=?",carrier,a.id(),id);
-        db.audit(a.id(),"STAFF","ARTICLE_GUIDE_LAYOUT","ARTICLE",id,Map.of("title",String.valueOf(row.get("title")),"contentDigest",Db.hash(layout)));return detail(id);
+        String digest=Db.hash(layout);
+        db.update("UPDATE article_version SET guide_layout=?,guide_layout_draft=NULL,guide_layout_draft_at=NULL,rich_text=?,carrier_type=?,content_digest=?,governance_digest=? WHERE id=?",
+            stored,html,carrier,digest,Db.hash(carrier+"|"+row.get("title")+"|"+rel.get("categoryIds")+"|"+rel.get("labelIds")),content);
+        db.update("UPDATE article SET carrier_type=?,status='PUBLISHED',published_at=COALESCE(published_at,UTC_TIMESTAMP()),lock_version=lock_version+1,updated_by=? WHERE id=?",carrier,a.id(),id);
+        db.audit(a.id(),"STAFF","ARTICLE_GUIDE_PUBLISH","ARTICLE",id,Map.of("title",String.valueOf(row.get("title")),"contentDigest",digest,"changeSummary",Objects.toString(changeSummary,"")));
+        db.event("ARTICLE",id,"ARTICLE_PUBLISHED",Map.of("articleId",Long.toString(id),"contentId",Long.toString(content)));
+        return detail(id);
     }
     @SuppressWarnings("unchecked") private void write(long id,long content,Draft b,Map<String,Object> rel,Actors.Staff a,boolean first){
-        String layout=canonicalLayout(b.guideLayout());
+        String layout=publishableLayout(b.guideLayout());
         boolean legacyImage=b.longImageUrl()!=null&&!b.longImageUrl().isBlank();
         String carrier=layout!=null?"FREE_LAYOUT":(legacyImage?"LONG_IMAGE":"TEXT_IMAGE");
         String html=Objects.toString(b.richText(),"");
@@ -199,7 +240,7 @@ public class ArticleCommands {
         String where="tenant_id='000000' AND deleted_at IS NULL AND title LIKE ? ESCAPE '!'";
         return Map.of("items",db.rows(REPLACEMENT_TAIL+"SELECT a.*,rt.tail AS replaced_by_article_id FROM article a LEFT JOIN replacement_tail rt ON rt.root=a.id AND rt.rn=1 WHERE "+where+" ORDER BY a.updated_at DESC,a.id DESC LIMIT ? OFFSET ?",term,size,(page-1)*size),"total",db.count("SELECT COUNT(*) FROM article WHERE "+where,term),"page",page,"size",size);
     }
-    public Map<String,Object> detail(long id){actors.staff();var row=db.one("SELECT a.*,v.rich_text,v.original_text,v.relation_snapshot,v.guide_layout FROM article a LEFT JOIN article_version v ON v.id=a.current_version_id WHERE a.id=? AND a.tenant_id='000000' AND a.deleted_at IS NULL",id);return row;}
+    public Map<String,Object> detail(long id){actors.staff();var row=db.one("SELECT a.*,v.rich_text,v.original_text,v.relation_snapshot,v.guide_layout,v.guide_layout_draft FROM article a LEFT JOIN article_version v ON v.id=a.current_version_id WHERE a.id=? AND a.tenant_id='000000' AND a.deleted_at IS NULL",id);return row;}
     @Transactional public Map<String,Object> state(long id,int expected,String action){
         var actor=actors.staff();reminders.lock();var row=lock(id,actor);BusinessException.require(Db.number(row.get("lockVersion"))==expected,409,"内容已变化，请刷新");
         BusinessException.require(Set.of("OFFLINE","RESTORE","DELETE","END").contains(action),422,"未知操作");

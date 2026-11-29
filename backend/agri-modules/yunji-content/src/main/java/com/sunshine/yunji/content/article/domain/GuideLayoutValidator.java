@@ -29,6 +29,65 @@ public final class GuideLayoutValidator {
         public String firstMessage() { return blocking.isEmpty() ? "" : blocking.get(0).message(); }
     }
 
+    /** 单条规则的对外说明。 */
+    public record Rule(String code, String level, String title) {}
+
+    /**
+     * 规则清单。与下方各 check* 方法里实际产出的 rule 码一一对应，
+     * 新增规则必须同步这里——管理端/审计通过 {@link #ruleCount()} 核对「发布前 N 条」的口径，
+     * 不再靠口头估算（上一轮就把条数估错过一次）。
+     */
+    public static final List<Rule> RULES = List.of(
+        new Rule("LAYOUT_EMPTY", "BLOCKING", "排版文档为空"),
+        new Rule("LAYOUT_NOT_JSON", "BLOCKING", "排版文档不是合法 JSON"),
+        new Rule("LAYOUT_NOT_OBJECT", "BLOCKING", "根节点不是对象"),
+        new Rule("SCHEMA_MISSING", "BLOCKING", "缺少 schema"),
+        new Rule("SCHEMA_UNSUPPORTED", "BLOCKING", "schema 版本不支持"),
+        new Rule("ELEMENTS_EMPTY", "BLOCKING", "元素列表为空"),
+        new Rule("ELEMENTS_TOO_MANY", "BLOCKING", "元素数量超上限"),
+        new Rule("ELEMENT_ID_MISSING", "BLOCKING", "元素缺少 id"),
+        new Rule("ELEMENT_ID_DUPLICATE", "BLOCKING", "元素 id 重复"),
+        new Rule("ELEMENT_TYPE_INVALID", "BLOCKING", "元素类型不支持"),
+        new Rule("ELEMENT_ROLE_INVALID", "BLOCKING", "元素角色不支持"),
+        new Rule("RECT_MISSING", "BLOCKING", "元素缺少坐标"),
+        new Rule("RECT_OUT_OF_RANGE", "BLOCKING", "坐标/宽度不在 0~1"),
+        new Rule("RECT_WIDTH_ZERO", "BLOCKING", "元素宽度为 0"),
+        new Rule("RECT_OVERFLOW", "BLOCKING", "元素右边超出画布"),
+        new Rule("BODY_ROTATED", "BLOCKING", "正文元素被旋转"),
+        new Rule("IMAGE_URL_MISSING", "BLOCKING", "图片元素缺少地址"),
+        new Rule("IMAGE_URL_NOT_HTTPS", "BLOCKING", "图片不是 https://"),
+        new Rule("SENTENCES_EMPTY", "BLOCKING", "句子列表为空"),
+        new Rule("SENTENCES_TOO_MANY", "BLOCKING", "句子数量超上限"),
+        new Rule("SENTENCE_ID_MISSING", "BLOCKING", "句子缺少 id"),
+        new Rule("SENTENCE_ID_DUPLICATE", "BLOCKING", "句子 id 重复"),
+        new Rule("SENTENCE_ELEMENT_MISSING", "BLOCKING", "句子指向不存在的元素"),
+        new Rule("SENTENCE_TEXT_EMPTY", "BLOCKING", "句子内容为空"),
+        new Rule("SENTENCE_TEXT_TOO_LONG", "BLOCKING", "单句长度超上限"),
+        new Rule("BODY_TEXT_EMPTY", "BLOCKING", "没有任何正文句子"),
+        new Rule("BODY_MISSING", "BLOCKING", "没有任何 role=body 元素"),
+        new Rule("READING_ORDER_MISSING", "BLOCKING", "缺少 readingOrder"),
+        new Rule("READING_ORDER_UNKNOWN", "BLOCKING", "readingOrder 引用不存在的句子"),
+        new Rule("READING_ORDER_DUPLICATE", "BLOCKING", "readingOrder 重复引用"),
+        new Rule("READING_ORDER_INCOMPLETE", "BLOCKING", "readingOrder 漏句"),
+        new Rule("PARENT_MISSING", "BLOCKING", "父元素不存在"),
+        new Rule("PARENT_CYCLE", "BLOCKING", "父子关系成环"),
+        new Rule("STYLES_INVALID", "BLOCKING", "styles 不是对象"),
+        new Rule("ELEMENT_NO_TEXT", "WARNING", "正文元素没有句子"),
+        new Rule("DECOR_ROTATED", "WARNING", "装饰元素有旋转"),
+        new Rule("CONTAINER_HIDDEN", "WARNING", "容器被隐藏"),
+        new Rule("ZORDER_DUPLICATE", "WARNING", "zOrder 重复"),
+        new Rule("STYLE_INVALID", "WARNING", "样式值不是对象"),
+        new Rule("STYLE_FONT_SIZE", "WARNING", "字号超出 10~72"),
+        new Rule("STYLE_LINE_HEIGHT", "WARNING", "行高超出 1~3"),
+        new Rule("STYLE_COLOR", "WARNING", "颜色格式不合法"),
+        new Rule("STYLE_REF_MISSING", "WARNING", "引用了不存在的样式"),
+        new Rule("SENTENCE_NOT_SPLIT", "WARNING", "单句含多个句末标点（发布时自动切分）"),
+        new Rule("SENTENCE_ORDER_INVALID", "WARNING", "句子 order 重复或为负")
+    );
+
+    /** 规则总数（阻断 + 警告）。 */
+    public static int ruleCount() { return RULES.size(); }
+
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final Set<String> TYPES = Set.of("text", "title", "image", "sticker", "frame", "texture", "container");
     private static final Set<String> ROLES = Set.of("body", "decorative", "background", "GROUP");
@@ -94,6 +153,7 @@ public final class GuideLayoutValidator {
         JsonNode sentences = root.get("sentences");
         Map<String, String> sentenceElement = new LinkedHashMap<>();
         Set<String> textElementIds = new LinkedHashSet<>();
+        Set<Integer> sentenceOrders = new LinkedHashSet<>();
         if (sentences == null || !sentences.isArray() || sentences.isEmpty()) {
             blocking.add(block("SENTENCES_EMPTY", null, "排版文档缺少正文句子（sentences 为空）"));
         } else if (sentences.size() > MAX_SENTENCES) {
@@ -115,14 +175,18 @@ public final class GuideLayoutValidator {
                 }
                 if (text.isBlank()) blocking.add(block("SENTENCE_TEXT_EMPTY", elementId, "句子 " + sid + " 内容为空"));
                 else if (text.length() > MAX_SENTENCE_CHARS) blocking.add(block("SENTENCE_TEXT_TOO_LONG", elementId, "句子 " + sid + " 长度 " + text.length() + " 超过 " + MAX_SENTENCE_CHARS + " 字"));
+                else if (GuideSentenceSplitter.splitText(text).size() > 1)
+                    warnings.add(warn("SENTENCE_NOT_SPLIT", elementId, "句子 " + sid + " 含多个句末标点，发布时会按标点自动切分"));
+                if (s.has("order") && !sentenceOrders.add(s.path("order").asInt(0)))
+                    warnings.add(warn("SENTENCE_ORDER_INVALID", elementId, "句子 " + sid + " 的 order 与前文重复"));
             }
         }
         for (String id : bodyIds) {
             if (!textElementIds.contains(id)) warnings.add(warn("ELEMENT_NO_TEXT", id, "正文元素没有句子：" + id));
         }
         // 至少一句归到 role=body 的可读元素
-        boolean bodyHasText = bodyIds.stream().anyMatch(textElementIds::contains);
-        if (!bodyIds.isEmpty() && !bodyHasText) blocking.add(block("BODY_TEXT_EMPTY", null, "没有任何正文句子，攻略正文不能为空"));
+        if (bodyIds.isEmpty()) blocking.add(block("BODY_MISSING", null, "排版文档里没有任何 role=body 的元素，读者看不到正文"));
+        else if (!bodyIds.stream().anyMatch(textElementIds::contains)) blocking.add(block("BODY_TEXT_EMPTY", null, "没有任何正文句子，攻略正文不能为空"));
 
         // ---- 阅读顺序 ----
         JsonNode readingOrder = root.get("readingOrder");
