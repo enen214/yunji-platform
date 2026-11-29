@@ -139,7 +139,7 @@ public class JdbcArticleRepository implements ArticleRepository {
     }
     @Override public Optional<ArticleDetail> detail(String tenantId,long id) {
         var p=new MapSqlParameterSource("tenant",tenantId).addValue("id",id);
-        List<ArticleDetail> rows=jdbc.query(REPLACEMENT_TAIL+"SELECT a.*,rt.tail AS replaced_by_article_id,("+FeedSql.score(false)+") score,v.rich_text,v.interpretation,v.original_text,v.relation_snapshot FROM article a LEFT JOIN replacement_tail rt ON rt.root=a.id AND rt.rn=1 JOIN article_version v ON v.id=a.current_version_id AND v.article_id=a.id WHERE "+VISIBLE.replace(" AND (a.effective_to IS NULL OR a.effective_to>UTC_TIMESTAMP())","")+" AND a.id=:id",p,(r,i)->new ArticleDetail(card(r),r.getString("rich_text"),r.getString("source_url"),r.getString("current_version_id"),r.getString("interpretation"),r.getString("original_text"),java.util.List.of(),java.util.List.of(),java.util.List.of(),presentation(r.getString("relation_snapshot")),java.util.List.of()));
+        List<ArticleDetail> rows=jdbc.query(REPLACEMENT_TAIL+"SELECT a.*,rt.tail AS replaced_by_article_id,("+FeedSql.score(false)+") score,v.rich_text,v.interpretation,v.original_text,v.guide_layout,v.relation_snapshot FROM article a LEFT JOIN replacement_tail rt ON rt.root=a.id AND rt.rn=1 JOIN article_version v ON v.id=a.current_version_id AND v.article_id=a.id WHERE "+VISIBLE.replace(" AND (a.effective_to IS NULL OR a.effective_to>UTC_TIMESTAMP())","")+" AND a.id=:id",p,(r,i)->new ArticleDetail(card(r),r.getString("rich_text"),r.getString("source_url"),r.getString("current_version_id"),r.getString("interpretation"),r.getString("original_text"),r.getString("guide_layout"),java.util.List.of(),java.util.List.of(),java.util.List.of(),presentation(r.getString("relation_snapshot")),java.util.List.of()));
         if(rows.isEmpty())return Optional.empty();
         ArticleDetail item=rows.get(0);
         var categories=jdbc.query("SELECT CAST(c.id AS CHAR) id,c.name FROM article_category_rel r JOIN content_category c ON c.id=r.category_id WHERE r.article_id=:id AND c.tenant_id=:tenant AND c.status='ENABLED' AND c.deleted_at IS NULL ORDER BY c.sort_order,c.id",p,(r,i)->new ArticleDetail.Topic(r.getString("id"),r.getString("name")));
@@ -148,6 +148,6 @@ public class JdbcArticleRepository implements ArticleRepository {
         var relatedIds=item.presentation().relatedArticleIds();
         List<ArticleDetail.Topic> related=List.of();
         if(relatedIds!=null&&!relatedIds.isEmpty()) {p.addValue("related",relatedIds);related=jdbc.query("SELECT a.id,a.title FROM article a WHERE "+VISIBLE+" AND a.id IN (:related) AND a.id<>:id ORDER BY a.published_at DESC,a.id DESC",p,(r,i)->new ArticleDetail.Topic(r.getString("id"),r.getString("title")));}
-        return Optional.of(new ArticleDetail(item.article(),item.richText(),item.sourceUrl(),item.versionId(),item.interpretation(),item.originalText(),categories,labels,keywords,item.presentation(),related));
+        return Optional.of(new ArticleDetail(item.article(),item.richText(),item.sourceUrl(),item.versionId(),item.interpretation(),item.originalText(),item.guideLayout(),categories,labels,keywords,item.presentation(),related));
     }
 }

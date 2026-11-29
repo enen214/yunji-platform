@@ -5,6 +5,7 @@ onPageHide(cancelPageLogin)
 
 import LoginSheet from "../../components/LoginSheet.vue"
 import PageNav from "../../components/PageNav.vue"
+import GuideBodyRenderer from "../../components/GuideBodyRenderer.vue"
 
 import {ref,computed} from 'vue'
 import {onLoad,onShow,onHide,onUnload,onShareAppMessage,onShareTimeline} from '@dcloudio/uni-app'
@@ -22,6 +23,12 @@ const followedKeywords=ref<string[]>([]),clock=ref(Date.now())
 let clockTimer:ReturnType<typeof setInterval>|undefined
 const type=computed(()=>presentationType(detail.value?.article.contentType||''))
 const presentation=computed(()=>detail.value?.presentation||{})
+// 自由排版攻略（FREE_LAYOUT）：有结构化文档就走新渲染，存量长图攻略 guideLayout 为空，仍走 rich-text
+const guideDoc=computed<any>(()=>{
+ const raw=(detail.value as unknown as {guideLayout?:string|null})?.guideLayout
+ if(!raw)return null
+ try{const doc=JSON.parse(raw);return doc&&Array.isArray(doc.sentences)&&doc.sentences.length?doc:null}catch(e){return null}
+})
 // 小程序 rich-text 不吃页面里的 p 选择器，段距要写进节点内联样式，两端才一致
 const bodyHtml=computed(()=>String(detail.value?.richText||'')
  .replace(/<p([^>]*)>/gi,(_m,attrs:string)=>'<p style="margin:0 0 18px"'+(attrs||'').replace(/\sstyle\s*=\s*"[^"]*"/i,'')+'>'))
@@ -114,8 +121,8 @@ function timeline(){
  uni.showShareMenu({withShareTicket:true,menus:['shareAppMessage','shareTimeline']});uni.showToast({title:'请点右上角菜单分享到朋友圈',icon:'none'})
  // #endif
 }
-onShareAppMessage(()=>{void event('SHARE',id.value);return {title:detail.value?.article.title||'云迹资讯',path:sharePath()}})
-onShareTimeline(()=>({title:detail.value?.article.title||'云迹资讯',query:'id='+id.value}))
+onShareAppMessage(()=>{void event('SHARE',id.value);return {title:detail.value?.article.title||'云迹资讯',path:sharePath(),...(detail.value?.article.coverUrl?{imageUrl:detail.value.article.coverUrl}:{})}})
+onShareTimeline(()=>({title:detail.value?.article.title||'云迹资讯',query:'id='+id.value,...(detail.value?.article.coverUrl?{imageUrl:detail.value.article.coverUrl}:{})}))
 let wechat=false
 // #ifdef MP-WEIXIN
 wechat=true
@@ -152,7 +159,7 @@ function taxonomySearch(kind:'category'|'label'|'keyword',topic:{id:string,name?
 <scroll-view v-if="taxonomy.length" scroll-x class="an-tags" :show-scrollbar="false" aria-label="资讯分类与关键词"><text v-for="t in taxonomy" :key="t.kind+t.item.id" :class="['an-tag',t.kind==='category'?'k':'']" @click="taxonomySearch(t.kind,t.item)">{{ t.item.name }}</text></scroll-view>
 <view v-if="type==='NOTICE'" class="an-status"><view class="status-dot"/><text>{{ lifecycle }}</text><text class="muted">{{ countdown }}</text></view>
 <view v-if="type==='NOTICE'" class="an-note"><view class="r"><text class="k">开始</text><text>{{ detail.article.effectiveFrom?fmtTime(detail.article.effectiveFrom):'发布即生效' }}</text></view><view class="r"><text class="k">结束</text><text>{{ detail.article.effectiveTo?fmtTime(detail.article.effectiveTo):'长期有效' }}</text></view></view>
-<view class="an-body"><rich-text class="body" :nodes="bodyHtml"/><text v-if="!detail.richText" class="muted">暂无正文</text></view>
+<view class="an-body"><GuideBodyRenderer v-if="guideDoc" :doc="guideDoc"/><rich-text v-else class="body" :nodes="bodyHtml"/><text v-if="!detail.richText&&!guideDoc" class="muted">暂无正文</text></view>
 <template v-if="type==='BASIC'"><view v-if="presentation.contacts?.length" class="an-block"><text class="an-block-title">联系方式</text><view v-for="(contact,i) in presentation.contacts" :key="i" class="an-kv"><text>{{ contact.label }}</text><text selectable>{{ contact.value }}</text></view></view><view v-if="detail.related.length" class="an-block"><text class="an-block-title">相关内容</text><view v-for="r in detail.related" :key="r.id" class="an-link-row" @click="navigate('article','?id='+r.id)"><text class="lb">{{ r.name }}</text><text class="rt">›</text></view></view></template>
 <view class="an-foot">
 <view v-if="type!=='GUIDE'&&(detail.originalText||detail.sourceUrl)" class="an-src" :class="{open:source}"><view class="an-src-row" role="button" :aria-expanded="source" @click="source=!source"><text class="lb">查看原始来源</text><view class="rt"><text>{{ source?'收起':'展开' }}</text><view class="an-caret"/></view></view><view class="an-src-body" :class="{open:source}"><text class="an-src-meta">{{ detail.article.sourceName||'云迹' }} · {{ detail.article.publishedAt?.slice(0,10) }} · {{ contentLabel(detail.article.contentType) }}</text><scroll-view scroll-y class="an-src-scroll"><text class="an-src-text" selectable>{{ originalPlain||'暂无原文' }}</text></scroll-view><template v-if="detail.sourceUrl"><text selectable class="an-src-url">{{ detail.sourceUrl }}</text><button role="button" class="quiet" @click="openSource">打开原文链接</button></template></view></view>

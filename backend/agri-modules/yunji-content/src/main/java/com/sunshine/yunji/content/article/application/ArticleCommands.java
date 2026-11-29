@@ -16,12 +16,43 @@ import java.util.*;
 public class ArticleCommands {
     private final Db db;private final Actors actors;private final com.sunshine.yunji.content.notification.application.ReminderTrackingService reminders;
     public ArticleCommands(Db db,Actors actors,com.sunshine.yunji.content.notification.application.ReminderTrackingService reminders){this.db=db;this.actors=actors;this.reminders=reminders;}
+    private static final com.fasterxml.jackson.databind.ObjectMapper JSON=new com.fasterxml.jackson.databind.ObjectMapper();
+    /** 攻略自由排版：校验并规范化 guide_layout。空串视为未提供；非法结构直接 422，不写半成品。 */
+    private static String canonicalLayout(String raw){
+        if(raw==null||raw.isBlank())return null;
+        try{
+            var root=JSON.readTree(raw);
+            var elements=root.get("elements");
+            BusinessException.require(elements!=null&&elements.isArray()&&elements.size()>0,422,"攻略排版文档缺少 elements");
+            BusinessException.require(root.hasNonNull("schema"),422,"攻略排版文档缺少 schema");
+            return JSON.writeValueAsString(root);
+        }catch(BusinessException e){throw e;}
+        catch(Exception e){throw new BusinessException(422,"攻略排版文档不是合法 JSON");}
+    }
+    /** 从排版文档取正文纯文本（按 readingOrder，缺省按 order），供搜索与老客户端降级显示。 */
+    private static String plainFromLayout(String layout){
+        try{
+            var root=JSON.readTree(layout);
+            var sentences=root.get("sentences");
+            if(sentences==null||!sentences.isArray())return "";
+            Map<String,String> byId=new LinkedHashMap<>();
+            Map<String,Integer> order=new LinkedHashMap<>();
+            for(var s:sentences){String id=s.path("id").asText("");if(id.isEmpty())continue;byId.put(id,s.path("text").asText(""));order.put(id,s.path("order").asInt(byId.size()));}
+            List<String> ids=new ArrayList<>();
+            var readOrder=root.get("readingOrder");
+            if(readOrder!=null&&readOrder.isArray())for(var n:readOrder){String id=n.asText("");if(byId.containsKey(id))ids.add(id);}
+            if(ids.isEmpty()){ids.addAll(byId.keySet());ids.sort(Comparator.comparingInt(order::get));}
+            StringBuilder sb=new StringBuilder();
+            for(String id:ids){String text=byId.get(id);if(text==null||text.isBlank())continue;sb.append("<p>").append(org.jsoup.nodes.Entities.escape(text)).append("</p>");}
+            return sb.toString();
+        }catch(Exception e){return "";}
+    }
     private static final String REPLACEMENT_TAIL = "WITH RECURSIVE replacement_chain AS ("
         +"SELECT r.old_article_id root,r.new_article_id tail,1 depth FROM article_replacement r WHERE r.status='RESOLVED' AND r.id=(SELECT r2.id FROM article_replacement r2 WHERE r2.old_article_id=r.old_article_id AND r2.status='RESOLVED' ORDER BY r2.resolved_at DESC,r2.id DESC LIMIT 1) "
         +"UNION ALL "
         +"SELECT c.root,r.new_article_id,c.depth+1 FROM replacement_chain c JOIN article_replacement r ON r.old_article_id=c.tail AND r.status='RESOLVED' WHERE c.depth<32 AND r.id=(SELECT r2.id FROM article_replacement r2 WHERE r2.old_article_id=c.tail AND r2.status='RESOLVED' ORDER BY r2.resolved_at DESC,r2.id DESC LIMIT 1)"
         +"), replacement_tail AS (SELECT root,tail,ROW_NUMBER() OVER(PARTITION BY root ORDER BY depth DESC) rn FROM replacement_chain) ";
-    public record Draft(@NotBlank @Size(max=255) String title,@Size(max=1000) String summary,@Size(max=100000) String richText,@Size(max=150) String sourceName,@Size(max=500) String sourceUrl,@NotBlank String contentType,Instant effectiveFrom,Instant effectiveTo,List<Long> categoryIds,List<Long> keywordIds,@Size(max=500) String changeSummary,Boolean pinned,Integer contentWeight,/* hotWeight 是 hotDays 的兼容别名，不是独立权重 */Integer hotWeight,@Size(max=30000) String interpretation,@Size(max=100000) String originalText,String carrierType,int expectedVersion,List<Long> labelIds,@jakarta.validation.Valid com.sunshine.yunji.content.article.domain.ArticlePresentation presentation,@Size(max=30) List<@NotBlank @Size(max=100) String> keywordNames,Integer hotDays,String lifespan,Boolean urgent,Boolean pushEnabled,@Size(max=500) String longImageUrl,@Size(max=500) String coverUrl){}
+    public record Draft(@NotBlank @Size(max=255) String title,@Size(max=1000) String summary,@Size(max=100000) String richText,@Size(max=150) String sourceName,@Size(max=500) String sourceUrl,@NotBlank String contentType,Instant effectiveFrom,Instant effectiveTo,List<Long> categoryIds,List<Long> keywordIds,@Size(max=500) String changeSummary,Boolean pinned,Integer contentWeight,/* hotWeight 是 hotDays 的兼容别名，不是独立权重 */Integer hotWeight,@Size(max=30000) String interpretation,@Size(max=100000) String originalText,String carrierType,int expectedVersion,List<Long> labelIds,@jakarta.validation.Valid com.sunshine.yunji.content.article.domain.ArticlePresentation presentation,@Size(max=30) List<@NotBlank @Size(max=100) String> keywordNames,Integer hotDays,String lifespan,Boolean urgent,Boolean pushEnabled,@Size(max=500) String longImageUrl,@Size(max=500) String coverUrl,@Size(max=2000000) String guideLayout){}
     private Timestamp time(Instant t){return t==null?null:Timestamp.from(t);}
     private Map<String,Object> lock(long id,Actors.Staff a){return db.one("SELECT * FROM article WHERE id=? AND tenant_id='000000' AND deleted_at IS NULL FOR UPDATE",id);}
     private List<Long> references(List<Long> ids,String table){
@@ -37,11 +68,14 @@ public class ArticleCommands {
         BusinessException.require(b.sourceUrl()==null||b.sourceUrl().isBlank()||b.sourceUrl().matches("https?://[^\\s]+"),422,"来源链接仅允许HTTP(S)");
         BusinessException.require(b.coverUrl()==null||b.coverUrl().isBlank()||b.coverUrl().matches("https?://[^\\s<>\"]+"),422,"封面图仅允许HTTP(S)链接");
         String text=Objects.toString(b.richText(),"");
-        if(Db.number(type.get("requireBody"))==1)BusinessException.require(!Jsoup.parse(text).text().isBlank()||!Jsoup.parse(text).select("img[src]").isEmpty(),422,"此类型必须填写二级正文");
+        if(Db.number(type.get("requireBody"))==1)BusinessException.require(!Jsoup.parse(text).text().isBlank()||!Jsoup.parse(text).select("img[src]").isEmpty()
+            ||!(b.guideLayout()==null||b.guideLayout().isBlank())
+            ||b.longImageUrl()!=null&&b.longImageUrl().matches("https?://[^\\s<>\"]+"),422,"此类型必须填写二级正文");
         if(Db.number(type.get("requireOriginal"))==1)BusinessException.require(b.originalText()!=null&&!b.originalText().isBlank()||b.sourceUrl()!=null&&!b.sourceUrl().isBlank(),422,"此类型必须填写一级原文或原文链接");
         if(Db.number(type.get("requireSummary"))==1)Db.text(b.summary(),1000);
         if(Db.number(type.get("requireDates"))==1)BusinessException.require(b.effectiveFrom()!=null&&b.effectiveTo()!=null,422,"此类型必须填写起止时间");
         if(Db.number(type.get("requireImage"))==1)BusinessException.require(b.longImageUrl()!=null&&b.longImageUrl().matches("https?://[^\\s<>\"]+"),422,"攻略必须填写HTTP(S)长图链接");
+        if("FREE_LAYOUT".equals(type.get("renderer")))BusinessException.require(!(b.guideLayout()==null||b.guideLayout().isBlank())||b.longImageUrl()!=null&&b.longImageUrl().matches("https?://[^\\s<>\"]+"),422,"攻略必须提交自由排版文档（或存量长图链接）");
         var categories=references(b.categoryIds(),"content_category");BusinessException.require(categories.size()==1,422,"必须且只能选择一个板块");
         var labels=references(b.labelIds(),"content_label");BusinessException.require(!labels.isEmpty(),422,"至少选择一个板块标签");
         for(long label:labels)BusinessException.require(db.count("SELECT COUNT(*) FROM content_label WHERE id=? AND category_id=?",label,categories.get(0))==1,422,"标签必须属于当前板块");
@@ -92,14 +126,18 @@ public class ArticleCommands {
         db.audit(a.id(),"STAFF","ARTICLE_CORRECTION","ARTICLE",id,Map.of("title",b.title()));return detail(id);
     }
     @SuppressWarnings("unchecked") private void write(long id,long content,Draft b,Map<String,Object> rel,Actors.Staff a,boolean first){
+        String layout=canonicalLayout(b.guideLayout());
+        boolean legacyImage=b.longImageUrl()!=null&&!b.longImageUrl().isBlank();
+        String carrier=layout!=null?"FREE_LAYOUT":(legacyImage?"LONG_IMAGE":"TEXT_IMAGE");
         String html=Objects.toString(b.richText(),"");
-        if("LONG_IMAGE".equals(rel.get("renderer")))html="<img src=\""+org.jsoup.nodes.Entities.escape(b.longImageUrl())+"\" />";
+        if(layout!=null)html=plainFromLayout(layout);
+        else if(legacyImage)html="<img src=\""+org.jsoup.nodes.Entities.escape(b.longImageUrl())+"\" />";
         html=Jsoup.clean(html,Safelist.basicWithImages());
-        db.update("UPDATE article_version SET title=?,summary=?,rich_text=?,source_name=?,source_url=?,content_type=?,effective_from=?,effective_to=?,relation_snapshot=?,original_text=?,interpretation=NULL,carrier_type=?,pinned=?,content_weight=?,hot_weight=? WHERE id=?",b.title(),b.summary(),html,b.sourceName(),"LONG_IMAGE".equals(rel.get("renderer"))?null:b.sourceUrl(),b.contentType(),time(b.effectiveFrom()),time(b.effectiveTo()),db.json(rel),"LONG_IMAGE".equals(rel.get("renderer"))?null:b.originalText(),"LONG_IMAGE".equals(rel.get("renderer"))?"LONG_IMAGE":"TEXT_IMAGE",b.pinned()!=null&&b.pinned(),rel.get("importance"),rel.get("hotDays"),content);
+        db.update("UPDATE article_version SET title=?,summary=?,rich_text=?,source_name=?,source_url=?,content_type=?,effective_from=?,effective_to=?,relation_snapshot=?,original_text=?,interpretation=NULL,carrier_type=?,pinned=?,content_weight=?,hot_weight=?,guide_layout=?,content_digest=?,governance_digest=? WHERE id=?",b.title(),b.summary(),html,b.sourceName(),legacyImage?null:b.sourceUrl(),b.contentType(),time(b.effectiveFrom()),time(b.effectiveTo()),db.json(rel),legacyImage?null:b.originalText(),carrier,b.pinned()!=null&&b.pinned(),rel.get("importance"),rel.get("hotDays"),layout,layout==null?null:Db.hash(layout),layout==null?null:Db.hash(carrier+"|"+b.title()+"|"+rel.get("categoryIds")+"|"+rel.get("labelIds")),content);
         String taxonomy=Db.hash(rel.get("categoryIds")+"|"+new TreeSet<>((List<Long>)rel.get("labelIds"))+"|"+new TreeSet<>((List<Long>)rel.get("keywordIds")));
         var today=LocalDate.now(com.sunshine.yunji.content.discovery.domain.FeedRanking.BUSINESS_ZONE);int hot=((Number)rel.get("hotDays")).intValue();
         // TODO: 待确认（URGENT 时限是否应自动置 urgent）
-        db.update("UPDATE article SET title=?,summary=?,source_name=?,source_url=?,content_type=?,effective_from=?,effective_to=?,pinned=?,content_weight=?,hot_weight=?,hot_until=?,hot_archived_at=NULL,lifespan=?,urgent=?,push_enabled=?,taxonomy_hash=?,carrier_type=?,status=IF(?,'PUBLISHED',status),current_version_id=?,latest_version_id=?,version_no=1,submitted_version_id=NULL,published_at=COALESCE(published_at,UTC_TIMESTAMP()),lock_version=lock_version+1,updated_by=?,cover_url=? WHERE id=?",b.title(),b.summary(),b.sourceName(),"LONG_IMAGE".equals(rel.get("renderer"))?null:b.sourceUrl(),b.contentType(),time(b.effectiveFrom()),time(b.effectiveTo()),b.pinned()!=null&&b.pinned(),rel.get("importance"),hot,hotUntil(id,first,hot,today),rel.get("lifespan"),b.urgent()!=null&&b.urgent()||"URGENT".equals(rel.get("lifespan")),b.pushEnabled()==null||b.pushEnabled(),taxonomy,"LONG_IMAGE".equals(rel.get("renderer"))?"LONG_IMAGE":"TEXT_IMAGE",first,content,content,a.id(),b.coverUrl(),id);
+        db.update("UPDATE article SET title=?,summary=?,source_name=?,source_url=?,content_type=?,effective_from=?,effective_to=?,pinned=?,content_weight=?,hot_weight=?,hot_until=?,hot_archived_at=NULL,lifespan=?,urgent=?,push_enabled=?,taxonomy_hash=?,carrier_type=?,status=IF(?,'PUBLISHED',status),current_version_id=?,latest_version_id=?,version_no=1,submitted_version_id=NULL,published_at=COALESCE(published_at,UTC_TIMESTAMP()),lock_version=lock_version+1,updated_by=?,cover_url=? WHERE id=?",b.title(),b.summary(),b.sourceName(),legacyImage?null:b.sourceUrl(),b.contentType(),time(b.effectiveFrom()),time(b.effectiveTo()),b.pinned()!=null&&b.pinned(),rel.get("importance"),hot,hotUntil(id,first,hot,today),rel.get("lifespan"),b.urgent()!=null&&b.urgent()||"URGENT".equals(rel.get("lifespan")),b.pushEnabled()==null||b.pushEnabled(),taxonomy,carrier,first,content,content,a.id(),b.coverUrl(),id);
         for(var pair:List.of(new String[]{"categoryIds","article_category_rel","category_id"},new String[]{"labelIds","article_label_rel","label_id"},new String[]{"keywordIds","article_keyword_rel","keyword_id"})){
             db.update("DELETE FROM "+pair[1]+" WHERE article_id=?",id);for(long value:(List<Long>)rel.get(pair[0]))db.update("INSERT INTO "+pair[1]+"(article_id,"+pair[2]+") VALUES(?,?)",id,value);
         }

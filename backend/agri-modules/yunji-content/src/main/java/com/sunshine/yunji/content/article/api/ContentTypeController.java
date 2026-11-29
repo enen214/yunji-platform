@@ -17,8 +17,9 @@ public class ContentTypeController {
     @GetMapping("/api/v1/admin/content-types") public ApiResponse<List<Type>> admin(){actors.staff();return ApiResponse.ok(ViewMapper.list(db.rows("SELECT * FROM content_type_definition ORDER BY code"),Type.class));}
     @PutMapping("/api/v1/admin/content-types/{code}") @Transactional public ApiResponse<Void> save(@PathVariable String code,@RequestBody Type b){
         var actor=actors.staff();BusinessException.require(code.matches("[A-Z][A-Z0-9_]{0,19}")&&code.equals(b.code()),422,"类型编码需大写字母/数字/下划线");
-        Db.text(b.name(),100);BusinessException.require(Set.of("TEXT","NOTICE","LONG_IMAGE").contains(b.renderer()),422,"请选择已支持的渲染方式");
+        Db.text(b.name(),100);BusinessException.require(Set.of("TEXT","NOTICE","LONG_IMAGE","FREE_LAYOUT").contains(b.renderer()),422,"请选择已支持的渲染方式");
         BusinessException.require(!b.renderer().equals("LONG_IMAGE")||b.requireImage()&&!b.requireBody()&&!b.requireOriginal(),422,"长图渲染必须要求图片，且不要求正文或原文");
+        BusinessException.require(!b.renderer().equals("FREE_LAYOUT")||b.requireBody()&&!b.requireImage()&&!b.requireOriginal(),422,"自由排版渲染必须要求正文，且不要求图片或原文");
         BusinessException.require(!b.renderer().equals("NOTICE")||b.requireDates(),422,"通知渲染必须要求起止时间");
         var rows=db.rows("SELECT lock_version FROM content_type_definition WHERE code=? FOR UPDATE",code);
         BusinessException.require((rows.isEmpty()?0:Db.number(rows.get(0).get("lockVersion")))==b.lockVersion(),409,"类型已变化，请刷新");
