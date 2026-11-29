@@ -52,27 +52,49 @@ const coverMark=(i:{title:string})=>(i.title||'云').replace(/^[\s（(【\[]+/,'
 const columns=computed(()=>[recommended.value.filter((_,i)=>i%2===0),recommended.value.filter((_,i)=>i%2===1)])
 const instance=getCurrentInstance(),exposure=visibleExposure(()=>(instance?.proxy as unknown as {$scope?:NativeExposureScope}|null)?.$scope)
 let pageActive=false,loaded=false
-async function load(reset=true){
- if(busy.value)return;busy.value=true;error.value=''
+// silent=true 用于「切页回来」的后台刷新：
+// 不置 busy（否则 PageState 会在列表上方插一块骨架，列表被顶下去，看起来就是闪一下/位置跳），
+// 也不整表替换（整表替换会缩短文档高度，浏览器把 scrollTop 钳回 0，表现就是滑到底回顶部）。
+async function load(reset=true,silent=false){
+ if(busy.value)return
+ if(!silent)busy.value=true
+ error.value=''
  try{
   const types=options.value.filter(o=>selected.value.includes(o.name)).flatMap(o=>o.values)
   let query='pageSize=20&hotOnly=true'+(types.length?'&contentType='+types.join(','):'')
   if(!reset&&cursor.value)query+='&cursor='+encodeURIComponent(cursor.value)+'&snapshotAt='+encodeURIComponent(snapshot.value)
   const result=await request<ArticlePage>('GET','/api/v1/articles?'+query)
-  // 不能在请求前清空 items：清空会让文档高度瞬间归零，浏览器把 scrollTop 钳回 0，
-  // 表现就是「切页回来 / 滑到一半突然回到顶部」。改成拿到数据后一次性替换。
-  if(reset){exposure.reset();items.value=[...result.items]}
-  else items.value=[...items.value,...result.items]
-  cursor.value=result.nextCursor||'';snapshot.value=result.snapshotAt;more.value=!!result.nextCursor;loaded=true
+  if(reset&&silent&&items.value.length){
+   // 原地合并：老条目按 id 更新字段，新条目插到最前面，条数不减少、顺序不乱
+   const fresh=new Map(result.items.map(i=>[String(i.id),i]))
+   const known=new Set(items.value.map(i=>String(i.id)))
+   const merged=items.value.map(old=>fresh.get(String(old.id))||old)
+   for(const item of [...result.items].reverse())if(!known.has(String(item.id)))merged.unshift(item)
+   items.value=merged
+   // 已经翻过页时不要用第一页的游标覆盖，否则「加载更多」会重复拉第二页
+   if(items.value.length<=result.items.length){cursor.value=result.nextCursor||'';snapshot.value=result.snapshotAt;more.value=!!result.nextCursor}
+  }else if(reset){
+   exposure.reset();items.value=[...result.items]
+   cursor.value=result.nextCursor||'';snapshot.value=result.snapshotAt;more.value=!!result.nextCursor
+  }else{
+   items.value=[...items.value,...result.items]
+   cursor.value=result.nextCursor||'';snapshot.value=result.snapshotAt;more.value=!!result.nextCursor
+  }
+  loaded=true
   await nextTick();exposure.observe()
- }catch(e){error.value=(e as Error).message}finally{busy.value=false}
+ }catch(e){
+  // 静默刷新失败就保留原列表，不弹错、不清空
+  if(!silent)error.value=(e as Error).message
+ }finally{
+  if(!silent)busy.value=false
+ }
 }
 async function initialize(){try{await loadContentTypes();home.value=await content.home();summary.value=token()?await request('GET','/api/v1/me/discovery-summary'):null;await load(true)}catch(e){error.value=(e as Error).message}}
 function openFilter(){draft.value=[...selected.value];sheet.value=true}
 function toggle(name:string){draft.value=draft.value.includes(name)?draft.value.filter(n=>n!==name):[...draft.value,name]}
 function apply(){selected.value=[...draft.value];sheet.value=false;void load()}
 function banner(b:Row){void event('BANNER_CLICK',b.id);if(b.linkType==='TOPIC')navigate('activity-column','?id='+b.linkValue);else if(b.linkType==='ARTICLE')navigate('article','?id='+b.linkValue);else if(b.linkType==='ACTIVITY')navigate(ACTIVITY_PAGES[String(b.linkValue)]||'activity-event','?id='+b.linkValue);else navigate('page','?key='+b.linkValue)}
-onShow(()=>{syncTabBar(0);pageActive=true;exposure.show();if(!loaded)void initialize();else{void load(true);void (async()=>{try{summary.value=token()?await request('GET','/api/v1/me/discovery-summary'):null}catch(e){error.value=(e as Error).message}})();void nextTick(()=>exposure.observe())}})
+onShow(()=>{syncTabBar(0);pageActive=true;exposure.show();if(!loaded)void initialize();else{void load(true,true);void (async()=>{try{summary.value=token()?await request('GET','/api/v1/me/discovery-summary'):null}catch(e){error.value=(e as Error).message}})();void nextTick(()=>exposure.observe())}})
 // 阈值带滞回（收起 150 / 展开 90）再加 280ms 冷却：手指停在边界线上时不会反复触发动画
 let lastToggleAt=0
 onPageScroll((e)=>{
