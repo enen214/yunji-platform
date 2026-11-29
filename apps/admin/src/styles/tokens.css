@@ -3,3 +3,5 @@
 nav details{margin:8px 0}nav summary{padding:12px 10px;font-size:12px;color:#9ab4a8;cursor:pointer}nav details a{display:block;padding-left:20px;margin:3px 0}.module-form{max-width:900px;margin:20px auto}aside{overflow-y:auto;max-height:100vh}header{gap:16px}.actions input{max-width:320px}
 
 .breadcrumbs{display:flex;flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap}.breadcrumbs a,.breadcrumbs a.router-link-active{color:#176b61;padding:0;background:transparent}.shell aside nav summary{cursor:pointer;padding:12px 8px;font-weight:600}.shell aside details{margin-bottom:8px}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #67bba2;outline-offset:3px}
+
+.hint{display:block;margin-top:4px;font-weight:400;font-size:12px;line-height:1.5;color:#6a817f}
