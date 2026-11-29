@@ -1,0 +1,249 @@
+package com.sunshine.yunji.content.article.domain;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * 攻略自由排版文档（guide-layout/1）发布前校验。
+ *
+ * <p>阻断项（blocking）让保存/发布直接失败；警告项（warnings）只提示，不拦截。
+ * 规则编号写进返回结果，前端按 rule 定位到具体元素，便于编辑器把光标跳到出错的地方。</p>
+ *
+ * <p>只读：不修改入参，也不碰数据库。</p>
+ */
+public final class GuideLayoutValidator {
+
+    /** 单条校验结论。level 取值 BLOCKING / WARNING。 */
+    public record Finding(String rule, String level, String elementId, String message) {}
+
+    public record Result(List<Finding> blocking, List<Finding> warnings) {
+        public boolean ok() { return blocking.isEmpty(); }
+        public String firstMessage() { return blocking.isEmpty() ? "" : blocking.get(0).message(); }
+    }
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final Set<String> TYPES = Set.of("text", "title", "image", "sticker", "frame", "texture", "container");
+    private static final Set<String> ROLES = Set.of("body", "decorative", "background", "GROUP");
+    private static final int MAX_ELEMENTS = 300;
+    private static final int MAX_SENTENCES = 3000;
+    private static final int MAX_SENTENCE_CHARS = 2000;
+    /** 百分比坐标的分母是 750 设计稿宽度，浮点误差留 2% 余量。 */
+    private static final double EDGE_TOLERANCE = 0.02;
+
+    private GuideLayoutValidator() {}
+
+    public static Result validate(String raw) {
+        List<Finding> blocking = new ArrayList<>();
+        List<Finding> warnings = new ArrayList<>();
+        if (raw == null || raw.isBlank()) {
+            blocking.add(block("LAYOUT_EMPTY", null, "排版文档为空"));
+            return new Result(blocking, warnings);
+        }
+        JsonNode root;
+        try {
+            root = JSON.readTree(raw);
+        } catch (Exception e) {
+            blocking.add(block("LAYOUT_NOT_JSON", null, "排版文档不是合法 JSON"));
+            return new Result(blocking, warnings);
+        }
+        if (root == null || !root.isObject()) {
+            blocking.add(block("LAYOUT_NOT_OBJECT", null, "排版文档根节点必须是对象"));
+            return new Result(blocking, warnings);
+        }
+        String schema = root.path("schema").asText("");
+        if (schema.isEmpty()) blocking.add(block("SCHEMA_MISSING", null, "排版文档缺少 schema"));
+        else if (!"guide-layout/1".equals(schema)) blocking.add(block("SCHEMA_UNSUPPORTED", null, "不支持的排版版本：" + schema));
+
+        // ---- 元素 ----
+        JsonNode elements = root.get("elements");
+        Map<String, JsonNode> elementById = new LinkedHashMap<>();
+        Set<String> bodyIds = new LinkedHashSet<>();
+        if (elements == null || !elements.isArray() || elements.isEmpty()) {
+            blocking.add(block("ELEMENTS_EMPTY", null, "排版文档缺少元素（elements 为空）"));
+        } else if (elements.size() > MAX_ELEMENTS) {
+            blocking.add(block("ELEMENTS_TOO_MANY", null, "元素数量 " + elements.size() + " 超过上限 " + MAX_ELEMENTS));
+        } else {
+            for (JsonNode el : elements) {
+                String id = el.path("id").asText("");
+                if (id.isEmpty()) { blocking.add(block("ELEMENT_ID_MISSING", null, "存在没有 id 的元素")); continue; }
+                if (elementById.putIfAbsent(id, el) != null) {
+                    blocking.add(block("ELEMENT_ID_DUPLICATE", id, "元素 id 重复：" + id));
+                    continue;
+                }
+                checkElement(el, id, blocking, warnings, bodyIds);
+            }
+            for (JsonNode el : elements) {
+                String id = el.path("id").asText("");
+                if (id.isEmpty() || elementById.get(id) != el) continue;
+                String parentId = el.path("parentId").asText("");
+                if (!parentId.isEmpty() && !elementById.containsKey(parentId)) blocking.add(block("PARENT_MISSING", id, "父元素不存在：" + parentId));
+            }
+            detectParentCycle(elementById, blocking);
+            checkZOrder(elements, blocking, warnings);
+        }
+
+        // ---- 句子 ----
+        JsonNode sentences = root.get("sentences");
+        Map<String, String> sentenceElement = new LinkedHashMap<>();
+        Set<String> textElementIds = new LinkedHashSet<>();
+        if (sentences == null || !sentences.isArray() || sentences.isEmpty()) {
+            blocking.add(block("SENTENCES_EMPTY", null, "排版文档缺少正文句子（sentences 为空）"));
+        } else if (sentences.size() > MAX_SENTENCES) {
+            blocking.add(block("SENTENCES_TOO_MANY", null, "句子数量 " + sentences.size() + " 超过上限 " + MAX_SENTENCES));
+        } else {
+            for (JsonNode s : sentences) {
+                String sid = s.path("id").asText("");
+                if (sid.isEmpty()) { blocking.add(block("SENTENCE_ID_MISSING", null, "存在没有 id 的句子")); continue; }
+                if (sentenceElement.containsKey(sid)) { blocking.add(block("SENTENCE_ID_DUPLICATE", null, "句子 id 重复：" + sid)); continue; }
+                String elementId = s.path("elementId").asText("");
+                String text = s.path("text").asText("");
+                sentenceElement.put(sid, elementId);
+                if (elementId.isEmpty()) {
+                    blocking.add(block("SENTENCE_ELEMENT_MISSING", null, "句子 " + sid + " 没有归属元素"));
+                } else if (!elementById.isEmpty() && !elementById.containsKey(elementId)) {
+                    blocking.add(block("SENTENCE_ELEMENT_MISSING", elementId, "句子 " + sid + " 指向不存在的元素 " + elementId));
+                } else {
+                    textElementIds.add(elementId);
+                }
+                if (text.isBlank()) blocking.add(block("SENTENCE_TEXT_EMPTY", elementId, "句子 " + sid + " 内容为空"));
+                else if (text.length() > MAX_SENTENCE_CHARS) blocking.add(block("SENTENCE_TEXT_TOO_LONG", elementId, "句子 " + sid + " 长度 " + text.length() + " 超过 " + MAX_SENTENCE_CHARS + " 字"));
+            }
+        }
+        for (String id : bodyIds) {
+            if (!textElementIds.contains(id)) warnings.add(warn("ELEMENT_NO_TEXT", id, "正文元素没有句子：" + id));
+        }
+        // 至少一句归到 role=body 的可读元素
+        boolean bodyHasText = bodyIds.stream().anyMatch(textElementIds::contains);
+        if (!bodyIds.isEmpty() && !bodyHasText) blocking.add(block("BODY_TEXT_EMPTY", null, "没有任何正文句子，攻略正文不能为空"));
+
+        // ---- 阅读顺序 ----
+        JsonNode readingOrder = root.get("readingOrder");
+        if (readingOrder == null || !readingOrder.isArray() || readingOrder.isEmpty()) {
+            blocking.add(block("READING_ORDER_MISSING", null, "排版文档缺少 readingOrder"));
+        } else {
+            Set<String> seen = new LinkedHashSet<>();
+            for (JsonNode n : readingOrder) {
+                String sid = n.asText("");
+                if (sid.isEmpty()) continue;
+                if (!sentenceElement.containsKey(sid)) blocking.add(block("READING_ORDER_UNKNOWN", null, "readingOrder 引用了不存在的句子：" + sid));
+                else if (!seen.add(sid)) blocking.add(block("READING_ORDER_DUPLICATE", null, "readingOrder 重复引用句子：" + sid));
+            }
+            if (seen.size() < sentenceElement.size()) {
+                List<String> missing = new ArrayList<>();
+                for (String sid : sentenceElement.keySet()) if (!seen.contains(sid)) missing.add(sid);
+                blocking.add(block("READING_ORDER_INCOMPLETE", null, "readingOrder 漏掉 " + missing.size() + " 句：" + String.join("、", missing.subList(0, Math.min(5, missing.size())))));
+            }
+        }
+
+        // ---- 样式表 ----
+        checkStyles(root.get("styles"), blocking, warnings);
+        checkStyleRefs(elementById, root.get("styles"), blocking, warnings);
+
+        return new Result(blocking, warnings);
+    }
+
+    private static void checkElement(JsonNode el, String id, List<Finding> blocking, List<Finding> warnings, Set<String> bodyIds) {
+        String type = el.path("type").asText("");
+        String role = el.path("role").asText("");
+        if (!TYPES.contains(type)) blocking.add(block("ELEMENT_TYPE_INVALID", id, "元素类型不支持：" + type));
+        if (!ROLES.contains(role)) blocking.add(block("ELEMENT_ROLE_INVALID", id, "元素角色不支持：" + role));
+        if ("body".equals(role)) bodyIds.add(id);
+
+        JsonNode rect = el.get("rect");
+        if (rect == null || !rect.isObject()) {
+            blocking.add(block("RECT_MISSING", id, "元素缺少 rect 坐标"));
+        } else {
+            double x = num(rect, "x", 0), y = num(rect, "y", 0), w = num(rect, "w", 0);
+            if (x < 0 || x > 1 || y < 0 || y > 1) blocking.add(block("RECT_OUT_OF_RANGE", id, "坐标必须落在 0~1 之间（x=" + x + "，y=" + y + "）"));
+            if (w <= 0) blocking.add(block("RECT_WIDTH_ZERO", id, "元素宽度必须大于 0"));
+            else if (w > 1) blocking.add(block("RECT_OUT_OF_RANGE", id, "元素宽度不能超过 100%（w=" + w + "）"));
+            else if (x + w > 1 + EDGE_TOLERANCE) blocking.add(block("RECT_OVERFLOW", id, "元素右边超出画布（x+w=" + (x + w) + "）"));
+        }
+
+        double rotation = num(el, "rotation", num(el.path("inlineStyle"), "rotation", num(el.path("inlineStyle"), "rotate", 0)));
+        if (Math.abs(rotation) > 0.001) {
+            if ("body".equals(role)) blocking.add(block("BODY_ROTATED", id, "正文元素不能旋转（当前 " + rotation + " 度）"));
+            else warnings.add(warn("DECOR_ROTATED", id, "装饰元素有旋转 " + rotation + " 度"));
+        }
+
+        if ("image".equals(type) || "sticker".equals(type) || "texture".equals(type)) {
+            String url = el.path("imageUrl").asText("");
+            if (url.isEmpty()) blocking.add(block("IMAGE_URL_MISSING", id, "图片元素缺少 imageUrl"));
+            else if (!url.startsWith("https://")) blocking.add(block("IMAGE_URL_NOT_HTTPS", id, "图片地址必须使用 https://（当前：" + url + "）"));
+        }
+        if ("container".equals(type) && !el.path("visible").asBoolean(true)) warnings.add(warn("CONTAINER_HIDDEN", id, "容器被隐藏，其子元素不会显示"));
+    }
+
+    private static void detectParentCycle(Map<String, JsonNode> elementById, List<Finding> blocking) {
+        for (String start : elementById.keySet()) {
+            Set<String> path = new HashSet<>();
+            String cursor = start;
+            while (cursor != null && !cursor.isEmpty()) {
+                if (!path.add(cursor)) { blocking.add(block("PARENT_CYCLE", start, "元素父子关系成环：" + start)); break; }
+                cursor = elementById.get(cursor) == null ? null : elementById.get(cursor).path("parentId").asText("");
+            }
+        }
+    }
+
+    private static void checkZOrder(JsonNode elements, List<Finding> blocking, List<Finding> warnings) {
+        Set<Integer> used = new HashSet<>();
+        for (JsonNode el : elements) {
+            if (!el.has("zOrder")) continue;
+            int z = el.path("zOrder").asInt(0);
+            if (!used.add(z)) warnings.add(warn("ZORDER_DUPLICATE", el.path("id").asText(""), "zOrder 重复：" + z));
+        }
+    }
+
+    private static void checkStyles(JsonNode styles, List<Finding> blocking, List<Finding> warnings) {
+        if (styles == null) return;
+        if (!styles.isObject()) { blocking.add(block("STYLES_INVALID", null, "styles 必须是对象")); return; }
+        var it = styles.fields();
+        while (it.hasNext()) {
+            var entry = it.next();
+            JsonNode s = entry.getValue();
+            if (!s.isObject()) { warnings.add(warn("STYLE_INVALID", null, "样式 " + entry.getKey() + " 不是对象")); continue; }
+            if (s.has("fontSize")) {
+                double size = s.path("fontSize").asDouble(0);
+                if (size < 10 || size > 72) warnings.add(warn("STYLE_FONT_SIZE", null, "样式 " + entry.getKey() + " 字号 " + size + " 超出 10~72"));
+            }
+            if (s.has("lineHeight")) {
+                double lh = s.path("lineHeight").asDouble(0);
+                if (lh < 1 || lh > 3) warnings.add(warn("STYLE_LINE_HEIGHT", null, "样式 " + entry.getKey() + " 行高 " + lh + " 超出 1~3"));
+            }
+            for (String key : List.of("color", "backgroundColor")) {
+                if (!s.has(key)) continue;
+                String color = s.path(key).asText("");
+                if (!color.matches("#[0-9a-fA-F]{3,8}") && !color.matches("rgba?\\([^)]*\\)")) warnings.add(warn("STYLE_COLOR", null, "样式 " + entry.getKey() + " 的 " + key + " 不是合法颜色：" + color));
+            }
+        }
+    }
+
+    private static void checkStyleRefs(Map<String, JsonNode> elementById, JsonNode styles, List<Finding> blocking, List<Finding> warnings) {
+        for (var e : elementById.entrySet()) {
+            JsonNode refs = e.getValue().get("styleRefIds");
+            if (refs == null || !refs.isArray()) continue;
+            for (JsonNode r : refs) {
+                String ref = r.asText("");
+                if (ref.isEmpty()) continue;
+                if (styles == null || !styles.has(ref)) warnings.add(warn("STYLE_REF_MISSING", e.getKey(), "元素引用了不存在的样式：" + ref));
+            }
+        }
+    }
+
+    private static double num(JsonNode node, String field, double fallback) {
+        if (node == null || !node.has(field) || node.get(field).isNull()) return fallback;
+        JsonNode v = node.get(field);
+        return v.isNumber() ? v.asDouble() : fallback;
+    }
+
+    private static Finding block(String rule, String elementId, String message) { return new Finding(rule, "BLOCKING", elementId, message); }
+    private static Finding warn(String rule, String elementId, String message) { return new Finding(rule, "WARNING", elementId, message); }
+}

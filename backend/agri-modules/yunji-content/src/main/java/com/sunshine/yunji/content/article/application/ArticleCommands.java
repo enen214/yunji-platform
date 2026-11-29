@@ -17,16 +17,12 @@ public class ArticleCommands {
     private final Db db;private final Actors actors;private final com.sunshine.yunji.content.notification.application.ReminderTrackingService reminders;
     public ArticleCommands(Db db,Actors actors,com.sunshine.yunji.content.notification.application.ReminderTrackingService reminders){this.db=db;this.actors=actors;this.reminders=reminders;}
     private static final com.fasterxml.jackson.databind.ObjectMapper JSON=new com.fasterxml.jackson.databind.ObjectMapper();
-    /** 攻略自由排版：校验并规范化 guide_layout。空串视为未提供；非法结构直接 422，不写半成品。 */
+    /** 攻略自由排版：校验并规范化 guide_layout。空串视为未提供；有阻断项直接 422，不写半成品。 */
     private static String canonicalLayout(String raw){
         if(raw==null||raw.isBlank())return null;
-        try{
-            var root=JSON.readTree(raw);
-            var elements=root.get("elements");
-            BusinessException.require(elements!=null&&elements.isArray()&&elements.size()>0,422,"攻略排版文档缺少 elements");
-            BusinessException.require(root.hasNonNull("schema"),422,"攻略排版文档缺少 schema");
-            return JSON.writeValueAsString(root);
-        }catch(BusinessException e){throw e;}
+        var result=com.sunshine.yunji.content.article.domain.GuideLayoutValidator.validate(raw);
+        if(!result.ok()){var first=result.blocking().get(0);throw new BusinessException(422,"["+first.rule()+"] "+first.message());}
+        try{return JSON.writeValueAsString(JSON.readTree(raw));}
         catch(Exception e){throw new BusinessException(422,"攻略排版文档不是合法 JSON");}
     }
     /** 从排版文档取正文纯文本（按 readingOrder，缺省按 order），供搜索与老客户端降级显示。 */
@@ -125,6 +121,27 @@ public class ArticleCommands {
         var rel=validate(b,null);write(id,Db.number(row.get("currentVersionId")),b,rel,a,false);
         db.audit(a.id(),"STAFF","ARTICLE_CORRECTION","ARTICLE",id,Map.of("title",b.title()));return detail(id);
     }
+    /**
+     * 只保存攻略自由排版文档（管理端编辑器专用）。
+     * 不动标题/板块/标签等字段，只写 guide_layout、正文纯文本、两个指纹和载体类型；
+     * 乐观锁沿用现有 lockVersion，不另造事务机制。
+     */
+    @Transactional public Map<String,Object> saveGuideLayout(long id,String raw,int expectedVersion){
+        var a=actors.staff();var row=lock(id,a);
+        BusinessException.require(Db.number(row.get("lockVersion"))==expectedVersion,409,"内容已变化，请刷新后重试");
+        BusinessException.require(db.count("SELECT COUNT(*) FROM article_replacement WHERE old_article_id=? AND status='RESOLVED'",id)==0,409,"已更替资讯不可编辑，请编辑当前信息");
+        String layout=canonicalLayout(raw);
+        BusinessException.require(layout!=null,422,"排版文档不能为空");
+        long content=Db.number(row.get("currentVersionId"));
+        var version=db.one("SELECT relation_snapshot FROM article_version WHERE id=?",content);
+        Map<String,Object> rel=version.get("relationSnapshot")==null?Map.of():db.object(String.valueOf(version.get("relationSnapshot")));
+        String carrier="FREE_LAYOUT";
+        String html=Jsoup.clean(plainFromLayout(layout),Safelist.basicWithImages());
+        db.update("UPDATE article_version SET guide_layout=?,rich_text=?,carrier_type=?,content_digest=?,governance_digest=? WHERE id=?",
+            layout,html,carrier,Db.hash(layout),Db.hash(carrier+"|"+row.get("title")+"|"+rel.get("categoryIds")+"|"+rel.get("labelIds")),content);
+        db.update("UPDATE article SET carrier_type=?,lock_version=lock_version+1,updated_by=? WHERE id=?",carrier,a.id(),id);
+        db.audit(a.id(),"STAFF","ARTICLE_GUIDE_LAYOUT","ARTICLE",id,Map.of("title",String.valueOf(row.get("title")),"contentDigest",Db.hash(layout)));return detail(id);
+    }
     @SuppressWarnings("unchecked") private void write(long id,long content,Draft b,Map<String,Object> rel,Actors.Staff a,boolean first){
         String layout=canonicalLayout(b.guideLayout());
         boolean legacyImage=b.longImageUrl()!=null&&!b.longImageUrl().isBlank();
@@ -171,7 +188,7 @@ public class ArticleCommands {
         String where="tenant_id='000000' AND deleted_at IS NULL AND title LIKE ? ESCAPE '!'";
         return Map.of("items",db.rows(REPLACEMENT_TAIL+"SELECT a.*,rt.tail AS replaced_by_article_id FROM article a LEFT JOIN replacement_tail rt ON rt.root=a.id AND rt.rn=1 WHERE "+where+" ORDER BY a.updated_at DESC,a.id DESC LIMIT ? OFFSET ?",term,size,(page-1)*size),"total",db.count("SELECT COUNT(*) FROM article WHERE "+where,term),"page",page,"size",size);
     }
-    public Map<String,Object> detail(long id){actors.staff();var row=db.one("SELECT a.*,v.rich_text,v.original_text,v.relation_snapshot FROM article a LEFT JOIN article_version v ON v.id=a.current_version_id WHERE a.id=? AND a.tenant_id='000000' AND a.deleted_at IS NULL",id);return row;}
+    public Map<String,Object> detail(long id){actors.staff();var row=db.one("SELECT a.*,v.rich_text,v.original_text,v.relation_snapshot,v.guide_layout FROM article a LEFT JOIN article_version v ON v.id=a.current_version_id WHERE a.id=? AND a.tenant_id='000000' AND a.deleted_at IS NULL",id);return row;}
     @Transactional public Map<String,Object> state(long id,int expected,String action){
         var actor=actors.staff();reminders.lock();var row=lock(id,actor);BusinessException.require(Db.number(row.get("lockVersion"))==expected,409,"内容已变化，请刷新");
         BusinessException.require(Set.of("OFFLINE","RESTORE","DELETE","END").contains(action),422,"未知操作");
