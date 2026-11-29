@@ -15,7 +15,7 @@ async function load(){
  try{
   const [info,act]=await Promise.all([request<Row[]>('GET','/api/v1/me/favorites'),request<Row[]>('GET','/api/v1/me/activity-favorites')])
   items.value=info;activities.value=act
- }catch(e){error.value=(e as Error).message}finally{busy.value=false}
+ }catch(e){if(!token()){signedIn.value=false;items.value=[];activities.value=[];error.value=''}else error.value=(e as Error).message}finally{busy.value=false}
 }
 function visibleItems(){const c=localCancelled.value;const kept:Row[]=[];items.value.forEach(r=>kept.push(r));return kept.filter(r=>!c.has(String(r.id))).concat(items.value.filter(r=>c.has(String(r.id))))}
 function visibleActivities(){const c=localCancelledActivities.value;const kept:Row[]=[];activities.value.forEach(r=>kept.push(r));return kept.filter(r=>!c.has(String(r.id))).concat(activities.value.filter(r=>c.has(String(r.id))))}

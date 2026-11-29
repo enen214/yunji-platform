@@ -26,7 +26,7 @@ async function load(){
     counts.value={daily:Number(daily.total||0),instant:Number(instant.total||0),follow:Number(follow.total||0)}
     const result=await request('GET','/api/v1/me/reminders/rules?page='+page.value+'&size=20&'+filters[tab.value])
     rules.value=result.items||[];total.value=Number(result.total||0)
-  }catch(e){error.value=(e as Error).message}finally{loading.value=false}
+  }catch(e){if(!token()){signedIn.value=false;rules.value=[];error.value=''}else error.value=(e as Error).message}finally{loading.value=false}
 }
 function switchTab(value:Tab){if(loading.value||busy.value)return;tab.value=value;page.value=1;rules.value=[];void load()}
 function openTarget(rule:Row){navigate(rule.targetType==='ARTICLE'?'article':'keyword-updates','?id='+rule.targetId)}
