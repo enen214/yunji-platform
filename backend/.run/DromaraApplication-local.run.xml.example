@@ -1,0 +1,32 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="DromaraApplication-local" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <module name="agri-admin" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.sunshine.DromaraApplication" />
+    <option name="ACTIVE_PROFILES" value="local" />
+    <option name="VM_PARAMETERS" value="-Dfile.encoding=UTF-8" />
+    <option name="PROGRAM_PARAMETERS" value="--server.port=18088 --server.address=127.0.0.1" />
+    <!-- 用法：复制本文件为 DromaraApplication-local.run.xml（该文件名已进 .gitignore），
+         再把 value 为空的项目按本机情况补齐。仓库里不保存任何明文凭据。 -->
+    <envs>
+      <env name="YUNJI_PROFILE" value="local" />
+      <env name="YUNJI_API_PORT" value="18088" />
+      <env name="YUNJI_DB_URL" value="jdbc:mysql://127.0.0.1:3306/yunji_local?connectionTimeZone=UTC&amp;forceConnectionTimeZoneToSession=true&amp;characterEncoding=UTF-8" />
+      <env name="YUNJI_DB_USERNAME" value="root" />
+      <env name="YUNJI_DB_PASSWORD" value="" />
+      <env name="YUNJI_REDIS_HOST" value="127.0.0.1" />
+      <env name="YUNJI_REDIS_PORT" value="16379" />
+      <env name="YUNJI_REDIS_PASSWORD" value="" />
+      <env name="YUNJI_MONITOR_PASSWORD" value="" />
+      <env name="YUNJI_TOKEN_SECRET" value="" />
+      <env name="YUNJI_LOCAL_SECRET" value="" />
+      <env name="YUNJI_STORAGE_ROOT" value="" />
+      <env name="YUNJI_PUBLIC_TENANT" value="000000" />
+      <env name="YUNJI_IDENTITY_ENCRYPTION_KEY" value="" />
+      <env name="YUNJI_WECHAT_APP_ID" value="" />
+      <env name="YUNJI_WECHAT_LOCAL_SIMULATE" value="false" />
+    </envs>
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

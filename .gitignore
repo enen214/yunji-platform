@@ -17,3 +17,6 @@ reports/build/*.log
 reports/browser/*.png
 reports/browser/*.txt
 reports/browser/*.csv
+
+# 运行配置含本机凭据，不入库；模板见同目录 *.run.xml.example
+backend/.run/DromaraApplication-local.run.xml
