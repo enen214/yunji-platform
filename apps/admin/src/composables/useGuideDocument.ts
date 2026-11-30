@@ -334,13 +334,66 @@ export function useGuideDocument() {
     return (el.type === 'title' ? '标题：' : '正文：') + first.slice(0, 12)
   }
 
+  /* ---------------- 安全自动修（差距清单第 4 条③） ---------------- */
+
+  /**
+   * 只收「不需要人做判断」的五类：
+   * 缺 rect、坐标越界、宽度溢出、宽度为 0、空句子。
+   * 其余一律不给按钮——自动改一半、留一半，比不给还难查。
+   */
+  const AUTO_FIXABLE = new Set([
+    'RECT_MISSING',
+    'RECT_OUT_OF_RANGE',
+    'RECT_OVERFLOW',
+    'RECT_WIDTH_ZERO',
+    'SENTENCE_TEXT_EMPTY',
+  ])
+
+  function fixable(rule: string) {
+    return AUTO_FIXABLE.has(String(rule || ''))
+  }
+
+  /**
+   * 点「修一下」时执行。返回是否真的改了（没改就不该报「已修」）。
+   * 一律走 withHistory，改错了可以撤销。
+   */
+  function autoFix(f: Row) {
+    const rule = String(f?.rule || '')
+    if (!AUTO_FIXABLE.has(rule)) return false
+
+    if (rule === 'SENTENCE_TEXT_EMPTY') {
+      // fieldPath 形如 elements[e_1].sentences[s_2].text
+      const m = /\.sentences\[([^\]]+)\]/.exec(String(f.fieldPath || ''))
+      const sid = m ? m[1] : ''
+      const target = (doc.value.sentences || []).find((s: Row) => String(s.id) === sid)
+      if (!target) return false
+      removeSentence(target)
+      notice.value = '空句子已删除（可撤销）。'
+      return true
+    }
+
+    const el = elementById(String(f.elementId || ''))
+    if (!el) return false
+    withHistory(() => {
+      const base = Object.assign({x: 0.04, y: 0, w: 0.92, h: null}, el.rect || {})
+      // 上界留 0.98 而不是 1：给 1-w 留出最小宽度，避免修完反而变成「宽度为 0」
+      const x = clamp(Number(base.x) || 0, 0, 0.98)
+      const y = clamp(Number(base.y) || 0, 0, 1)
+      const raw = Number(base.w)
+      const w = clamp(Number.isFinite(raw) && raw > 0 ? raw : 0.92, 0.02, 1 - x)
+      el.rect = Object.assign({}, base, {x: round3(x), y: round3(y), w: round3(w)})
+    })
+    notice.value = '坐标已收进画布范围（可撤销）。'
+    return true
+  }
+
   return {
     doc, dirty, notice, selection, selectedId, selected, current, selectedSentences, elements, canUndo, canRedo,
     rebuild, withHistory, undo, redo, ensureSelection, bindChangeHandler,
     sentencesOf, elementById, rectOf, label,
     addBlock, removeBlock, moveBlock, reorderBlock,
     addSentence, removeSentence, moveSentence, setSentenceText, setStyle,
-    applyRects, nudge,
+    applyRects, nudge, fixable, autoFix,
   }
 }
 

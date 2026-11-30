@@ -10,13 +10,29 @@
  */
 import {useGuideDocument} from './useGuideDocument'
 import {useGuideApi} from './useGuideApi'
+import {guard, guardHint, type GuardAction, type GuardResult} from './useArticleGuard'
 
 export function useGuideEditor(articleId: () => string) {
   const doc = useGuideDocument()
   const api = useGuideApi(articleId, doc)
   // 文档层不 import 接口层：改动后重新编译由这里接线（避免两个 composable 互相依赖成环）
   doc.bindChangeHandler(() => api.schedulePreview())
-  return {...doc, ...api}
+
+  /**
+   * 七个写入口的统一判断（差距清单第 3 条）。
+   * 上下文每次现读，不缓存——缓存会让按钮停留在上一帧的禁用态。
+   */
+  function check(action: GuardAction): GuardResult {
+    return guard(action, {
+      busy: api.busy.value,
+      loaded: api.loaded.value,
+      dirty: doc.dirty.value,
+      conflict: api.conflict.value,
+      selection: doc.selection.value,
+    })
+  }
+
+  return {...doc, ...api, guard: check, guardHint}
 }
 
 export type GuideEditorStore = ReturnType<typeof useGuideEditor>

@@ -7,6 +7,7 @@
  * 这样面板既能在页面里用，也能被单独挂到别处。
  */
 import {computed} from 'vue'
+import {guardHint, type GuardAction, type GuardResult} from '../../composables/useArticleGuard'
 
 const props = defineProps<{
   title: string
@@ -20,6 +21,8 @@ const props = defineProps<{
   notice: string
   conflict: boolean
   splitInfo: {before: number; after: number} | null
+  /** 七个写入口共用同一个判断（差距清单第 3 条），骨架只消费结果，不自己写条件。 */
+  guard: (action: GuardAction) => GuardResult
 }>()
 
 defineEmits<{
@@ -53,11 +56,11 @@ const draftHint = computed(() => {
    <button class="quiet" :disabled="busy" @click="$emit('back')">返回列表</button>
    <button class="quiet" :disabled="busy || !canUndo" @click="$emit('undo')">撤销</button>
    <button class="quiet" :disabled="busy || !canRedo" @click="$emit('redo')">重做</button>
-   <button class="secondary" :disabled="busy" @click="$emit('validate')">校验</button>
-   <button class="secondary" :disabled="busy" @click="$emit('split')">按标点重切</button>
-   <button class="secondary" :disabled="busy" @click="$emit('preview')">预览</button>
-   <button class="quiet" :disabled="busy || !loaded" @click="$emit('save')">{{ draftSaved && !dirty ? '草稿已存' : '保存草稿' }}</button>
-   <button :disabled="busy || !loaded" @click="$emit('publish')">{{ busy ? '处理中…' : '发布' }}</button>
+   <button class="secondary" :disabled="!guard('validate').ok" :title="guardHint(guard('validate'))" @click="$emit('validate')">校验</button>
+   <button class="secondary" :disabled="!guard('split').ok" :title="guardHint(guard('split'))" @click="$emit('split')">按标点重切</button>
+   <button class="secondary" :disabled="!guard('preview').ok" :title="guardHint(guard('preview'))" @click="$emit('preview')">预览</button>
+   <button class="quiet" :disabled="!guard('saveDraft').ok" :title="guardHint(guard('saveDraft'))" @click="$emit('save')">{{ draftSaved && !dirty ? '草稿已存' : '保存草稿' }}</button>
+   <button :disabled="!guard('publish').ok" :title="guardHint(guard('publish'))" @click="$emit('publish')">{{ busy ? '处理中…' : '发布' }}</button>
   </div>
  </div>
  <p class="error" role="alert">{{ error }}<button v-if="conflict" class="quiet reload" @click="$emit('reload')">载入最新版本（放弃本地改动）</button></p>

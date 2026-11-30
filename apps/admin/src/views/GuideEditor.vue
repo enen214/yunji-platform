@@ -8,6 +8,7 @@
 import {onBeforeUnmount, onMounted} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useGuideEditor} from '../composables/useGuideEditor'
+import type {GuardAction} from '../composables/useArticleGuard'
 import EditorShell from '../components/guide-editor/EditorShell.vue'
 import LayerTree from '../components/guide-editor/LayerTree.vue'
 import GuideCanvas from '../components/guide-editor/GuideCanvas.vue'
@@ -19,8 +20,23 @@ const router = useRouter()
 const s = useGuideEditor(() => String(route.params.id || ''))
 const {title, busy, dirty, draftSaved, loaded, canUndo, canRedo, error, notice, splitInfo, preview, conflict} = s
 
+/**
+ * 入口只消费 guard 的结论：不放行就只写一句原因 + 替代路径，绝不执行。
+ * 按钮已经按同一结论置灰，这里是第二道——键盘/脚本触发也进不去。
+ */
+function run(action: GuardAction, fn: () => void) {
+  const g = s.guard(action)
+  if (!g.ok) {
+    notice.value = `${g.message} —— ${g.alternative}`
+    return
+  }
+  fn()
+}
+
 function openPreview() {
-  preview.value = true
+  run('preview', () => {
+    preview.value = true
+  })
 }
 
 /** 方向键微调：选中块时 1% 步进，按住 shift 5%。输入框里不拦。 */
@@ -54,8 +70,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 <EditorShell
   :title="title" :busy="busy" :dirty="dirty" :draft-saved="draftSaved" :loaded="loaded"
   :can-undo="canUndo" :can-redo="canRedo" :error="error" :notice="notice" :split-info="splitInfo" :conflict="conflict"
-  @back="router.push('/articles')" @undo="s.undo()" @redo="s.redo()" @validate="s.validate()"
-  @split="s.splitByPunctuation()" @preview="openPreview()" @save="s.saveDraft()" @publish="s.publish()" @reload="s.reloadAfterConflict()">
+  :guard="s.guard"
+  @back="router.push('/articles')" @undo="s.undo()" @redo="s.redo()"
+  @validate="run('validate', () => s.validate())"
+  @split="run('split', () => s.splitByPunctuation())" @preview="openPreview()"
+  @save="run('saveDraft', () => s.saveDraft())" @publish="run('publish', () => s.publish())" @reload="s.reloadAfterConflict()">
   <template #layers><LayerTree :s="s"/></template>
   <template #canvas><GuideCanvas :s="s"/></template>
   <template #property><PropertyPanel :s="s"/></template>
