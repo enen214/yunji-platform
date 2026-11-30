@@ -1,0 +1,237 @@
+/**
+ * 攻略编辑器与服务端打交道的那一半：载入、存草稿、发布、校验、切句、编译预览。
+ *
+ * 文档状态在 useGuideDocument，这里只读写它，不自己维护副本；
+ * 编译产物（plan）留在这一层，因为它是服务端算出来的，不是文档的一部分。
+ */
+import {computed, ref} from 'vue'
+import {get, request} from '../api/client'
+import {pct, round3, seedDoc, blankDoc, type GuideDocumentStore, type Row} from './useGuideDocument'
+
+export type Finding = {rule: string; level: string; elementId?: string | null; message: string}
+export type CheckResult = {blocking: Finding[]; warnings: Finding[]}
+
+export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
+  const id = computed(() => articleId())
+  const version = ref(0)
+  const title = ref('')
+  const busy = ref(false)
+  const error = ref('')
+  const loaded = ref(false)
+  const draftSaved = ref(false)
+  /** 存量长图攻略：没有排版文档、只有一张整页长图。首次发布会用新排版替换正文，需要额外确认一次。 */
+  const legacyLongImage = ref(false)
+  const splitInfo = ref<{before: number; after: number} | null>(null)
+  const check = ref<CheckResult | null>(null)
+  const preview = ref(false)
+  /** 服务端编译的 StylePlan：画布与预览都只吃这份产物，前端不再自己合并样式 */
+  const plan = ref<Row | null>(null)
+  const previewState = ref<'idle' | 'running' | 'stale'>('idle')
+
+  async function act(fn: () => Promise<void>) {
+    if (busy.value) return
+    busy.value = true
+    error.value = ''
+    d.notice.value = ''
+    try {
+      await fn()
+    } catch (e) {
+      error.value = (e as Error).message
+    } finally {
+      busy.value = false
+    }
+  }
+
+  async function load(skipGuard = false) {
+    const run = async () => {
+      const data: Row = await get('/api/v1/admin/articles/' + id.value)
+      title.value = data.title || ''
+      version.value = Number(data.lockVersion || 0)
+      // 有未发布草稿时优先编辑草稿，避免运营以为改动丢了
+      const source = data.guideLayoutDraft || data.guideLayout
+      if (source) {
+        try {
+          const parsed = JSON.parse(source)
+          d.doc.value = {
+            schema: parsed.schema || 'guide-layout/1',
+            elements: parsed.elements || [],
+            sentences: parsed.sentences || [],
+            styles: parsed.styles || {},
+            readingOrder: parsed.readingOrder || [],
+            assets: parsed.assets || [],
+          }
+        } catch (e) {
+          error.value = '库里存的排版文档不是合法 JSON，已从空白开始'
+          d.doc.value = blankDoc()
+        }
+      } else {
+        d.doc.value = seedDoc()
+      }
+      // 只有"压根没有排版文档"才给默认三段。草稿里 elements 为空说明运营自己删光了，
+      // 这种情况保留空文档（画布给空态提示），不要把三块默认内容悄悄塞回去再覆盖他的草稿。
+      draftSaved.value = !!data.guideLayoutDraft
+      legacyLongImage.value = !source && data.carrierType === 'LONG_IMAGE'
+      if (legacyLongImage.value) {
+        d.notice.value =
+          '这条是存量长图攻略，还没有排版文档。现在保存草稿会新建一份排版，发布后正文改用新排版（原长图仍留在库里，读者端不再展示）。'
+      }
+      d.dirty.value = false
+      d.rebuild()
+      d.ensureSelection()
+      loaded.value = true
+      schedulePreview(true)
+    }
+    if (skipGuard) await run()
+    else await act(run)
+  }
+
+  /** 存草稿：只写草稿区，读者端看不到。 */
+  async function saveDraft() {
+    if (!loaded.value) return
+    await act(async () => {
+      const body = {layout: JSON.stringify(d.doc.value), expectedVersion: version.value}
+      const data: Row = await request('PUT', '/api/v1/admin/articles/' + id.value + '/guide-layout', body)
+      version.value = Number(data.lockVersion || version.value + 1)
+      d.dirty.value = false
+      draftSaved.value = true
+      d.notice.value = '草稿已保存。读者端还是上一版，点「发布」才上线。'
+    })
+  }
+
+  /** 发布：校验 → 服务端按标点切句固化 → 编译上线。 */
+  async function publish() {
+    if (!loaded.value) return
+    // 存量长图首次升级是一次性不可逆动作：seed() 会给三块默认文案，误点发布等于整篇长图被替换
+    if (legacyLongImage.value) {
+      const ok = confirm('这条是存量长图攻略，还没有排版文档。发布会用当前这份新排版替换正文，原长图仍留在库里但读者端不再展示。确定发布？')
+      if (!ok) return
+    }
+    await act(async () => {
+      const chk: CheckResult = await request('POST', '/api/v1/admin/articles/guide-layout/validate', {
+        layout: JSON.stringify(d.doc.value),
+      })
+      check.value = chk
+      if (chk.blocking.length) {
+        error.value = '有 ' + chk.blocking.length + ' 项阻断，按校验结果改完再发布'
+        return
+      }
+      const data: Row = await request('POST', '/api/v1/admin/articles/' + id.value + '/guide-layout/publish', {
+        layout: JSON.stringify(d.doc.value),
+        expectedVersion: version.value,
+        changeSummary: '',
+      })
+      version.value = Number(data.lockVersion || version.value + 1)
+      d.dirty.value = false
+      draftSaved.value = false
+      d.notice.value = '已发布。服务端已按标点固化句子边界，读者端刷新即为新排版。'
+      // 发布后文档会被切句，重新载入拿固化后的版本（句子 id 会变）
+      await load(true)
+    })
+  }
+
+  /** 按标点重切（只读接口）：把当前文档就地换成服务端切句结果。 */
+  async function splitByPunctuation() {
+    await act(async () => {
+      const data: Row = await request('POST', '/api/v1/admin/articles/guide-layout/split', {
+        layout: JSON.stringify(d.doc.value),
+      })
+      const parsed = JSON.parse(data.layout)
+      d.withHistory(() => {
+        d.doc.value.elements = parsed.elements || d.doc.value.elements
+        d.doc.value.sentences = parsed.sentences || d.doc.value.sentences
+        d.doc.value.readingOrder = parsed.readingOrder || []
+      })
+      splitInfo.value = {before: Number(data.before || 0), after: Number(data.after || 0)}
+      d.notice.value = `已按标点重切：${data.before} 句 → ${data.after} 句`
+    })
+  }
+
+  async function validate() {
+    await act(async () => {
+      check.value = await request('POST', '/api/v1/admin/articles/guide-layout/validate', {
+        layout: JSON.stringify(d.doc.value),
+      })
+      const blocking = check.value?.blocking?.length || 0
+      const warnings = check.value?.warnings?.length || 0
+      d.notice.value = blocking ? `有 ${blocking} 项阻断，必须先改` : `校验通过${warnings ? `，另有 ${warnings} 条提示` : ''}`
+    })
+  }
+
+  /* ---------------- 渲染：只吃服务端编译的 StylePlan ---------------- */
+
+  /** 编辑器改动后重新编译；350ms 防抖，避免每敲一个字都打接口。 */
+  let previewTimer: ReturnType<typeof setTimeout> | undefined
+  function schedulePreview(now = false) {
+    previewState.value = 'running'
+    if (previewTimer) clearTimeout(previewTimer)
+    const run = async () => {
+      try {
+        const data: Row = await request('POST', '/api/v1/admin/articles/guide-layout/preview', {
+          layout: JSON.stringify(d.doc.value),
+        })
+        plan.value = data.plan
+        splitInfo.value = {before: Number(data.sentenceCount || 0), after: Number(data.publishedSentenceCount || 0)}
+        previewState.value = 'idle'
+      } catch (e) {
+        // 文档还不合法（422）时保留上一版画面，不打断编辑
+        previewState.value = 'stale'
+      }
+    }
+    if (now) void run()
+    else previewTimer = setTimeout(() => void run(), 350)
+  }
+
+  const planBlocks = computed<Row[]>(() => (Array.isArray(plan.value?.blocks) ? (plan.value as Row).blocks : []))
+  const sentenceText = computed<Record<string, string>>(() => {
+    const map: Record<string, string> = {}
+    for (const s of d.doc.value.sentences || []) map[String(s.id)] = String(s.text ?? '')
+    return map
+  })
+
+  /** 块外框：编译产物给百分比。画布会在拖动时叠加本地 override，预览直接用这份。 */
+  function boxStyle(block: Row) {
+    const x = pct(block.ml) / 100
+    const y = pct(block.mt) / 100
+    const w = pct(block.w, 100) / 100
+    const out: Row = {marginLeft: round3(x * 100) + '%', width: round3(w * 100) + '%', marginTop: round3(y * 100) + '%'}
+    const z = Number(block.z)
+    if (Number.isFinite(z) && z !== 0) out.zIndex = String(z)
+    return out
+  }
+
+  /** 句子样式：只认 plan.styles，前端不再做 styleRefIds / inlineStyle 合并 */
+  function styleForSid(sid: string) {
+    const s: Row = (plan.value?.styles || {})[sid] || {}
+    const out: Row = {display: 'block'}
+    const size = Number(s.fontSize)
+    if (Number.isFinite(size) && size > 0) out.fontSize = size + 'px'
+    if (s.color) out.color = String(s.color)
+    const lh = Number(s.lineHeight)
+    if (Number.isFinite(lh) && lh > 0) out.lineHeight = String(lh)
+    if (s.fontWeight) out.fontWeight = String(s.fontWeight)
+    if (s.textAlign) out.textAlign = String(s.textAlign)
+    if (s.letterSpacing != null) out.letterSpacing = String(s.letterSpacing) + 'px'
+    if (s.backgroundColor) out.backgroundColor = String(s.backgroundColor)
+    if (s.textDecoration) out.textDecoration = String(s.textDecoration)
+    return out
+  }
+
+  /** 属性面板回显：取该元素第一句已编译出来的样式 */
+  function styleOf(el: Row) {
+    const first = (d.doc.value.sentences || []).find((s: Row) => s.elementId === el.id)
+    return first ? (plan.value?.styles || {})[first.id] || {} : {}
+  }
+
+  function closeCheck() {
+    check.value = null
+  }
+
+  return {
+    id, version, title, busy, error, loaded, draftSaved, legacyLongImage, splitInfo, check, preview,
+    plan, previewState, planBlocks, sentenceText,
+    load, saveDraft, publish, validate, splitByPunctuation, closeCheck,
+    schedulePreview, boxStyle, styleForSid, styleOf,
+  }
+}
+
+export type GuideApiStore = ReturnType<typeof useGuideApi>

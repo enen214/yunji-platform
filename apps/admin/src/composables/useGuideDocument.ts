@@ -1,0 +1,347 @@
+/**
+ * 攻略文档的"本地编辑"部分：文档状态、选中、命令、撤销、阅读顺序重算。
+ *
+ * 不碰网络、不碰服务端产物：编译预览由 useGuideApi 注入 onDocumentChange 回调触发，
+ * 这样文档层可以单独测，也不会和接口层互相 import 成环。
+ *
+ * 两条不变量：
+ *  1) 任何改动文档的操作都必须走 withHistory()，否则撤销会漏步；
+ *  2) readingOrder 恒等于「块顺序 + 块内句子顺序」，withHistory 每次都会 rebuild()。
+ */
+import {computed, ref} from 'vue'
+import {useEditorHistory} from './useEditorHistory'
+
+export type Row = Record<string, any>
+
+/** 部署在 375px 逻辑宽画布上；坐标一律百分比（0~1），字号直接用 px。 */
+export const CANVAS_WIDTH = 375
+
+export function clamp(v: number, min: number, max: number) {
+  return Math.min(Math.max(v, min), max)
+}
+export function round3(v: number) {
+  return Math.round(v * 1000) / 1000
+}
+export function pct(v: unknown, fallback = 0) {
+  const n = Number(v)
+  return Number.isFinite(n) ? n : fallback
+}
+
+export const BLOCK_TYPES = [
+  {v: 'title', n: '标题块'},
+  {v: 'text', n: '正文块'},
+  {v: 'image', n: '图片块'},
+]
+export const NUM_STYLE = [
+  {k: 'fontSize', n: '字号', min: 10, max: 72, step: 1},
+  {k: 'lineHeight', n: '行高', min: 1, max: 3, step: 0.1},
+]
+
+export function blankDoc(): Row {
+  return {schema: 'guide-layout/1', elements: [], sentences: [], styles: {}, readingOrder: [], assets: []}
+}
+
+function uid(prefix: string) {
+  return prefix + '_' + Math.random().toString(36).slice(2, 8)
+}
+
+/** 空白攻略的默认三段：标题 / 正文 / 提示，直接可改，比纯空画布好用。 */
+export function seedDoc(): Row {
+  const t = uid('e')
+  const b = uid('e')
+  const n = uid('e')
+  return {
+    schema: 'guide-layout/1',
+    assets: [],
+    styles: {
+      st_t: {fontSize: 24, fontWeight: 600, color: '#1F3A2E', lineHeight: 1.4},
+      st_b: {fontSize: 16, color: '#333333', lineHeight: 1.9},
+      st_n: {fontSize: 14, color: '#5B7065', lineHeight: 1.7, backgroundColor: '#F2F7F4'},
+    },
+    elements: [
+      {id: t, type: 'title', role: 'body', parentId: null, childIndex: 0, zOrder: 0, rect: {x: 0.04, y: 0, w: 0.92, h: null}, hStrategy: 'CONTENT', styleRefIds: ['st_t'], inlineStyle: {}, imageUrl: null, locked: false, visible: true},
+      {id: b, type: 'text', role: 'body', parentId: null, childIndex: 1, zOrder: 1, rect: {x: 0.04, y: 0.01, w: 0.92, h: null}, hStrategy: 'CONTENT', styleRefIds: ['st_b'], inlineStyle: {}, imageUrl: null, locked: false, visible: true},
+      {id: n, type: 'text', role: 'body', parentId: null, childIndex: 2, zOrder: 2, rect: {x: 0.08, y: 0.01, w: 0.84, h: null}, hStrategy: 'CONTENT', styleRefIds: ['st_n'], inlineStyle: {}, imageUrl: null, locked: false, visible: true},
+    ],
+    sentences: [
+      {id: uid('s'), elementId: t, order: 0, text: '标题写在这里'},
+      {id: uid('s'), elementId: b, order: 1, text: '第一句正文。'},
+      {id: uid('s'), elementId: n, order: 2, text: '提示：这句会显示在浅色提示块里。'},
+    ],
+    readingOrder: [],
+  }
+}
+
+export function useGuideDocument() {
+  const doc = ref<Row>(blankDoc())
+  const dirty = ref(false)
+  const notice = ref('')
+  const selection = ref<string[]>([])
+  const history = useEditorHistory(80)
+  const {canUndo, canRedo} = history
+
+  /** 由 useGuideApi 注入：文档改动后重新编译预览（350ms 防抖在那边做） */
+  let onDocumentChange: (() => void) | null = null
+  function bindChangeHandler(fn: () => void) {
+    onDocumentChange = fn
+  }
+
+  /** 单选视图：旧代码里的 selectedId.value = xxx 仍然有效，多选直接改 selection。 */
+  const selectedId = computed<string>({
+    get: () => selection.value[0] || '',
+    set: (v: string) => {
+      selection.value = v ? [v] : []
+    },
+  })
+
+  const elements = computed<Row[]>(() => (doc.value.elements || []).filter((e: Row) => e && e.id))
+  const selected = computed<Row | null>(() => elements.value.find((e) => e.id === selectedId.value) || null)
+  /** 模板里用：selected 可能为 null，这里给非空视图，配合 v-if="selected" 使用。 */
+  const current = computed<Row>(() => selected.value || ({} as Row))
+  const selectedSentences = computed<Row[]>(() =>
+    (doc.value.sentences || []).filter((s: Row) => s.elementId === selectedId.value),
+  )
+
+  function sentencesOf(elementId: string) {
+    const list: Row[] = (doc.value.sentences || []).filter((s: Row) => s.elementId === elementId)
+    const ranked = doc.value.readingOrder || []
+    return list.slice().sort((a: Row, b: Row) => {
+      const ia = ranked.indexOf(a.id)
+      const ib = ranked.indexOf(b.id)
+      if (ia !== ib) return (ia < 0 ? Number.MAX_SAFE_INTEGER : ia) - (ib < 0 ? Number.MAX_SAFE_INTEGER : ib)
+      return Number(a.order || 0) - Number(b.order || 0)
+    })
+  }
+
+  /** 阅读顺序恒等于「块顺序 + 块内句子顺序」，任何改动后都重算一遍，保证不会漏句。 */
+  function rebuild() {
+    const els = elements.value
+    const ordered: Row[] = []
+    els.forEach((el) => {
+      const own = (doc.value.sentences || []).filter((s: Row) => s.elementId === el.id)
+      own.sort((a: Row, b: Row) => Number(a.order || 0) - Number(b.order || 0))
+      own.forEach((s: Row, i: number) => {
+        s.order = i
+        ordered.push(s)
+      })
+    })
+    // 没有归属元素的句子（理论上不该存在）追加在最后，避免静默丢内容
+    const orphans = (doc.value.sentences || []).filter((s: Row) => !els.some((el) => el.id === s.elementId))
+    doc.value.sentences = ordered.concat(orphans)
+    doc.value.readingOrder = doc.value.sentences.map((s: Row) => s.id)
+  }
+
+  function withHistory(fn: () => void) {
+    history.record(JSON.stringify(doc.value))
+    fn()
+    rebuild()
+    dirty.value = true
+    notice.value = ''
+    onDocumentChange?.()
+  }
+
+  function undo() {
+    const snapshot = history.takeUndo(JSON.stringify(doc.value))
+    if (!snapshot) return
+    doc.value = JSON.parse(snapshot)
+    dirty.value = true
+    ensureSelection()
+    onDocumentChange?.()
+  }
+
+  function redo() {
+    const snapshot = history.takeRedo(JSON.stringify(doc.value))
+    if (!snapshot) return
+    doc.value = JSON.parse(snapshot)
+    dirty.value = true
+    ensureSelection()
+    onDocumentChange?.()
+  }
+
+  function ensureSelection() {
+    const alive = selection.value.filter((sid: string) => elements.value.some((e) => e.id === sid))
+    if (alive.length !== selection.value.length) selection.value = alive
+    if (!selection.value.length && elements.value[0]?.id) selection.value = [elements.value[0].id]
+  }
+
+  /* ---------------- 块操作 ---------------- */
+
+  function addBlock(type: string) {
+    withHistory(() => {
+      const styleKey = type === 'title' ? 'st_t' : 'st_b'
+      if (!doc.value.styles[styleKey]) {
+        doc.value.styles[styleKey] =
+          type === 'title'
+            ? {fontSize: 24, fontWeight: 600, color: '#1F3A2E', lineHeight: 1.4}
+            : {fontSize: 16, color: '#333333', lineHeight: 1.9}
+      }
+      // 图片块默认留空：不要给 "https://" 这种能过校验却加载不出来的空壳地址
+      const el: Row = {
+        id: uid('e'),
+        type,
+        role: 'body',
+        parentId: null,
+        childIndex: elements.value.length,
+        zOrder: elements.value.length,
+        rect: {x: 0.04, y: 0.02, w: 0.92, h: null},
+        hStrategy: 'CONTENT',
+        styleRefIds: [styleKey],
+        inlineStyle: {},
+        imageUrl: null,
+        locked: false,
+        visible: true,
+      }
+      doc.value.elements.push(el)
+      if (type !== 'image') doc.value.sentences.push({id: uid('s'), elementId: el.id, order: 0, text: '新句子'})
+      selectedId.value = el.id
+    })
+    // withHistory 内部会清 notice，所以提示必须放在它之后
+    if (type === 'image') notice.value = '图片块建好了，请在右侧填 https 图片地址，否则校验会拦（避免发出去是裂图）。'
+  }
+
+  function removeBlock(el: Row) {
+    if (!confirm(`删除「${label(el)}」及其 ${sentencesOf(el.id).length} 句正文？`)) return
+    withHistory(() => {
+      doc.value.elements = doc.value.elements.filter((e: Row) => e.id !== el.id)
+      doc.value.sentences = doc.value.sentences.filter((s: Row) => s.elementId !== el.id)
+      doc.value.elements.forEach((e: Row, i: number) => {
+        e.childIndex = i
+        e.zOrder = i
+      })
+      ensureSelection()
+    })
+  }
+
+  function moveBlock(el: Row, delta: number) {
+    const list = doc.value.elements as Row[]
+    const from = list.findIndex((e) => e.id === el.id)
+    const to = from + delta
+    if (from < 0 || to < 0 || to >= list.length) return
+    withHistory(() => {
+      const [item] = list.splice(from, 1)
+      list.splice(to, 0, item)
+      list.forEach((e, i) => {
+        e.childIndex = i
+        e.zOrder = i
+      })
+    })
+  }
+
+  /** 图层树拖放排序：把 fromId 插到 toId 的位置（图层顺序 = 阅读顺序）。 */
+  function reorderBlock(fromId: string, toId: string) {
+    const list = doc.value.elements as Row[]
+    const from = list.findIndex((e) => e.id === fromId)
+    const to = list.findIndex((e) => e.id === toId)
+    if (from < 0 || to < 0 || from === to) return
+    withHistory(() => {
+      const [item] = list.splice(from, 1)
+      list.splice(to, 0, item)
+      list.forEach((e, i) => {
+        e.childIndex = i
+        e.zOrder = i
+      })
+    })
+  }
+
+  /* ---------------- 句子操作 ---------------- */
+
+  function addSentence(el: Row) {
+    withHistory(() => {
+      doc.value.sentences.push({id: uid('s'), elementId: el.id, order: selectedSentences.value.length, text: '新句子'})
+    })
+  }
+
+  function removeSentence(s: Row) {
+    withHistory(() => {
+      doc.value.sentences = doc.value.sentences.filter((x: Row) => x.id !== s.id)
+    })
+  }
+
+  function moveSentence(s: Row, delta: number) {
+    const own = sentencesOf(s.elementId)
+    const from = own.findIndex((x) => x.id === s.id)
+    const to = from + delta
+    if (from < 0 || to < 0 || to >= own.length) return
+    withHistory(() => {
+      const [item] = own.splice(from, 1)
+      own.splice(to, 0, item)
+      own.forEach((x, i) => {
+        x.order = i
+      })
+    })
+  }
+
+  /* ---------------- 样式写入（写进 inlineStyle，编译由服务端统一做） ---------------- */
+
+  function setSentenceText(s: Row, value: string) {
+    if (String(s.text || '') === value) return
+    withHistory(() => {
+      s.text = value
+    })
+  }
+
+  function setStyle(el: Row, key: string, value: unknown) {
+    const prev = (el.inlineStyle || {})[key]
+    if (String(prev ?? '') === String(value ?? '')) return
+    withHistory(() => {
+      el.inlineStyle = Object.assign({}, el.inlineStyle || {})
+      if (value === '' || value === null || value === undefined) delete el.inlineStyle[key]
+      else el.inlineStyle[key] = value
+    })
+  }
+
+  /* ---------------- 画布 -> 文档的坐标写回 ---------------- */
+
+  function elementById(eid: string) {
+    return elements.value.find((e: Row) => e.id === eid) || null
+  }
+
+  function rectOf(eid: string) {
+    const el = elementById(eid)
+    return {x: pct(el?.rect?.x), y: pct(el?.rect?.y), w: pct(el?.rect?.w, 1)}
+  }
+
+  /** 画布拖动/缩放松手时一次写回（拖动过程不写文档，避免每帧打预览接口）。 */
+  function applyRects(next: Record<string, {x: number; y: number; w: number}>) {
+    const ids = Object.keys(next).filter((eid) => elementById(eid))
+    if (!ids.length) return
+    withHistory(() => {
+      for (const eid of ids) {
+        const n = next[eid]
+        const el = elementById(eid)
+        if (!el) continue
+        el.rect = Object.assign({}, el.rect, {x: round3(n.x), y: round3(n.y), w: round3(n.w)})
+      }
+    })
+  }
+
+  /** 方向键微调：选中块时 1% 步进，按住 shift 5%。 */
+  function nudge(dx: number, dy: number) {
+    if (!selection.value.length) return
+    withHistory(() => {
+      for (const eid of selection.value) {
+        const el = elementById(eid)
+        if (!el) continue
+        const r = rectOf(eid)
+        el.rect = Object.assign({}, el.rect, {x: round3(clamp(r.x + dx, 0, 1 - r.w)), y: round3(clamp(r.y + dy, 0, 1))})
+      }
+    })
+  }
+
+  function label(el: Row) {
+    if (el.type === 'image') return '图片块'
+    const first = sentencesOf(el.id)[0]?.text || '（空）'
+    return (el.type === 'title' ? '标题：' : '正文：') + first.slice(0, 12)
+  }
+
+  return {
+    doc, dirty, notice, selection, selectedId, selected, current, selectedSentences, elements, canUndo, canRedo,
+    rebuild, withHistory, undo, redo, ensureSelection, bindChangeHandler,
+    sentencesOf, elementById, rectOf, label,
+    addBlock, removeBlock, moveBlock, reorderBlock,
+    addSentence, removeSentence, moveSentence, setSentenceText, setStyle,
+    applyRects, nudge,
+  }
+}
+
+export type GuideDocumentStore = ReturnType<typeof useGuideDocument>

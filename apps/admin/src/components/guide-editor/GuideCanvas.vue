@@ -197,7 +197,8 @@ function onCanvasUp(ev: PointerEvent) {
    <span v-if="selection.includes(el.id)" class="rs-handle" :data-bid="el.id"></span>
   </div>
   <div v-if="marquee" class="marquee" :style="{left: marquee.x + 'px', top: marquee.y + 'px', width: marquee.w + 'px', height: marquee.h + 'px'}"></div>
-  <p v-if="!planBlocks.length" class="empty">{{ previewState === 'stale' ? '文档还有阻断项，先按右侧提示改完再编译' : '正在编译排版…' }}</p>
+  <p v-if="!elements.length" class="empty">文档是空的，从左栏「+ 标题块 / + 正文块」开始。</p>
+  <p v-else-if="!planBlocks.length" class="empty">{{ previewState === 'stale' ? '文档还有阻断项，先按右侧提示改完再编译' : '正在编译排版…' }}</p>
  </div>
 </div>
 </template>
