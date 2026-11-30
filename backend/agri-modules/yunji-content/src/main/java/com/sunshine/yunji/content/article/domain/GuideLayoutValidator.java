@@ -21,8 +21,12 @@ import java.util.Set;
  */
 public final class GuideLayoutValidator {
 
-    /** 单条校验结论。level 取值 BLOCKING / WARNING。 */
-    public record Finding(String rule, String level, String elementId, String message) {}
+    /**
+     * 单条校验结论。level 取值 BLOCKING / WARNING。
+     * fieldPath 指到具体字段（如 elements[e_3].rect.x），管理端据此把失败项定位到属性面板的某个输入框，
+     * 不再只给一句「坐标超出画布」让运营自己猜是 x 还是 w。
+     */
+    public record Finding(String rule, String level, String elementId, String fieldPath, String message) {}
 
     public record Result(List<Finding> blocking, List<Finding> warnings) {
         public boolean ok() { return blocking.isEmpty(); }
@@ -83,7 +87,12 @@ public final class GuideLayoutValidator {
         new Rule("STYLE_REF_MISSING", "WARNING", "引用了不存在的样式"),
         new Rule("SENTENCE_NOT_SPLIT", "WARNING", "单句含多个句末标点（发布时自动切分）"),
         new Rule("SENTENCE_ORDER_INVALID", "WARNING", "句子 order 重复或为负"),
-        new Rule("IMAGE_URL_EMPTY_PATH", "WARNING", "图片地址只有 https:// 没有路径")
+        new Rule("IMAGE_URL_EMPTY_PATH", "WARNING", "图片地址只有 https:// 没有路径"),
+        // 能力预检（cap-matrix 最小版）：只做「样式键是否被实现支持」这一层，
+        // 因为样式白名单是唯一能确定的事实；三端具体差异要等真机/官方文档逐条核，不在这里编。
+        new Rule("CAP_STYLE_UNSUPPORTED", "WARNING", "样式键没有实现，写了也不会生效"),
+        new Rule("CAP_FONT_FAMILY", "WARNING", "自定义字体不支持（小程序字体族会漂移）"),
+        new Rule("RECT_FIXED_HEIGHT", "WARNING", "固定高度可能裁切正文")
     );
 
     /** 规则总数（阻断 + 警告）。 */
@@ -100,8 +109,36 @@ public final class GuideLayoutValidator {
     private static final int MAX_ELEMENTS = 300;
     private static final int MAX_SENTENCES = 3000;
     private static final int MAX_SENTENCE_CHARS = 2000;
-    /** 百分比坐标的分母是 750 设计稿宽度，浮点误差留 2% 余量。 */
+    /** 百分比坐标的分母是 375 逻辑宽（编辑器画布与读者端同宽），浮点误差留 2% 余量。 */
     private static final double EDGE_TOLERANCE = 0.02;
+
+    /**
+     * 规则码 → 字段名。用于把失败项定位到具体字段：
+     * 有 elementId 时拼成 `elements[<id>].<字段>`，没有就是根字段名（如 readingOrder）。
+     * 句子/样式表这类需要更细路径的，在调用处用 blockAt/warnAt 显式给。
+     */
+    private static final Map<String, String> RULE_FIELD = Map.ofEntries(
+        Map.entry("SCHEMA_MISSING", "schema"), Map.entry("SCHEMA_UNSUPPORTED", "schema"),
+        Map.entry("ELEMENT_ID_MISSING", "id"), Map.entry("ELEMENT_ID_DUPLICATE", "id"),
+        Map.entry("ELEMENT_TYPE_INVALID", "type"), Map.entry("ELEMENT_ROLE_INVALID", "role"),
+        Map.entry("RECT_MISSING", "rect"), Map.entry("RECT_OUT_OF_RANGE", "rect"),
+        Map.entry("RECT_WIDTH_ZERO", "rect"), Map.entry("RECT_OVERFLOW", "rect"),
+        Map.entry("RECT_FIXED_HEIGHT", "hStrategy"),
+        Map.entry("BODY_ROTATED", "rotation"), Map.entry("DECOR_ROTATED", "rotation"),
+        Map.entry("IMAGE_URL_MISSING", "imageUrl"), Map.entry("IMAGE_URL_NOT_HTTPS", "imageUrl"),
+        Map.entry("IMAGE_URL_EMPTY_PATH", "imageUrl"),
+        Map.entry("ELEMENT_NO_TEXT", "sentences"), Map.entry("CONTAINER_HIDDEN", "visible"),
+        Map.entry("ZORDER_DUPLICATE", "zOrder"),
+        Map.entry("PARENT_MISSING", "parentId"), Map.entry("PARENT_CYCLE", "parentId"),
+        Map.entry("STYLE_REF_MISSING", "styleRefIds"),
+        Map.entry("CAP_STYLE_UNSUPPORTED", "inlineStyle"), Map.entry("CAP_FONT_FAMILY", "inlineStyle"),
+        Map.entry("BODY_MISSING", "elements"), Map.entry("BODY_TEXT_EMPTY", "sentences"),
+        Map.entry("ELEMENTS_EMPTY", "elements"), Map.entry("ELEMENTS_TOO_MANY", "elements"),
+        Map.entry("SENTENCES_EMPTY", "sentences"), Map.entry("SENTENCES_TOO_MANY", "sentences"),
+        Map.entry("READING_ORDER_MISSING", "readingOrder"), Map.entry("READING_ORDER_UNKNOWN", "readingOrder"),
+        Map.entry("READING_ORDER_DUPLICATE", "readingOrder"), Map.entry("READING_ORDER_INCOMPLETE", "readingOrder"),
+        Map.entry("STYLES_INVALID", "styles")
+    );
 
     private GuideLayoutValidator() {}
 
@@ -179,18 +216,19 @@ public final class GuideLayoutValidator {
                 } else {
                     textElementIds.add(elementId);
                 }
-                if (text.isBlank()) blocking.add(block("SENTENCE_TEXT_EMPTY", elementId, "句子 " + sid + " 内容为空"));
-                else if (text.length() > MAX_SENTENCE_CHARS) blocking.add(block("SENTENCE_TEXT_TOO_LONG", elementId, "句子 " + sid + " 长度 " + text.length() + " 超过 " + MAX_SENTENCE_CHARS + " 字"));
+                String sentenceAt = (elementId.isEmpty() ? "sentences" : "elements[" + elementId + "].sentences") + "[" + sid + "]";
+                if (text.isBlank()) blocking.add(blockAt("SENTENCE_TEXT_EMPTY", elementId, sentenceAt + ".text", "句子 " + sid + " 内容为空"));
+                else if (text.length() > MAX_SENTENCE_CHARS) blocking.add(blockAt("SENTENCE_TEXT_TOO_LONG", elementId, sentenceAt + ".text", "句子 " + sid + " 长度 " + text.length() + " 超过 " + MAX_SENTENCE_CHARS + " 字"));
                 else if (GuideSentenceSplitter.splitText(text).size() > 1)
-                    warnings.add(warn("SENTENCE_NOT_SPLIT", elementId, "句子 " + sid + " 含多个句末标点，发布时会按标点自动切分"));
+                    warnings.add(warnAt("SENTENCE_NOT_SPLIT", elementId, sentenceAt + ".text", "句子 " + sid + " 含多个句末标点，发布时会按标点自动切分"));
                 // order 只在同一元素内比：不同块各自从 0 编号是常见写法，不该算重复
                 if (s.has("order")) {
                     int orderValue = s.path("order").asInt(0);
                     String bucket = elementId.isEmpty() ? "_" : elementId;
                     if (orderValue < 0) {
-                        warnings.add(warn("SENTENCE_ORDER_INVALID", elementId, "句子 " + sid + " 的 order 为负数（" + orderValue + "），排序时会跑到最前"));
+                        warnings.add(warnAt("SENTENCE_ORDER_INVALID", elementId, sentenceAt + ".order", "句子 " + sid + " 的 order 为负数（" + orderValue + "），排序时会跑到最前"));
                     } else if (!ordersByElement.computeIfAbsent(bucket, k -> new LinkedHashSet<>()).add(orderValue)) {
-                        warnings.add(warn("SENTENCE_ORDER_INVALID", elementId, "句子 " + sid + " 的 order 在同块内重复"));
+                        warnings.add(warnAt("SENTENCE_ORDER_INVALID", elementId, sentenceAt + ".order", "句子 " + sid + " 的 order 在同块内重复"));
                     }
                 }
             }
@@ -264,6 +302,29 @@ public final class GuideLayoutValidator {
             else if (url.length() <= "https://".length()) warnings.add(warn("IMAGE_URL_EMPTY_PATH", id, "图片地址只有 https:// 没有具体路径，读者端会显示裂图"));
         }
         if ("container".equals(type) && !el.path("visible").asBoolean(true)) warnings.add(warn("CONTAINER_HIDDEN", id, "容器被隐藏，其子元素不会显示"));
+
+        // —— 能力预检（cap-matrix 最小版）——
+        // 编辑器只能写白名单内的键，但文档还会从导入、接口、手改进来。编译器只拷贝白名单内的键，
+        // 所以写了不生效的键必须点出来，否则运营会以为「设了没反应」是 bug。
+        JsonNode inline = el.path("inlineStyle");
+        if (inline.isObject()) {
+            var keys = inline.fieldNames();
+            while (keys.hasNext()) {
+                String key = keys.next();
+                if (GuideStyleCompiler.supportedStyleKeys().contains(key)) continue;
+                if ("fontFamily".equals(key) || "font-family".equals(key)) {
+                    warnings.add(warnAt("CAP_FONT_FAMILY", id, "elements[" + id + "].inlineStyle." + key, "不支持自定义字体（小程序字体族会漂移），这个键会被忽略"));
+                } else {
+                    warnings.add(warnAt("CAP_STYLE_UNSUPPORTED", id, "elements[" + id + "].inlineStyle." + key, "样式键 " + key + " 没有实现，写了不会生效"));
+                }
+            }
+        }
+        // 固定高度：hStrategy / rect.h 目前不参与渲染（编译器只出 ml/w/mt/z），
+        // 设了既不会裁切、也不会真有固定高度。这里按「设了但没生效」提示，避免运营误以为生效。
+        String hStrategy = el.path("hStrategy").asText("");
+        if (!hStrategy.isEmpty() && !"CONTENT".equals(hStrategy)) {
+            warnings.add(warn("RECT_FIXED_HEIGHT", id, "这块设了 " + hStrategy + " 高度策略，当前版本高度不参与渲染，改回 CONTENT 以免误以为生效"));
+        }
     }
 
     private static void detectParentCycle(Map<String, JsonNode> elementById, List<Finding> blocking) {
@@ -296,16 +357,16 @@ public final class GuideLayoutValidator {
             if (!s.isObject()) { warnings.add(warn("STYLE_INVALID", null, "样式 " + entry.getKey() + " 不是对象")); continue; }
             if (s.has("fontSize")) {
                 double size = s.path("fontSize").asDouble(0);
-                if (size < 10 || size > 72) warnings.add(warn("STYLE_FONT_SIZE", null, "样式 " + entry.getKey() + " 字号 " + size + " 超出 10~72"));
+                if (size < 10 || size > 72) warnings.add(warnAt("STYLE_FONT_SIZE", null, "styles[" + entry.getKey() + "].fontSize", "样式 " + entry.getKey() + " 字号 " + size + " 超出 10~72"));
             }
             if (s.has("lineHeight")) {
                 double lh = s.path("lineHeight").asDouble(0);
-                if (lh < 1 || lh > 3) warnings.add(warn("STYLE_LINE_HEIGHT", null, "样式 " + entry.getKey() + " 行高 " + lh + " 超出 1~3"));
+                if (lh < 1 || lh > 3) warnings.add(warnAt("STYLE_LINE_HEIGHT", null, "styles[" + entry.getKey() + "].lineHeight", "样式 " + entry.getKey() + " 行高 " + lh + " 超出 1~3"));
             }
             for (String key : List.of("color", "backgroundColor")) {
                 if (!s.has(key)) continue;
                 String color = s.path(key).asText("");
-                if (!color.matches("#[0-9a-fA-F]{3,8}") && !color.matches("rgba?\\([^)]*\\)")) warnings.add(warn("STYLE_COLOR", null, "样式 " + entry.getKey() + " 的 " + key + " 不是合法颜色：" + color));
+                if (!color.matches("#[0-9a-fA-F]{3,8}") && !color.matches("rgba?\\([^)]*\\)")) warnings.add(warnAt("STYLE_COLOR", null, "styles[" + entry.getKey() + "]." + key, "样式 " + entry.getKey() + " 的 " + key + " 不是合法颜色：" + color));
             }
         }
     }
@@ -328,6 +389,24 @@ public final class GuideLayoutValidator {
         return v.isNumber() ? v.asDouble() : fallback;
     }
 
-    private static Finding block(String rule, String elementId, String message) { return new Finding(rule, "BLOCKING", elementId, message); }
-    private static Finding warn(String rule, String elementId, String message) { return new Finding(rule, "WARNING", elementId, message); }
+    private static Finding block(String rule, String elementId, String message) {
+        return new Finding(rule, "BLOCKING", elementId, fieldOf(rule, elementId), message);
+    }
+    private static Finding warn(String rule, String elementId, String message) {
+        return new Finding(rule, "WARNING", elementId, fieldOf(rule, elementId), message);
+    }
+    /** 需要比「元素.字段」更细的路径时用（句子文本、样式表里的某个键）。 */
+    private static Finding blockAt(String rule, String elementId, String fieldPath, String message) {
+        return new Finding(rule, "BLOCKING", elementId, fieldPath, message);
+    }
+    private static Finding warnAt(String rule, String elementId, String fieldPath, String message) {
+        return new Finding(rule, "WARNING", elementId, fieldPath, message);
+    }
+
+    /** 由规则码推字段路径；推不出来的（少数结构性问题）返回 null，前端就只按元素定位。 */
+    private static String fieldOf(String rule, String elementId) {
+        String field = RULE_FIELD.get(rule);
+        if (field == null) return null;
+        return elementId == null || elementId.isEmpty() ? field : "elements[" + elementId + "]." + field;
+    }
 }

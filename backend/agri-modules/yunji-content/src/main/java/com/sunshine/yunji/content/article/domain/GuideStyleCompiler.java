@@ -42,6 +42,12 @@ public final class GuideStyleCompiler {
 
     private GuideStyleCompiler() {}
 
+    /**
+     * 实现支持的样式键（单一事实来源）。
+     * 校验器的能力预检也读这里，避免「白名单」和「校验」两处各写一份然后漂移。
+     */
+    public static java.util.Set<String> supportedStyleKeys() { return java.util.Set.copyOf(STYLE_KEYS); }
+
     /** 入参为规范化后的文档 JSON；文档结构不合法时抛 422。 */
     public static JsonNode compile(String canonicalLayout) {
         JsonNode root;

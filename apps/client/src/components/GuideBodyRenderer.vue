@@ -5,7 +5,7 @@
       <template v-for="b in planBlocks" :key="b.id">
         <image v-if="b.img" class="gl-img" :src="b.img" mode="widthFix" :style="boxStyle(b)" :data-eid="b.id"/>
         <view v-else class="gl-block" :style="boxStyle(b)">
-          <text v-for="sid in (b.sids||[])" :key="sid" class="gl-s" user-select :data-sid="sid"
+          <text v-for="sid in (b.sids||[])" :key="sid" class="gl-s" user-select :data-sid="sid" :data-order="orderOf(sid)"
             :style="styleForSid(sid)">{{ textOf(sid) }}</text>
         </view>
       </template>
@@ -13,7 +13,7 @@
     <!-- 老文档没有 plan（本次升级前保存的）：按阅读顺序降级成纯文本，样式交给页面默认值 -->
     <template v-else>
       <view v-for="s in fallbackSentences" :key="s.id" class="gl-block">
-        <text class="gl-s" user-select :data-sid="s.id">{{ s.text }}</text>
+        <text class="gl-s" user-select :data-sid="s.id" :data-order="orderOf(s.id)">{{ s.text }}</text>
       </view>
     </template>
   </view>
@@ -49,6 +49,28 @@ const sentenceById = computed<Record<string, Row>>(() => {
 
 function textOf(sid: string) {
   return String(sentenceById.value[String(sid)]?.text ?? '')
+}
+
+/**
+ * 句子在阅读顺序里的序号，挂到 data-order 上。
+ * 有 plan 时按 plan 的块顺序 + 块内顺序算（与读者看到的顺序一致）；
+ * 没有 plan（老文档降级渲染）时退回 doc.readingOrder。
+ * 用途：读屏/跨句复制时能直接从 DOM 读出「第几句」，而不是靠视觉推断。
+ */
+const orderIndex = computed<Record<string, number>>(() => {
+  const map: Record<string, number> = {}
+  if (planBlocks.value.length) {
+    let i = 0
+    for (const b of planBlocks.value) for (const sid of b.sids || []) map[String(sid)] = i++
+    return map
+  }
+  for (const sid of props.doc?.readingOrder || []) map[String(sid)] = Object.keys(map).length
+  return map
+})
+
+function orderOf(sid: string) {
+  const i = orderIndex.value[String(sid)]
+  return i === undefined ? '' : String(i)
 }
 
 /** 块外框：百分比直接落到 margin / width，高度由内容撑开 */

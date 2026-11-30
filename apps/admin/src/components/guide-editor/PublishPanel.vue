@@ -5,17 +5,18 @@
  * 校验/发布本身是 store 的命令，「这里只负责把结果摆出来」：
  * 阻断项可点「定位」跳到对应块，预览用的是服务端编译出的同一份 StylePlan。
  */
-import type {GuideEditorStore} from '../../composables/useGuideEditor'
+import type {Finding, GuideEditorStore} from '../../composables/useGuideEditor'
 
 const props = defineProps<{s: GuideEditorStore}>()
-const {check, preview, splitInfo, planBlocks, sentenceText, selection, boxStyle, styleForSid, closeCheck} = props.s
+const {check, preview, splitInfo, planBlocks, sentenceText, boxStyle, styleForSid, closeCheck, focusFinding} = props.s
 
 function closePreview() {
   preview.value = false
 }
 
-function locate(elementId?: string | null) {
-  if (elementId) selection.value = [elementId]
+/** 点「定位」：选中该元素，并把 fieldPath 交给属性面板高亮（后端每条失败都带路径）。 */
+function locate(f: Finding) {
+  if (f.elementId || f.fieldPath) focusFinding(f)
 }
 </script>
 
@@ -26,13 +27,13 @@ function locate(elementId?: string | null) {
  <div v-if="check.blocking.length">
   <h3>阻断（{{ check.blocking.length }}）</h3>
   <ul>
-   <li v-for="f in check.blocking" :key="f.rule + f.message"><code>{{ f.rule }}</code> {{ f.message }}<button v-if="f.elementId" class="quiet mini" @click="locate(f.elementId)">定位</button></li>
+   <li v-for="f in check.blocking" :key="f.rule + f.message"><code>{{ f.rule }}</code> {{ f.message }}<template v-if="f.fieldPath"><code class="path">{{ f.fieldPath }}</code></template><button v-if="f.elementId" class="quiet mini" @click="locate(f)">定位</button></li>
   </ul>
  </div>
  <div v-if="check.warnings.length">
   <h3>提示（{{ check.warnings.length }}）</h3>
   <ul>
-   <li v-for="f in check.warnings" :key="f.rule + f.message"><code>{{ f.rule }}</code> {{ f.message }}</li>
+   <li v-for="f in check.warnings" :key="f.rule + f.message"><code>{{ f.rule }}</code> {{ f.message }}<template v-if="f.fieldPath"><code class="path">{{ f.fieldPath }}</code></template><button v-if="f.elementId" class="quiet mini" @click="locate(f)">定位</button></li>
   </ul>
  </div>
 </div>
@@ -65,6 +66,7 @@ h3{font-size:14px;margin:20px 0 6px}
 .check-panel ul{margin:6px 0 0;padding-left:18px}
 .check-panel li{margin:4px 0;line-height:1.6}
 .check-panel code{background:#eef5f2;border-radius:4px;padding:1px 5px;font-size:12px;color:#176b61}
+.check-panel code.path{background:#fff7e6;color:#8a6100;margin-left:6px}
 .ok{color:#176b61;font-weight:600}
 .phone-dialog{width:min(460px,100%)}
 .phone{display:flex;justify-content:center;padding:6px 0 2px}

@@ -8,7 +8,7 @@ import {computed, ref} from 'vue'
 import {get, request} from '../api/client'
 import {pct, round3, seedDoc, blankDoc, type GuideDocumentStore, type Row} from './useGuideDocument'
 
-export type Finding = {rule: string; level: string; elementId?: string | null; message: string}
+export type Finding = {rule: string; level: string; elementId?: string | null; fieldPath?: string | null; message: string}
 export type CheckResult = {blocking: Finding[]; warnings: Finding[]}
 
 export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
@@ -226,10 +226,24 @@ export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
     check.value = null
   }
 
+  /**
+   * 校验面板 → 画布/属性面板的双向定位。
+   * 后端现在每条失败都带 fieldPath（如 elements[e_3].rect.x），这里把它拆出来交给属性面板高亮，
+   * 运营不用自己在 8 个输入框里猜是哪个。
+   */
+  const focusField = ref('')
+  let focusTimer: ReturnType<typeof setTimeout> | undefined
+  function focusFinding(f: Finding) {
+    if (f.elementId) d.selection.value = [f.elementId]
+    focusField.value = f.fieldPath || ''
+    if (focusTimer) clearTimeout(focusTimer)
+    focusTimer = setTimeout(() => (focusField.value = ''), 2400)
+  }
+
   return {
     id, version, title, busy, error, loaded, draftSaved, legacyLongImage, splitInfo, check, preview,
     plan, previewState, planBlocks, sentenceText,
-    load, saveDraft, publish, validate, splitByPunctuation, closeCheck,
+    load, saveDraft, publish, validate, splitByPunctuation, closeCheck, focusFinding, focusField,
     schedulePreview, boxStyle, styleForSid, styleOf,
   }
 }
