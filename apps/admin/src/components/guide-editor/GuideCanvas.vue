@@ -6,13 +6,32 @@
  * 拖动过程只改本地 override 立即反馈，松手才调 store.applyRects() 写回并触发一次重编译，
  * 否则每个 pointermove 都会打一次预览接口，画布会明显卡。
  */
-import {ref} from 'vue'
+import {computed, ref} from 'vue'
 import {clamp, pct, round3, type GuideEditorStore} from '../../composables/useGuideEditor'
 
 const props = defineProps<{s: GuideEditorStore}>()
-const {planBlocks, sentenceText, selection, previewState, styleForSid, rectOf, elementById, applyRects} = props.s
+const {planBlocks, sentenceText, selection, previewState, plan, elements, styleForSid, rectOf, elementById, applyRects} = props.s
 
 const zoom = ref(1)
+
+/**
+ * 已存在的块里，没进编译产物的那些（最常见：刚新建、图片地址还空着 → 校验阻断 → 预览 422 → plan 保留上一版）。
+ * 不给它们画占位的话，运营在画布上"看不见自己刚加的块"，只能去图层树里摸。占位块可选中、可拖、可改宽。
+ */
+const planIds = computed(() => new Set(planBlocks.value.map((b: Record<string, any>) => b.id)))
+const pending = computed(() => (plan.value ? elements.value.filter((e: Record<string, any>) => !planIds.value.has(e.id)) : []))
+
+function pendingStyle(el: Record<string, any>) {
+  const x = pct(el.rect?.x)
+  const y = pct(el.rect?.y)
+  const w = pct(el.rect?.w, 1)
+  return {marginLeft: round3(x * 100) + '%', width: round3(w * 100) + '%', marginTop: round3(y * 100) + '%'}
+}
+
+function pendingLabel(el: Record<string, any>) {
+  if (el.type === 'image') return '图片块：填了地址才会显示'
+  return '这块暂未通过校验，先按右侧提示改'
+}
 const dragOverride = ref<Record<string, {x: number; y: number; w: number}>>({})
 const marquee = ref<{x: number; y: number; w: number; h: number} | null>(null)
 let dragState:
@@ -173,6 +192,10 @@ function onCanvasUp(ev: PointerEvent) {
     <span v-if="selection.includes(b.id)" class="rs-handle" :data-bid="b.id"></span>
    </div>
   </template>
+  <div v-for="el in pending" :key="'pending-' + el.id" class="c-pending" :data-bid="el.id" :class="{on: selection.includes(el.id)}" :style="pendingStyle(el)">
+   <span class="c-pending-t">{{ pendingLabel(el) }}</span>
+   <span v-if="selection.includes(el.id)" class="rs-handle" :data-bid="el.id"></span>
+  </div>
   <div v-if="marquee" class="marquee" :style="{left: marquee.x + 'px', top: marquee.y + 'px', width: marquee.w + 'px', height: marquee.h + 'px'}"></div>
   <p v-if="!planBlocks.length" class="empty">{{ previewState === 'stale' ? '文档还有阻断项，先按右侧提示改完再编译' : '正在编译排版…' }}</p>
  </div>
@@ -197,4 +220,7 @@ h2{font-size:16px;margin:0 0 6px}
 .c-img.on{outline:1px dashed #176b61;outline-offset:3px}
 .rs-handle{position:absolute;right:-5px;bottom:-5px;width:11px;height:11px;border-radius:3px;background:#176b61;border:2px solid #fff;box-shadow:0 0 0 1px #176b61;cursor:nwse-resize}
 .marquee{position:absolute;border:1px dashed #176b61;background:#176b6114;pointer-events:none;z-index:99}
+.c-pending{box-sizing:border-box;border:1px dashed #c9a227;border-radius:6px;background:#fffbf0;padding:8px 10px;cursor:grab}
+.c-pending.on{outline:1px dashed #176b61;outline-offset:3px}
+.c-pending-t{display:block;font-size:12px;line-height:1.5;color:#8a6100}
 </style>

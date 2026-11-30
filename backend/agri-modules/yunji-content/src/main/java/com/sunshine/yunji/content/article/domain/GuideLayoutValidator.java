@@ -93,7 +93,8 @@ public final class GuideLayoutValidator {
     private static final Set<String> TYPES = Set.of("text", "title", "image", "sticker", "frame", "texture", "container");
     /**
      * 角色白名单。历史上这里写的是大写 "GROUP"，与其余三个小写值不一致；
-     * 为兼容存量文档两种写法都收，新数据一律用小写 "group"。
+     * 为兼容存量文档两种写法都收，新数据与新代码一律用小写 "group"（本类不做归一化，
+     * 将来若出现按 role 分支的逻辑，判断前请先 toLowerCase）。
      */
     private static final Set<String> ROLES = Set.of("body", "decorative", "background", "group", "GROUP");
     private static final int MAX_ELEMENTS = 300;
@@ -256,10 +257,11 @@ public final class GuideLayoutValidator {
         // 相对路径在小程序里会解析失败；要支持必须三处同步改（本校验 + 读者端渲染 + 上传流程），
         // 只放开校验会得到"能存能发布、但手机上裂图"的最差结果。
         if ("image".equals(type) || "sticker".equals(type) || "texture".equals(type)) {
-            String url = el.path("imageUrl").asText("");
+            // 先 trim 再判：否则 " https://x" 会在两处判断里被不同对待（前缀判严格、长度判宽松）
+            String url = el.path("imageUrl").asText("").trim();
             if (url.isEmpty()) blocking.add(block("IMAGE_URL_MISSING", id, "图片元素缺少 imageUrl"));
             else if (!url.startsWith("https://")) blocking.add(block("IMAGE_URL_NOT_HTTPS", id, "图片地址必须使用 https://（当前：" + url + "）"));
-            else if (url.trim().length() <= "https://".length()) warnings.add(warn("IMAGE_URL_EMPTY_PATH", id, "图片地址只有 https:// 没有具体路径，读者端会显示裂图"));
+            else if (url.length() <= "https://".length()) warnings.add(warn("IMAGE_URL_EMPTY_PATH", id, "图片地址只有 https:// 没有具体路径，读者端会显示裂图"));
         }
         if ("container".equals(type) && !el.path("visible").asBoolean(true)) warnings.add(warn("CONTAINER_HIDDEN", id, "容器被隐藏，其子元素不会显示"));
     }

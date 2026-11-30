@@ -49,6 +49,8 @@ export function useGuideEditor(articleId: () => string) {
   const error = ref('')
   const notice = ref('')
   const draftSaved = ref(false)
+  /** 存量长图攻略：没有排版文档、只有一张整页长图。首次发布会用新排版替换正文，需要额外确认一次。 */
+  const legacyLongImage = ref(false)
   const splitInfo = ref<{before: number; after: number} | null>(null)
   const check = ref<CheckResult | null>(null)
   const preview = ref(false)
@@ -191,7 +193,8 @@ export function useGuideEditor(articleId: () => string) {
       }
       if (!elements.value.length) doc.value = seed()
       draftSaved.value = !!data.guideLayoutDraft
-      if (!source && data.carrierType === 'LONG_IMAGE') {
+      legacyLongImage.value = !source && data.carrierType === 'LONG_IMAGE'
+      if (legacyLongImage.value) {
         notice.value =
           '这条是存量长图攻略，还没有排版文档。现在保存草稿会新建一份排版，发布后正文改用新排版（原长图仍留在库里，读者端不再展示）。'
       }
@@ -248,6 +251,11 @@ export function useGuideEditor(articleId: () => string) {
   /** 发布：校验 → 服务端按标点切句固化 → 编译上线。 */
   async function publish() {
     if (!loaded.value) return
+    // 存量长图首次升级是一次性不可逆动作：seed() 会给三块默认文案，误点发布等于整篇长图被替换
+    if (legacyLongImage.value) {
+      const ok = confirm('这条是存量长图攻略，还没有排版文档。发布会用当前这份新排版替换正文，原长图仍留在库里但读者端不再展示。确定发布？')
+      if (!ok) return
+    }
     await act(async () => {
       const chk: CheckResult = await request('POST', '/api/v1/admin/articles/guide-layout/validate', {
         layout: JSON.stringify(doc.value),
@@ -540,7 +548,7 @@ export function useGuideEditor(articleId: () => string) {
 
   return {
     // 状态
-    id, doc, version, title, busy, dirty, error, notice, draftSaved, splitInfo, check, preview,
+    id, doc, version, title, busy, dirty, error, notice, draftSaved, legacyLongImage, splitInfo, check, preview,
     loaded, plan, previewState, selection, selectedId, selected, current, selectedSentences,
     elements, planBlocks, sentenceText, canUndo, canRedo,
     // 命令
