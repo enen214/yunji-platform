@@ -18,11 +18,24 @@ import type {Finding, GuideEditorStore} from '../../composables/useGuideEditor'
 const props = defineProps<{s: GuideEditorStore}>()
 const {
   check, preview, previewState, splitInfo, planBlocks, sentenceText, boxStyle, styleForSid,
-  closeCheck, focusFinding, fixable, autoFix, validate, guard, selection, notice,
+  closeCheck, focusFinding, fixable, autoFix, validate, guard, selection, notice, plan,
 } = props.s
 
+/** 真值视图用的 plan 版本与规模（planVersion 跟着真实形状走，见 GuideStyleCompiler）。 */
+const planVersion = () => Number(plan.value?.planVersion || 0)
+const sentenceCount = () => planBlocks.value.reduce((n, b) => n + (b.sids?.length || 0), 0)
+
+/** 真值表里把样式对象摊成一行可读文本（键就是 plan 里的键，不做美化，方便对字段）。 */
+function cssOf(sid: string) {
+  const raw = (styleForSid(sid) || {}) as Record<string, unknown>
+  const parts = Object.entries(raw)
+    .filter(([k]) => k !== 'display')
+    .map(([k, v]) => `${k}: ${v}`)
+  return parts.length ? parts.join('  ') : '（无）'
+}
+
 /** 只在预览弹层内生效，关闭再打开保留上次选择（不重编译、不重置滚动）。 */
-const face = ref<'browse' | 'canvas'>('browse')
+const face = ref<'browse' | 'canvas' | 'values'>('browse')
 
 function closePreview() {
   preview.value = false
@@ -88,9 +101,32 @@ function hitOf(f: Finding) {
   <div class="face-switch">
    <button :class="{on: face === 'browse'}" data-face-btn="browse" :aria-pressed="face === 'browse'" @click="face = 'browse'">浏览态</button>
    <button :class="{on: face === 'canvas'}" data-face-btn="canvas" :aria-pressed="face === 'canvas'" @click="face = 'canvas'">画布态</button>
-   <span class="muted small">{{ face === 'browse' ? '状态栏 44 + 导航行 44 + 正文 + 底部操作栏 62（顶部结构对齐 PageNav，状态栏取 iPhone X 的 44）' : '与编辑器画布逐像素一致（375 宽，内边距 18/16/26，块上下各 1px）' }}</span>
+   <button :class="{on: face === 'values'}" data-face-btn="values" :aria-pressed="face === 'values'" @click="face = 'values'">真值</button>
+   <span class="muted small">{{ face === 'browse' ? '状态栏 44 + 导航行 44 + 正文 + 底部操作栏 62（顶部结构对齐 PageNav，状态栏取 iPhone X 的 44）' : face === 'canvas' ? '与编辑器画布逐像素一致（375 宽，内边距 18/16/26，块上下各 1px）' : '编译产物原值，不用开开发者工具就能核对' }}</span>
   </div>
-  <div class="phone">
+  <div v-if="face === 'values'" class="values">
+   <p class="muted small">planVersion {{ planVersion() }} · 块 {{ planBlocks.length }} · 句 {{ sentenceCount() }}</p>
+   <table>
+    <thead><tr><th>块</th><th>type</th><th>左缩进</th><th>宽</th><th>上间距</th><th>z</th><th>句数</th></tr></thead>
+    <tbody>
+     <tr v-for="b in planBlocks" :key="'v' + b.id">
+      <td><code>{{ b.id }}</code></td><td>{{ b.type || '—' }}</td>
+      <td>{{ b.ml }}%</td><td>{{ b.w }}%</td><td>{{ b.mt }}%</td><td>{{ b.z }}</td><td>{{ (b.sids || []).length }}</td>
+     </tr>
+    </tbody>
+   </table>
+   <table class="sents">
+    <thead><tr><th>句</th><th>编译后的样式</th></tr></thead>
+    <tbody>
+     <template v-for="b in planBlocks" :key="'vb' + b.id">
+      <tr v-for="sid in (b.sids || [])" :key="'sv' + sid">
+       <td><code>{{ sid }}</code></td><td class="mono">{{ cssOf(sid) }}</td>
+      </tr>
+     </template>
+    </tbody>
+   </table>
+  </div>
+  <div v-else class="phone">
    <div class="phone-body" :class="face" :data-face="face">
     <template v-if="face === 'browse'">
      <div class="status-bar" data-safe="44"><span class="clock">9:41</span></div>
@@ -158,4 +194,11 @@ h3{font-size:14px;margin:20px 0 6px}
 /* 底部悬浮操作栏占位：真机是 position:fixed 浮在正文上方，会遮住最后一段 */
 .an-bar{position:absolute;left:10px;right:10px;bottom:10px;height:62px;border-radius:31px;display:flex;align-items:center;gap:6px;padding:0 6px;box-sizing:border-box;background:#ffffffb8;border:1px solid #ffffffb8;box-shadow:0 6px 18px #1f3a2e14}
 .an-bar span{flex:1;text-align:center;font-size:9.5px;color:#3c5045}
+.values{max-height:420px;overflow:auto;border:1px solid #e2ece8;border-radius:10px;padding:10px 12px;margin-top:8px}
+.values table{width:100%;border-collapse:collapse;font-size:12px}
+.values th,.values td{text-align:left;padding:4px 6px;border-bottom:1px solid #eef2f0;vertical-align:top}
+.values th{color:#5b7065;font-weight:600}
+.values .sents{margin-top:10px}
+.values code{background:#eef5f2;border-radius:4px;padding:0 4px;color:#176b61}
+.values .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#3c5045;word-break:break-all}
 </style>
