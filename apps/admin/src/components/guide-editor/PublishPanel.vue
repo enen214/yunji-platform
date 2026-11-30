@@ -19,20 +19,37 @@ const props = defineProps<{s: GuideEditorStore}>()
 const {
   check, preview, previewState, splitInfo, planBlocks, sentenceText, boxStyle, styleForSid,
   closeCheck, focusFinding, fixable, autoFix, validate, guard, selection, notice, plan,
+  rawStyleOf, stylePath, previewShape, setPreviewShape,
 } = props.s
 
 /** 真值视图用的 plan 版本与规模（planVersion 跟着真实形状走，见 GuideStyleCompiler）。 */
 const planVersion = () => Number(plan.value?.planVersion || 0)
 const sentenceCount = () => planBlocks.value.reduce((n, b) => n + (b.sids?.length || 0), 0)
 
-/** 真值表里把样式对象摊成一行可读文本（键就是 plan 里的键，不做美化，方便对字段）。 */
-function cssOf(sid: string) {
-  const raw = (styleForSid(sid) || {}) as Record<string, unknown>
-  const parts = Object.entries(raw)
-    .filter(([k]) => k !== 'display')
-    .map(([k, v]) => `${k}: ${v}`)
-  return parts.length ? parts.join('  ') : '（无）'
+/** 真机详情页底栏的实际 5 项（apps/client/src/pages/article/index.vue 的 .an-bar）。 */
+const BAR_ACTS = ['收藏', '关注', '关键词', '提醒', '分享'] as const
+
+/**
+ * 真值表里的样式列：**plan 原值**，不是 CSS。
+ * 走 styleForSid 会把 16 变成 "16px"、600 变成 "600"，那就没法拿来对字段了
+ * （这个视图存在的理由就是核对 plan 里到底是什么类型、什么值）。
+ */
+function rawOf(sid: string) {
+  const raw = (rawStyleOf(sid) || {}) as Record<string, unknown>
+  const keys = Object.keys(raw)
+  return keys.length ? JSON.stringify(raw) : '（无）'
 }
+
+/** plan 序列化后的字节数——顺带让「切形状能省多少」在真实文档上直接看得见。 */
+const planBytes = () => {
+  try {
+    const text = JSON.stringify(plan.value ?? {})
+    return new TextEncoder().encode(text).length
+  } catch {
+    return 0
+  }
+}
+const kb = (n: number) => (n >= 1024 ? `${(n / 1024).toFixed(1)} KB` : `${n} B`)
 
 /** 只在预览弹层内生效，关闭再打开保留上次选择（不重编译、不重置滚动）。 */
 const face = ref<'browse' | 'canvas' | 'values'>('browse')
@@ -66,7 +83,10 @@ function fixOne(f: Finding) {
     notice.value = '没改动：找不到这条失败对应的元素或句子（可能已被删除，或前后端版本不一致），请重新校验。'
     return
   }
-  void validate()
+  // 修完重校验，让结论自己刷新。但校验要联网——离线时改动照样落地，
+  // 只是别在这里抛一个「Failed to fetch」，那会让人以为修改失败了。
+  if (guard('validate').ok) void validate()
+  else notice.value = '已修正这一处（本地已生效）。当前离线，恢复网络后再点一次「校验」刷新结论。'
 }
 
 /** 画布/图层选中某块时，校验面板里属于它的失败项加重显示（列表 ↔ 画布双向定位的反向）。 */
@@ -102,10 +122,18 @@ function hitOf(f: Finding) {
    <button :class="{on: face === 'browse'}" data-face-btn="browse" :aria-pressed="face === 'browse'" @click="face = 'browse'">浏览态</button>
    <button :class="{on: face === 'canvas'}" data-face-btn="canvas" :aria-pressed="face === 'canvas'" @click="face = 'canvas'">画布态</button>
    <button :class="{on: face === 'values'}" data-face-btn="values" :aria-pressed="face === 'values'" @click="face = 'values'">真值</button>
-   <span class="muted small">{{ face === 'browse' ? '状态栏 44 + 导航行 44 + 正文 + 底部操作栏 62（顶部结构对齐 PageNav，状态栏取 iPhone X 的 44）' : face === 'canvas' ? '与编辑器画布逐像素一致（375 宽，内边距 18/16/26，块上下各 1px）' : '编译产物原值，不用开开发者工具就能核对' }}</span>
+   <span class="muted small">{{ face === 'browse' ? '状态栏 44 + 导航行 44 + 正文 + 底栏 62（5 项，bottom = 10 + 安全区 34）+ Home 条；顶部对齐 PageNav，图标为方块占位' : face === 'canvas' ? '与编辑器画布逐像素一致（375 宽，内边距 18/16/26，块上下各 1px）' : '编译产物原值，不用开开发者工具就能核对' }}</span>
   </div>
   <div v-if="face === 'values'" class="values">
-   <p class="muted small">planVersion {{ planVersion() }} · 块 {{ planBlocks.length }} · 句 {{ sentenceCount() }}</p>
+   <p class="muted small">
+    planVersion {{ planVersion() }} · 块 {{ planBlocks.length }} · 句 {{ sentenceCount() }} · plan {{ kb(planBytes()) }}
+    <button class="quiet mini drill" data-drill :aria-pressed="previewShape === 'dedupe'"
+     :title="previewShape === 'dedupe' ? '当前用去重形状（planVersion 2）编译，点一下回到默认形状' : '用去重形状再编一次，肉眼对一遍；不影响发布'"
+     @click="setPreviewShape(previewShape === 'dedupe' ? 'default' : 'dedupe')">
+     {{ previewShape === 'dedupe' ? '演练中：去重形状（v2）' : '用 v2 再编一次（演练）' }}
+    </button>
+   </p>
+   <p v-if="previewShape === 'dedupe'" class="muted small drill-note">演练只影响这个弹层：发布仍然按后端的默认形状写库。</p>
    <table>
     <thead><tr><th>块</th><th>type</th><th>左缩进</th><th>宽</th><th>上间距</th><th>z</th><th>句数</th></tr></thead>
     <tbody>
@@ -116,11 +144,12 @@ function hitOf(f: Finding) {
     </tbody>
    </table>
    <table class="sents">
-    <thead><tr><th>句</th><th>编译后的样式</th></tr></thead>
+    <thead><tr><th>句</th><th>命中路径</th><th>plan 原值</th></tr></thead>
     <tbody>
      <template v-for="b in planBlocks" :key="'vb' + b.id">
       <tr v-for="sid in (b.sids || [])" :key="'sv' + sid">
-       <td><code>{{ sid }}</code></td><td class="mono">{{ cssOf(sid) }}</td>
+       <td><code>{{ sid }}</code></td><td class="mono path">{{ stylePath(sid) }}</td>
+       <td class="mono">{{ rawOf(sid) }}</td>
       </tr>
      </template>
     </tbody>
@@ -129,7 +158,14 @@ function hitOf(f: Finding) {
   <div v-else class="phone">
    <div class="phone-body" :class="face" :data-face="face">
     <template v-if="face === 'browse'">
-     <div class="status-bar" data-safe="44"><span class="clock">9:41</span></div>
+     <div class="status-bar" data-safe="44">
+      <span class="clock">9:41</span>
+      <span class="sys-icons" aria-hidden="true">
+       <i class="sig"><b></b><b></b><b></b><b></b></i>
+       <i class="wifi"><b></b><b></b><b></b><u></u></i>
+       <i class="batt"><b></b></i>
+      </span>
+     </div>
      <div class="nav-row" data-nav="44">
       <span class="nav-back" aria-hidden="true"></span>
       <span class="nav-title">资讯详情</span>
@@ -145,7 +181,12 @@ function hitOf(f: Finding) {
      </template>
      <p v-if="!planBlocks.length" class="empty">还在编译，稍等一秒再点。</p>
     </div>
-    <div v-if="face === 'browse'" class="an-bar" data-bar="62"><span>赞</span><span>收藏</span><span>分享</span></div>
+    <template v-if="face === 'browse'">
+     <div class="an-bar" data-bar="62">
+      <span v-for="a in BAR_ACTS" :key="a" class="an-act"><i class="ic" aria-hidden="true"></i><em>{{ a }}</em></span>
+     </div>
+     <div class="home-bar" aria-hidden="true"></div>
+    </template>
    </div>
   </div>
  </div>
@@ -173,8 +214,23 @@ h3{font-size:14px;margin:20px 0 6px}
 .phone{display:flex;justify-content:center;padding:8px 0 2px}
 .phone-body{position:relative;width:375px;background:#fff;border-radius:16px;min-height:420px;overflow:hidden;box-shadow:0 10px 30px #1f3a2e1f}
 /* 浏览态：状态栏 44 + 导航行 44（对齐 PageNav），正文从 88 之下开始 */
-.status-bar{height:44px;display:flex;align-items:center;padding:0 18px;box-sizing:border-box}
+.status-bar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;box-sizing:border-box}
 .status-bar .clock{font-size:14px;font-weight:600;color:#1f2d2a;font-variant-numeric:tabular-nums}
+/* 右侧系统图标（信号 / Wi-Fi / 电量）：只求位置与占位宽度接近真机，形状是示意 */
+.sys-icons{display:flex;align-items:center;gap:5px}
+.sys-icons i{display:block;position:relative;font-style:normal}
+.sys-icons .sig{display:flex;align-items:flex-end;gap:1.5px;height:10px}
+.sys-icons .sig b{width:2.5px;border-radius:1px;background:#1f2d2a}
+.sys-icons .sig b:nth-child(1){height:3px}.sys-icons .sig b:nth-child(2){height:5px}
+.sys-icons .sig b:nth-child(3){height:7px}.sys-icons .sig b:nth-child(4){height:9px}
+.sys-icons .wifi{width:12px;height:10px}
+.sys-icons .wifi b{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:11px;height:11px;border:1.4px solid #1f2d2a;border-color:#1f2d2a transparent transparent transparent;border-radius:50%}
+.sys-icons .wifi b:nth-child(2){width:7.5px;height:7.5px;bottom:2px}
+.sys-icons .wifi b:nth-child(3){width:4px;height:4px;bottom:2px}
+.sys-icons .wifi u{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:2.5px;height:2.5px;border-radius:50%;background:#1f2d2a}
+.sys-icons .batt{width:20px;height:10px;border:1px solid #1f2d2a99;border-radius:2.6px;padding:1.2px;box-sizing:border-box}
+.sys-icons .batt b{display:block;width:72%;height:100%;border-radius:1.4px;background:#1f2d2a}
+.sys-icons .batt::after{content:'';position:absolute;right:-2.6px;top:3px;width:1.6px;height:4px;border-radius:0 1px 1px 0;background:#1f2d2a80}
 .nav-row{position:relative;height:44px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 .nav-back{position:absolute;left:14px;width:10px;height:10px;border-left:1.5px solid #1f2d2a;border-bottom:1.5px solid #1f2d2a;transform:rotate(45deg)}
 .nav-title{font-size:16px;font-weight:600;color:#1f2d2a}
@@ -184,16 +240,21 @@ h3{font-size:14px;margin:20px 0 6px}
 .capsule .sep{width:1px;height:16px;background:#e6e6e6}
 .capsule .ring{position:relative;width:14px;height:14px;border:1.5px solid #333;border-radius:50%;box-sizing:border-box}
 .capsule .ring::after{content:'';position:absolute;inset:2px;border:1.5px solid #333;border-radius:50%;box-sizing:border-box}
-.phone-body.browse .phone-content{padding:12px 18px 96px}
+.phone-body.browse .phone-content{padding:12px 18px 122px}
 /* 画布态：与 GuideCanvas 的 .canvas 逐像素一致——无边框（用阴影）、同样的内边距与块 padding */
 .phone-body.canvas{min-height:420px;border-radius:14px;box-shadow:0 10px 30px #1f3a2e12}
 .phone-body.canvas .phone-content{padding:18px 16px 26px;min-height:360px}
 .p-block{padding:1px 0}
 .c-img{display:block;width:100%;border-radius:6px}
 .c-s{display:block;word-break:break-word}
-/* 底部悬浮操作栏占位：真机是 position:fixed 浮在正文上方，会遮住最后一段 */
-.an-bar{position:absolute;left:10px;right:10px;bottom:10px;height:62px;border-radius:31px;display:flex;align-items:center;gap:6px;padding:0 6px;box-sizing:border-box;background:#ffffffb8;border:1px solid #ffffffb8;box-shadow:0 6px 18px #1f3a2e14}
-.an-bar span{flex:1;text-align:center;font-size:9.5px;color:#3c5045}
+/* 底部悬浮操作栏占位：真机是 position:fixed 浮在正文上方，会遮住最后一段。
+   真机 5 项（收藏/关注/关键词/提醒/分享），bottom 用 calc(10px + env(safe-area-inset-bottom))，
+   这里按 iPhone X 的 34 折算成 44px；图标 23×23 用方块示意，不画真图。 */
+.an-bar{position:absolute;left:10px;right:10px;bottom:44px;height:62px;border-radius:31px;display:flex;align-items:center;padding:0 5px;box-sizing:border-box;background:#ffffffb8;border:1px solid #ffffffb8;box-shadow:0 6px 18px #1f3a2e14}
+.an-bar .an-act{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:52px}
+.an-bar .an-act .ic{display:block;width:23px;height:23px;border-radius:5px;background:#3c50451a;border:1px solid #3c50451f;box-sizing:border-box}
+.an-bar .an-act em{font-style:normal;font-size:9.5px;line-height:1.2;color:#3c5045}
+.home-bar{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#1f2d2a33}
 .values{max-height:420px;overflow:auto;border:1px solid #e2ece8;border-radius:10px;padding:10px 12px;margin-top:8px}
 .values table{width:100%;border-collapse:collapse;font-size:12px}
 .values th,.values td{text-align:left;padding:4px 6px;border-bottom:1px solid #eef2f0;vertical-align:top}
@@ -201,4 +262,8 @@ h3{font-size:14px;margin:20px 0 6px}
 .values .sents{margin-top:10px}
 .values code{background:#eef5f2;border-radius:4px;padding:0 4px;color:#176b61}
 .values .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#3c5045;word-break:break-all}
+.values .path{color:#176b61;white-space:nowrap}
+.drill{margin-left:8px}
+.drill[aria-pressed='true']{background:#e6f2ec;border-color:#b9d9c8;color:#176b61}
+.drill-note{margin:0 0 6px}
 </style>

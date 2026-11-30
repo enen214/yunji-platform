@@ -39,14 +39,20 @@ public class ArticleCommands {
         return canonical;
     }
     /** 只读预览：校验 + 编译 StylePlan，不落库、不影响指纹；顺带告诉编辑器发布时会切出多少句。 */
-    public Map<String,Object> previewGuideLayout(String raw){
+    public Map<String,Object> previewGuideLayout(String raw){ return previewGuideLayout(raw,false); }
+
+    /**
+     * @param dedupe 强制用去重形状（planVersion=2）编译一次，只用于「演练」——
+     *               发布走的还是系统属性决定的默认形状，这里不影响任何写库行为。
+     */
+    public Map<String,Object> previewGuideLayout(String raw,boolean dedupe){
         actors.staff();
         String canonical=canonicalLayout(raw);
         BusinessException.require(canonical!=null,422,"排版文档不能为空");
         var split=com.sunshine.yunji.content.article.domain.GuideSentenceSplitter.split(canonical);
         var result=new LinkedHashMap<String,Object>();
         result.put("layout",canonical);
-        result.put("plan",com.sunshine.yunji.content.article.domain.GuideStyleCompiler.compile(canonical));
+        result.put("plan",com.sunshine.yunji.content.article.domain.GuideStyleCompiler.compile(canonical,dedupe));
         result.put("publishPlan",com.sunshine.yunji.content.article.domain.GuideStyleCompiler.compile(split.layout()));
         result.put("sentenceCount",split.before());
         result.put("publishedSentenceCount",split.after());
@@ -195,7 +201,7 @@ public class ArticleCommands {
         // 「一条可变行、编辑不追加版本」，version_id 恒定 → INSERT IGNORE 一定被吞，
         // 调了也不产生任何变更记录，属于假接线。真要支持「攻略更新提醒」，
         // 得改 capture 的幂等语义（影响强提醒全链路），不在排版这条线里顺手改。
-        db.audit(a.id(),"STAFF","ARTICLE_GUIDE_PUBLISH","ARTICLE",id,Map.of("title",String.valueOf(row.get("title")),"contentDigest",digest,"changeSummary",Objects.toString(changeSummary,"")));
+        db.audit(a.id(),"STAFF","ARTICLE_GUIDE_PUBLISH","ARTICLE",id,Map.of("title",String.valueOf(row.get("title")),"contentDigest",digest,"changeSummary",Objects.toString(changeSummary,""),"planVersion",String.valueOf(com.sunshine.yunji.content.article.domain.GuideStyleCompiler.currentPlanVersion())));
         db.event("ARTICLE",id,"ARTICLE_PUBLISHED",Map.of("articleId",Long.toString(id),"contentId",Long.toString(content)));
         return detail(id);
     }

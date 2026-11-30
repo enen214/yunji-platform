@@ -55,6 +55,26 @@ public class GuideValidatorProbe {
         r = GuideLayoutValidator.validate(doc(el("e1", "text", "body", "{\"x\":0.1,\"y\":0,\"w\":0.8}", "\"inlineStyle\":{\"rotation\":0},"), "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}", "{}"));
         expect("rotation 不误报 CAP_STYLE_UNSUPPORTED", !has(r, "CAP_STYLE_UNSUPPORTED"), rules(r));
 
+        // ⑨ 图片三条：最容易回归、也最影响运营（读者端直接裂图）
+        String imgEl = "{\"id\":\"e1\",\"type\":\"image\",\"role\":\"body\",\"rect\":{\"x\":0.1,\"y\":0,\"w\":0.8},\"hStrategy\":\"CONTENT\",\"inlineStyle\":{},\"styleRefIds\":[]}";
+        r = GuideLayoutValidator.validate(doc(imgEl, "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}", "{}"));
+        expect("图片没地址报 IMAGE_URL_MISSING", has(r, "IMAGE_URL_MISSING"), rules(r));
+        r = GuideLayoutValidator.validate(doc(imgEl.replace("\"styleRefIds\":[]", "\"imageUrl\":\"http://a/b.png\",\"styleRefIds\":[]"), "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}", "{}"));
+        expect("http 地址报 IMAGE_URL_NOT_HTTPS", has(r, "IMAGE_URL_NOT_HTTPS"), rules(r));
+        r = GuideLayoutValidator.validate(doc(imgEl.replace("\"styleRefIds\":[]", "\"imageUrl\":\"https://\",\"styleRefIds\":[]"), "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}", "{}"));
+        expect("只有 https:// 报 IMAGE_URL_EMPTY_PATH", has(r, "IMAGE_URL_EMPTY_PATH"), rules(r));
+        expect("图片地址的 fieldPath", hasPath(r, "elements[e1].imageUrl"), paths(r));
+
+        // ⑩ 样式取值：字号超范围要指到 styles[<name>].fontSize
+        r = GuideLayoutValidator.validate(doc(el("e1", "text", "body", "{\"x\":0.1,\"y\":0,\"w\":0.8}", ""), "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}", "{\"big\":{\"fontSize\":80}}"));
+        expect("字号超范围报 STYLE_FONT_SIZE", has(r, "STYLE_FONT_SIZE"), rules(r));
+        expect("字号取值的 fieldPath", hasPath(r, "styles[big].fontSize"), paths(r));
+
+        // ⑪ schema 不对必须拦住（旧版前端最容易漏判）
+        r = GuideLayoutValidator.validate("{\"schema\":\"guide-layout/9\",\"elements\":[],\"sentences\":[],\"styles\":{},\"readingOrder\":[]}");
+        expect("坏 schema 报 SCHEMA_UNSUPPORTED", has(r, "SCHEMA_UNSUPPORTED"), rules(r));
+        expect("schema 的 fieldPath", hasPath(r, "schema"), paths(r));
+
         if (failures > 0) {
             System.out.println("\n失败 " + failures + " 项");
             System.exit(1);

@@ -39,10 +39,24 @@ function openPreview() {
   })
 }
 
-/** 方向键微调：选中块时 1% 步进，按住 shift 5%。输入框里不拦。 */
+/**
+ * 方向键微调：选中块时 1% 步进，按住 shift 5%。
+ *
+ * 以下三种情况必须放手，否则会「悄悄改文档」：
+ * 1. 焦点在表单里（INPUT/TEXTAREA/SELECT/contenteditable）——方向键是给光标用的；
+ * 2. 焦点在按钮上——点完工具栏按钮焦点就留在按钮上，这时按 ←/→ 会把它自己拖着走 1%，
+ *    用户看不出发生了什么，却已经置 dirty、进了撤销栈，guard 也管不到（它不是按钮动作）；
+ * 3. 弹层打开时（预览 / 校验结果）——画布被盖住，改的是看不见的东西。
+ * 另外 ev.defaultPrevented 说明别的处理器已经处理过，不抢。
+ */
 function onKey(ev: KeyboardEvent) {
-  const tag = (ev.target as HTMLElement | null)?.tagName || ''
-  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return
+  if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.altKey) return
+  const el = ev.target as HTMLElement | null
+  const tag = el?.tagName || ''
+  if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(tag)) return
+  if (el?.isContentEditable) return
+  if (el?.closest?.('[contenteditable="true"],[role="dialog"]')) return
+  if (preview.value || s.check.value) return
   const step = ev.shiftKey ? 5 : 1
   if (ev.key === 'ArrowLeft') {
     s.nudge(-step / 100, 0)

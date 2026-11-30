@@ -18,7 +18,11 @@ public class ArticleAdminController {
     public record GuideLayoutSave(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max=2000000) String layout,@jakarta.validation.constraints.Min(0) int expectedVersion) {}
     /** 发布：layout 可空，空则用已保存的草稿。 */
     public record GuidePublish(@jakarta.validation.constraints.Size(max=2000000) String layout,@jakarta.validation.constraints.Min(0) int expectedVersion,@jakarta.validation.constraints.Size(max=500) String changeSummary) {}
-    public record GuideLayoutProbe(@jakarta.validation.constraints.Size(max=2000000) String layout) {}
+    /**
+     * @param shape 可选。填 "dedupe" 时预览强制用去重形状（planVersion=2）编译一次，
+     *              用于在真实文档上演练；发布不受影响。留空按系统默认。
+     */
+    public record GuideLayoutProbe(@jakarta.validation.constraints.Size(max=2000000) String layout,String shape) {}
     public record Replacement(@jakarta.validation.constraints.Positive long newArticleId) {}
     public record Candidate(String id,String oldArticleId,String newArticleId,String oldTitle,String newTitle,String status,String createdAt) {}
     public record Page(java.util.List<Editor> items,long total,int page,int size) {}
@@ -48,7 +52,7 @@ public class ArticleAdminController {
         return ApiResponse.ok(java.util.Map.of("layout",result.layout(),"before",result.before(),"after",result.after(),"split",result.split()));
     }
     /** 预览通道：返回规范化文档 + 编译后的 StylePlan，只读、不脏化指纹；管理端画布与预览都吃这份产物。 */
-    @PostMapping("/guide-layout/preview") public ApiResponse<java.util.Map<String,Object>> previewGuideLayout(@Valid @RequestBody GuideLayoutProbe body){return ApiResponse.ok(service.previewGuideLayout(body.layout()));}
+    @PostMapping("/guide-layout/preview") public ApiResponse<java.util.Map<String,Object>> previewGuideLayout(@Valid @RequestBody GuideLayoutProbe body){return ApiResponse.ok(service.previewGuideLayout(body.layout(),"dedupe".equalsIgnoreCase(body.shape())));}
     @PostMapping("/{id}/replacement") public ApiResponse<Void> replace(@PathVariable long id,@Valid @RequestBody Replacement body){service.replace(id,body.newArticleId());return ApiResponse.ok(null);}
     @GetMapping("/reminder-counts") public ApiResponse<java.util.Map<Long,Long>> reminderCounts(){return ApiResponse.ok(service.reminderCounts());}
     @GetMapping("/replacement-candidates") public ApiResponse<java.util.List<Candidate>> candidates(){return ApiResponse.ok(ViewMapper.list(service.candidates(),Candidate.class));}

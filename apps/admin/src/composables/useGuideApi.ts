@@ -130,8 +130,8 @@ export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
       const chk: CheckResult = await request('POST', '/api/v1/admin/articles/guide-layout/validate', {
         layout: JSON.stringify(d.doc.value),
       })
-      check.value = chk
-      if (chk.blocking.length) {
+      check.value = normalizeCheck(chk)
+      if (chk.blocking && chk.blocking.length) {
         error.value = '有 ' + chk.blocking.length + ' 项阻断，按校验结果改完再发布'
         return
       }
@@ -168,11 +168,11 @@ export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
 
   async function validate() {
     await act(async () => {
-      check.value = await request('POST', '/api/v1/admin/articles/guide-layout/validate', {
+      check.value = normalizeCheck(await request('POST', '/api/v1/admin/articles/guide-layout/validate', {
         layout: JSON.stringify(d.doc.value),
-      })
-      const blocking = check.value?.blocking?.length || 0
-      const warnings = check.value?.warnings?.length || 0
+      }))
+      const blocking = check.value.blocking.length
+      const warnings = check.value.warnings.length
       d.notice.value = blocking ? `有 ${blocking} 项阻断，必须先改` : `校验通过${warnings ? `，另有 ${warnings} 条提示` : ''}`
     })
   }
@@ -181,14 +181,26 @@ export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
 
   /** 编辑器改动后重新编译；350ms 防抖，避免每敲一个字都打接口。 */
   let previewTimer: ReturnType<typeof setTimeout> | undefined
+  /**
+   * 预览用哪种 plan 形状。'default' = 跟后端系统属性走（发布用的那种）；
+   * 'dedupe' = 强制去重形状，只用于演练——不写库，发布仍按默认形状。
+   */
+  const previewShape = ref<'default' | 'dedupe'>('default')
+
+  function setPreviewShape(v: 'default' | 'dedupe') {
+    if (previewShape.value === v) return
+    previewShape.value = v
+    schedulePreview(true)
+  }
+
   function schedulePreview(now = false) {
     previewState.value = 'running'
     if (previewTimer) clearTimeout(previewTimer)
     const run = async () => {
       try {
-        const data: Row = await request('POST', '/api/v1/admin/articles/guide-layout/preview', {
-          layout: JSON.stringify(d.doc.value),
-        })
+        const payload: Row = {layout: JSON.stringify(d.doc.value)}
+        if (previewShape.value === 'dedupe') payload.shape = 'dedupe'
+        const data: Row = await request('POST', '/api/v1/admin/articles/guide-layout/preview', payload)
         plan.value = data.plan
         splitInfo.value = {before: Number(data.sentenceCount || 0), after: Number(data.publishedSentenceCount || 0)}
         previewState.value = 'idle'
@@ -229,9 +241,25 @@ export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
   function rawStyleOf(sid: string) {
     const p = (plan.value || {}) as Row
     const table = (p.styleTable || []) as Row[]
-    const idx = Number((p.styleIndex || {})[sid])
+    // 注意 Number(null) === 0：styleIndex 里若是 null，会被误认成"命中第 0 条样式"。
+    // 合法 plan 只写 int，但手工拼的 plan / mock 可能踩，所以先判 null/undefined。
+    const raw = ((p.styleIndex || {}) as Row)[sid]
+    const idx = raw == null ? NaN : Number(raw)
     const picked = Number.isFinite(idx) ? table[idx] : undefined
     return picked || ((p.styles || {})[sid] as Row) || {}
+  }
+
+  /**
+   * 某句样式的「来源路径」：给真值视图用，让人一眼看出命中的是 styles[sid] 还是 table[i]。
+   * 与 rawStyleOf 同一套判定，不要各写一遍。
+   */
+  function stylePath(sid: string) {
+    const p = (plan.value || {}) as Row
+    const raw = ((p.styleIndex || {}) as Row)[sid]
+    const idx = raw == null ? NaN : Number(raw)
+    if (Number.isFinite(idx) && ((p.styleTable || []) as Row[])[idx]) return `styleTable[${idx}]`
+    if (((p.styles || {}) as Row)[sid]) return `styles[${sid}]`
+    return '（无样式）'
   }
 
   /** 句子样式：只认 plan，前端不再做 styleRefIds / inlineStyle 合并 */
@@ -257,6 +285,20 @@ export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
     return first ? rawStyleOf(String(first.id)) : {}
   }
 
+  /**
+   * 校验结果的形状归一。
+   * 后端正常返回 {blocking:[],warnings:[]}；但网关改写、版本不一致、打桩返回 [] 时，
+   * 面板会因为 `check.blocking.length` 直接白屏。这里把两种字段都兜成数组，
+   * 让"接口抽风"表现为"0 条阻断"而不是整块面板崩掉。
+   */
+  function normalizeCheck(raw: unknown) {
+    const r = (raw || {}) as Row
+    return {
+      blocking: Array.isArray(r.blocking) ? r.blocking : [],
+      warnings: Array.isArray(r.warnings) ? r.warnings : [],
+    } as CheckResult
+  }
+
   function closeCheck() {
     check.value = null
   }
@@ -279,6 +321,7 @@ export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
     id, version, title, busy, error, loaded, draftSaved, legacyLongImage, splitInfo, check, preview,
     plan, previewState, planBlocks, sentenceText,
     load, saveDraft, publish, validate, splitByPunctuation, closeCheck, focusFinding, focusField,
+    rawStyleOf, stylePath, previewShape, setPreviewShape,
     conflict, reloadAfterConflict,
     schedulePreview, boxStyle, styleForSid, styleOf,
   }

@@ -6,7 +6,7 @@
  * 布局类（.ge-grid / .ge-col）留在这里，视觉样式各自带回自己的组件，
  * 这样面板既能在页面里用，也能被单独挂到别处。
  */
-import {computed} from 'vue'
+import {computed, nextTick, ref, watch} from 'vue'
 import {guardHint, type GuardAction, type GuardResult} from '../../composables/useArticleGuard'
 
 const props = defineProps<{
@@ -47,7 +47,27 @@ const draftHint = computed(() => {
 /** 禁用态第三档「只读提示」：不只是置灰，而是把替代路径摆在明面上（409 冲突出在这儿）。 */
 const blockNote = computed(() => {
   const g = props.guard('publish')
-  return !g.ok && g.tier === 'hint' ? `现在不能发布：${g.message} —— ${g.alternative}` : ''
+  const base = !g.ok && g.tier === 'hint' ? `现在不能发布：${g.message} —— ${g.alternative}` : ''
+  // 冲突时连「继续编辑」也要提醒：改动本身不会报错，只会在保存时再撞一次 409，
+  // 那种"改了半天白改"比直接拦住更伤人。
+  if (props.conflict) {
+    return (base ? base + ' ' : '') + '此时在编辑器里的改动不会保存（本地文档是旧版本），建议先重载。'
+  }
+  return base
+})
+
+/**
+ * 「保存草稿」隐藏档（已存且无改动）会把按钮从 DOM 里摘掉。
+ * 如果恰好是键盘点完保存、焦点还在那个按钮上，焦点会掉回 body，
+ * 下一次 Tab 从页面开头重新数——所以隐藏时把焦点交给「发布」，那是此时唯一有意义的下一步动作。
+ */
+const publishRef = ref<HTMLButtonElement | null>(null)
+const saveHidden = computed(() => props.guard('saveDraft').tier === 'hide')
+watch(saveHidden, async (hidden) => {
+  if (!hidden) return
+  await nextTick()
+  const active = document.activeElement
+  if (!active || active === document.body) publishRef.value?.focus()
 })
 </script>
 
@@ -66,7 +86,7 @@ const blockNote = computed(() => {
    <button class="secondary" :aria-disabled="!guard('split').ok" :title="guardHint(guard('split'))" @click="$emit('split')">按标点重切</button>
    <button class="secondary" :aria-disabled="!guard('preview').ok" :title="guardHint(guard('preview'))" @click="$emit('preview')">预览</button>
    <button v-if="guard('saveDraft').tier !== 'hide'" class="quiet" :aria-disabled="!guard('saveDraft').ok" :title="guardHint(guard('saveDraft'))" @click="$emit('save')">{{ draftSaved && !dirty ? '草稿已存' : '保存草稿' }}</button>
-   <button :aria-disabled="!guard('publish').ok" :title="guardHint(guard('publish'))" @click="$emit('publish')">{{ busy ? '处理中…' : '发布' }}</button>
+   <button ref="publishRef" :aria-disabled="!guard('publish').ok" :title="guardHint(guard('publish'))" @click="$emit('publish')">{{ busy ? '处理中…' : '发布' }}</button>
   </div>
  </div>
  <p class="error" role="alert">{{ error }}<button v-if="conflict" class="quiet reload" @click="$emit('reload')">载入最新版本（放弃本地改动）</button></p>

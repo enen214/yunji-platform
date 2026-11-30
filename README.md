@@ -50,12 +50,26 @@ V28 → V29 → V30
 - 攻略写操作分两步：`PUT /{id}/guide-layout` 存草稿（线上不变），`POST /{id}/guide-layout/publish` 才上线（服务端会按标点切句固化）
 - StylePlan 的样式有**两种形状，二选一**，读取方必须都支持：`styles{sid:{...}}`（`planVersion=1`，逐句展开）与 `styleTable[]` + `styleIndex{sid:下标}`（`planVersion=2`，按签名去重）。两端 `styleForSid` 都有 fallback，两种都能渲染
 - 去重形状默认**没开**，用开关切：`-Dyunji.guide.planMirror=false`。
-  · 默认（兼容形状，`planVersion=1`）：与改造前逐字节等价，3000 句 281KB，只认 `styles` 的旧版小程序照常渲染；
-  · 打开后（去重形状，`planVersion=2`）：3000 句 281KB → 88KB（实测 -69%），但旧版小程序读不到样式（回落默认字号）。
+  · 默认（兼容形状，`planVersion=1`）：**样式值与改造前一致，但多了一个 `planVersion` 字段、键序也变了**，
+    所以别拿"逐字节等价"去做快照比对或 digest 断言（`content_digest` 取自剔除 plan 的文档，不受影响）；
+    只认 `styles` 的旧版小程序照常渲染；
+  · 打开后（去重形状，`planVersion=2`）：但旧版小程序读不到样式（回落默认字号）。
+- 体积别记成常数：去重形状约 **27B/句**（3000 句 ≈80~90KB，与样式种类无关）；
+  兼容形状约 **77~185B/句**，取决于这篇用了几种样式键。实测 3000 句：3 个样式键 232KB → 80KB（-64%），
+  8 个样式键 555KB → 80KB（-85%）。所以"省 69%"只对某个中间规模的文档成立，做容量规划要按字节/句算。
+- **v1/v2 会长期混存**，这是允许的：`plan` 写在发布时，存量文章不会自动重写，只有重新发布才换形状。
+  读取方两种都认（`rawStyleOf` / `styleForSid` 都有 fallback），所以不需要集中迁移。
+  发布审计 `ARTICLE_GUIDE_PUBLISH` 的 detail 里带 `planVersion`，用它统计"库里 v1 还有多少篇"。
+- 开关的所有权：v1 存量清零后应删掉 `legacyStyles` 分支（届时两套写路径只剩一套），
+  这件事没有自动触发条件，得有人认领；在认领之前不要以为"打开开关就完事"了
 - ⚠️ 打开这个开关的前提是：**线上小程序已经能读 `styleTable/styleIndex`**。顺序必须是先发小程序端、再改后端；
   反过来会出现"发布一篇新攻略、用户手机上那篇变成默认字号"，而且没有任何报错。
 - 形状不自作聪明：`planVersion` 跟着真实形状写，不写死。`scripts/guide-validator-probe/PlanShapeProbe.java`
-  会同时验两种形状，并断言"两种形状逐句样式完全一致"
+  会同时验两种形状，并断言"两种形状逐句样式完全一致"。
+- **v2 有演练入口，不用等开关**：预览接口 `POST /guide-layout/preview` 支持 `{"shape":"dedupe"}`，
+  强制用去重形状编一次（不写库、不影响发布）。管理端「预览 → 真值 → 用 v2 再编一次」就是这条路径：
+  能在真实文档上直接看到 `planVersion` 从 1 变 2、样式命中从 `styles[sid]` 变成 `styleTable[i]`，
+  以及 plan 字节数变化。要打开开关前，先用它在一篇真实长文上过一遍
 - 方案里写的是「31 条校验」，实现按「能拦住的全拦住」做到 49 条。多出来的是这几类，不是新增需求：① 结构自洽（`SCHEMA_*`、`ELEMENTS_*`、`PARENT_*`、`STYLES_INVALID`、`READING_ORDER_*` 5 条）；② 尺寸/坐标（`RECT_*` 4 条、`BODY_ROTATED`、`DECOR_ROTATED`）；③ 正文完整性（`BODY_TEXT_EMPTY`、`BODY_MISSING`、`ELEMENT_NO_TEXT`、`SENTENCE_TEXT_*`、`SENTENCE_NOT_SPLIT`、`SENTENCE_ORDER_INVALID`）；④ 图片（`IMAGE_URL_MISSING`、`IMAGE_URL_NOT_HTTPS`、`IMAGE_URL_EMPTY_PATH`）；⑤ 样式取值（`STYLE_FONT_SIZE`、`STYLE_LINE_HEIGHT`、`STYLE_COLOR`、`STYLE_REF_MISSING`、`STYLE_INVALID`）；⑥ 能力预检（`CAP_STYLE_UNSUPPORTED` 样式键没实现、`CAP_FONT_FAMILY` 自定义字体、`RECT_FIXED_HEIGHT` 固定高度当前不生效）。全量明细见下方折叠表
 
 <details>
@@ -114,6 +128,34 @@ V28 → V29 → V30
 | `RECT_FIXED_HEIGHT` | 警告 | 设了高度（hStrategy 或 rect.h）但当前版本不生效，按内容撑开 |
 
 </details>
+
+### 已知限制与待实测（写在这里，免得每轮都被重新问一次）
+
+**1. 跨句长按复制的顺序，由用户选区决定，不保证等于 `readingOrder`。**
+每句是独立的原生 `text` 节点、带 `data-sid` 与 `data-order`（序号取 `plan.order`）。用户在真机上长按拖选
+跨 3 句时，拿到的是系统的选区结果，微信不保证按 WXML 顺序拼接，也拿不到"用户选了哪几句"的回调
+（`getSelectedTextRange` 只对 `input`/`textarea` 有效）。所以：
+
+- 单句复制是确定的（一句一节点）；
+- 跨句复制**可能**带进块间的空白或按视觉顺序拼接，属于平台行为，不是本项目的 bug；
+- 要变成确定行为，只能自建"选句"交互（点句首选中 → 自绘复制按钮），那是产品设计，不是修 bug。
+
+真机复核步骤见 `docs/攻略正文逐句复制-真机验证步骤.md`（含可直接跑的 SQL 与四种现象的判定）。
+
+**2. 能力预检只到"这个键没实现"，还没到"在哪种环境下会怎样"。**
+`CAP_STYLE_UNSUPPORTED` / `CAP_FONT_FAMILY` 拦的是"写了也不会生效"，这一层不需要环境矩阵。
+清单里提的「特性 × WebView/Skyline × 基础库」四维矩阵**没有做**：手上没有官方逐条依据，编一份就是假数据。
+要做的话顺序是先在真机上实测下面三条，把结果记在这里（注明机型/微信版本/渲染引擎），再谈矩阵：
+
+| 待实测 | 关注点 |
+|---|---|
+| `position: sticky` | Skyline 是否支持；不支持时是否静默失效 |
+| `overflow: auto` 容器内滚动 | 是否与页面滚动打架、是否触发 Skyline 的滚动限制 |
+| `-webkit-line-clamp` 多行截断 | WebView 有效、Skyline 表现是否一致 |
+
+**3. 高度（`hStrategy` / `rect.h`）当前不参与渲染。**
+编译器只出 `ml/w/mt/z`，所以"设了固定高、正文被裁"这件事不会发生；设了会由 `RECT_FIXED_HEIGHT` 提示。
+接上渲染还是删字段，要产品决策——在那之前它是"明确不生效"，不是"偶尔出错"。
 
 ## 提醒跟踪的重复提交口径
 

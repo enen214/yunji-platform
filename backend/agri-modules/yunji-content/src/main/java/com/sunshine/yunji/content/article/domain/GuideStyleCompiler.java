@@ -55,6 +55,23 @@ public final class GuideStyleCompiler {
 
     /** 入参为规范化后的文档 JSON；文档结构不合法时抛 422。 */
     public static JsonNode compile(String canonicalLayout) {
+        // mirrorLegacyStyles() 为 true 表示"用兼容形状"，所以去重标志要取反。
+        // 这里踩过一次双重取反：写成了 compile(canonical, mirrorLegacyStyles())，
+        // 默认编译直接反成去重形状——契约用例（PlanShapeProbe）当场逮住。
+        return compile(canonicalLayout, !mirrorLegacyStyles());
+    }
+
+    /**
+     * 指定形状编译。
+     *
+     * @param dedupe true = 去重形状（styleTable + styleIndex，planVersion=2）
+     *               false = 兼容形状（styles 逐句展开，planVersion=1）
+     *
+     * 存在的意义是「演练」：默认形状由系统属性决定，但运营/开发需要能在真实文档上
+     * 用另一种形状编一次、肉眼对一遍，而不是等某天打开开关才发现读不了。
+     * 预览接口的 shape=dedupe 走的就是这条路，不改变发布时用的默认形状。
+     */
+    public static JsonNode compile(String canonicalLayout, boolean dedupe) {
         JsonNode root;
         try {
             root = JSON.readTree(canonicalLayout);
@@ -112,7 +129,7 @@ public final class GuideStyleCompiler {
         // 形状版本：1 = styles 逐句展开；2 = styleTable + styleIndex（去重）。
         // 加这个字段是为了让读取方能判形状，而不是靠"有 styles 就用 styles"去猜。
         // 注意它跟着真实形状走，不写死——写死就等于告诉读方一个假信息。
-        boolean legacy = mirrorLegacyStyles();
+        boolean legacy = !dedupe;
         plan.put("planVersion", legacy ? 1 : 2);
         ArrayNode orderNode = plan.putArray("order");
         order.forEach(orderNode::add);
@@ -168,6 +185,15 @@ public final class GuideStyleCompiler {
      * 用 -Dyunji.guide.planMirror=false 切到去重形状（3000 句 281KB → 88KB）。
      * 切之前必须确认线上小程序已能读 styleTable/styleIndex，否则读者端会静默丢掉全部样式。
      */
+    /**
+     * 当前默认形状的版本号（1 = styles 逐句展开，2 = styleTable + styleIndex）。
+     * 发布审计要记它：只有这样才统计得出「库里 v1 存量还有多少篇」，
+     * 否则打开去重开关那天没人知道影响面。
+     */
+    public static int currentPlanVersion() {
+        return mirrorLegacyStyles() ? 1 : 2;
+    }
+
     private static boolean mirrorLegacyStyles() {
         return !"false".equalsIgnoreCase(System.getProperty("yunji.guide.planMirror", "true"));
     }
