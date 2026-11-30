@@ -28,6 +28,9 @@ export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
   const plan = ref<Row | null>(null)
   const previewState = ref<'idle' | 'running' | 'stale'>('idle')
 
+  /** 409 = 别人先改了这篇。此时本地 doc 还是旧的，必须让运营自己决定"重载"还是"先复制再重载"。 */
+  const conflict = ref(false)
+
   async function act(fn: () => Promise<void>) {
     if (busy.value) return
     busy.value = true
@@ -36,10 +39,19 @@ export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
     try {
       await fn()
     } catch (e) {
-      error.value = (e as Error).message
+      const err = e as Error & {status?: number}
+      error.value = err.message
+      conflict.value = err.status === 409
     } finally {
       busy.value = false
     }
+  }
+
+  /** 冲突后由运营点按钮触发：放弃本地改动，拉最新版本。 */
+  async function reloadAfterConflict() {
+    conflict.value = false
+    await load(true)
+    d.notice.value = '已载入最新版本，刚才未保存的改动已放弃。'
   }
 
   async function load(skipGuard = false) {
@@ -244,6 +256,7 @@ export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
     id, version, title, busy, error, loaded, draftSaved, legacyLongImage, splitInfo, check, preview,
     plan, previewState, planBlocks, sentenceText,
     load, saveDraft, publish, validate, splitByPunctuation, closeCheck, focusFinding, focusField,
+    conflict, reloadAfterConflict,
     schedulePreview, boxStyle, styleForSid, styleOf,
   }
 }

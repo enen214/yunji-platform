@@ -18,6 +18,7 @@ const props = defineProps<{
   canRedo: boolean
   error: string
   notice: string
+  conflict: boolean
   splitInfo: {before: number; after: number} | null
 }>()
 
@@ -30,6 +31,7 @@ defineEmits<{
   (e: 'preview'): void
   (e: 'save'): void
   (e: 'publish'): void
+  (e: 'reload'): void
 }>()
 
 const draftHint = computed(() => {
@@ -58,7 +60,7 @@ const draftHint = computed(() => {
    <button :disabled="busy || !loaded" @click="$emit('publish')">{{ busy ? '处理中…' : '发布' }}</button>
   </div>
  </div>
- <p class="error" role="alert">{{ error }}</p>
+ <p class="error" role="alert">{{ error }}<button v-if="conflict" class="quiet reload" @click="$emit('reload')">载入最新版本（放弃本地改动）</button></p>
  <p role="status">{{ notice }}</p>
  <p v-if="draftHint" class="draft-hint">{{ draftHint }}</p>
 
@@ -76,6 +78,7 @@ const draftHint = computed(() => {
 .ge-grid{display:grid;grid-template-columns:260px minmax(320px,1fr) 330px;gap:18px;align-items:start}
 .ge-col{max-height:calc(100vh - 210px);overflow:auto}
 .canvas-col{overflow:visible}
+.reload{margin-left:10px;padding:2px 8px;font-size:12px;border-radius:6px}
 .draft-hint{margin:2px 0 10px;padding:7px 10px;border-radius:8px;background:#fff7e6;border:1px solid #f0d9a8;color:#8a6100;font-size:13px}
 @media(max-width:1200px){.ge-grid{grid-template-columns:1fr}.ge-col{max-height:none}}
 </style>

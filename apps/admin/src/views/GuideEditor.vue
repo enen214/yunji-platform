@@ -17,7 +17,7 @@ import PublishPanel from '../components/guide-editor/PublishPanel.vue'
 const route = useRoute()
 const router = useRouter()
 const s = useGuideEditor(() => String(route.params.id || ''))
-const {title, busy, dirty, draftSaved, loaded, canUndo, canRedo, error, notice, splitInfo, preview} = s
+const {title, busy, dirty, draftSaved, loaded, canUndo, canRedo, error, notice, splitInfo, preview, conflict} = s
 
 function openPreview() {
   preview.value = true
@@ -53,9 +53,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 <template>
 <EditorShell
   :title="title" :busy="busy" :dirty="dirty" :draft-saved="draftSaved" :loaded="loaded"
-  :can-undo="canUndo" :can-redo="canRedo" :error="error" :notice="notice" :split-info="splitInfo"
+  :can-undo="canUndo" :can-redo="canRedo" :error="error" :notice="notice" :split-info="splitInfo" :conflict="conflict"
   @back="router.push('/articles')" @undo="s.undo()" @redo="s.redo()" @validate="s.validate()"
-  @split="s.splitByPunctuation()" @preview="openPreview()" @save="s.saveDraft()" @publish="s.publish()">
+  @split="s.splitByPunctuation()" @preview="openPreview()" @save="s.saveDraft()" @publish="s.publish()" @reload="s.reloadAfterConflict()">
   <template #layers><LayerTree :s="s"/></template>
   <template #canvas><GuideCanvas :s="s"/></template>
   <template #property><PropertyPanel :s="s"/></template>

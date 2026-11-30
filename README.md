@@ -103,7 +103,7 @@ V28 → V29 → V30
 | `IMAGE_URL_EMPTY_PATH` | 警告 | 图片地址只有 https:// 没有路径 |
 | `CAP_STYLE_UNSUPPORTED` | 警告 | 样式键没有实现，写了也不会生效 |
 | `CAP_FONT_FAMILY` | 警告 | 自定义字体不支持（小程序字体族会漂移） |
-| `RECT_FIXED_HEIGHT` | 警告 | 固定高度可能裁切正文（当前版本高度不参与渲染） |
+| `RECT_FIXED_HEIGHT` | 警告 | 设了高度（hStrategy 或 rect.h）但当前版本不生效，按内容撑开 |
 
 </details>
 

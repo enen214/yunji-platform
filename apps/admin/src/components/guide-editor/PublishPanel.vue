@@ -8,7 +8,7 @@
 import type {Finding, GuideEditorStore} from '../../composables/useGuideEditor'
 
 const props = defineProps<{s: GuideEditorStore}>()
-const {check, preview, splitInfo, planBlocks, sentenceText, boxStyle, styleForSid, closeCheck, focusFinding} = props.s
+const {check, preview, previewState, splitInfo, planBlocks, sentenceText, boxStyle, styleForSid, closeCheck, focusFinding} = props.s
 
 function closePreview() {
   preview.value = false
@@ -41,6 +41,7 @@ function locate(f: Finding) {
 <div v-if="preview" class="overlay" @click.self="closePreview()">
  <div class="dialog phone-dialog">
   <div class="title-row"><h2>读者视角预览</h2><button class="quiet" @click="closePreview()">关闭</button></div>
+  <p v-if="previewState === 'stale'" class="stale">文档还有阻断项，下面显示的是<strong>上一次</strong>编译结果，不代表当前改动。</p>
   <p v-if="splitInfo" class="muted small">发布后句子数 {{ splitInfo.before }} → {{ splitInfo.after }}（服务端按标点固化）</p>
   <div class="phone">
    <div class="phone-body">
@@ -68,6 +69,7 @@ h3{font-size:14px;margin:20px 0 6px}
 .check-panel code{background:#eef5f2;border-radius:4px;padding:1px 5px;font-size:12px;color:#176b61}
 .check-panel code.path{background:#fff7e6;color:#8a6100;margin-left:6px}
 .ok{color:#176b61;font-weight:600}
+.stale{margin:6px 0;padding:7px 10px;border-radius:8px;background:#fff7e6;border:1px solid #f0d9a8;color:#8a6100;font-size:13px}
 .phone-dialog{width:min(460px,100%)}
 .phone{display:flex;justify-content:center;padding:6px 0 2px}
 .phone-body{width:375px;padding:22px 18px 34px;background:#fff;border:1px solid #e2ece8;border-radius:16px;min-height:420px}

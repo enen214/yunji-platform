@@ -92,7 +92,7 @@ public final class GuideLayoutValidator {
         // 因为样式白名单是唯一能确定的事实；三端具体差异要等真机/官方文档逐条核，不在这里编。
         new Rule("CAP_STYLE_UNSUPPORTED", "WARNING", "样式键没有实现，写了也不会生效"),
         new Rule("CAP_FONT_FAMILY", "WARNING", "自定义字体不支持（小程序字体族会漂移）"),
-        new Rule("RECT_FIXED_HEIGHT", "WARNING", "固定高度可能裁切正文")
+        new Rule("RECT_FIXED_HEIGHT", "WARNING", "设了高度但当前版本不生效（按内容撑开）")
     );
 
     /** 规则总数（阻断 + 警告）。 */
@@ -111,6 +111,12 @@ public final class GuideLayoutValidator {
     private static final int MAX_SENTENCE_CHARS = 2000;
     /** 百分比坐标的分母是 375 逻辑宽（编辑器画布与读者端同宽），浮点误差留 2% 余量。 */
     private static final double EDGE_TOLERANCE = 0.02;
+
+    /**
+     * 不在样式白名单里、但校验器自己会读的键（旋转由 checkElement 从 inlineStyle 读）。
+     * 扫「未实现的样式键」时跳过它们，否则会把正常用法误报成"写了不生效"。
+     */
+    private static final Set<String> IGNORED_STYLE_KEYS = Set.of("rotation", "rotate");
 
     /**
      * 规则码 → 字段名。用于把失败项定位到具体字段：
@@ -311,7 +317,7 @@ public final class GuideLayoutValidator {
             var keys = inline.fieldNames();
             while (keys.hasNext()) {
                 String key = keys.next();
-                if (GuideStyleCompiler.supportedStyleKeys().contains(key)) continue;
+                if (GuideStyleCompiler.supportedStyleKeys().contains(key) || IGNORED_STYLE_KEYS.contains(key)) continue;
                 if ("fontFamily".equals(key) || "font-family".equals(key)) {
                     warnings.add(warnAt("CAP_FONT_FAMILY", id, "elements[" + id + "].inlineStyle." + key, "不支持自定义字体（小程序字体族会漂移），这个键会被忽略"));
                 } else {
@@ -319,11 +325,16 @@ public final class GuideLayoutValidator {
                 }
             }
         }
-        // 固定高度：hStrategy / rect.h 目前不参与渲染（编译器只出 ml/w/mt/z），
-        // 设了既不会裁切、也不会真有固定高度。这里按「设了但没生效」提示，避免运营误以为生效。
+        // 固定高度：hStrategy / rect.h 目前不参与渲染（编译器只出 ml/w/mt/z，两端 boxStyle 也不读高度），
+        // 设了既不会裁切、也不会真有固定高度。按「设了但不生效」提示，别让运营以为生效了。
+        // 同时看 rect.h：导入或用旧编辑器写进来的文档常常只有 h，没有 hStrategy。
         String hStrategy = el.path("hStrategy").asText("");
-        if (!hStrategy.isEmpty() && !"CONTENT".equals(hStrategy)) {
-            warnings.add(warn("RECT_FIXED_HEIGHT", id, "这块设了 " + hStrategy + " 高度策略，当前版本高度不参与渲染，改回 CONTENT 以免误以为生效"));
+        boolean fixedStrategy = !hStrategy.isEmpty() && !"CONTENT".equals(hStrategy);
+        boolean hasFixedHeight = el.has("rect") && el.path("rect").has("h") && !el.path("rect").path("h").isNull();
+        if (fixedStrategy || hasFixedHeight) {
+            String how = fixedStrategy ? hStrategy : "rect.h=" + el.path("rect").path("h").asText("");
+            String at = fixedStrategy ? "hStrategy" : "rect.h";
+            warnings.add(warnAt("RECT_FIXED_HEIGHT", id, "elements[" + id + "]." + at, "这块设了高度（" + how + "），当前版本按内容撑开、高度不生效"));
         }
     }
 
@@ -367,6 +378,18 @@ public final class GuideLayoutValidator {
                 if (!s.has(key)) continue;
                 String color = s.path(key).asText("");
                 if (!color.matches("#[0-9a-fA-F]{3,8}") && !color.matches("rgba?\\([^)]*\\)")) warnings.add(warnAt("STYLE_COLOR", null, "styles[" + entry.getKey() + "]." + key, "样式 " + entry.getKey() + " 的 " + key + " 不是合法颜色：" + color));
+            }
+            // 命名样式里的未知键同样会被编译器白名单过滤掉（编译器对 styles 表也按 STYLE_KEYS 筛），
+            // 所以这里要跟 inlineStyle 用同一套白名单扫一遍，否则「改了命名样式没反应」查不出原因。
+            var styleKeys = s.fieldNames();
+            while (styleKeys.hasNext()) {
+                String key = styleKeys.next();
+                if (GuideStyleCompiler.supportedStyleKeys().contains(key) || IGNORED_STYLE_KEYS.contains(key)) continue;
+                if ("fontFamily".equals(key) || "font-family".equals(key)) {
+                    warnings.add(warnAt("CAP_FONT_FAMILY", null, "styles[" + entry.getKey() + "]." + key, "样式 " + entry.getKey() + " 用了自定义字体，小程序字体族会漂移，这个键会被忽略"));
+                } else {
+                    warnings.add(warnAt("CAP_STYLE_UNSUPPORTED", null, "styles[" + entry.getKey() + "]." + key, "样式 " + entry.getKey() + " 里的 " + key + " 没有实现，写了不会生效"));
+                }
             }
         }
     }

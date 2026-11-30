@@ -59,6 +59,13 @@ function textOf(sid: string) {
  */
 const orderIndex = computed<Record<string, number>>(() => {
   const map: Record<string, number> = {}
+  // 优先用 plan.order：它才是「阅读顺序」的权威字段。用 blocks 顺序推会在将来支持
+  // 跨块交错时与之分叉，而 data-order 正是「复制顺序 = readingOrder」的运行时校验点。
+  const order = plan.value?.order
+  if (Array.isArray(order) && order.length) {
+    order.forEach((sid, i) => (map[String(sid)] = i))
+    return map
+  }
   if (planBlocks.value.length) {
     let i = 0
     for (const b of planBlocks.value) for (const sid of b.sids || []) map[String(sid)] = i++
