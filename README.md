@@ -103,3 +103,12 @@ V28 → V29 → V30
 | `IMAGE_URL_EMPTY_PATH` | 警告 | 图片地址只有 https:// 没有路径 |
 
 </details>
+
+## 提醒跟踪的重复提交口径
+
+「添加提醒」页不再预拉规则去过滤已加过的目标（列表打开更快）。重复提交不会产生重复行，兜底在**后端**，不在前端：
+
+- 真正写入的是 `reminder_tracking`（不是 `notification_rule`）。`ReminderTrackingService.save()` 先 `SELECT ... WHERE user_id=? AND target_type=? AND target_id=? FOR UPDATE`，再 `require(id != null || existing.isEmpty(), 409, "此对象已有跟踪，请编辑现有规则")`——同一目标重复提交得到 **409 + 明确文案**，不静默去重。
+- `notification_rule` 只在文章被替换时由 `ArticleCommands` 改指向，靠 `uk_rule_user_hash(user_id, rule_hash)` 保证规则不重复；它和 C 端「添加提醒」不是同一条链路，不要混着讲。
+
+所以前端少拉 10 页规则是安全的：用户最多少看到"已加过"的标记，点下去会被 409 挡住并提示去编辑现有规则。

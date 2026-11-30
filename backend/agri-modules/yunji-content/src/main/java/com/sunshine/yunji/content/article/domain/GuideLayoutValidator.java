@@ -251,6 +251,10 @@ public final class GuideLayoutValidator {
             else warnings.add(warn("DECOR_ROTATED", id, "装饰元素有旋转 " + rotation + " 度"));
         }
 
+        // 图片地址只认 https://（方案 §4 写死：图片走腾讯云 COS 外链）。
+        // 明确不支持包内相对路径（/static/...）与云存储裸 key：读者端 <image> 直接吃这个字符串，
+        // 相对路径在小程序里会解析失败；要支持必须三处同步改（本校验 + 读者端渲染 + 上传流程），
+        // 只放开校验会得到"能存能发布、但手机上裂图"的最差结果。
         if ("image".equals(type) || "sticker".equals(type) || "texture".equals(type)) {
             String url = el.path("imageUrl").asText("");
             if (url.isEmpty()) blocking.add(block("IMAGE_URL_MISSING", id, "图片元素缺少 imageUrl"));
