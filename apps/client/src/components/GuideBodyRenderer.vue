@@ -92,9 +92,18 @@ function boxStyle(block: Row) {
   return parts.join(';')
 }
 
-/** 句子样式：只认 plan.styles，不再读 styleRefIds / inlineStyle */
+/**
+ * 句子样式：只认 plan（不读 styleRefIds / inlineStyle）。
+ * plan 有两种形状，两种都要认：
+ * - 新：styleTable[] + styleIndex{sid: 下标}（去重，3000 句的 plan 从 281KB 降到 88KB）
+ * - 旧：styles{sid: {...}}（存量已发布攻略，不重算也能渲染）
+ */
 function styleForSid(sid: string) {
-  const s: Row = (plan.value?.styles || {})[sid] || {}
+  const p = (plan.value || {}) as Row
+  const table = (p.styleTable || []) as Row[]
+  const idx = Number((p.styleIndex || {})[sid])
+  const picked = Number.isFinite(idx) ? table[idx] : undefined
+  const s: Row = picked || ((p.styles || {})[sid] as Row) || {}
   const out: string[] = ['display:block']
   const size = Number(s.fontSize)
   if (Number.isFinite(size) && size > 0) out.push(`font-size:${size}px`)

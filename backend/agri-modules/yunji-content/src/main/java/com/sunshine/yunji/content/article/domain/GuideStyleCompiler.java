@@ -26,7 +26,8 @@ import java.util.Set;
  *   "order":    ["s_1","s_2"],                       // 阅读顺序
  *   "blocks":   [{"id":"e_t","type":"title","ml":4.0,"w":92.0,"mt":0.0,"z":0,"sids":["s_1"]},
  *                {"id":"e_i","type":"image","ml":4.0,"w":92.0,"mt":2.0,"z":1,"img":"https://…"}],
- *   "styles":   {"s_1":{"fontSize":24,"color":"#1F3A2E","lineHeight":1.4,"fontWeight":"600"}}
+ *   "styleTable": [{"fontSize":24,"color":"#1F3A2E","lineHeight":1.4,"fontWeight":"600"}],
+ *   "styleIndex": {"s_1":0,"s_2":0}                  // 句子 → styleTable 下标（去重）
  * }
  * </pre>
  *
@@ -108,7 +109,13 @@ public final class GuideStyleCompiler {
         order.forEach(orderNode::add);
 
         ArrayNode blocks = plan.putArray("blocks");
-        ObjectNode styles = plan.putObject("styles");
+        // 样式去重：3000 句、100 块时逐句写一份相同样式会产生 3000 个同样对象（实测 plan 281KB，
+        // 其中 style 部分约 180KB）。改成「样式表 + 句子到表下标的索引」：
+        // styleTable 只留互不相同的几份，styleIndex 每句一个整数。
+        // 读取端两种形状都必须支持（存量 plan 里是 styles），见 useGuideApi.styleForSid / GuideBodyRenderer。
+        ArrayNode styleTable = plan.putArray("styleTable");
+        ObjectNode styleIndex = plan.putObject("styleIndex");
+        Map<String, Integer> tableIndex = new LinkedHashMap<>();
         for (JsonNode el : ordered) {
             String id = el.path("id").asText("");
             String type = el.path("type").asText("");
@@ -127,19 +134,32 @@ public final class GuideStyleCompiler {
             if (!sids.isEmpty()) {
                 ArrayNode sidNode = block.putArray("sids");
                 sids.forEach(sidNode::add);
-                Map<String, Object> merged = mergeStyles(el, stylesTable);
-                for (String sid : sids) {
-                    ObjectNode s = styles.putObject(sid);
-                    merged.forEach((k, v) -> {
-                        if (v instanceof Long l) s.put(k, l);
-                        else if (v instanceof Number n) s.put(k, n.doubleValue());
-                        else if (v instanceof Boolean b) s.put(k, b);
-                        else s.put(k, String.valueOf(v));
-                    });
+                ObjectNode entry = styleEntry(mergeStyles(el, stylesTable));
+                String key = entry.toString();
+                Integer idx = tableIndex.get(key);
+                if (idx == null) {
+                    styleTable.add(entry);
+                    idx = styleTable.size() - 1;
+                    tableIndex.put(key, idx);
                 }
+                for (String sid : sids) styleIndex.put(sid, idx);
             }
         }
         return plan;
+    }
+
+    /** 一句的最终样式：按固定键序写，保证相同样式得到逐字节相同的 JSON（去重靠它）。 */
+    private static ObjectNode styleEntry(Map<String, Object> merged) {
+        ObjectNode node = JsonNodeFactory.instance.objectNode();
+        for (String key : STYLE_KEYS) {
+            if (!merged.containsKey(key)) continue;
+            Object v = merged.get(key);
+            if (v instanceof Long l) node.put(key, l);
+            else if (v instanceof Number n) node.put(key, n.doubleValue());
+            else if (v instanceof Boolean b) node.put(key, b);
+            else node.put(key, String.valueOf(v));
+        }
+        return node;
     }
 
     /** styleRefIds 依次叠加，inlineStyle 最后覆盖——样式优先级只在这一处定义。 */
