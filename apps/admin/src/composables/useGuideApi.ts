@@ -211,18 +211,24 @@ export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
     return out
   }
 
-  /** 句子样式：只认 plan.styles，前端不再做 styleRefIds / inlineStyle 合并 */
   /**
-   * 句子的最终样式。plan 有两种形状，两种都要认：
+   * 取某句在 plan 里的原始样式对象。plan 有两种形状，两种都要认：
    * - 新：styleTable[] + styleIndex{sid: 下标}（去重，3000 句的 plan 从 281KB 降到 88KB）
    * - 旧：styles{sid: {...}}（存量 plan，不重算也能读）
+   * 所有读样式的地方都必须走这里——上一版只改了 styleForSid，属性面板还直接读 styles，
+   * 结果新 plan 下属性面板回显空白（已修）。
    */
-  function styleForSid(sid: string) {
+  function rawStyleOf(sid: string) {
     const p = (plan.value || {}) as Row
     const table = (p.styleTable || []) as Row[]
     const idx = Number((p.styleIndex || {})[sid])
     const picked = Number.isFinite(idx) ? table[idx] : undefined
-    const s: Row = picked || ((p.styles || {})[sid] as Row) || {}
+    return picked || ((p.styles || {})[sid] as Row) || {}
+  }
+
+  /** 句子样式：只认 plan，前端不再做 styleRefIds / inlineStyle 合并 */
+  function styleForSid(sid: string) {
+    const s: Row = rawStyleOf(sid)
     const out: Row = {display: 'block'}
     const size = Number(s.fontSize)
     if (Number.isFinite(size) && size > 0) out.fontSize = size + 'px'
@@ -240,7 +246,7 @@ export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
   /** 属性面板回显：取该元素第一句已编译出来的样式 */
   function styleOf(el: Row) {
     const first = (d.doc.value.sentences || []).find((s: Row) => s.elementId === el.id)
-    return first ? (plan.value?.styles || {})[first.id] || {} : {}
+    return first ? rawStyleOf(String(first.id)) : {}
   }
 
   function closeCheck() {

@@ -29,7 +29,7 @@ function locate(f: Finding) {
 
 /** 点「修一下」：只对白名单里的规则生效，改完立刻重校验，让结论自己刷新。 */
 function fixOne(f: Finding) {
-  if (!fixable(f.rule)) return
+  if (!fixable(f as unknown as Record<string, unknown>)) return
   if (autoFix(f as unknown as Record<string, unknown>)) void validate()
 }
 </script>
@@ -41,13 +41,13 @@ function fixOne(f: Finding) {
  <div v-if="check.blocking.length">
   <h3>阻断（{{ check.blocking.length }}）</h3>
   <ul>
-   <li v-for="f in check.blocking" :key="f.rule + f.message"><code>{{ f.rule }}</code> {{ f.message }}<template v-if="f.fieldPath"><code class="path">{{ f.fieldPath }}</code></template><button v-if="fixable(f.rule)" class="quiet mini fix" :title="'把这一项改到合法范围（可撤销）'" @click="fixOne(f)">修一下</button><button v-if="f.elementId" class="quiet mini" @click="locate(f)">定位</button></li>
+   <li v-for="f in check.blocking" :key="f.rule + f.message"><code>{{ f.rule }}</code> {{ f.message }}<template v-if="f.fieldPath"><code class="path">{{ f.fieldPath }}</code></template><button v-if="fixable(f)" class="quiet mini fix" :title="'把这一项改到合法范围（可撤销）'" @click="fixOne(f)">修一下</button><button v-if="f.elementId" class="quiet mini" @click="locate(f)">定位</button></li>
   </ul>
  </div>
  <div v-if="check.warnings.length">
   <h3>提示（{{ check.warnings.length }}）</h3>
   <ul>
-   <li v-for="f in check.warnings" :key="f.rule + f.message"><code>{{ f.rule }}</code> {{ f.message }}<template v-if="f.fieldPath"><code class="path">{{ f.fieldPath }}</code></template><button v-if="fixable(f.rule)" class="quiet mini fix" :title="'把这一项改到合法范围（可撤销）'" @click="fixOne(f)">修一下</button><button v-if="f.elementId" class="quiet mini" @click="locate(f)">定位</button></li>
+   <li v-for="f in check.warnings" :key="f.rule + f.message"><code>{{ f.rule }}</code> {{ f.message }}<template v-if="f.fieldPath"><code class="path">{{ f.fieldPath }}</code></template><button v-if="fixable(f)" class="quiet mini fix" :title="'把这一项改到合法范围（可撤销）'" @click="fixOne(f)">修一下</button><button v-if="f.elementId" class="quiet mini" @click="locate(f)">定位</button></li>
   </ul>
  </div>
 </div>
@@ -57,9 +57,9 @@ function fixOne(f: Finding) {
   <div class="title-row"><h2>读者视角预览</h2><button class="quiet" @click="closePreview()">关闭</button></div>
   <p v-if="previewState === 'stale'" class="stale">文档还有阻断项，下面显示的是<strong>上一次</strong>编译结果，不代表当前改动。</p>
   <p v-if="splitInfo" class="muted small">发布后句子数 {{ splitInfo.before }} → {{ splitInfo.after }}（服务端按标点固化）</p>
-  <div class="face-switch">
-   <button :class="{on: face === 'browse'}" data-face-btn="browse" @click="face = 'browse'">浏览态</button>
-   <button :class="{on: face === 'canvas'}" data-face-btn="canvas" @click="face = 'canvas'">画布态</button>
+  <div class="face-switch" role="tablist" aria-label="预览方式">
+   <button :class="{on: face === 'browse'}" data-face-btn="browse" role="tab" :aria-selected="face === 'browse'" @click="face = 'browse'">浏览态</button>
+   <button :class="{on: face === 'canvas'}" data-face-btn="canvas" role="tab" :aria-selected="face === 'canvas'" @click="face = 'canvas'">画布态</button>
    <span class="muted small">{{ face === 'browse' ? '含状态栏 44px、胶囊与安全区，与读者看到的一致' : '与编辑器画布 1:1（375 宽，内边距 18/16/26）' }}</span>
   </div>
   <div class="phone">

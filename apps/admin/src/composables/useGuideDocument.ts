@@ -349,8 +349,16 @@ export function useGuideDocument() {
     'SENTENCE_TEXT_EMPTY',
   ])
 
-  function fixable(rule: string) {
-    return AUTO_FIXABLE.has(String(rule || ''))
+  function fixable(f: Row) {
+    const rule = String(f?.rule || '')
+    if (!AUTO_FIXABLE.has(rule)) return false
+    if (rule !== 'SENTENCE_TEXT_EMPTY') return true
+    // 删掉「块里最后一句」不是修好，是把 ELEMENT_NO_TEXT 换个错法：
+    // 这种块只能人来补内容，所以不给按钮
+    const m = /\.sentences\[([^\]]+)\]/.exec(String(f.fieldPath || ''))
+    const sid = m ? m[1] : ''
+    const own = (doc.value.sentences || []).filter((s: Row) => s.elementId === String(f.elementId || ''))
+    return own.length > 1 && own.some((s: Row) => String(s.id) === sid)
   }
 
   /**
@@ -377,10 +385,18 @@ export function useGuideDocument() {
     withHistory(() => {
       const base = Object.assign({x: 0.04, y: 0, w: 0.92, h: null}, el.rect || {})
       // 上界留 0.98 而不是 1：给 1-w 留出最小宽度，避免修完反而变成「宽度为 0」
-      const x = clamp(Number(base.x) || 0, 0, 0.98)
+      let x = clamp(Number(base.x) || 0, 0, 0.98)
       const y = clamp(Number(base.y) || 0, 0, 1)
       const raw = Number(base.w)
-      const w = clamp(Number.isFinite(raw) && raw > 0 ? raw : 0.92, 0.02, 1 - x)
+      let w = Number.isFinite(raw) && raw > 0 ? raw : 0.92
+      if (1 - x < 0.2) {
+        // 剩余宽度不到 20%：再 clamp 就只剩一条 2% 的缝，等于把块改没了。
+        // 这种情况按「越界太远」处理，回到默认版心，比留一条缝可读。
+        x = 0.04
+        w = 0.92
+      } else {
+        w = clamp(w, 0.02, 1 - x)
+      }
       el.rect = Object.assign({}, base, {x: round3(x), y: round3(y), w: round3(w)})
     })
     notice.value = '坐标已收进画布范围（可撤销）。'
