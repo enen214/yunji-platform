@@ -49,6 +49,9 @@ V28 → V29 → V30
 - 字号按 **375px 画布**填写；编辑器与读者端同用 `px`，所见即所得，不要做 rpx 换算
 - 攻略写操作分两步：`PUT /{id}/guide-layout` 存草稿（线上不变），`POST /{id}/guide-layout/publish` 才上线（服务端会按标点切句固化）
 - StylePlan 的样式有两种形状，读取方必须都支持：新的是 `styleTable[]` + `styleIndex{sid:下标}`（去重，3000 句的 plan 281KB → 88KB），旧的是 `styles{sid:{...}}`（存量已发布攻略）。两端 `styleForSid` 都已加 fallback，重算与不重算都能渲染
+- ⚠️ 上线顺序：新 plan 不再输出 `styles`，**只认 `styles` 的旧版小程序读不到样式**（会回落成默认字号/颜色）。
+  所以要先发小程序端、再发管理端；两端同期发也可以。要跳过这个约束，就得让编译器同时输出一份 `styles` 镜像
+  （体积回到 281KB）。`plan` 里的 `planVersion=2` 就是给这种判断用的
 - 方案里写的是「31 条校验」，实现按「能拦住的全拦住」做到 49 条。多出来的是这几类，不是新增需求：① 结构自洽（`SCHEMA_*`、`ELEMENTS_*`、`PARENT_*`、`STYLES_INVALID`、`READING_ORDER_*` 5 条）；② 尺寸/坐标（`RECT_*` 4 条、`BODY_ROTATED`、`DECOR_ROTATED`）；③ 正文完整性（`BODY_TEXT_EMPTY`、`BODY_MISSING`、`ELEMENT_NO_TEXT`、`SENTENCE_TEXT_*`、`SENTENCE_NOT_SPLIT`、`SENTENCE_ORDER_INVALID`）；④ 图片（`IMAGE_URL_MISSING`、`IMAGE_URL_NOT_HTTPS`、`IMAGE_URL_EMPTY_PATH`）；⑤ 样式取值（`STYLE_FONT_SIZE`、`STYLE_LINE_HEIGHT`、`STYLE_COLOR`、`STYLE_REF_MISSING`、`STYLE_INVALID`）；⑥ 能力预检（`CAP_STYLE_UNSUPPORTED` 样式键没实现、`CAP_FONT_FAMILY` 自定义字体、`RECT_FIXED_HEIGHT` 固定高度当前不生效）。全量明细见下方折叠表
 
 <details>

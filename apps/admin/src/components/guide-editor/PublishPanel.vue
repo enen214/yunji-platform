@@ -5,15 +5,21 @@
  * 校验/发布本身是 store 的命令，「这里只负责把结果摆出来」：
  * 阻断项可点「定位」跳到对应块，预览用的是服务端编译出的同一份 StylePlan。
  *
- * 预览有两种看法（同一份 plan，只换外壳，不重新编译）：
- * - 浏览态：套小程序外壳（状态栏 44px、胶囊、安全区），看的是读者真正看到的版面；
- * - 画布态：与编辑器画布 1:1（375 宽、内边距 18/16/26），用于对照改动。
+ * 预览两种看法（同一份 plan，只换外壳，不重新编译）：
+ * - 浏览态：按真机页面结构摆出来——状态栏 44 + 导航行 44 + 正文 + 底部悬浮操作栏 62。
+ *   顶部结构对齐 `PageNav.vue`（paddingTop=statusBarHeight，行高 44）与 `prototype.scss` 的 `.an-bar`。
+ *   高度说明：44 是 iPhone X 一代的状态栏，iPhone 12+ 是 47；这里取 44 作基准并在文案里说明。
+ * - 画布态：与 `GuideCanvas` 的 `.canvas` 逐像素一致（375 宽、内边距 18/16/26、块 padding 1px 0、
+ *   无边框只用阴影），用于对照改动，所以连 2px 边框都不能有。
  */
 import {ref} from 'vue'
 import type {Finding, GuideEditorStore} from '../../composables/useGuideEditor'
 
 const props = defineProps<{s: GuideEditorStore}>()
-const {check, preview, previewState, splitInfo, planBlocks, sentenceText, boxStyle, styleForSid, closeCheck, focusFinding, fixable, autoFix, validate} = props.s
+const {
+  check, preview, previewState, splitInfo, planBlocks, sentenceText, boxStyle, styleForSid,
+  closeCheck, focusFinding, fixable, autoFix, validate, guard, selection, notice,
+} = props.s
 
 /** 只在预览弹层内生效，关闭再打开保留上次选择（不重编译、不重置滚动）。 */
 const face = ref<'browse' | 'canvas'>('browse')
@@ -27,10 +33,32 @@ function locate(f: Finding) {
   if (f.elementId || f.fieldPath) focusFinding(f)
 }
 
-/** 点「修一下」：只对白名单里的规则生效，改完立刻重校验，让结论自己刷新。 */
+/**
+ * 点「修一下」：先过 guard（保存/发布进行中不能改文档，否则改动会落在已发出的 payload 之外、
+ * 又被标成已保存），只对白名单规则生效，改完立刻重校验让结论自己刷新。
+ * 失败一律写 notice——"点了没反应"比报错更难查。
+ */
 function fixOne(f: Finding) {
-  if (!fixable(f as unknown as Record<string, unknown>)) return
-  if (autoFix(f as unknown as Record<string, unknown>)) void validate()
+  const g = guard('autoFix')
+  if (!g.ok) {
+    notice.value = `${g.message} —— ${g.alternative}`
+    return
+  }
+  const row = f as unknown as Record<string, unknown>
+  if (!fixable(row)) {
+    notice.value = '这一项没有自动修：这句话是所在块唯一一句，删掉块就空了，请补内容或删块。'
+    return
+  }
+  if (!autoFix(row)) {
+    notice.value = '没改动：找不到这条失败对应的元素或句子（可能已被删除，或前后端版本不一致），请重新校验。'
+    return
+  }
+  void validate()
+}
+
+/** 画布/图层选中某块时，校验面板里属于它的失败项加重显示（列表 ↔ 画布双向定位的反向）。 */
+function hitOf(f: Finding) {
+  return Boolean(f.elementId && selection.value.includes(f.elementId))
 }
 </script>
 
@@ -41,13 +69,13 @@ function fixOne(f: Finding) {
  <div v-if="check.blocking.length">
   <h3>阻断（{{ check.blocking.length }}）</h3>
   <ul>
-   <li v-for="f in check.blocking" :key="f.rule + f.message"><code>{{ f.rule }}</code> {{ f.message }}<template v-if="f.fieldPath"><code class="path">{{ f.fieldPath }}</code></template><button v-if="fixable(f)" class="quiet mini fix" :title="'把这一项改到合法范围（可撤销）'" @click="fixOne(f)">修一下</button><button v-if="f.elementId" class="quiet mini" @click="locate(f)">定位</button></li>
+   <li v-for="f in check.blocking" :key="f.rule + f.message" :class="{hit: hitOf(f)}"><code>{{ f.rule }}</code> {{ f.message }}<template v-if="f.fieldPath"><code class="path">{{ f.fieldPath }}</code></template><button v-if="fixable(f)" class="quiet mini fix" :title="'把这一项改到合法范围（可撤销）'" @click="fixOne(f)">修一下</button><span v-if="f.rule === 'SENTENCE_TEXT_EMPTY' && !fixable(f)" class="muted small">这句是该块唯一一句，请补内容或删块</span><button v-if="f.elementId" class="quiet mini" @click="locate(f)">定位</button></li>
   </ul>
  </div>
  <div v-if="check.warnings.length">
   <h3>提示（{{ check.warnings.length }}）</h3>
   <ul>
-   <li v-for="f in check.warnings" :key="f.rule + f.message"><code>{{ f.rule }}</code> {{ f.message }}<template v-if="f.fieldPath"><code class="path">{{ f.fieldPath }}</code></template><button v-if="fixable(f)" class="quiet mini fix" :title="'把这一项改到合法范围（可撤销）'" @click="fixOne(f)">修一下</button><button v-if="f.elementId" class="quiet mini" @click="locate(f)">定位</button></li>
+   <li v-for="f in check.warnings" :key="f.rule + f.message" :class="{hit: hitOf(f)}"><code>{{ f.rule }}</code> {{ f.message }}<template v-if="f.fieldPath"><code class="path">{{ f.fieldPath }}</code></template><button v-if="fixable(f)" class="quiet mini fix" :title="'把这一项改到合法范围（可撤销）'" @click="fixOne(f)">修一下</button><span v-if="f.rule === 'SENTENCE_TEXT_EMPTY' && !fixable(f)" class="muted small">这句是该块唯一一句，请补内容或删块</span><button v-if="f.elementId" class="quiet mini" @click="locate(f)">定位</button></li>
   </ul>
  </div>
 </div>
@@ -57,26 +85,31 @@ function fixOne(f: Finding) {
   <div class="title-row"><h2>读者视角预览</h2><button class="quiet" @click="closePreview()">关闭</button></div>
   <p v-if="previewState === 'stale'" class="stale">文档还有阻断项，下面显示的是<strong>上一次</strong>编译结果，不代表当前改动。</p>
   <p v-if="splitInfo" class="muted small">发布后句子数 {{ splitInfo.before }} → {{ splitInfo.after }}（服务端按标点固化）</p>
-  <div class="face-switch" role="tablist" aria-label="预览方式">
-   <button :class="{on: face === 'browse'}" data-face-btn="browse" role="tab" :aria-selected="face === 'browse'" @click="face = 'browse'">浏览态</button>
-   <button :class="{on: face === 'canvas'}" data-face-btn="canvas" role="tab" :aria-selected="face === 'canvas'" @click="face = 'canvas'">画布态</button>
-   <span class="muted small">{{ face === 'browse' ? '含状态栏 44px、胶囊与安全区，与读者看到的一致' : '与编辑器画布 1:1（375 宽，内边距 18/16/26）' }}</span>
+  <div class="face-switch">
+   <button :class="{on: face === 'browse'}" data-face-btn="browse" :aria-pressed="face === 'browse'" @click="face = 'browse'">浏览态</button>
+   <button :class="{on: face === 'canvas'}" data-face-btn="canvas" :aria-pressed="face === 'canvas'" @click="face = 'canvas'">画布态</button>
+   <span class="muted small">{{ face === 'browse' ? '状态栏 44 + 导航行 44 + 正文 + 底部操作栏 62（顶部结构对齐 PageNav，状态栏取 iPhone X 的 44）' : '与编辑器画布逐像素一致（375 宽，内边距 18/16/26，块上下各 1px）' }}</span>
   </div>
   <div class="phone">
    <div class="phone-body" :class="face" :data-face="face">
-    <div v-if="face === 'browse'" class="status-bar" data-safe="44">
-     <span class="clock">9:41</span>
-     <span class="capsule" data-capsule><span class="dots">•••</span><span class="sep"></span><span class="ring"></span></span>
-    </div>
+    <template v-if="face === 'browse'">
+     <div class="status-bar" data-safe="44"><span class="clock">9:41</span></div>
+     <div class="nav-row" data-nav="44">
+      <span class="nav-back" aria-hidden="true"></span>
+      <span class="nav-title">资讯详情</span>
+      <span class="capsule" data-capsule><span class="dots">•••</span><span class="sep"></span><span class="ring"></span></span>
+     </div>
+    </template>
     <div class="phone-content">
      <template v-for="b in planBlocks" :key="b.id">
       <img v-if="b.img !== undefined && b.img !== null" class="c-img" :src="b.img" :style="boxStyle(b)" alt=""/>
-      <div v-else :style="boxStyle(b)">
+      <div v-else class="p-block" :style="boxStyle(b)">
        <span v-for="sid in (b.sids || [])" :key="sid" class="c-s" :style="styleForSid(sid)">{{ sentenceText[sid] }}</span>
       </div>
      </template>
      <p v-if="!planBlocks.length" class="empty">还在编译，稍等一秒再点。</p>
     </div>
+    <div v-if="face === 'browse'" class="an-bar" data-bar="62"><span>赞</span><span>收藏</span><span>分享</span></div>
    </div>
   </div>
  </div>
@@ -91,6 +124,7 @@ h3{font-size:14px;margin:20px 0 6px}
 .check-panel{margin-top:18px}
 .check-panel ul{margin:6px 0 0;padding-left:18px}
 .check-panel li{margin:4px 0;line-height:1.6}
+.check-panel li.hit{background:#fff7e6;border-radius:6px;outline:1px dashed #e0b95c;outline-offset:3px}
 .check-panel code{background:#eef5f2;border-radius:4px;padding:1px 5px;font-size:12px;color:#176b61}
 .check-panel code.path{background:#fff7e6;color:#8a6100;margin-left:6px}
 .check-panel .fix{margin-left:6px;border:1px solid #176b61;color:#176b61;background:#fff}
@@ -101,18 +135,27 @@ h3{font-size:14px;margin:20px 0 6px}
 .face-switch button{padding:4px 13px;border-radius:999px;border:1px solid #d7e5df;background:#fff;color:#456;font-size:13px}
 .face-switch button.on{background:#176b61;border-color:#176b61;color:#fff;font-weight:600}
 .phone{display:flex;justify-content:center;padding:8px 0 2px}
-.phone-body{width:375px;background:#fff;border:1px solid #e2ece8;border-radius:16px;min-height:420px;overflow:hidden}
-/* 浏览态：状态栏 44px + 胶囊，正文从安全区下方开始 */
-.status-bar{position:relative;height:44px;display:flex;align-items:center;padding:0 18px;box-sizing:border-box}
+.phone-body{position:relative;width:375px;background:#fff;border-radius:16px;min-height:420px;overflow:hidden;box-shadow:0 10px 30px #1f3a2e1f}
+/* 浏览态：状态栏 44 + 导航行 44（对齐 PageNav），正文从 88 之下开始 */
+.status-bar{height:44px;display:flex;align-items:center;padding:0 18px;box-sizing:border-box}
 .status-bar .clock{font-size:14px;font-weight:600;color:#1f2d2a;font-variant-numeric:tabular-nums}
-.capsule{position:absolute;right:7px;top:6px;height:32px;display:flex;align-items:center;gap:7px;padding:0 11px;box-sizing:border-box;border:1px solid #e6e6e6;border-radius:16px;background:#ffffffd9}
+.nav-row{position:relative;height:44px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.nav-back{position:absolute;left:14px;width:10px;height:10px;border-left:1.5px solid #1f2d2a;border-bottom:1.5px solid #1f2d2a;transform:rotate(45deg)}
+.nav-title{font-size:16px;font-weight:600;color:#1f2d2a}
+/* 胶囊按真机尺寸 87×32，落在导航行内（页面坐标 48，即 statusBar 44 + 4） */
+.capsule{position:absolute;right:7px;top:4px;width:87px;height:32px;display:flex;align-items:center;justify-content:space-evenly;box-sizing:border-box;border:1px solid #e6e6e6;border-radius:16px;background:#ffffffd9}
 .capsule .dots{font-size:12px;letter-spacing:1.5px;color:#333;line-height:1}
 .capsule .sep{width:1px;height:16px;background:#e6e6e6}
 .capsule .ring{position:relative;width:14px;height:14px;border:1.5px solid #333;border-radius:50%;box-sizing:border-box}
 .capsule .ring::after{content:'';position:absolute;inset:2px;border:1.5px solid #333;border-radius:50%;box-sizing:border-box}
-.phone-body.browse .phone-content{padding:12px 18px 34px}
-/* 画布态：与 GuideCanvas 的 .canvas 内边距严格一致，便于逐像素对照 */
-.phone-body.canvas .phone-content{padding:18px 16px 26px}
+.phone-body.browse .phone-content{padding:12px 18px 96px}
+/* 画布态：与 GuideCanvas 的 .canvas 逐像素一致——无边框（用阴影）、同样的内边距与块 padding */
+.phone-body.canvas{min-height:420px;border-radius:14px;box-shadow:0 10px 30px #1f3a2e12}
+.phone-body.canvas .phone-content{padding:18px 16px 26px;min-height:360px}
+.p-block{padding:1px 0}
 .c-img{display:block;width:100%;border-radius:6px}
 .c-s{display:block;word-break:break-word}
+/* 底部悬浮操作栏占位：真机是 position:fixed 浮在正文上方，会遮住最后一段 */
+.an-bar{position:absolute;left:10px;right:10px;bottom:10px;height:62px;border-radius:31px;display:flex;align-items:center;gap:6px;padding:0 6px;box-sizing:border-box;background:#ffffffb8;border:1px solid #ffffffb8;box-shadow:0 6px 18px #1f3a2e14}
+.an-bar span{flex:1;text-align:center;font-size:9.5px;color:#3c5045}
 </style>

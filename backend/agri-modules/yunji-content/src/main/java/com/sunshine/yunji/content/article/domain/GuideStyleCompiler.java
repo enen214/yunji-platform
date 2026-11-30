@@ -105,6 +105,9 @@ public final class GuideStyleCompiler {
             .thenComparingDouble(el -> num(el.path("rect"), "x", 0)));
 
         ObjectNode plan = JsonNodeFactory.instance.objectNode();
+        // 形状版本：1 = styles 逐句展开；2 = styleTable + styleIndex（去重）。
+        // 加这个字段是为了让读取方能判形状，而不是靠"有 styles 就用 styles"去猜。
+        plan.put("planVersion", 2);
         ArrayNode orderNode = plan.putArray("order");
         order.forEach(orderNode::add);
 

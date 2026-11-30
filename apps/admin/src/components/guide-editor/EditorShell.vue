@@ -62,11 +62,11 @@ const blockNote = computed(() => {
    <button class="quiet" :disabled="busy" @click="$emit('back')">返回列表</button>
    <button class="quiet" :disabled="busy || !canUndo" @click="$emit('undo')">撤销</button>
    <button class="quiet" :disabled="busy || !canRedo" @click="$emit('redo')">重做</button>
-   <button class="secondary" :disabled="!guard('validate').ok" :title="guardHint(guard('validate'))" @click="$emit('validate')">校验</button>
-   <button class="secondary" :disabled="!guard('split').ok" :title="guardHint(guard('split'))" @click="$emit('split')">按标点重切</button>
-   <button class="secondary" :disabled="!guard('preview').ok" :title="guardHint(guard('preview'))" @click="$emit('preview')">预览</button>
-   <button v-if="guard('saveDraft').tier !== 'hide'" class="quiet" :disabled="!guard('saveDraft').ok" :title="guardHint(guard('saveDraft'))" @click="$emit('save')">{{ draftSaved && !dirty ? '草稿已存' : '保存草稿' }}</button>
-   <button :disabled="!guard('publish').ok" :title="guardHint(guard('publish'))" @click="$emit('publish')">{{ busy ? '处理中…' : '发布' }}</button>
+   <button class="secondary" :aria-disabled="!guard('validate').ok" :title="guardHint(guard('validate'))" @click="$emit('validate')">校验</button>
+   <button class="secondary" :aria-disabled="!guard('split').ok" :title="guardHint(guard('split'))" @click="$emit('split')">按标点重切</button>
+   <button class="secondary" :aria-disabled="!guard('preview').ok" :title="guardHint(guard('preview'))" @click="$emit('preview')">预览</button>
+   <button v-if="guard('saveDraft').tier !== 'hide'" class="quiet" :aria-disabled="!guard('saveDraft').ok" :title="guardHint(guard('saveDraft'))" @click="$emit('save')">{{ draftSaved && !dirty ? '草稿已存' : '保存草稿' }}</button>
+   <button :aria-disabled="!guard('publish').ok" :title="guardHint(guard('publish'))" @click="$emit('publish')">{{ busy ? '处理中…' : '发布' }}</button>
   </div>
  </div>
  <p class="error" role="alert">{{ error }}<button v-if="conflict" class="quiet reload" @click="$emit('reload')">载入最新版本（放弃本地改动）</button></p>
@@ -88,6 +88,7 @@ const blockNote = computed(() => {
 .ge-grid{display:grid;grid-template-columns:260px minmax(320px,1fr) 330px;gap:18px;align-items:start}
 .ge-col{max-height:calc(100vh - 210px);overflow:auto}
 .canvas-col{overflow:visible}
+.actions button[aria-disabled='true']{opacity:.45;cursor:not-allowed}
 .reload{margin-left:10px;padding:2px 8px;font-size:12px;border-radius:6px}
 .block-note{margin:2px 0 10px;padding:7px 10px;border-radius:8px;background:#fdf0f0;border:1px solid #f0c9c9;color:#8a2b2b;font-size:13px}
 .draft-hint{margin:2px 0 10px;padding:7px 10px;border-radius:8px;background:#fff7e6;border:1px solid #f0d9a8;color:#8a6100;font-size:13px}

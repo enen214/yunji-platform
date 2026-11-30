@@ -69,14 +69,17 @@ export function guard(action: GuardAction, ctx: GuardContext): GuardResult {
   if (ctx.conflict && (action === 'saveDraft' || action === 'publish')) {
     return deny('REPLACED', '这篇已被别人改过，本地是旧版本', '先点「载入最新版本（放弃本地改动）」，再编辑、再发布', 'hint')
   }
-  if ((action === 'removeBlock' || action === 'autoFix') && !ctx.selection.length) {
+  // 只有「删块」需要选中：它是元素级动作。自动修不用——它按 finding 的 elementId/fieldPath
+  // 定位目标，跟当前选中无关（上一版误把它也算成 NO_SELECTION，会让修一下永远点不动）。
+  if (action === 'removeBlock' && !ctx.selection.length) {
     return deny('NO_SELECTION', '没有选中块', '在画布或左下图层里点一块再操作')
   }
-  if (action === 'saveDraft' && !ctx.dirty) {
+  if (action === 'saveDraft' && !ctx.dirty && ctx.draftSaved) {
     // 草稿已在库里、又没改动：这个按钮此刻什么都不做，留着只会让人反复点
-    if (ctx.draftSaved) return deny('NO_CHANGES', '没有未保存的改动', '改点什么再存；已经满意就直接发布', 'hide')
-    return deny('NO_CHANGES', '没有未保存的改动', '改点什么再存；已经满意就直接发布')
+    return deny('NO_CHANGES', '没有未保存的改动', '改点什么再存；已经满意就直接发布', 'hide')
   }
+  // 注意这里不能要求 dirty：存量长图首次进编辑器时 dirty=false，而页面正提示
+  // 「现在保存草稿会新建一份排版」——要求 dirty 会变成"提示让你点、按钮不让点"。
   return OK
 }
 
