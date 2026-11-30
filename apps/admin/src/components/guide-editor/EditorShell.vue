@@ -43,6 +43,12 @@ const draftHint = computed(() => {
   const cut = s && s.after !== s.before ? `；发布后句子会切为 ${s.after} 句（当前 ${s.before} 句）` : ''
   return `草稿未发布：读者端仍是上一版${cut}`
 })
+
+/** 禁用态第三档「只读提示」：不只是置灰，而是把替代路径摆在明面上（409 冲突出在这儿）。 */
+const blockNote = computed(() => {
+  const g = props.guard('publish')
+  return !g.ok && g.tier === 'hint' ? `现在不能发布：${g.message} —— ${g.alternative}` : ''
+})
 </script>
 
 <template>
@@ -59,13 +65,14 @@ const draftHint = computed(() => {
    <button class="secondary" :disabled="!guard('validate').ok" :title="guardHint(guard('validate'))" @click="$emit('validate')">校验</button>
    <button class="secondary" :disabled="!guard('split').ok" :title="guardHint(guard('split'))" @click="$emit('split')">按标点重切</button>
    <button class="secondary" :disabled="!guard('preview').ok" :title="guardHint(guard('preview'))" @click="$emit('preview')">预览</button>
-   <button class="quiet" :disabled="!guard('saveDraft').ok" :title="guardHint(guard('saveDraft'))" @click="$emit('save')">{{ draftSaved && !dirty ? '草稿已存' : '保存草稿' }}</button>
+   <button v-if="guard('saveDraft').tier !== 'hide'" class="quiet" :disabled="!guard('saveDraft').ok" :title="guardHint(guard('saveDraft'))" @click="$emit('save')">{{ draftSaved && !dirty ? '草稿已存' : '保存草稿' }}</button>
    <button :disabled="!guard('publish').ok" :title="guardHint(guard('publish'))" @click="$emit('publish')">{{ busy ? '处理中…' : '发布' }}</button>
   </div>
  </div>
  <p class="error" role="alert">{{ error }}<button v-if="conflict" class="quiet reload" @click="$emit('reload')">载入最新版本（放弃本地改动）</button></p>
  <p role="status">{{ notice }}</p>
  <p v-if="draftHint" class="draft-hint">{{ draftHint }}</p>
+ <p v-if="blockNote" class="block-note">{{ blockNote }}</p>
 
  <div class="ge-grid">
   <div class="panel ge-col"><slot name="layers"/></div>
@@ -82,6 +89,7 @@ const draftHint = computed(() => {
 .ge-col{max-height:calc(100vh - 210px);overflow:auto}
 .canvas-col{overflow:visible}
 .reload{margin-left:10px;padding:2px 8px;font-size:12px;border-radius:6px}
+.block-note{margin:2px 0 10px;padding:7px 10px;border-radius:8px;background:#fdf0f0;border:1px solid #f0c9c9;color:#8a2b2b;font-size:13px}
 .draft-hint{margin:2px 0 10px;padding:7px 10px;border-radius:8px;background:#fff7e6;border:1px solid #f0d9a8;color:#8a6100;font-size:13px}
 @media(max-width:1200px){.ge-grid{grid-template-columns:1fr}.ge-col{max-height:none}}
 </style>

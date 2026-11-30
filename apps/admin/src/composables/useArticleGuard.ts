@@ -19,9 +19,11 @@ export type GuardReason =
   | 'OFFLINE' // 离线，写操作必失败
   | 'NO_CHANGES' // 没有未保存改动
 
+export type GuardTier = 'hide' | 'disable' | 'hint'
+
 export type GuardResult =
-  | {ok: true}
-  | {ok: false; reason: GuardReason; message: string; alternative: string}
+  | {ok: true; tier?: undefined}
+  | {ok: false; reason: GuardReason; tier: GuardTier; message: string; alternative: string}
 
 export interface GuardContext {
   busy: boolean
@@ -29,6 +31,8 @@ export interface GuardContext {
   dirty: boolean
   /** 上一次写操作是否撞了 409（本地文档已过期） */
   conflict: boolean
+  /** 草稿区是否已有这份草稿（决定「保存草稿」该置灰还是该消失） */
+  draftSaved: boolean
   /** 当前选中元素 id 列表 */
   selection: string[]
 }
@@ -44,8 +48,14 @@ export type GuardAction =
 
 const OK: GuardResult = {ok: true}
 
-function deny(reason: GuardReason, message: string, alternative: string): GuardResult {
-  return {ok: false, reason, message, alternative}
+/**
+ * 禁用态三档（方案 02 §1）：
+ * - hide    这件事此刻没有任何意义，占着位置只会让人反复点（例：已存且无改动的「保存草稿」）
+ * - disable 有意义但现在不行，置灰 + title 说明（大多数情况）
+ * - hint    不只是不行，还需要把替代路径摆在明面上（例：409 冲突时的「载入最新版本」）
+ */
+function deny(reason: GuardReason, message: string, alternative: string, tier: GuardTier = 'disable'): GuardResult {
+  return {ok: false, reason, tier, message, alternative}
 }
 
 export function guard(action: GuardAction, ctx: GuardContext): GuardResult {
@@ -57,12 +67,14 @@ export function guard(action: GuardAction, ctx: GuardContext): GuardResult {
 
   // 409 之后本地文档是旧的：继续保存/发布会把别人的改动覆盖掉，必须先重载
   if (ctx.conflict && (action === 'saveDraft' || action === 'publish')) {
-    return deny('REPLACED', '这篇已被别人改过，本地是旧版本', '先点「载入最新版本（放弃本地改动）」，再编辑、再发布')
+    return deny('REPLACED', '这篇已被别人改过，本地是旧版本', '先点「载入最新版本（放弃本地改动）」，再编辑、再发布', 'hint')
   }
   if ((action === 'removeBlock' || action === 'autoFix') && !ctx.selection.length) {
     return deny('NO_SELECTION', '没有选中块', '在画布或左下图层里点一块再操作')
   }
   if (action === 'saveDraft' && !ctx.dirty) {
+    // 草稿已在库里、又没改动：这个按钮此刻什么都不做，留着只会让人反复点
+    if (ctx.draftSaved) return deny('NO_CHANGES', '没有未保存的改动', '改点什么再存；已经满意就直接发布', 'hide')
     return deny('NO_CHANGES', '没有未保存的改动', '改点什么再存；已经满意就直接发布')
   }
   return OK

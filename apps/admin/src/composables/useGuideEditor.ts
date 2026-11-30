@@ -28,6 +28,7 @@ export function useGuideEditor(articleId: () => string) {
       loaded: api.loaded.value,
       dirty: doc.dirty.value,
       conflict: api.conflict.value,
+      draftSaved: api.draftSaved.value,
       selection: doc.selection.value,
     })
   }
