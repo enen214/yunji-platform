@@ -35,6 +35,8 @@ export interface GuardContext {
   draftSaved: boolean
   /** 当前选中元素 id 列表 */
   selection: string[]
+  /** 是否在线。由装配层用 ref 维护并监听 online/offline，这里只读值 */
+  online: boolean
 }
 
 export type GuardAction =
@@ -59,7 +61,9 @@ function deny(reason: GuardReason, message: string, alternative: string, tier: G
 }
 
 export function guard(action: GuardAction, ctx: GuardContext): GuardResult {
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+  // 注意：这是"网卡在线"，不代表后端可达。它只用来提前拦住必失败的写操作，
+  // 真正的失败仍由请求本身报错——宁可漏判，不能误判成"能写"。
+  if (!ctx.online) {
     return deny('OFFLINE', '当前离线', '恢复网络再操作；本地改动还在，不会丢')
   }
   if (ctx.busy) return deny('BUSY', '上一个操作还没结束', '等它跑完，按钮会自己恢复')

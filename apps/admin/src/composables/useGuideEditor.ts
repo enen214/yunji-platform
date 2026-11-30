@@ -8,6 +8,7 @@
  *
  * 面板组件通过 GuideEditorStore 类型拿这个对象，彼此不互相 import。
  */
+import {onScopeDispose, ref} from 'vue'
 import {useGuideDocument} from './useGuideDocument'
 import {useGuideApi} from './useGuideApi'
 import {guard, guardHint, type GuardAction, type GuardResult} from './useArticleGuard'
@@ -15,6 +16,20 @@ import {guard, guardHint, type GuardAction, type GuardResult} from './useArticle
 export function useGuideEditor(articleId: () => string) {
   const doc = useGuideDocument()
   const api = useGuideApi(articleId, doc)
+
+  // 在线状态必须是响应式的：上一版 guard 直接读 navigator.onLine，断网恢复后按钮不会自己解禁
+  const online = ref(typeof navigator === 'undefined' ? true : navigator.onLine !== false)
+  const syncOnline = () => {
+    online.value = typeof navigator === 'undefined' ? true : navigator.onLine !== false
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('online', syncOnline)
+    window.addEventListener('offline', syncOnline)
+    onScopeDispose(() => {
+      window.removeEventListener('online', syncOnline)
+      window.removeEventListener('offline', syncOnline)
+    })
+  }
   // 文档层不 import 接口层：改动后重新编译由这里接线（避免两个 composable 互相依赖成环）
   doc.bindChangeHandler(() => api.schedulePreview())
 
@@ -30,6 +45,7 @@ export function useGuideEditor(articleId: () => string) {
       conflict: api.conflict.value,
       draftSaved: api.draftSaved.value,
       selection: doc.selection.value,
+      online: online.value,
     })
   }
 

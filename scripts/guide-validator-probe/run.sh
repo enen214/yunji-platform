@@ -20,6 +20,11 @@ fi
 rm -rf "$OUT" && mkdir -p "$OUT"
 javac -nowarn -d "$OUT" -cp "$MODULE/target/classes:$JACKSON" \
   "$SRC/GuideLayoutValidator.java" "$SRC/GuideStyleCompiler.java" "$SRC/GuideSentenceSplitter.java" \
-  scripts/guide-validator-probe/GuideValidatorProbe.java
+  scripts/guide-validator-probe/GuideValidatorProbe.java scripts/guide-validator-probe/PlanShapeProbe.java
 
+echo "=== 校验器规则契约 ==="
 java -cp "$OUT:$MODULE/target/classes:$JACKSON" GuideValidatorProbe
+
+echo
+echo "=== StylePlan 形状契约 ==="
+java -cp "$OUT:$MODULE/target/classes:$JACKSON" PlanShapeProbe

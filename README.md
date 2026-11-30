@@ -48,10 +48,14 @@ V28 → V29 → V30
 - 校验规则条数以接口为准：`GET /api/v1/admin/articles/guide-layout/rules`（当前 49 条：阻断 34 / 警告 15），不要按方案里的「31 条」验收。溯源：`a21938e` 是 45 条（34 + 11）→ 加 `IMAGE_URL_EMPTY_PATH` 到 46 → 加能力预检与固定高度三条到 49；问题清单里写的「44 条 / 33 阻断」与这些版本都对不上，属估算，别拿它当基线
 - 字号按 **375px 画布**填写；编辑器与读者端同用 `px`，所见即所得，不要做 rpx 换算
 - 攻略写操作分两步：`PUT /{id}/guide-layout` 存草稿（线上不变），`POST /{id}/guide-layout/publish` 才上线（服务端会按标点切句固化）
-- StylePlan 的样式有两种形状，读取方必须都支持：新的是 `styleTable[]` + `styleIndex{sid:下标}`（去重，3000 句的 plan 281KB → 88KB），旧的是 `styles{sid:{...}}`（存量已发布攻略）。两端 `styleForSid` 都已加 fallback，重算与不重算都能渲染
-- ⚠️ 上线顺序：新 plan 不再输出 `styles`，**只认 `styles` 的旧版小程序读不到样式**（会回落成默认字号/颜色）。
-  所以要先发小程序端、再发管理端；两端同期发也可以。要跳过这个约束，就得让编译器同时输出一份 `styles` 镜像
-  （体积回到 281KB）。`plan` 里的 `planVersion=2` 就是给这种判断用的
+- StylePlan 的样式有**两种形状，二选一**，读取方必须都支持：`styles{sid:{...}}`（`planVersion=1`，逐句展开）与 `styleTable[]` + `styleIndex{sid:下标}`（`planVersion=2`，按签名去重）。两端 `styleForSid` 都有 fallback，两种都能渲染
+- 去重形状默认**没开**，用开关切：`-Dyunji.guide.planMirror=false`。
+  · 默认（兼容形状，`planVersion=1`）：与改造前逐字节等价，3000 句 281KB，只认 `styles` 的旧版小程序照常渲染；
+  · 打开后（去重形状，`planVersion=2`）：3000 句 281KB → 88KB（实测 -69%），但旧版小程序读不到样式（回落默认字号）。
+- ⚠️ 打开这个开关的前提是：**线上小程序已经能读 `styleTable/styleIndex`**。顺序必须是先发小程序端、再改后端；
+  反过来会出现"发布一篇新攻略、用户手机上那篇变成默认字号"，而且没有任何报错。
+- 形状不自作聪明：`planVersion` 跟着真实形状写，不写死。`scripts/guide-validator-probe/PlanShapeProbe.java`
+  会同时验两种形状，并断言"两种形状逐句样式完全一致"
 - 方案里写的是「31 条校验」，实现按「能拦住的全拦住」做到 49 条。多出来的是这几类，不是新增需求：① 结构自洽（`SCHEMA_*`、`ELEMENTS_*`、`PARENT_*`、`STYLES_INVALID`、`READING_ORDER_*` 5 条）；② 尺寸/坐标（`RECT_*` 4 条、`BODY_ROTATED`、`DECOR_ROTATED`）；③ 正文完整性（`BODY_TEXT_EMPTY`、`BODY_MISSING`、`ELEMENT_NO_TEXT`、`SENTENCE_TEXT_*`、`SENTENCE_NOT_SPLIT`、`SENTENCE_ORDER_INVALID`）；④ 图片（`IMAGE_URL_MISSING`、`IMAGE_URL_NOT_HTTPS`、`IMAGE_URL_EMPTY_PATH`）；⑤ 样式取值（`STYLE_FONT_SIZE`、`STYLE_LINE_HEIGHT`、`STYLE_COLOR`、`STYLE_REF_MISSING`、`STYLE_INVALID`）；⑥ 能力预检（`CAP_STYLE_UNSUPPORTED` 样式键没实现、`CAP_FONT_FAMILY` 自定义字体、`RECT_FIXED_HEIGHT` 固定高度当前不生效）。全量明细见下方折叠表
 
 <details>

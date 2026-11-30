@@ -26,8 +26,12 @@ import java.util.Set;
  *   "order":    ["s_1","s_2"],                       // 阅读顺序
  *   "blocks":   [{"id":"e_t","type":"title","ml":4.0,"w":92.0,"mt":0.0,"z":0,"sids":["s_1"]},
  *                {"id":"e_i","type":"image","ml":4.0,"w":92.0,"mt":2.0,"z":1,"img":"https://…"}],
+ *   "styles":   {"s_1":{"fontSize":24,…},"s_2":{"fontSize":24,…}}   // 默认形状（planVersion=1）
+ * }
+ *
+ * 也可以输出按签名去重的形状（-Dyunji.guide.planMirror=false，planVersion=2）：
  *   "styleTable": [{"fontSize":24,"color":"#1F3A2E","lineHeight":1.4,"fontWeight":"600"}],
- *   "styleIndex": {"s_1":0,"s_2":0}                  // 句子 → styleTable 下标（去重）
+ *   "styleIndex": {"s_1":0,"s_2":0}                  // 句子 → styleTable 下标
  * }
  * </pre>
  *
@@ -107,17 +111,20 @@ public final class GuideStyleCompiler {
         ObjectNode plan = JsonNodeFactory.instance.objectNode();
         // 形状版本：1 = styles 逐句展开；2 = styleTable + styleIndex（去重）。
         // 加这个字段是为了让读取方能判形状，而不是靠"有 styles 就用 styles"去猜。
-        plan.put("planVersion", 2);
+        // 注意它跟着真实形状走，不写死——写死就等于告诉读方一个假信息。
+        boolean legacy = mirrorLegacyStyles();
+        plan.put("planVersion", legacy ? 1 : 2);
         ArrayNode orderNode = plan.putArray("order");
         order.forEach(orderNode::add);
 
         ArrayNode blocks = plan.putArray("blocks");
-        // 样式去重：3000 句、100 块时逐句写一份相同样式会产生 3000 个同样对象（实测 plan 281KB，
-        // 其中 style 部分约 180KB）。改成「样式表 + 句子到表下标的索引」：
-        // styleTable 只留互不相同的几份，styleIndex 每句一个整数。
-        // 读取端两种形状都必须支持（存量 plan 里是 styles），见 useGuideApi.styleForSid / GuideBodyRenderer。
-        ArrayNode styleTable = plan.putArray("styleTable");
-        ObjectNode styleIndex = plan.putObject("styleIndex");
+        // 样式输出两种形状，二选一（不做"两份都写"——那会让体积从 281KB 涨到 312KB，白付 31KB）：
+        // - 兼容形状（默认）：styles{sid: {...}}，与改造前逐字节等价，旧客户端能读；
+        // - 去重形状（-Dyunji.guide.planMirror=false）：styleTable[] + styleIndex{sid: 下标}，
+        //   3000 句实测 88KB（-72%），但只认 styles 的那版小程序会丢样式。
+        ObjectNode legacyStyles = legacy ? plan.putObject("styles") : null;
+        ArrayNode styleTable = legacy ? null : plan.putArray("styleTable");
+        ObjectNode styleIndex = legacy ? null : plan.putObject("styleIndex");
         Map<String, Integer> tableIndex = new LinkedHashMap<>();
         for (JsonNode el : ordered) {
             String id = el.path("id").asText("");
@@ -138,17 +145,31 @@ public final class GuideStyleCompiler {
                 ArrayNode sidNode = block.putArray("sids");
                 sids.forEach(sidNode::add);
                 ObjectNode entry = styleEntry(mergeStyles(el, stylesTable));
-                String key = entry.toString();
-                Integer idx = tableIndex.get(key);
-                if (idx == null) {
-                    styleTable.add(entry);
-                    idx = styleTable.size() - 1;
-                    tableIndex.put(key, idx);
+                if (legacy) {
+                    for (String sid : sids) legacyStyles.set(sid, entry.deepCopy());
+                } else {
+                    String key = entry.toString();
+                    Integer idx = tableIndex.get(key);
+                    if (idx == null) {
+                        styleTable.add(entry);
+                        idx = styleTable.size() - 1;
+                        tableIndex.put(key, idx);
+                    }
+                    for (String sid : sids) styleIndex.put(sid, idx);
                 }
-                for (String sid : sids) styleIndex.put(sid, idx);
             }
         }
         return plan;
+    }
+
+    /**
+     * 是否输出旧形状（styles 逐句展开）。
+     * 默认 true：与改造前逐字节等价，只认 styles 的那版小程序不会丢样式。
+     * 用 -Dyunji.guide.planMirror=false 切到去重形状（3000 句 281KB → 88KB）。
+     * 切之前必须确认线上小程序已能读 styleTable/styleIndex，否则读者端会静默丢掉全部样式。
+     */
+    private static boolean mirrorLegacyStyles() {
+        return !"false".equalsIgnoreCase(System.getProperty("yunji.guide.planMirror", "true"));
     }
 
     /** 一句的最终样式：按固定键序写，保证相同样式得到逐字节相同的 JSON（去重靠它）。 */

@@ -49,8 +49,16 @@ export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
 
   /** 冲突后由运营点按钮触发：放弃本地改动，拉最新版本。 */
   async function reloadAfterConflict() {
+    // 顺序要紧：先载入、成功了再清冲突。反过来的话，载入失败（断网）会让按钮短暂解锁，
+    // 而 version 还是旧值，下一次保存又撞 409。
+    // load(true) 不吞异常（skipGuard 分支直接 await run），所以这里必须自己接住。
+    try {
+      await load(true)
+    } catch (e) {
+      error.value = (e as Error).message || '载入失败，请检查网络后重试'
+      return // conflict 保持 true：按钮继续禁用，避免用旧 version 覆盖别人
+    }
     conflict.value = false
-    await load(true)
     d.notice.value = '已载入最新版本，刚才未保存的改动已放弃。'
   }
 
