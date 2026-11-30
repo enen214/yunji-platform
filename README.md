@@ -40,10 +40,66 @@ V28 → V29 → V30
 - 缺 `V29`：`article_version` 没有 `guide_layout`，文章详情/管理端列表报 `Unknown column 'v.guide_layout'`
 - 缺 `V30`：没有 `guide_layout_draft`，编辑器保存草稿报 `Unknown column 'v.guide_layout_draft'`
 - 缺 V29/V30 时 `content_type_definition` 里 `GUIDE` 仍是 `renderer=LONG_IMAGE`，管理端不会出现攻略编辑器入口
-- `V27` 有两个同名文件（`phone_identity` / `provider_dispatch`），按文件名排序执行即可，**不要改名**——`schema_history` 已按文件名登记，改名会在已升级环境重复执行
+- `V27` 曾有两个同号文件（`phone_identity` / `provider_dispatch`），后者已顺延为 **`V31__provider_dispatch.sql`**（内容一字未改，只改文件名）。`scripts/database_ops.py` 的 `RENAMED` 映射会把库里登记的旧名自动改写成新名，已升级环境不会重复执行；**不要再改成 `V27b` 之类**——脚本按 `__` 前的数字排序，`int('27b')` 会直接抛错
+- 已应用迁移的 SQL 文件**一个字节都不要改**（包括加注释）：`schema_history` 存了 sha256，改动会让 `migrate` 直接报「已应用迁移被修改」并中止
 
 其他口径：
 
 - 校验规则条数以接口为准：`GET /api/v1/admin/articles/guide-layout/rules`（当前 46 条：阻断 34 / 警告 12），不要按方案里的「31 条」验收
 - 字号按 **375px 画布**填写；编辑器与读者端同用 `px`，所见即所得，不要做 rpx 换算
 - 攻略写操作分两步：`PUT /{id}/guide-layout` 存草稿（线上不变），`POST /{id}/guide-layout/publish` 才上线（服务端会按标点切句固化）
+- 方案里写的是「31 条校验」，实现按「能拦住的全拦住」做到 46 条。多出来的是这几类，不是新增需求：① 结构自洽（`SCHEMA_*`、`ELEMENTS_*`、`PARENT_*`、`STYLES_INVALID`、`READING_ORDER_*` 5 条）；② 尺寸/坐标（`RECT_*` 4 条、`BODY_ROTATED`、`DECOR_ROTATED`）；③ 正文完整性（`BODY_TEXT_EMPTY`、`BODY_MISSING`、`ELEMENT_NO_TEXT`、`SENTENCE_TEXT_*`、`SENTENCE_NOT_SPLIT`、`SENTENCE_ORDER_INVALID`）；④ 图片（`IMAGE_URL_MISSING`、`IMAGE_URL_NOT_HTTPS`、`IMAGE_URL_EMPTY_PATH`）；⑤ 样式取值（`STYLE_FONT_SIZE`、`STYLE_LINE_HEIGHT`、`STYLE_COLOR`、`STYLE_REF_MISSING`、`STYLE_INVALID`）。全量明细见下方折叠表
+
+<details>
+<summary>校验规则 46 条全量明细（阻断 34 / 警告 12）</summary>
+
+| 规则码 | 级别 | 含义 |
+|---|---|---|
+| `LAYOUT_EMPTY` | 阻断 | 排版文档为空 |
+| `LAYOUT_NOT_JSON` | 阻断 | 排版文档不是合法 JSON |
+| `LAYOUT_NOT_OBJECT` | 阻断 | 根节点不是对象 |
+| `SCHEMA_MISSING` | 阻断 | 缺少 schema |
+| `SCHEMA_UNSUPPORTED` | 阻断 | schema 版本不支持 |
+| `ELEMENTS_EMPTY` | 阻断 | 元素列表为空 |
+| `ELEMENTS_TOO_MANY` | 阻断 | 元素数量超上限（300） |
+| `ELEMENT_ID_MISSING` | 阻断 | 元素缺少 id |
+| `ELEMENT_ID_DUPLICATE` | 阻断 | 元素 id 重复 |
+| `ELEMENT_TYPE_INVALID` | 阻断 | 元素类型不支持 |
+| `ELEMENT_ROLE_INVALID` | 阻断 | 元素角色不支持 |
+| `RECT_MISSING` | 阻断 | 元素缺少坐标 |
+| `RECT_OUT_OF_RANGE` | 阻断 | 坐标/宽度不在 0~1 |
+| `RECT_WIDTH_ZERO` | 阻断 | 元素宽度为 0 |
+| `RECT_OVERFLOW` | 阻断 | 元素右边超出画布 |
+| `BODY_ROTATED` | 阻断 | 正文元素被旋转 |
+| `IMAGE_URL_MISSING` | 阻断 | 图片元素缺少地址 |
+| `IMAGE_URL_NOT_HTTPS` | 阻断 | 图片不是 https:// |
+| `SENTENCES_EMPTY` | 阻断 | 句子列表为空 |
+| `SENTENCES_TOO_MANY` | 阻断 | 句子数量超上限（3000） |
+| `SENTENCE_ID_MISSING` | 阻断 | 句子缺少 id |
+| `SENTENCE_ID_DUPLICATE` | 阻断 | 句子 id 重复 |
+| `SENTENCE_ELEMENT_MISSING` | 阻断 | 句子指向不存在的元素 |
+| `SENTENCE_TEXT_EMPTY` | 阻断 | 句子内容为空 |
+| `SENTENCE_TEXT_TOO_LONG` | 阻断 | 单句长度超上限（2000 字） |
+| `BODY_TEXT_EMPTY` | 阻断 | 没有任何正文句子 |
+| `BODY_MISSING` | 阻断 | 没有任何 role=body 元素 |
+| `READING_ORDER_MISSING` | 阻断 | 缺少 readingOrder |
+| `READING_ORDER_UNKNOWN` | 阻断 | readingOrder 引用不存在的句子 |
+| `READING_ORDER_DUPLICATE` | 阻断 | readingOrder 重复引用 |
+| `READING_ORDER_INCOMPLETE` | 阻断 | readingOrder 漏句 |
+| `PARENT_MISSING` | 阻断 | 父元素不存在 |
+| `PARENT_CYCLE` | 阻断 | 父子关系成环 |
+| `STYLES_INVALID` | 阻断 | styles 不是对象 |
+| `ELEMENT_NO_TEXT` | 警告 | 正文元素没有句子 |
+| `DECOR_ROTATED` | 警告 | 装饰元素有旋转 |
+| `CONTAINER_HIDDEN` | 警告 | 容器被隐藏，子元素不会显示 |
+| `ZORDER_DUPLICATE` | 警告 | zOrder 重复 |
+| `STYLE_INVALID` | 警告 | 样式值不是对象 |
+| `STYLE_FONT_SIZE` | 警告 | 字号超出 10~72 |
+| `STYLE_LINE_HEIGHT` | 警告 | 行高超出 1~3 |
+| `STYLE_COLOR` | 警告 | 颜色格式不合法 |
+| `STYLE_REF_MISSING` | 警告 | 引用了不存在的样式 |
+| `SENTENCE_NOT_SPLIT` | 警告 | 单句含多个句末标点（发布时自动切分） |
+| `SENTENCE_ORDER_INVALID` | 警告 | 句子 order 重复或为负 |
+| `IMAGE_URL_EMPTY_PATH` | 警告 | 图片地址只有 https:// 没有路径 |
+
+</details>

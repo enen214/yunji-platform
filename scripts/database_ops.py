@@ -69,7 +69,17 @@ class Mysql:
             proc.stdout.close(); proc.stderr.close()
 
 
+# 迁移文件改过名的映射：旧名 -> 新名。
+# 只改文件名不改内容时，已在库里登记旧名的环境要自动把记录迁到新名，
+# 否则会同时踩两个坑：旧名被当成「发布包外的版本」触发降级保护，
+# 新名被当成没执行过而重复跑一遍 DDL。内容变了仍会照常被摘要校验拦下。
+RENAMED = {
+    'V27__provider_dispatch.sql': 'V31__provider_dispatch.sql',
+}
+
+
 def sources():
+    # 版本号取 __ 前面的数字：V27b 这类写法会让 int() 直接抛错，所以顺延用 V31
     return [ROOT / 'database/framework-schema.sql'] + sorted(
         (ROOT / 'database/migrations').glob('V*__*.sql'), key=lambda p: int(p.name.split('__')[0][1:]))
 
@@ -83,6 +93,11 @@ def migrate(db, initialize=False):
             db.sql(f'CREATE DATABASE `{db.database}` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;', False)
         db.sql('CREATE TABLE IF NOT EXISTS schema_history(version VARCHAR(80) PRIMARY KEY,sha256 CHAR(64) NOT NULL,installed_at DATETIME DEFAULT CURRENT_TIMESTAMP)')
         applied = dict(line.split('\t') for line in db.sql('SELECT version,sha256 FROM schema_history').splitlines())
+        for old, new in RENAMED.items():
+            if old in applied and new not in applied:
+                db.sql(f"UPDATE schema_history SET version='{new}' WHERE version='{old}'")
+                applied[new] = applied.pop(old)
+                print('RENAMED ' + old + ' -> ' + new, flush=True)
         files = sources()
         unknown = set(applied) - {p.name for p in files}
         if unknown:

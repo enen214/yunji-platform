@@ -1,0 +1,200 @@
+<script setup lang="ts">
+/**
+ * 画布：只负责画和手势，不持文档。
+ *
+ * 坐标语义沿用数据模型：rect.x = 左缩进、rect.w = 宽度、rect.y = 与上一块的间距（都是百分比）。
+ * 拖动过程只改本地 override 立即反馈，松手才调 store.applyRects() 写回并触发一次重编译，
+ * 否则每个 pointermove 都会打一次预览接口，画布会明显卡。
+ */
+import {ref} from 'vue'
+import {clamp, pct, round3, type GuideEditorStore} from '../../composables/useGuideEditor'
+
+const props = defineProps<{s: GuideEditorStore}>()
+const {planBlocks, sentenceText, selection, previewState, styleForSid, rectOf, elementById, applyRects} = props.s
+
+const zoom = ref(1)
+const dragOverride = ref<Record<string, {x: number; y: number; w: number}>>({})
+const marquee = ref<{x: number; y: number; w: number; h: number} | null>(null)
+let dragState:
+  | {
+      mode: 'move' | 'resize' | 'marquee'
+      startX: number
+      startY: number
+      canvasW: number
+      ids: string[]
+      base: Record<string, {x: number; y: number; w: number}>
+    }
+  | null = null
+
+function zoomBy(delta: number) {
+  zoom.value = clamp(Math.round((zoom.value + delta) * 10) / 10, 0.6, 1.4)
+}
+
+/** 块外框：编译产物给百分比；拖动过程中用本地 override，避免等接口回来才跟手。 */
+function boxStyle(block: Record<string, any>) {
+  const o = dragOverride.value[block.id]
+  const x = o ? o.x : pct(block.ml) / 100
+  const y = o ? o.y : pct(block.mt) / 100
+  const w = o ? o.w : pct(block.w, 100) / 100
+  const out: Record<string, any> = {marginLeft: round3(x * 100) + '%', width: round3(w * 100) + '%', marginTop: round3(y * 100) + '%'}
+  const z = Number(block.z)
+  if (Number.isFinite(z) && z !== 0) out.zIndex = String(z)
+  return out
+}
+
+function onCanvasDown(ev: PointerEvent) {
+  if (ev.button !== 0) return
+  const canvasEl = ev.currentTarget as HTMLElement
+  const box = canvasEl.getBoundingClientRect()
+  const canvasW = box.width / zoom.value
+  const target = ev.target as HTMLElement
+  const handle = target.closest('.rs-handle') as HTMLElement | null
+  const blockEl = target.closest('[data-bid]') as HTMLElement | null
+
+  if (handle) {
+    const bid = handle.dataset.bid || ''
+    if (!bid) return
+    dragState = {mode: 'resize', startX: ev.clientX, startY: ev.clientY, canvasW, ids: [bid], base: {[bid]: rectOf(bid)}}
+    canvasEl.setPointerCapture(ev.pointerId)
+    ev.preventDefault()
+    return
+  }
+  if (blockEl) {
+    const bid = blockEl.dataset.bid || ''
+    if (!bid) return
+    if (ev.shiftKey) {
+      selection.value = selection.value.includes(bid) ? selection.value.filter((x: string) => x !== bid) : [...selection.value, bid]
+    } else if (!selection.value.includes(bid)) {
+      selection.value = [bid]
+    }
+    const ids = selection.value.slice()
+    const base: Record<string, {x: number; y: number; w: number}> = {}
+    ids.forEach((x: string) => {
+      base[x] = rectOf(x)
+    })
+    // 块顺序由图层（childIndex）决定，y 只是这一块的上间距，所以纵向可以自由拖、不会跳位。
+    dragState = {mode: 'move', startX: ev.clientX, startY: ev.clientY, canvasW, ids, base}
+    canvasEl.setPointerCapture(ev.pointerId)
+    ev.preventDefault()
+    return
+  }
+  // 空白处按下：框选
+  if (!ev.shiftKey) selection.value = []
+  dragState = {mode: 'marquee', startX: ev.clientX, startY: ev.clientY, canvasW, ids: [], base: {}}
+  marquee.value = {x: ev.clientX - box.left, y: ev.clientY - box.top, w: 0, h: 0}
+  canvasEl.setPointerCapture(ev.pointerId)
+}
+
+function onCanvasMove(ev: PointerEvent) {
+  const st = dragState
+  if (!st) return
+  const dx = ev.clientX - st.startX
+  const dy = ev.clientY - st.startY
+  if (st.mode === 'marquee') {
+    const box = (ev.currentTarget as HTMLElement).getBoundingClientRect()
+    marquee.value = {
+      x: Math.min(st.startX - box.left, ev.clientX - box.left),
+      y: Math.min(st.startY - box.top, ev.clientY - box.top),
+      w: Math.abs(dx),
+      h: Math.abs(dy),
+    }
+    return
+  }
+  const next: Record<string, {x: number; y: number; w: number}> = {}
+  for (const eid of st.ids) {
+    const b = st.base[eid]
+    if (!b) continue
+    if (st.mode === 'move') next[eid] = {x: clamp(b.x + dx / st.canvasW, 0, 1 - b.w), y: clamp(b.y + dy / st.canvasW, 0, 0.95), w: b.w}
+    else next[eid] = {x: b.x, y: b.y, w: clamp(b.w + dx / st.canvasW, 0.05, 1 - b.x)}
+  }
+  dragOverride.value = next
+}
+
+function onCanvasUp(ev: PointerEvent) {
+  const st = dragState
+  dragState = null
+  if (!st) return
+  const canvasEl = ev.currentTarget as HTMLElement
+  try {
+    canvasEl.releasePointerCapture(ev.pointerId)
+  } catch (e) {
+    /* 指针已经释放，忽略 */
+  }
+  if (st.mode === 'marquee') {
+    const m = marquee.value
+    marquee.value = null
+    if (!m || m.w < 4 || m.h < 4) return
+    const box = canvasEl.getBoundingClientRect()
+    const hit: string[] = []
+    canvasEl.querySelectorAll('[data-bid]').forEach((node) => {
+      const r = (node as HTMLElement).getBoundingClientRect()
+      const bx = r.left - box.left
+      const by = r.top - box.top
+      if (bx < m.x + m.w && bx + r.width > m.x && by < m.y + m.h && by + r.height > m.y) {
+        const bid = (node as HTMLElement).dataset.bid || ''
+        if (bid) hit.push(bid)
+      }
+    })
+    selection.value = [...new Set(hit)]
+    return
+  }
+  const next = dragOverride.value
+  dragOverride.value = {}
+  const changed = st.ids.some((eid) => {
+    const b = st.base[eid]
+    const n = next[eid]
+    return !!n && (Math.abs(b.x - n.x) > 0.001 || Math.abs(b.y - n.y) > 0.001 || Math.abs(b.w - n.w) > 0.001)
+  })
+  if (!changed) return
+  const write: Record<string, {x: number; y: number; w: number}> = {}
+  for (const eid of st.ids) {
+    const n = next[eid]
+    if (n && elementById(eid)) write[eid] = n
+  }
+  applyRects(write)
+}
+</script>
+
+<template>
+<div class="canvas-bar">
+ <h2>画布</h2>
+ <span class="muted small">拖块改位置 · 右下手柄改宽度 · 空白处拖拽框选 · 方向键微调</span>
+ <span class="zoom">
+  <button class="quiet mini" @click="zoomBy(-0.1)">−</button><b>{{ Math.round(zoom * 100) }}%</b><button class="quiet mini" @click="zoomBy(0.1)">+</button>
+ </span>
+</div>
+<div class="canvas-wrap">
+ <div class="canvas" :style="{zoom}" @pointerdown="onCanvasDown" @pointermove="onCanvasMove" @pointerup="onCanvasUp" @pointercancel="onCanvasUp">
+  <template v-for="b in planBlocks" :key="b.id">
+   <img v-if="b.img !== undefined && b.img !== null" class="c-img" :data-bid="b.id" :src="b.img" :style="boxStyle(b)" :class="{on: selection.includes(b.id)}" alt=""/>
+   <div v-else class="c-block" :data-bid="b.id" :class="{on: selection.includes(b.id)}" :style="boxStyle(b)">
+    <span v-for="sid in (b.sids || [])" :key="sid" class="c-s" :style="styleForSid(sid)">{{ sentenceText[sid] }}</span>
+    <span v-if="!(b.sids || []).length" class="c-ph">（空块，右侧加一句）</span>
+    <span v-if="selection.includes(b.id)" class="rs-handle" :data-bid="b.id"></span>
+   </div>
+  </template>
+  <div v-if="marquee" class="marquee" :style="{left: marquee.x + 'px', top: marquee.y + 'px', width: marquee.w + 'px', height: marquee.h + 'px'}"></div>
+  <p v-if="!planBlocks.length" class="empty">{{ previewState === 'stale' ? '文档还有阻断项，先按右侧提示改完再编译' : '正在编译排版…' }}</p>
+ </div>
+</div>
+</template>
+
+<style scoped>
+h2{font-size:16px;margin:0 0 6px}
+.small{font-size:12px}
+.mini{padding:2px 7px;font-size:12px;border-radius:6px}
+.canvas-bar{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.canvas-bar .zoom{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:#6a817f}
+.canvas-bar .zoom b{font-weight:600;min-width:38px;text-align:center}
+.canvas-wrap{display:flex;justify-content:center;background:#f5f8f6;border-radius:12px;padding:16px}
+.canvas{position:relative;width:375px;background:#fff;border-radius:14px;padding:18px 16px 26px;box-shadow:0 10px 30px #1f3a2e12;min-height:360px;touch-action:none;user-select:none}
+.c-block{position:relative;box-sizing:border-box;border-radius:4px;cursor:grab;padding:1px 0}
+.c-block:active{cursor:grabbing}
+.c-block.on{outline:1px dashed #176b61;outline-offset:3px}
+.c-s{display:block;word-break:break-word}
+.c-ph{color:#b3c2bd;font-size:13px}
+.c-img{display:block;width:100%;border-radius:6px;cursor:pointer}
+.c-img.on{outline:1px dashed #176b61;outline-offset:3px}
+.rs-handle{position:absolute;right:-5px;bottom:-5px;width:11px;height:11px;border-radius:3px;background:#176b61;border:2px solid #fff;box-shadow:0 0 0 1px #176b61;cursor:nwse-resize}
+.marquee{position:absolute;border:1px dashed #176b61;background:#176b6114;pointer-events:none;z-index:99}
+</style>

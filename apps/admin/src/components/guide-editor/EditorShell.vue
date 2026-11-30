@@ -1,0 +1,81 @@
+<script setup lang="ts">
+/**
+ * 编辑器骨架：标题条 + 工具栏 + 提示条 + 三栏网格。
+ *
+ * 约定（方案 §2）：骨架**不 import 任何面板实现**，五个面板都通过插槽注入。
+ * 布局类（.ge-grid / .ge-col）留在这里，视觉样式各自带回自己的组件，
+ * 这样面板既能在页面里用，也能被单独挂到别处。
+ */
+import {computed} from 'vue'
+
+const props = defineProps<{
+  title: string
+  busy: boolean
+  dirty: boolean
+  draftSaved: boolean
+  loaded: boolean
+  canUndo: boolean
+  canRedo: boolean
+  error: string
+  notice: string
+  splitInfo: {before: number; after: number} | null
+}>()
+
+defineEmits<{
+  (e: 'back'): void
+  (e: 'undo'): void
+  (e: 'redo'): void
+  (e: 'validate'): void
+  (e: 'split'): void
+  (e: 'preview'): void
+  (e: 'save'): void
+  (e: 'publish'): void
+}>()
+
+const draftHint = computed(() => {
+  if (!props.draftSaved) return ''
+  const s = props.splitInfo
+  const cut = s && s.after !== s.before ? `；发布后句子会切为 ${s.after} 句（当前 ${s.before} 句）` : ''
+  return `草稿未发布：读者端仍是上一版${cut}`
+})
+</script>
+
+<template>
+<section class="ge">
+ <div class="title-row">
+  <div>
+   <h1>自由排版 · {{ title || '攻略' }}</h1>
+   <p class="muted">正文每句是独立的原生文本节点，读者可逐句长按复制。「保存草稿」只进草稿区，读者看不到；「发布」才按标点切句固化并上线。</p>
+  </div>
+  <div class="actions">
+   <button class="quiet" :disabled="busy" @click="$emit('back')">返回列表</button>
+   <button class="quiet" :disabled="busy || !canUndo" @click="$emit('undo')">撤销</button>
+   <button class="quiet" :disabled="busy || !canRedo" @click="$emit('redo')">重做</button>
+   <button class="secondary" :disabled="busy" @click="$emit('validate')">校验</button>
+   <button class="secondary" :disabled="busy" @click="$emit('split')">按标点重切</button>
+   <button class="secondary" :disabled="busy" @click="$emit('preview')">预览</button>
+   <button class="quiet" :disabled="busy || !loaded" @click="$emit('save')">{{ draftSaved && !dirty ? '草稿已存' : '保存草稿' }}</button>
+   <button :disabled="busy || !loaded" @click="$emit('publish')">{{ busy ? '处理中…' : '发布' }}</button>
+  </div>
+ </div>
+ <p class="error" role="alert">{{ error }}</p>
+ <p role="status">{{ notice }}</p>
+ <p v-if="draftHint" class="draft-hint">{{ draftHint }}</p>
+
+ <div class="ge-grid">
+  <div class="panel ge-col"><slot name="layers"/></div>
+  <div class="panel ge-col canvas-col"><slot name="canvas"/></div>
+  <div class="panel ge-col"><slot name="property"/></div>
+ </div>
+
+ <slot name="findings"/>
+</section>
+</template>
+
+<style scoped>
+.ge-grid{display:grid;grid-template-columns:260px minmax(320px,1fr) 330px;gap:18px;align-items:start}
+.ge-col{max-height:calc(100vh - 210px);overflow:auto}
+.canvas-col{overflow:visible}
+.draft-hint{margin:2px 0 10px;padding:7px 10px;border-radius:8px;background:#fff7e6;border:1px solid #f0d9a8;color:#8a6100;font-size:13px}
+@media(max-width:1200px){.ge-grid{grid-template-columns:1fr}.ge-col{max-height:none}}
+</style>
