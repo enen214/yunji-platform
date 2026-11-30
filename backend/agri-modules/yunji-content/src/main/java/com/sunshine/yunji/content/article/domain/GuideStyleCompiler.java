@@ -30,7 +30,8 @@ import java.util.Set;
  * }
  * </pre>
  *
- * <p>坐标一律换成百分比（0-100），读者端直接当 margin/width 用；字号按 750 设计稿的 px 原值透传。</p>
+ * <p>坐标一律换成百分比（0-100），读者端直接当 margin/width 用；字号按 375px 画布的 px 值透传，
+ * 管理端画布与读者端都用 px，所以「编辑器所见 = 手机所得」成立（不要再做 rpx 换算）。</p>
  */
 public final class GuideStyleCompiler {
 
@@ -142,7 +143,11 @@ public final class GuideStyleCompiler {
             JsonNode style = stylesTable.get(ref.asText(""));
             if (style == null || !style.isObject()) continue;
             style.fields().forEachRemaining(e -> {
-                if (STYLE_KEYS.contains(e.getKey())) merged.put(e.getKey(), plain(e.getValue()));
+                if (!STYLE_KEYS.contains(e.getKey())) return;
+                // 值为 null 的键直接跳过：否则写进 plan 时会被 String.valueOf 变成字符串 "null"，
+                // 渲染出 color:null 这类无效 CSS（inlineStyle 分支本来就是这么处理的）
+                Object value = plain(e.getValue());
+                if (value != null) merged.put(e.getKey(), value);
             });
         }
         JsonNode inline = el.path("inlineStyle");

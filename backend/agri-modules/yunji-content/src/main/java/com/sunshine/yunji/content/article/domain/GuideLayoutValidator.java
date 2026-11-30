@@ -82,7 +82,8 @@ public final class GuideLayoutValidator {
         new Rule("STYLE_COLOR", "WARNING", "颜色格式不合法"),
         new Rule("STYLE_REF_MISSING", "WARNING", "引用了不存在的样式"),
         new Rule("SENTENCE_NOT_SPLIT", "WARNING", "单句含多个句末标点（发布时自动切分）"),
-        new Rule("SENTENCE_ORDER_INVALID", "WARNING", "句子 order 重复或为负")
+        new Rule("SENTENCE_ORDER_INVALID", "WARNING", "句子 order 重复或为负"),
+        new Rule("IMAGE_URL_EMPTY_PATH", "WARNING", "图片地址只有 https:// 没有路径")
     );
 
     /** 规则总数（阻断 + 警告）。 */
@@ -90,7 +91,11 @@ public final class GuideLayoutValidator {
 
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final Set<String> TYPES = Set.of("text", "title", "image", "sticker", "frame", "texture", "container");
-    private static final Set<String> ROLES = Set.of("body", "decorative", "background", "GROUP");
+    /**
+     * 角色白名单。历史上这里写的是大写 "GROUP"，与其余三个小写值不一致；
+     * 为兼容存量文档两种写法都收，新数据一律用小写 "group"。
+     */
+    private static final Set<String> ROLES = Set.of("body", "decorative", "background", "group", "GROUP");
     private static final int MAX_ELEMENTS = 300;
     private static final int MAX_SENTENCES = 3000;
     private static final int MAX_SENTENCE_CHARS = 2000;
@@ -179,9 +184,13 @@ public final class GuideLayoutValidator {
                     warnings.add(warn("SENTENCE_NOT_SPLIT", elementId, "句子 " + sid + " 含多个句末标点，发布时会按标点自动切分"));
                 // order 只在同一元素内比：不同块各自从 0 编号是常见写法，不该算重复
                 if (s.has("order")) {
+                    int orderValue = s.path("order").asInt(0);
                     String bucket = elementId.isEmpty() ? "_" : elementId;
-                    if (!ordersByElement.computeIfAbsent(bucket, k -> new LinkedHashSet<>()).add(s.path("order").asInt(0)))
+                    if (orderValue < 0) {
+                        warnings.add(warn("SENTENCE_ORDER_INVALID", elementId, "句子 " + sid + " 的 order 为负数（" + orderValue + "），排序时会跑到最前"));
+                    } else if (!ordersByElement.computeIfAbsent(bucket, k -> new LinkedHashSet<>()).add(orderValue)) {
                         warnings.add(warn("SENTENCE_ORDER_INVALID", elementId, "句子 " + sid + " 的 order 在同块内重复"));
+                    }
                 }
             }
         }
@@ -246,6 +255,7 @@ public final class GuideLayoutValidator {
             String url = el.path("imageUrl").asText("");
             if (url.isEmpty()) blocking.add(block("IMAGE_URL_MISSING", id, "图片元素缺少 imageUrl"));
             else if (!url.startsWith("https://")) blocking.add(block("IMAGE_URL_NOT_HTTPS", id, "图片地址必须使用 https://（当前：" + url + "）"));
+            else if (url.trim().length() <= "https://".length()) warnings.add(warn("IMAGE_URL_EMPTY_PATH", id, "图片地址只有 https:// 没有具体路径，读者端会显示裂图"));
         }
         if ("container".equals(type) && !el.path("visible").asBoolean(true)) warnings.add(warn("CONTAINER_HIDDEN", id, "容器被隐藏，其子元素不会显示"));
     }

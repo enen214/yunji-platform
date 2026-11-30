@@ -125,6 +125,7 @@ async function load(skipGuard=false){
     }
     if(!elements.value.length)doc.value=seed()
     draftSaved.value=!!data.guideLayoutDraft
+    if(!source&&data.carrierType==='LONG_IMAGE')notice.value='这条是存量长图攻略，还没有排版文档。现在保存草稿会新建一份排版，发布后正文改用新排版（原长图仍留在库里，读者端不再展示）。'
     dirty.value=false
     rebuild()
     ensureSelection()
@@ -224,11 +225,14 @@ function addBlock(type:string){
   withHistory(()=>{
     const styleKey=type==='title'?'st_t':'st_b'
     if(!doc.value.styles[styleKey])doc.value.styles[styleKey]=type==='title'?{fontSize:24,fontWeight:600,color:'#1F3A2E',lineHeight:1.4}:{fontSize:16,color:'#333333',lineHeight:1.9}
-    const el:Row={id:uid('e'),type,role:'body',parentId:null,childIndex:elements.value.length,zOrder:elements.value.length,rect:{x:0.04,y:0.02,w:0.92,h:null},hStrategy:'CONTENT',styleRefIds:[styleKey],inlineStyle:{},imageUrl:type==='image'?'https://':null,locked:false,visible:true}
+    // 图片块默认留空：不要给 "https://" 这种能过校验却加载不出来的空壳地址
+    const el:Row={id:uid('e'),type,role:'body',parentId:null,childIndex:elements.value.length,zOrder:elements.value.length,rect:{x:0.04,y:0.02,w:0.92,h:null},hStrategy:'CONTENT',styleRefIds:[styleKey],inlineStyle:{},imageUrl:null,locked:false,visible:true}
     doc.value.elements.push(el)
     if(type!=='image')doc.value.sentences.push({id:uid('s'),elementId:el.id,order:0,text:'新句子'})
     selectedId.value=el.id
   })
+  // withHistory 内部会清 notice，所以提示必须放在它之后
+  if(type==='image')notice.value='图片块建好了，请在右侧填 https 图片地址，否则校验会拦（避免发出去是裂图）。'
 }
 
 function removeBlock(el:Row){
@@ -590,6 +594,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',onKey))
     <label v-if="selected.type==='image'">图片地址（只允许 https）
      <input type="url" :value="selected.imageUrl||''" placeholder="https://" @change="withHistory(()=>{current.imageUrl=($event.target as HTMLInputElement).value.trim()})"/>
     </label>
+    <p class="muted small">位置/宽度/上间距按画布百分比算；字号按 375 宽填写（编辑器与手机同用 px，所见即所得）。</p>
     <div class="form-grid">
      <label v-for="f in NUM_STYLE" :key="f.k">{{ f.n }}
       <input type="number" :min="f.min" :max="f.max" :step="f.step" :value="styleOf(current)[f.k]??''" @change="setStyle(current,f.k,($event.target as HTMLInputElement).value===''?'':Number(($event.target as HTMLInputElement).value))"/>

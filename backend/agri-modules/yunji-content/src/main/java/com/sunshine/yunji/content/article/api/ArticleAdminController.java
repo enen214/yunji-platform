@@ -13,7 +13,7 @@ public class ArticleAdminController {
         String originalText,String sourceName,String sourceUrl,String effectiveFrom,String effectiveTo,
         boolean pinned,int contentWeight,int hotWeight,String hotUntil,String lifespan,boolean urgent,
         boolean pushEnabled,int lockVersion,String relationSnapshot,String publishedAt,String replacedByArticleId,
-        String guideLayout,String guideLayoutDraft) {}
+        String guideLayout,String guideLayoutDraft,String carrierType) {}
     public record State(@jakarta.validation.constraints.Min(0) int expectedVersion,@jakarta.validation.constraints.NotBlank String action) {}
     public record GuideLayoutSave(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max=2000000) String layout,@jakarta.validation.constraints.Min(0) int expectedVersion) {}
     /** 发布：layout 可空，空则用已保存的草稿。 */

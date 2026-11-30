@@ -28,3 +28,22 @@ python scripts/workbench.py code alice
 已知未完成包括真实提醒传输接线、微信云存储端到端及本地副本整改、头像编辑、实际活动独立页、外部告警与目标每日备份定时配置；微信开发工具/真机、Linux amd64 Docker、安全发布和接收团队验收仍独立门禁。逐条台账中“实现入口存在”不是已验收完成。
 
 仓库和分支提交以实际 `git rev-parse HEAD` 与远端SHA核对；本轮2026-10-28已获用户分支推送授权；不合并main。不要用旧分支、历史交付ZIP或旧验收数字替代当前源码。
+
+## 攻略自由排版（FREE_LAYOUT）升级须知
+
+升级到含攻略编辑器的版本（commit `a21938e` 起）**必须按顺序执行迁移**：
+
+```
+V28 → V29 → V30
+```
+
+- 缺 `V29`：`article_version` 没有 `guide_layout`，文章详情/管理端列表报 `Unknown column 'v.guide_layout'`
+- 缺 `V30`：没有 `guide_layout_draft`，编辑器保存草稿报 `Unknown column 'v.guide_layout_draft'`
+- 缺 V29/V30 时 `content_type_definition` 里 `GUIDE` 仍是 `renderer=LONG_IMAGE`，管理端不会出现攻略编辑器入口
+- `V27` 有两个同名文件（`phone_identity` / `provider_dispatch`），按文件名排序执行即可，**不要改名**——`schema_history` 已按文件名登记，改名会在已升级环境重复执行
+
+其他口径：
+
+- 校验规则条数以接口为准：`GET /api/v1/admin/articles/guide-layout/rules`（当前 46 条：阻断 34 / 警告 12），不要按方案里的「31 条」验收
+- 字号按 **375px 画布**填写；编辑器与读者端同用 `px`，所见即所得，不要做 rpx 换算
+- 攻略写操作分两步：`PUT /{id}/guide-layout` 存草稿（线上不变），`POST /{id}/guide-layout/publish` 才上线（服务端会按标点切句固化）
