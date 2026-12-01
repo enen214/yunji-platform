@@ -57,7 +57,7 @@ V28 → V29 → V30
   放行期间的条目 `published_at`、`hot_until` 都留空（建档不等于发布），编辑器发布时才补：`published_at` 取发布时刻、
   `hot_until` 取「发布日 + 热点天数」，重发不续期。编辑（`PUT /{id}`）的放行条件更窄：**必须 `status=OFFLINE` 且正文确实为空**
   （`guide_layout` 空、富文本既无文字也无 `<img>`），否则存量长图攻略编辑时把长图清掉就能把正文冲空。
-  列表上的「恢复」也会拦：正文为空时 409，只能走编辑器发布。
+  列表上的「恢复」也会拦：`require_body=1` 的类型正文为空时 409（`<p></p>` 这种空段落也算空），只能走编辑器发布。
   为什么必须放开：正文只能由编辑器产出，而编辑器要先有 `articleId` 才能存草稿——不放开就永远建不出第一条攻略。
 - StylePlan 的样式有**两种形状，二选一**，读取方必须都支持：`styles{sid:{...}}`（`planVersion=1`，逐句展开）与 `styleTable[]` + `styleIndex{sid:下标}`（`planVersion=2`，按签名去重）。两端 `styleForSid` 都有 fallback，两种都能渲染
 - 去重形状默认**没开**，用开关切：`-Dyunji.guide.planMirror=false`。
