@@ -284,7 +284,14 @@ public class ArticleCommands {
     @Transactional public Map<String,Object> state(long id,int expected,String action){
         var actor=actors.staff();reminders.lock();var row=lock(id,actor);BusinessException.require(Db.number(row.get("lockVersion"))==expected,409,"内容已变化，请刷新");
         BusinessException.require(Set.of("OFFLINE","RESTORE","DELETE","END").contains(action),422,"未知操作");
-        if(action.equals("RESTORE"))BusinessException.require(db.count("SELECT COUNT(*) FROM article_replacement WHERE old_article_id=? AND status='RESOLVED'",id)==0,409,"已更替资讯不可恢复主动展示");
+        if(action.equals("RESTORE")){
+            BusinessException.require(db.count("SELECT COUNT(*) FROM article_replacement WHERE old_article_id=? AND status='RESOLVED'",id)==0,409,"已更替资讯不可恢复主动展示");
+            // 「新建攻略」会先落一条 OFFLINE 的半成品，列表上直接点「恢复」等于把空正文上架；
+            // 没排版正文的攻略只能从编辑器发布，不给这条后门。
+            // 注意用 guide_layout/rich_text 判断，不能看 carrier_type：新建的半成品正文为空，
+            // write() 算出来的 carrier 是 TEXT_IMAGE，按 carrier 判会漏过去。
+            BusinessException.require(db.count("SELECT COUNT(*) FROM article a LEFT JOIN article_version v ON v.id=a.current_version_id WHERE a.id=? AND ((v.guide_layout IS NOT NULL AND v.guide_layout<>'') OR (v.rich_text IS NOT NULL AND TRIM(v.rich_text)<>''))",id)==1,409,"这条攻略还没有正文，请进编辑器排版后发布");
+        }
         if(action.equals("END"))db.update("UPDATE article SET effective_from=IF(effective_from>=UTC_TIMESTAMP(),NULL,effective_from),effective_to=UTC_TIMESTAMP(),lock_version=lock_version+1 WHERE id=?",id);
         else if(action.equals("DELETE"))db.update("UPDATE article SET deleted_at=UTC_TIMESTAMP(),lock_version=lock_version+1 WHERE id=?",id);
         else db.update("UPDATE article SET status=?,lock_version=lock_version+1 WHERE id=?",action.equals("OFFLINE")?"OFFLINE":"PUBLISHED",id);
