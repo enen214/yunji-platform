@@ -149,7 +149,9 @@ public class ArticleCommands {
     @Transactional public Map<String,Object> create(Draft b){return create(b,null,true);}
     @Transactional public Map<String,Object> create(Draft b,Long batch,boolean detect){
         var actor=actors.staff();reminders.lock();db.one("SELECT tenant_id FROM article_replacement_guard WHERE tenant_id='000000' FOR UPDATE");
-        var rel=validate(b,batch,true);long id=db.id(),content=db.id();
+        // batch==null 才是管理端手点「新建」；批量导入（batch 有值）维持原校验口径，
+        // 免得导入的攻略缺图缺正文也被静默建出来、运营以为导入成功了。
+        var rel=validate(b,batch,batch==null);long id=db.id(),content=db.id();
         // 攻略新建时允许还没有正文：先建条目（OFFLINE，读者端不可见），再进编辑器排版，发布时上线。
         boolean parked="FREE_LAYOUT".equals(rel.get("renderer"))
             &&(b.guideLayout()==null||b.guideLayout().isBlank())

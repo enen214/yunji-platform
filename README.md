@@ -53,6 +53,7 @@ V28 → V29 → V30
   编辑器里点「发布」（`POST /{id}/guide-layout/publish`）才转 `PUBLISHED`。写了 `guideLayout` 或长图任一个，仍按原规则校验；
   `BASIC` / `NOTICE` 的必填校验一行没动。
   管理端行为：新建 `GUIDE` 保存后**直接跳到** `/articles/{id}/guide`，列表里这条显示为「已下线」，要上线得在编辑器里发布。
+  **只放行管理端手点新建**（`batch==null`）；批量导入仍按原规则校验，缺图缺正文的攻略照样报失败。
   为什么必须放开：正文只能由编辑器产出，而编辑器要先有 `articleId` 才能存草稿——不放开就永远建不出第一条攻略。
 - StylePlan 的样式有**两种形状，二选一**，读取方必须都支持：`styles{sid:{...}}`（`planVersion=1`，逐句展开）与 `styleTable[]` + `styleIndex{sid:下标}`（`planVersion=2`，按签名去重）。两端 `styleForSid` 都有 fallback，两种都能渲染
 - 去重形状默认**没开**，用开关切：`-Dyunji.guide.planMirror=false`。
