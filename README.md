@@ -58,7 +58,7 @@ V28 → V29 → V30
 - StylePlan 的样式有**两种形状，二选一**，读取方必须都支持：`styles{sid:{...}}`（`planVersion=1`，逐句展开）与 `styleTable[]` + `styleIndex{sid:下标}`（`planVersion=2`，按签名去重）。两端 `styleForSid` 都有 fallback，两种都能渲染
 - 去重形状默认**没开**，用开关切：`-Dyunji.guide.planMirror=false`。
   · 默认（兼容形状，`planVersion=1`）：**样式值与改造前一致，但多了一个 `planVersion` 字段、键序也变了**，
-    所以别拿"逐字节等价"去做快照比对或 digest 断言（`content_digest` 取自剔除 plan 的文档，不受影响）；
+    所以别拿"逐字节等价"去做快照比对或 digest 断言（`content_digest` 取自剔除 plan 的文档，且再剔 `rect`/`zOrder`/`locked`/`visible`——挪位置、换层级不改指纹；改文字/样式才改，实测见 `GuideLayoutCanonicalizer.contentOnly`）；
     只认 `styles` 的旧版小程序照常渲染；
   · 打开后（去重形状，`planVersion=2`）：但旧版小程序读不到样式（回落默认字号）。
 - 体积别记成常数：去重形状约 **27B/句**（3000 句 ≈80~90KB，与样式种类无关）；

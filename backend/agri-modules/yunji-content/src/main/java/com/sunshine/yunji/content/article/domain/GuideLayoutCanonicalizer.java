@@ -25,6 +25,8 @@ public final class GuideLayoutCanonicalizer {
 
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final Set<String> DERIVED = Set.of("plan", "uiState", "previewState", "selectedId", "zoom");
+    /** 算内容指纹时额外剔除的布局/视图字段：挪位置、换层级、锁不锁、显不显，都不算内容变更。 */
+    private static final Set<String> LAYOUT_ONLY = Set.of("rect", "zOrder", "locked", "visible");
 
     private GuideLayoutCanonicalizer() {}
 
@@ -59,6 +61,32 @@ public final class GuideLayoutCanonicalizer {
             return out;
         }
         return node;
+    }
+
+    /**
+     * 内容指纹专用：在规范化结果上再剔掉纯布局/视图字段（{@code rect}、{@code zOrder}、{@code locked}、{@code visible}）。
+     *
+     * <p>方案 §1.3 要求指纹「排除视图态/布局/运行时字段」：把块往右挪 2%、换个叠放层次，
+     * 内容其实没变，不该让 {@code content_digest} 变。存库的 {@code guide_layout} 仍然保留这些字段，
+     * 只有算指纹这一步剔除。</p>
+     */
+    public static String contentOnly(String canonical) {
+        try {
+            JsonNode root = JSON.readTree(canonical);
+            if (root == null || !root.isObject()) throw new com.sunshine.yunji.content.shared.BusinessException(422, "攻略排版文档根节点必须是对象");
+            ObjectNode copy = ((ObjectNode) root).deepCopy();
+            JsonNode elements = copy.get("elements");
+            if (elements != null && elements.isArray()) {
+                for (JsonNode element : elements) {
+                    if (element instanceof ObjectNode obj) LAYOUT_ONLY.forEach(obj::remove);
+                }
+            }
+            return JSON.writeValueAsString(copy);
+        } catch (com.sunshine.yunji.content.shared.BusinessException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new com.sunshine.yunji.content.shared.BusinessException(422, "攻略排版文档不是合法 JSON");
+        }
     }
 
     /** 把服务端编译产物塞回文档（不改动其它键），供读者端直接消费。 */

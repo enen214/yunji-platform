@@ -221,7 +221,7 @@ public class ArticleCommands {
         String carrier="FREE_LAYOUT";
         String html=Jsoup.clean(plainFromLayout(layout),Safelist.basicWithImages());
         String stored=com.sunshine.yunji.content.article.domain.GuideLayoutCanonicalizer.withPlan(layout,com.sunshine.yunji.content.article.domain.GuideStyleCompiler.compile(layout));
-        String digest=Db.hash(layout);
+        String digest=Db.hash(com.sunshine.yunji.content.article.domain.GuideLayoutCanonicalizer.contentOnly(layout));
         db.update("UPDATE article_version SET guide_layout=?,guide_layout_draft=NULL,guide_layout_draft_at=NULL,rich_text=?,carrier_type=?,content_digest=?,governance_digest=? WHERE id=?",
             stored,html,carrier,digest,Db.hash(carrier+"|"+row.get("title")+"|"+rel.get("categoryIds")+"|"+rel.get("labelIds")),content);
         db.update("UPDATE article SET carrier_type=?,status='PUBLISHED',published_at=COALESCE(published_at,UTC_TIMESTAMP()),lock_version=lock_version+1,updated_by=? WHERE id=?",carrier,a.id(),id);
@@ -242,7 +242,7 @@ public class ArticleCommands {
         if(layout!=null)html=plainFromLayout(layout);
         else if(legacyImage)html="<img src=\""+org.jsoup.nodes.Entities.escape(b.longImageUrl())+"\" />";
         html=Jsoup.clean(html,Safelist.basicWithImages());
-        db.update("UPDATE article_version SET title=?,summary=?,rich_text=?,source_name=?,source_url=?,content_type=?,effective_from=?,effective_to=?,relation_snapshot=?,original_text=?,interpretation=NULL,carrier_type=?,pinned=?,content_weight=?,hot_weight=?,guide_layout=?,content_digest=?,governance_digest=? WHERE id=?",b.title(),b.summary(),html,b.sourceName(),legacyImage?null:b.sourceUrl(),b.contentType(),time(b.effectiveFrom()),time(b.effectiveTo()),db.json(rel),legacyImage?null:b.originalText(),carrier,b.pinned()!=null&&b.pinned(),rel.get("importance"),rel.get("hotDays"),layout==null?null:com.sunshine.yunji.content.article.domain.GuideLayoutCanonicalizer.withPlan(layout,com.sunshine.yunji.content.article.domain.GuideStyleCompiler.compile(layout)),layout==null?null:Db.hash(layout),layout==null?null:Db.hash(carrier+"|"+b.title()+"|"+rel.get("categoryIds")+"|"+rel.get("labelIds")),content);
+        db.update("UPDATE article_version SET title=?,summary=?,rich_text=?,source_name=?,source_url=?,content_type=?,effective_from=?,effective_to=?,relation_snapshot=?,original_text=?,interpretation=NULL,carrier_type=?,pinned=?,content_weight=?,hot_weight=?,guide_layout=?,content_digest=?,governance_digest=? WHERE id=?",b.title(),b.summary(),html,b.sourceName(),legacyImage?null:b.sourceUrl(),b.contentType(),time(b.effectiveFrom()),time(b.effectiveTo()),db.json(rel),legacyImage?null:b.originalText(),carrier,b.pinned()!=null&&b.pinned(),rel.get("importance"),rel.get("hotDays"),layout==null?null:com.sunshine.yunji.content.article.domain.GuideLayoutCanonicalizer.withPlan(layout,com.sunshine.yunji.content.article.domain.GuideStyleCompiler.compile(layout)),layout==null?null:Db.hash(com.sunshine.yunji.content.article.domain.GuideLayoutCanonicalizer.contentOnly(layout)),layout==null?null:Db.hash(carrier+"|"+b.title()+"|"+rel.get("categoryIds")+"|"+rel.get("labelIds")),content);
         String taxonomy=Db.hash(rel.get("categoryIds")+"|"+new TreeSet<>((List<Long>)rel.get("labelIds"))+"|"+new TreeSet<>((List<Long>)rel.get("keywordIds")));
         var today=LocalDate.now(com.sunshine.yunji.content.discovery.domain.FeedRanking.BUSINESS_ZONE);int hot=((Number)rel.get("hotDays")).intValue();
         // TODO: 待确认（URGENT 时限是否应自动置 urgent）
