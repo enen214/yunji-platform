@@ -91,21 +91,32 @@ public class ArticleCommands {
         return List.copyOf(ids);
     }
     public static String normalizedKeyword(String name){return java.text.Normalizer.normalize(Db.text(name,100),java.text.Normalizer.Form.NFKC).strip().toLowerCase(Locale.ROOT);}
-    private Map<String,Object> validate(Draft b,Long batch){
+    private Map<String,Object> validate(Draft b,Long batch){return validate(b,batch,false);}
+    /**
+     * @param allowEmptyGuide 允许「还没有正文」的攻略先落库。
+     *        攻略（FREE_LAYOUT）的正文只能由自由排版编辑器产出，而编辑器必须先有 articleId 才能写草稿；
+     *        新建时又不可能先有正文，否则「新建攻略」这一步永远走不通（见 P1 编辑闭环）。
+     *        放行后由 {@link #create} 把条目置为 OFFLINE 并跳过提醒/更替检测，读者端看不到半成品；
+     *        编辑器发布（{@link #publishGuideLayout}）时才真正转 PUBLISHED。
+     */
+    private Map<String,Object> validate(Draft b,Long batch,boolean allowEmptyGuide){
         Db.text(b.title(),255);
         var type=db.one("SELECT * FROM content_type_definition WHERE code=? AND enabled=1",b.contentType());
         BusinessException.require(b.effectiveFrom()==null||b.effectiveTo()==null||b.effectiveTo().isAfter(b.effectiveFrom()),422,"有效期顺序错误");
         BusinessException.require(b.sourceUrl()==null||b.sourceUrl().isBlank()||b.sourceUrl().matches("https?://[^\\s]+"),422,"来源链接仅允许HTTP(S)");
         BusinessException.require(b.coverUrl()==null||b.coverUrl().isBlank()||b.coverUrl().matches("https?://[^\\s<>\"]+"),422,"封面图仅允许HTTP(S)链接");
         String text=Objects.toString(b.richText(),"");
-        if(Db.number(type.get("requireBody"))==1)BusinessException.require(!Jsoup.parse(text).text().isBlank()||!Jsoup.parse(text).select("img[src]").isEmpty()
+        boolean freeLayout="FREE_LAYOUT".equals(type.get("renderer"));
+        boolean emptyGuide=allowEmptyGuide&&freeLayout;
+        if(Db.number(type.get("requireBody"))==1)BusinessException.require(emptyGuide
+            ||!Jsoup.parse(text).text().isBlank()||!Jsoup.parse(text).select("img[src]").isEmpty()
             ||!(b.guideLayout()==null||b.guideLayout().isBlank())
             ||b.longImageUrl()!=null&&b.longImageUrl().matches("https?://[^\\s<>\"]+"),422,"此类型必须填写二级正文");
         if(Db.number(type.get("requireOriginal"))==1)BusinessException.require(b.originalText()!=null&&!b.originalText().isBlank()||b.sourceUrl()!=null&&!b.sourceUrl().isBlank(),422,"此类型必须填写一级原文或原文链接");
         if(Db.number(type.get("requireSummary"))==1)Db.text(b.summary(),1000);
         if(Db.number(type.get("requireDates"))==1)BusinessException.require(b.effectiveFrom()!=null&&b.effectiveTo()!=null,422,"此类型必须填写起止时间");
         if(Db.number(type.get("requireImage"))==1)BusinessException.require(b.longImageUrl()!=null&&b.longImageUrl().matches("https?://[^\\s<>\"]+"),422,"攻略必须填写HTTP(S)长图链接");
-        if("FREE_LAYOUT".equals(type.get("renderer")))BusinessException.require(!(b.guideLayout()==null||b.guideLayout().isBlank())||b.longImageUrl()!=null&&b.longImageUrl().matches("https?://[^\\s<>\"]+"),422,"攻略必须提交自由排版文档（或存量长图链接）");
+        if(freeLayout)BusinessException.require(emptyGuide||!(b.guideLayout()==null||b.guideLayout().isBlank())||b.longImageUrl()!=null&&b.longImageUrl().matches("https?://[^\\s<>\"]+"),422,"攻略必须提交自由排版文档（或存量长图链接）");
         var categories=references(b.categoryIds(),"content_category");BusinessException.require(categories.size()==1,422,"必须且只能选择一个板块");
         var labels=references(b.labelIds(),"content_label");BusinessException.require(!labels.isEmpty(),422,"至少选择一个板块标签");
         for(long label:labels)BusinessException.require(db.count("SELECT COUNT(*) FROM content_label WHERE id=? AND category_id=?",label,categories.get(0))==1,422,"标签必须属于当前板块");
@@ -138,21 +149,37 @@ public class ArticleCommands {
     @Transactional public Map<String,Object> create(Draft b){return create(b,null,true);}
     @Transactional public Map<String,Object> create(Draft b,Long batch,boolean detect){
         var actor=actors.staff();reminders.lock();db.one("SELECT tenant_id FROM article_replacement_guard WHERE tenant_id='000000' FOR UPDATE");
-        var rel=validate(b,batch);long id=db.id(),content=db.id();
+        var rel=validate(b,batch,true);long id=db.id(),content=db.id();
+        // 攻略新建时允许还没有正文：先建条目（OFFLINE，读者端不可见），再进编辑器排版，发布时上线。
+        boolean parked="FREE_LAYOUT".equals(rel.get("renderer"))
+            &&(b.guideLayout()==null||b.guideLayout().isBlank())
+            &&(b.longImageUrl()==null||b.longImageUrl().isBlank());
         db.update("INSERT INTO article(id,title,content_type,created_by,created_dept_id,import_batch_id,cover_url) VALUES(?,?,?,?,?,?,?)",id,b.title(),b.contentType(),actor.id(),actor.department(),batch,b.coverUrl());
         // One mutable content row, never appended on edits. The FK identity is not a product version.
         db.update("INSERT INTO article_version(id,article_id,version_no,title,relation_snapshot,review_state,cover_url) VALUES(?,?,1,?,?,'APPROVED',?)",content,id,b.title(),db.json(rel),b.coverUrl());
         write(id,content,b,rel,actor,true);
-        if(detect)detect(id,null);
-        if(b.pushEnabled()==null||b.pushEnabled())reminders.published(id,content,true);
-        db.event("ARTICLE",id,"ARTICLE_PUBLISHED",Map.of("articleId",Long.toString(id),"contentId",Long.toString(content)));
+        if(parked){
+            // write() 首写默认置 PUBLISHED；半成品不能上架，这里按「下线」处理，等编辑器发布再转上线。
+            db.update("UPDATE article SET status='OFFLINE' WHERE id=?",id);
+            db.event("ARTICLE",id,"ARTICLE_GUIDE_CREATED",Map.of("articleId",Long.toString(id),"contentId",Long.toString(content)));
+        }else{
+            if(detect)detect(id,null);
+            if(b.pushEnabled()==null||b.pushEnabled())reminders.published(id,content,true);
+            db.event("ARTICLE",id,"ARTICLE_PUBLISHED",Map.of("articleId",Long.toString(id),"contentId",Long.toString(content)));
+        }
         db.audit(actor.id(),"STAFF","ARTICLE_CREATE","ARTICLE",id,Map.of("title",b.title()));return detail(id);
+    }
+    /** 当前正式文档里有没有排版正文（用来判断这条攻略是否还停在「已建条目、未排版」状态）。 */
+    private boolean guideHasContent(long content){
+        var v=db.one("SELECT guide_layout FROM article_version WHERE id=?",content);
+        return v.get("guideLayout")!=null&&!String.valueOf(v.get("guideLayout")).isBlank();
     }
     @Transactional public Map<String,Object> edit(long id,Draft b){
         var a=actors.staff();reminders.lock();var row=lock(id,a);
         BusinessException.require(Db.number(row.get("lockVersion"))==b.expectedVersion(),409,"内容已变化，请刷新后重试");
         BusinessException.require(db.count("SELECT COUNT(*) FROM article_replacement WHERE old_article_id=? AND status='RESOLVED'",id)==0,409,"已更替资讯不可编辑，请编辑当前信息");
-        var rel=validate(b,null);write(id,Db.number(row.get("currentVersionId")),b,rel,a,false);
+        long content=Db.number(row.get("currentVersionId"));
+        var rel=validate(b,null,!guideHasContent(content));write(id,content,b,rel,a,false);
         db.audit(a.id(),"STAFF","ARTICLE_CORRECTION","ARTICLE",id,Map.of("title",b.title()));return detail(id);
     }
     /**

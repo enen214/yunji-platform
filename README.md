@@ -48,6 +48,12 @@ V28 → V29 → V30
 - 校验规则条数以接口为准：`GET /api/v1/admin/articles/guide-layout/rules`（当前 49 条：阻断 34 / 警告 15），不要按方案里的「31 条」验收。溯源：`a21938e` 是 45 条（34 + 11）→ 加 `IMAGE_URL_EMPTY_PATH` 到 46 → 加能力预检与固定高度三条到 49；问题清单里写的「44 条 / 33 阻断」与这些版本都对不上，属估算，别拿它当基线
 - 字号按 **375px 画布**填写；编辑器与读者端同用 `px`，所见即所得，不要做 rpx 换算
 - 攻略写操作分两步：`PUT /{id}/guide-layout` 存草稿（线上不变），`POST /{id}/guide-layout/publish` 才上线（服务端会按标点切句固化）
+- **新建攻略不用先写正文**：`POST /api/v1/admin/articles` 对 `renderer=FREE_LAYOUT` 放开「正文/长图二选一」的必填校验，前提是
+  `guideLayout` 与 `longImageUrl` **都为空**。这种条目落库即 `status=OFFLINE`（读者端任何入口都看不到），并跳过强提醒与更替检测；
+  编辑器里点「发布」（`POST /{id}/guide-layout/publish`）才转 `PUBLISHED`。写了 `guideLayout` 或长图任一个，仍按原规则校验；
+  `BASIC` / `NOTICE` 的必填校验一行没动。
+  管理端行为：新建 `GUIDE` 保存后**直接跳到** `/articles/{id}/guide`，列表里这条显示为「已下线」，要上线得在编辑器里发布。
+  为什么必须放开：正文只能由编辑器产出，而编辑器要先有 `articleId` 才能存草稿——不放开就永远建不出第一条攻略。
 - StylePlan 的样式有**两种形状，二选一**，读取方必须都支持：`styles{sid:{...}}`（`planVersion=1`，逐句展开）与 `styleTable[]` + `styleIndex{sid:下标}`（`planVersion=2`，按签名去重）。两端 `styleForSid` 都有 fallback，两种都能渲染
 - 去重形状默认**没开**，用开关切：`-Dyunji.guide.planMirror=false`。
   · 默认（兼容形状，`planVersion=1`）：**样式值与改造前一致，但多了一个 `planVersion` 字段、键序也变了**，

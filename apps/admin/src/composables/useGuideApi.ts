@@ -94,6 +94,9 @@ export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
       if (legacyLongImage.value) {
         d.notice.value =
           '这条是存量长图攻略，还没有排版文档。现在保存草稿会新建一份排版，发布后正文改用新排版（原长图仍留在库里，读者端不再展示）。'
+      } else if (!source && data.status === 'OFFLINE') {
+        // 新建攻略先落「已下线」条目，再进这里排版；不提示一句，运营会以为已经上线了
+        d.notice.value = '这条攻略还没上线（新建条目为「已下线」），排完版点「发布」读者才看得到。'
       }
       d.dirty.value = false
       d.rebuild()
