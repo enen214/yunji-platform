@@ -162,7 +162,8 @@ public class ArticleCommands {
         write(id,content,b,rel,actor,true);
         if(parked){
             // write() 首写默认置 PUBLISHED；半成品不能上架，这里按「下线」处理，等编辑器发布再转上线。
-            db.update("UPDATE article SET status='OFFLINE' WHERE id=?",id);
+            // 建档不算发布：published_at / hot_until 留空，等编辑器发布时再落，否则发布时间=建档时间、热点从建档日开始消耗。
+            db.update("UPDATE article SET status='OFFLINE',published_at=NULL,hot_until=NULL WHERE id=?",id);
             db.event("ARTICLE",id,"ARTICLE_GUIDE_CREATED",Map.of("articleId",Long.toString(id),"contentId",Long.toString(content)));
         }else{
             if(detect)detect(id,null);
@@ -171,17 +172,28 @@ public class ArticleCommands {
         }
         db.audit(actor.id(),"STAFF","ARTICLE_CREATE","ARTICLE",id,Map.of("title",b.title()));return detail(id);
     }
-    /** 当前正式文档里有没有排版正文（用来判断这条攻略是否还停在「已建条目、未排版」状态）。 */
-    private boolean guideHasContent(long content){
-        var v=db.one("SELECT guide_layout FROM article_version WHERE id=?",content);
-        return v.get("guideLayout")!=null&&!String.valueOf(v.get("guideLayout")).isBlank();
+    /**
+     * 正文是不是真的空的：没有排版文档，且富文本里既没有文字也没有图片。
+     *
+     * <p>只判 {@code guide_layout} 会把「存量长图攻略」误判成空（它们 guide_layout 恒为 NULL），
+     * 于是编辑时放行、长图被冲掉；用 {@code TRIM(rich_text)<>''} 又会把 {@code <p></p>} 当正文。
+     * 两条都踩过，这里统一成「Jsoup 取文字 + 找 img」。</p>
+     */
+    private boolean emptyBody(Object guideLayout,Object richText){
+        if(guideLayout!=null&&!String.valueOf(guideLayout).isBlank())return false;
+        String html=Objects.toString(richText,"");
+        return Jsoup.parse(html).text().isBlank()&&Jsoup.parse(html).select("img[src]").isEmpty();
     }
     @Transactional public Map<String,Object> edit(long id,Draft b){
         var a=actors.staff();reminders.lock();var row=lock(id,a);
         BusinessException.require(Db.number(row.get("lockVersion"))==b.expectedVersion(),409,"内容已变化，请刷新后重试");
         BusinessException.require(db.count("SELECT COUNT(*) FROM article_replacement WHERE old_article_id=? AND status='RESOLVED'",id)==0,409,"已更替资讯不可编辑，请编辑当前信息");
         long content=Db.number(row.get("currentVersionId"));
-        var rel=validate(b,null,!guideHasContent(content));write(id,content,b,rel,a,false);
+        // 只在「已下线 + 正文确实空」时放行：存量长图攻略（guide_layout 为 NULL）不会再被误判成空条目，
+        // 编辑时把长图链接清掉会照常 422，而不是静默把正文冲成空、载体降成 TEXT_IMAGE。
+        var current=db.one("SELECT guide_layout,rich_text FROM article_version WHERE id=?",content);
+        boolean emptyGuide="OFFLINE".equals(row.get("status"))&&emptyBody(current.get("guideLayout"),current.get("richText"));
+        var rel=validate(b,null,emptyGuide);write(id,content,b,rel,a,false);
         db.audit(a.id(),"STAFF","ARTICLE_CORRECTION","ARTICLE",id,Map.of("title",b.title()));return detail(id);
     }
     /**
@@ -197,7 +209,7 @@ public class ArticleCommands {
         long content=Db.number(row.get("currentVersionId"));
         db.update("UPDATE article_version SET guide_layout_draft=?,guide_layout_draft_at=UTC_TIMESTAMP() WHERE id=?",layout,content);
         db.update("UPDATE article SET lock_version=lock_version+1,updated_by=? WHERE id=?",a.id(),id);
-        db.audit(a.id(),"STAFF","ARTICLE_GUIDE_DRAFT","ARTICLE",id,Map.of("title",String.valueOf(row.get("title")),"contentDigest",Db.hash(layout)));
+        db.audit(a.id(),"STAFF","ARTICLE_GUIDE_DRAFT","ARTICLE",id,Map.of("title",String.valueOf(row.get("title")),"contentDigest",Db.hash(com.sunshine.yunji.content.article.domain.GuideLayoutCanonicalizer.contentOnly(layout))));
         return detail(id);
     }
     /**
@@ -224,7 +236,12 @@ public class ArticleCommands {
         String digest=Db.hash(com.sunshine.yunji.content.article.domain.GuideLayoutCanonicalizer.contentOnly(layout));
         db.update("UPDATE article_version SET guide_layout=?,guide_layout_draft=NULL,guide_layout_draft_at=NULL,rich_text=?,carrier_type=?,content_digest=?,governance_digest=? WHERE id=?",
             stored,html,carrier,digest,Db.hash(carrier+"|"+row.get("title")+"|"+rel.get("categoryIds")+"|"+rel.get("labelIds")),content);
-        db.update("UPDATE article SET carrier_type=?,status='PUBLISHED',published_at=COALESCE(published_at,UTC_TIMESTAMP()),lock_version=lock_version+1,updated_by=? WHERE id=?",carrier,a.id(),id);
+        // 新建条目阶段 published_at 被清成 NULL（建档不等于发布），这里补上：
+        // published_at 取 COALESCE（已发布过的不改），hot_until 只在第一次有值，重发不续期热点。
+        int hotWeight=(int)Db.number(row.get("hotWeight"));
+        var bizToday=LocalDate.now(com.sunshine.yunji.content.discovery.domain.FeedRanking.BUSINESS_ZONE);
+        java.sql.Date firstHot=java.sql.Date.valueOf(bizToday.plusDays(Math.max(hotWeight,0)));
+        db.update("UPDATE article SET carrier_type=?,status='PUBLISHED',published_at=COALESCE(published_at,UTC_TIMESTAMP()),hot_until=IF(hot_weight>0,COALESCE(hot_until,?),hot_until),lock_version=lock_version+1,updated_by=? WHERE id=?",carrier,firstHot,a.id(),id);
         // 注意：这里不能调 reminders.published(id,content,false)。
         // capture() 的幂等键是 (user_id, article_id, version_id)，而本项目 content 行是
         // 「一条可变行、编辑不追加版本」，version_id 恒定 → INSERT IGNORE 一定被吞，
@@ -288,9 +305,10 @@ public class ArticleCommands {
             BusinessException.require(db.count("SELECT COUNT(*) FROM article_replacement WHERE old_article_id=? AND status='RESOLVED'",id)==0,409,"已更替资讯不可恢复主动展示");
             // 「新建攻略」会先落一条 OFFLINE 的半成品，列表上直接点「恢复」等于把空正文上架；
             // 没排版正文的攻略只能从编辑器发布，不给这条后门。
-            // 注意用 guide_layout/rich_text 判断，不能看 carrier_type：新建的半成品正文为空，
-            // write() 算出来的 carrier 是 TEXT_IMAGE，按 carrier 判会漏过去。
-            BusinessException.require(db.count("SELECT COUNT(*) FROM article a LEFT JOIN article_version v ON v.id=a.current_version_id WHERE a.id=? AND ((v.guide_layout IS NOT NULL AND v.guide_layout<>'') OR (v.rich_text IS NOT NULL AND TRIM(v.rich_text)<>''))",id)==1,409,"这条攻略还没有正文，请进编辑器排版后发布");
+            // 判空口径必须和 validate 一致：SQL 里 TRIM(rich_text)<>'' 会把 <p></p> 当成有正文，
+            // 而 JSON 列与 '' 比较实际只等价于「非 NULL」。所以取回字段交给 emptyBody 判。
+            var content=db.one("SELECT guide_layout,rich_text FROM article_version WHERE id=?",Db.number(row.get("currentVersionId")));
+            BusinessException.require(!emptyBody(content.get("guideLayout"),content.get("richText")),409,"这条攻略还没有正文，请进编辑器排版后发布");
         }
         if(action.equals("END"))db.update("UPDATE article SET effective_from=IF(effective_from>=UTC_TIMESTAMP(),NULL,effective_from),effective_to=UTC_TIMESTAMP(),lock_version=lock_version+1 WHERE id=?",id);
         else if(action.equals("DELETE"))db.update("UPDATE article SET deleted_at=UTC_TIMESTAMP(),lock_version=lock_version+1 WHERE id=?",id);

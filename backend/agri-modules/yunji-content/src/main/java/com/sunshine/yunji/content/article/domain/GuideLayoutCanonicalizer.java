@@ -25,8 +25,13 @@ public final class GuideLayoutCanonicalizer {
 
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final Set<String> DERIVED = Set.of("plan", "uiState", "previewState", "selectedId", "zoom");
-    /** 算内容指纹时额外剔除的布局/视图字段：挪位置、换层级、锁不锁、显不显，都不算内容变更。 */
-    private static final Set<String> LAYOUT_ONLY = Set.of("rect", "zOrder", "locked", "visible");
+    /**
+     * 算内容指纹时额外剔除的字段：{@code rect}（坐标）、{@code zOrder}（叠放层次）、{@code locked}（锁定开关）。
+     *
+     * <p>{@code visible} **故意不剔**：把正文块设成隐藏，读者端就真的少一段内容，那是内容变更不是版式变更；
+     * 剔掉会让指纹漏掉这种改动（校验侧也已把「隐藏的正文块」升为阻断）。</p>
+     */
+    private static final Set<String> LAYOUT_ONLY = Set.of("rect", "zOrder", "locked");
 
     private GuideLayoutCanonicalizer() {}
 
@@ -69,6 +74,9 @@ public final class GuideLayoutCanonicalizer {
      * <p>方案 §1.3 要求指纹「排除视图态/布局/运行时字段」：把块往右挪 2%、换个叠放层次，
      * 内容其实没变，不该让 {@code content_digest} 变。存库的 {@code guide_layout} 仍然保留这些字段，
      * 只有算指纹这一步剔除。</p>
+     *
+     * <p>适用范围：当前 schema 是扁平结构（父子靠 {@code parentId} 关联，所有元素都在 {@code elements[]} 里），
+     * 所以只遍历顶层数组就够。将来若引入嵌套 {@code children}，这里要跟着改成递归。</p>
      */
     public static String contentOnly(String canonical) {
         try {

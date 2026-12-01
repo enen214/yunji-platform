@@ -68,6 +68,7 @@ public final class GuideLayoutValidator {
         new Rule("SENTENCE_TEXT_EMPTY", "BLOCKING", "句子内容为空"),
         new Rule("SENTENCE_TEXT_TOO_LONG", "BLOCKING", "单句长度超上限"),
         new Rule("BODY_TEXT_EMPTY", "BLOCKING", "没有任何正文句子"),
+        new Rule("BODY_HIDDEN", "BLOCKING", "正文元素被隐藏，读者端看不到"),
         new Rule("BODY_MISSING", "BLOCKING", "没有任何 role=body 元素"),
         new Rule("READING_ORDER_MISSING", "BLOCKING", "缺少 readingOrder"),
         new Rule("READING_ORDER_UNKNOWN", "BLOCKING", "readingOrder 引用不存在的句子"),
@@ -133,7 +134,7 @@ public final class GuideLayoutValidator {
         Map.entry("BODY_ROTATED", "rotation"), Map.entry("DECOR_ROTATED", "rotation"),
         Map.entry("IMAGE_URL_MISSING", "imageUrl"), Map.entry("IMAGE_URL_NOT_HTTPS", "imageUrl"),
         Map.entry("IMAGE_URL_EMPTY_PATH", "imageUrl"),
-        Map.entry("ELEMENT_NO_TEXT", "sentences"), Map.entry("CONTAINER_HIDDEN", "visible"),
+        Map.entry("ELEMENT_NO_TEXT", "sentences"), Map.entry("CONTAINER_HIDDEN", "visible"), Map.entry("BODY_HIDDEN", "visible"),
         Map.entry("ZORDER_DUPLICATE", "zOrder"),
         Map.entry("PARENT_MISSING", "parentId"), Map.entry("PARENT_CYCLE", "parentId"),
         Map.entry("STYLE_REF_MISSING", "styleRefIds"),
@@ -308,6 +309,8 @@ public final class GuideLayoutValidator {
             else if (url.length() <= "https://".length()) warnings.add(warn("IMAGE_URL_EMPTY_PATH", id, "图片地址只有 https:// 没有具体路径，读者端会显示裂图"));
         }
         if ("container".equals(type) && !el.path("visible").asBoolean(true)) warnings.add(warn("CONTAINER_HIDDEN", id, "容器被隐藏，其子元素不会显示"));
+        // 隐藏的正文块 = 读者端直接少一段内容，编译器也不给它出 block；这不是"视觉选择"而是内容丢失，必须拦。
+        if ("body".equals(role) && !el.path("visible").asBoolean(true)) blocking.add(block("BODY_HIDDEN", id, "正文元素被隐藏（visible=false），读者端不会显示这块内容"));
 
         // —— 能力预检（cap-matrix 最小版）——
         // 编辑器只能写白名单内的键，但文档还会从导入、接口、手改进来。编译器只拷贝白名单内的键，

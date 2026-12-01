@@ -45,7 +45,7 @@ V28 → V29 → V30
 
 其他口径：
 
-- 校验规则条数以接口为准：`GET /api/v1/admin/articles/guide-layout/rules`（当前 49 条：阻断 34 / 警告 15），不要按方案里的「31 条」验收。溯源：`a21938e` 是 45 条（34 + 11）→ 加 `IMAGE_URL_EMPTY_PATH` 到 46 → 加能力预检与固定高度三条到 49；问题清单里写的「44 条 / 33 阻断」与这些版本都对不上，属估算，别拿它当基线
+- 校验规则条数以接口为准：`GET /api/v1/admin/articles/guide-layout/rules`（当前 50 条：阻断 35 / 警告 15），不要按方案里的「31 条」验收。溯源：`a21938e` 是 45 条（34 + 11）→ 加 `IMAGE_URL_EMPTY_PATH` 到 46 → 加能力预检与固定高度三条到 49 → 加 `BODY_HIDDEN`（隐藏的正文块）到 50；问题清单里写的「44 条 / 33 阻断」与这些版本都对不上，属估算，别拿它当基线
 - 字号按 **375px 画布**填写；编辑器与读者端同用 `px`，所见即所得，不要做 rpx 换算
 - 攻略写操作分两步：`PUT /{id}/guide-layout` 存草稿（线上不变），`POST /{id}/guide-layout/publish` 才上线（服务端会按标点切句固化）
 - **新建攻略不用先写正文**：`POST /api/v1/admin/articles` 对 `renderer=FREE_LAYOUT` 放开「正文/长图二选一」的必填校验，前提是
@@ -54,11 +54,18 @@ V28 → V29 → V30
   `BASIC` / `NOTICE` 的必填校验一行没动。
   管理端行为：新建 `GUIDE` 保存后**直接跳到** `/articles/{id}/guide`，列表里这条显示为「已下线」，要上线得在编辑器里发布。
   **只放行管理端手点新建**（`batch==null`）；批量导入仍按原规则校验，缺图缺正文的攻略照样报失败。
+  放行期间的条目 `published_at`、`hot_until` 都留空（建档不等于发布），编辑器发布时才补：`published_at` 取发布时刻、
+  `hot_until` 取「发布日 + 热点天数」，重发不续期。编辑（`PUT /{id}`）的放行条件更窄：**必须 `status=OFFLINE` 且正文确实为空**
+  （`guide_layout` 空、富文本既无文字也无 `<img>`），否则存量长图攻略编辑时把长图清掉就能把正文冲空。
+  列表上的「恢复」也会拦：正文为空时 409，只能走编辑器发布。
   为什么必须放开：正文只能由编辑器产出，而编辑器要先有 `articleId` 才能存草稿——不放开就永远建不出第一条攻略。
 - StylePlan 的样式有**两种形状，二选一**，读取方必须都支持：`styles{sid:{...}}`（`planVersion=1`，逐句展开）与 `styleTable[]` + `styleIndex{sid:下标}`（`planVersion=2`，按签名去重）。两端 `styleForSid` 都有 fallback，两种都能渲染
 - 去重形状默认**没开**，用开关切：`-Dyunji.guide.planMirror=false`。
   · 默认（兼容形状，`planVersion=1`）：**样式值与改造前一致，但多了一个 `planVersion` 字段、键序也变了**，
-    所以别拿"逐字节等价"去做快照比对或 digest 断言（`content_digest` 取自剔除 plan 的文档，且再剔 `rect`/`zOrder`/`locked`/`visible`——挪位置、换层级不改指纹；改文字/样式才改，实测见 `GuideLayoutCanonicalizer.contentOnly`）；
+    所以别拿"逐字节等价"去做快照比对或 digest 断言（`content_digest` 取自剔除 plan 的文档，且再剔 `rect`/`zOrder`/`locked`——挪位置、换层级不改指纹；改文字/样式/可见性才改，实测见 `GuideLayoutCanonicalizer.contentOnly`）。
+  `visible` **故意不剔**：把正文块隐藏等于少一段内容，剔掉会让指纹漏掉这种改动（校验侧也已升为阻断 `BODY_HIDDEN`）。
+  **存量行的 digest 是旧口径**（整份 canonical，含 rect），目前全仓没有消费方，等下次重新发布会自然刷成新口径；将来 P3 若要做
+  「digest 没变就跳过」，必须先处理这批存量行。；
     只认 `styles` 的旧版小程序照常渲染；
   · 打开后（去重形状，`planVersion=2`）：但旧版小程序读不到样式（回落默认字号）。
 - 体积别记成常数：去重形状约 **27B/句**（3000 句 ≈80~90KB，与样式种类无关）；
@@ -77,10 +84,10 @@ V28 → V29 → V30
   强制用去重形状编一次（不写库、不影响发布）。管理端「预览 → 真值 → 用 v2 再编一次」就是这条路径：
   能在真实文档上直接看到 `planVersion` 从 1 变 2、样式命中从 `styles[sid]` 变成 `styleTable[i]`，
   以及 plan 字节数变化。要打开开关前，先用它在一篇真实长文上过一遍
-- 方案里写的是「31 条校验」，实现按「能拦住的全拦住」做到 49 条。多出来的是这几类，不是新增需求：① 结构自洽（`SCHEMA_*`、`ELEMENTS_*`、`PARENT_*`、`STYLES_INVALID`、`READING_ORDER_*` 5 条）；② 尺寸/坐标（`RECT_*` 4 条、`BODY_ROTATED`、`DECOR_ROTATED`）；③ 正文完整性（`BODY_TEXT_EMPTY`、`BODY_MISSING`、`ELEMENT_NO_TEXT`、`SENTENCE_TEXT_*`、`SENTENCE_NOT_SPLIT`、`SENTENCE_ORDER_INVALID`）；④ 图片（`IMAGE_URL_MISSING`、`IMAGE_URL_NOT_HTTPS`、`IMAGE_URL_EMPTY_PATH`）；⑤ 样式取值（`STYLE_FONT_SIZE`、`STYLE_LINE_HEIGHT`、`STYLE_COLOR`、`STYLE_REF_MISSING`、`STYLE_INVALID`）；⑥ 能力预检（`CAP_STYLE_UNSUPPORTED` 样式键没实现、`CAP_FONT_FAMILY` 自定义字体、`RECT_FIXED_HEIGHT` 固定高度当前不生效）。全量明细见下方折叠表
+- 方案里写的是「31 条校验」，实现按「能拦住的全拦住」做到 50 条。多出来的是这几类，不是新增需求：① 结构自洽（`SCHEMA_*`、`ELEMENTS_*`、`PARENT_*`、`STYLES_INVALID`、`READING_ORDER_*` 5 条）；② 尺寸/坐标（`RECT_*` 4 条、`BODY_ROTATED`、`DECOR_ROTATED`）；③ 正文完整性（`BODY_TEXT_EMPTY`、`BODY_MISSING`、`ELEMENT_NO_TEXT`、`SENTENCE_TEXT_*`、`SENTENCE_NOT_SPLIT`、`SENTENCE_ORDER_INVALID`）；④ 图片（`IMAGE_URL_MISSING`、`IMAGE_URL_NOT_HTTPS`、`IMAGE_URL_EMPTY_PATH`）；⑤ 样式取值（`STYLE_FONT_SIZE`、`STYLE_LINE_HEIGHT`、`STYLE_COLOR`、`STYLE_REF_MISSING`、`STYLE_INVALID`）；⑥ 能力预检（`CAP_STYLE_UNSUPPORTED` 样式键没实现、`CAP_FONT_FAMILY` 自定义字体、`RECT_FIXED_HEIGHT` 固定高度当前不生效）。全量明细见下方折叠表
 
 <details>
-<summary>校验规则 49 条全量明细（阻断 34 / 警告 15）</summary>
+<summary>校验规则 50 条全量明细（阻断 35 / 警告 15）</summary>
 
 | 规则码 | 级别 | 含义 |
 |---|---|---|
@@ -110,6 +117,7 @@ V28 → V29 → V30
 | `SENTENCE_TEXT_EMPTY` | 阻断 | 句子内容为空 |
 | `SENTENCE_TEXT_TOO_LONG` | 阻断 | 单句长度超上限（2000 字） |
 | `BODY_TEXT_EMPTY` | 阻断 | 没有任何正文句子 |
+| `BODY_HIDDEN` | 阻断 | `role=body` 的元素 `visible=false`：读者端会直接少一段内容，不是视觉选择 |
 | `BODY_MISSING` | 阻断 | 没有任何 role=body 元素 |
 | `READING_ORDER_MISSING` | 阻断 | 缺少 readingOrder |
 | `READING_ORDER_UNKNOWN` | 阻断 | readingOrder 引用不存在的句子 |

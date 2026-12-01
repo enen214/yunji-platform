@@ -16,11 +16,16 @@ public class GuideValidatorProbe {
 
     public static void main(String[] args) {
         // ① 规则总数与接口口径一致（加删规则必须同步这里，属于有意的硬约束）
-        expect("规则总数", GuideLayoutValidator.ruleCount() == 49, "期望 49，实际 " + GuideLayoutValidator.ruleCount());
+        expect("规则总数", GuideLayoutValidator.ruleCount() == 50, "期望 50，实际 " + GuideLayoutValidator.ruleCount());
 
         // ② role=group 不再被判非法（清单第 1 条）：只该剩下"没有 body"这一类无关错误
         var r = GuideLayoutValidator.validate(doc(el("e1", "text", "group", "{\"x\":0.1,\"y\":0,\"w\":0.8}", ""), "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}", "{}"));
         expect("role=group 不报 ELEMENT_ROLE_INVALID", !has(r, "ELEMENT_ROLE_INVALID"), rules(r));
+
+        // ②' body 被隐藏：读者端会少一段内容，必须阻断（Trae 审计 P1-3）
+        r = GuideLayoutValidator.validate(doc(el("e1", "text", "body", "{\"x\":0.1,\"y\":0,\"w\":0.8}", "\"visible\":false,"), "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}", "{}"));
+        expect("body 被隐藏报 BODY_HIDDEN", has(r, "BODY_HIDDEN"), rules(r));
+        expect("BODY_HIDDEN 的 fieldPath", hasPath(r, "elements[e1].visible"), paths(r));
 
         // ③ order=-1：规则码 + 字段路径都要对（路径是前端定位的依据）
         r = GuideLayoutValidator.validate(doc(el("e1", "text", "body", "{\"x\":0.1,\"y\":0,\"w\":0.8}", ""), "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":-1,\"text\":\"一句话。\"}", "{}"));
