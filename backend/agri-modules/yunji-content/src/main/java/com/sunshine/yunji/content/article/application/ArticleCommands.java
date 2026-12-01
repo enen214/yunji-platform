@@ -307,8 +307,10 @@ public class ArticleCommands {
             // 没排版正文的攻略只能从编辑器发布，不给这条后门。
             // 判空口径必须和 validate 一致：SQL 里 TRIM(rich_text)<>'' 会把 <p></p> 当成有正文，
             // 而 JSON 列与 '' 比较实际只等价于「非 NULL」。所以取回字段交给 emptyBody 判。
-            var content=db.one("SELECT guide_layout,rich_text FROM article_version WHERE id=?",Db.number(row.get("currentVersionId")));
-            BusinessException.require(!emptyBody(content.get("guideLayout"),content.get("richText")),409,"这条攻略还没有正文，请进编辑器排版后发布");
+            // 只对「此类型必须有正文」的资讯生效：require_body=0 的类型（将来可能有）空正文是合法的，不该被 409 挡住。
+            var content=db.one("SELECT d.require_body,v.guide_layout,v.rich_text FROM article a JOIN content_type_definition d ON d.code=a.content_type LEFT JOIN article_version v ON v.id=a.current_version_id WHERE a.id=?",id);
+            if(Db.number(content.get("requireBody"))==1)
+                BusinessException.require(!emptyBody(content.get("guideLayout"),content.get("richText")),409,"这条资讯还没有正文，补齐后再恢复展示（攻略请进编辑器排版并发布）");
         }
         if(action.equals("END"))db.update("UPDATE article SET effective_from=IF(effective_from>=UTC_TIMESTAMP(),NULL,effective_from),effective_to=UTC_TIMESTAMP(),lock_version=lock_version+1 WHERE id=?",id);
         else if(action.equals("DELETE"))db.update("UPDATE article SET deleted_at=UTC_TIMESTAMP(),lock_version=lock_version+1 WHERE id=?",id);
