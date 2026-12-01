@@ -91,7 +91,6 @@ public class ArticleCommands {
         return List.copyOf(ids);
     }
     public static String normalizedKeyword(String name){return java.text.Normalizer.normalize(Db.text(name,100),java.text.Normalizer.Form.NFKC).strip().toLowerCase(Locale.ROOT);}
-    private Map<String,Object> validate(Draft b,Long batch){return validate(b,batch,false);}
     /**
      * @param allowEmptyGuide 允许「还没有正文」的攻略先落库。
      *        攻略（FREE_LAYOUT）的正文只能由自由排版编辑器产出，而编辑器必须先有 articleId 才能写草稿；
