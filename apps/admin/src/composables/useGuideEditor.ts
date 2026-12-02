@@ -54,6 +54,6 @@ export function useGuideEditor(articleId: () => string) {
 
 export type GuideEditorStore = ReturnType<typeof useGuideEditor>
 
-export {BLOCK_TYPES, NUM_STYLE, CANVAS_WIDTH, clamp, round3, pct, blankDoc, seedDoc} from './useGuideDocument'
+export {BLOCK_TYPES, SHAPE_PRESETS, NUM_STYLE, CANVAS_WIDTH, clamp, round3, pct, blankDoc, seedDoc} from './useGuideDocument'
 export type {Row} from './useGuideDocument'
 export type {Finding, CheckResult} from './useGuideApi'

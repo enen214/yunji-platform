@@ -53,7 +53,9 @@ public final class GuideStyleCompiler {
      * {@code boxBorder} 是 0~2 的描边宽度，{@code boxOpacity} 是 0.2~1 的透明度。</p>
      */
     private static final List<String> BOX_KEYS = List.of(
-        "boxBg", "boxRadius", "boxPad", "boxShadow", "boxBorder", "boxBorderColor", "boxOpacity");
+        "boxBg", "boxRadius", "boxPad", "boxShadow", "boxBorder", "boxBorderColor", "boxOpacity",
+        // 素材/装饰（需求书 A2/A3）与层级（A5）：同样只存档位/数值
+        "shapeKind", "shapeFill", "shapeStroke", "shapeStrokeWidth", "aspectRatio", "layer");
 
     /** 阴影档位 → CSS。档位是给运营看的，CSS 只在这里出现一次。 */
     private static final String[] SHADOWS = {
@@ -175,7 +177,14 @@ public final class GuideStyleCompiler {
             block.put("ml", round1(clamp01(num(rect, "x", 0)) * 100));
             block.put("w", round1(clamp01(num(rect, "w", 1)) * 100));
             block.put("mt", round1(Math.max(0, num(rect, "y", 0)) * 100));
-            block.put("z", el.path("zOrder").asInt(0));
+            // 层级（A5）：layer 0~4，先按层再按 zOrder 排；没有 layer 的存量文档行为不变
+            JsonNode layerNode = el.path("inlineStyle").path("layer");
+            int layer = layerNode.isNumber() ? (int) clampRange(layerNode.asInt(), 0, 4) : 0;
+            block.put("z", layer * 100 + el.path("zOrder").asInt(0));
+            JsonNode aspectNode = el.path("inlineStyle").path("aspectRatio");
+            if (aspectNode.isNumber() && aspectNode.asDouble() > 0) block.put("aspect", round3(aspectNode.asDouble()));
+            ObjectNode shape = shapeOf(el.path("inlineStyle"));
+            if (shape != null) block.put("shape", shape);
             ObjectNode box = boxOf(el.path("inlineStyle"));
             if (box != null) block.set("box", box);
             if ("image".equals(type) || "sticker".equals(type) || "texture".equals(type)) {
@@ -249,6 +258,33 @@ public final class GuideStyleCompiler {
         if (opacity < 0.999) box.put("opacity", Math.round(opacity * 100d) / 100d);
         return box;
     }
+
+    /**
+     * 内置素材（需求书 A2）：形状不依赖外部图片，纯 CSS 渲染，所以存的是种类 + 填色/描边。
+     * 没选形状时返回 null，不给普通文本块平白加字段。
+     */
+    private static ObjectNode shapeOf(JsonNode inline) {
+        if (inline == null || !inline.isObject()) return null;
+        String kind = inline.path("shapeKind").asText("").trim().toLowerCase(java.util.Locale.ROOT);
+        if (!SHAPES.contains(kind)) return null;
+        ObjectNode shape = JsonNodeFactory.instance.objectNode();
+        shape.put("kind", kind);
+        String fill = trim(inline.path("shapeFill"));
+        shape.put("fill", fill.isEmpty() ? "#E8F1EC" : fill);
+        String stroke = trim(inline.path("shapeStroke"));
+        if (!stroke.isEmpty()) {
+            shape.put("stroke", stroke);
+            shape.put("strokeWidth", (int) clampRange(num(inline, "shapeStrokeWidth", 1), 0, 6));
+        }
+        return shape;
+    }
+
+    /** 形状白名单与两端渲染一一对应（改这里必须同步 GuideBodyRenderer 与 GuideCanvas）。 */
+    public static final List<String> SHAPES = List.of("rect", "circle", "line", "triangle", "arrow", "divider");
+
+    public static java.util.Set<String> supportedShapeKinds() { return java.util.Set.copyOf(SHAPES); }
+
+    private static double round3(double v) { return Math.round(v * 1000d) / 1000d; }
 
     private static String trim(JsonNode node) {
         if (node == null || node.isNull() || node.isMissingNode()) return "";

@@ -114,7 +114,7 @@ watch(saveHidden, async (hidden) => {
 </template>
 
 <style scoped>
-.ge-grid{display:grid;grid-template-columns:260px minmax(320px,1fr) 330px;gap:18px;align-items:start}
+.ge-grid{display:grid;grid-template-columns:300px minmax(340px,1fr) 330px;gap:18px;align-items:start}
 .ge-col{max-height:calc(100vh - 210px);overflow:auto}
 .canvas-col{overflow:visible}
 .actions button[aria-disabled='true'],.ge-tools button[aria-disabled='true']{opacity:.45;cursor:not-allowed}

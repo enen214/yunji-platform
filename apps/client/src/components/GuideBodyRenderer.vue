@@ -4,6 +4,7 @@
     <template v-if="planBlocks.length">
       <template v-for="b in planBlocks" :key="b.id">
         <image v-if="b.img" class="gl-img" :src="b.img" mode="widthFix" :style="boxStyle(b)" :data-eid="b.id"/>
+        <view v-else-if="b.shape" class="gl-shape" :style="Object.assign({}, boxStyle(b), shapeStyle(b.shape))"/>
         <view v-else class="gl-block" :style="boxStyle(b)">
           <text v-for="sid in (b.sids||[])" :key="sid" class="gl-s" user-select :data-sid="sid" :data-order="orderOf(sid)"
             :style="styleForSid(sid)">{{ textOf(sid) }}</text>
@@ -97,6 +98,24 @@ function boxStyle(block: Row) {
   if (box.shadow) parts.push(`box-shadow:${String(box.shadow)}`)
   if (box.borderWidth) parts.push(`border:${Number(box.borderWidth)}px solid ${String(box.borderColor || '#E6EEE9')}`)
   if (box.opacity != null) parts.push(`opacity:${String(box.opacity)}`)
+  // 比例锁（需求书 A3）：有 aspect 就按宽高比撑开，改宽度不会变形
+  const aspect = Number(block.aspect)
+  if (Number.isFinite(aspect) && aspect > 0) parts.push(`aspect-ratio:${aspect}`)
+  return parts.join(';')
+}
+
+/** 内置素材：形状靠 CSS 画，和编辑器画布同一套规则（不引用外部图片） */
+function shapeStyle(shape: Row) {
+  const fill = String(shape.fill || '#E8F1EC')
+  const stroke = shape.stroke ? `${Number(shape.strokeWidth || 1)}px solid ${String(shape.stroke)}` : ''
+  const kind = String(shape.kind || 'rect')
+  const parts = [`background:${fill}`]
+  if (stroke) parts.push(`border:${stroke}`)
+  if (kind === 'circle') parts.push('border-radius:50%')
+  if (kind === 'divider') parts.push('height:1px', 'width:100%')
+  if (kind === 'line') parts.push('width:2px')
+  if (kind === 'triangle') parts.push('background:transparent', 'border-left:9999px solid transparent', 'border-right:9999px solid transparent', `border-bottom:9999px solid ${fill}`)
+  if (kind === 'arrow') parts.push('background:transparent', 'border-top:9999px solid transparent', 'border-bottom:9999px solid transparent', `border-left:9999px solid ${fill}`)
   return parts.join(';')
 }
 

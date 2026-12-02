@@ -84,7 +84,21 @@ function hl(suffix: string) {
   <label v-if="styleOf(current).boxBorder">描边色<input type="color" :value="String(styleOf(current).boxBorderColor || '#E6EEE9')" @change="setStyle(current, 'boxBorderColor', ($event.target as HTMLInputElement).value)"/></label>
   <label>透明度<select :value="String(styleOf(current).boxOpacity ?? 1)" @change="setStyle(current, 'boxOpacity', Number(($event.target as HTMLSelectElement).value) === 1 ? '' : Number(($event.target as HTMLSelectElement).value))"><option value="1">100%</option><option value="0.92">92%</option><option value="0.85">85%</option><option value="0.7">70%</option><option value="0.5">50%</option></select></label>
  </div>
- <div class="actions">
+ <h3 v-if="selected.type === 'frame'">装饰（形状）</h3>
+<div v-if="selected.type === 'frame'" class="form-grid">
+ <label>填充色<input type="color" :value="String(styleOf(current).shapeFill || '#E8F1EC')" @change="setStyle(current, 'shapeFill', ($event.target as HTMLInputElement).value)"/></label>
+ <label>描边色<input type="color" :value="String(styleOf(current).shapeStroke || '#D9E7DF')" @change="setStyle(current, 'shapeStroke', ($event.target as HTMLInputElement).value)"/></label>
+ <label>描边宽<select :value="String(styleOf(current).shapeStrokeWidth ?? 1)" @change="setStyle(current, 'shapeStrokeWidth', Number(($event.target as HTMLSelectElement).value))"><option v-for="n in 7" :key="n - 1" :value="n - 1">{{ n - 1 }} px</option></select></label>
+</div>
+
+<h3>层级与比例</h3>
+<div class="form-grid">
+ <label>层级<select :value="String(styleOf(current).layer ?? 0)" @change="setStyle(current, 'layer', Number(($event.target as HTMLSelectElement).value) || '')"><option v-for="n in 5" :key="n - 1" :value="n - 1">第 {{ n }} 层</option></select></label>
+ <label>宽高比<input type="number" min="0.2" max="5" step="0.1" :value="styleOf(current).aspectRatio ?? ''" placeholder="不定" @change="setStyle(current, 'aspectRatio', ($event.target as HTMLInputElement).value === '' ? '' : numInput($event))"/></label>
+</div>
+<p class="muted small">层级 0~4：数字大的盖在上面（跨层叠放）；同层仍按流式顺序排列。宽高比填 1 就是正方形，改宽度不变形。</p>
+
+<div class="actions">
   <button class="quiet" :disabled="busy" @click="applyCardPreset('card')">套「白卡片」</button>
   <button class="quiet" :disabled="busy" @click="applyCardPreset('tip')">套「提示块」</button>
   <button class="quiet" :disabled="busy" @click="applyCardPreset('none')">清掉质感</button>

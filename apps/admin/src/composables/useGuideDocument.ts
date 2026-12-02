@@ -27,6 +27,19 @@ export function pct(v: unknown, fallback = 0) {
   return Number.isFinite(n) ? n : fallback
 }
 
+/**
+ * 内置素材（需求书 A2）：不依赖外部图片，纯 CSS 形状，点一下进画布。
+ * 这些 kind 与后端 GuideStyleCompiler.SHAPES 一一对应，加一个必须两边同时加。
+ */
+export const SHAPE_PRESETS = [
+  {kind: 'divider', n: '分隔线', w: 0.92, style: {shapeKind: 'divider', shapeFill: '#D9E7DF'}},
+  {kind: 'rect', n: '色块', w: 0.92, style: {shapeKind: 'rect', shapeFill: '#E8F1EC', boxRadius: 10, aspectRatio: 0.42}},
+  {kind: 'circle', n: '圆形', w: 0.3, style: {shapeKind: 'circle', shapeFill: '#DCEBE3', aspectRatio: 1}},
+  {kind: 'triangle', n: '三角', w: 0.3, style: {shapeKind: 'triangle', shapeFill: '#CBE2D6', aspectRatio: 1}},
+  {kind: 'arrow', n: '箭头', w: 0.26, style: {shapeKind: 'arrow', shapeFill: '#2E6B4F', aspectRatio: 1.6}},
+  {kind: 'line', n: '竖线', w: 0.04, style: {shapeKind: 'line', shapeFill: '#CBE2D6', aspectRatio: 2.4}},
+]
+
 export const BLOCK_TYPES = [
   {v: 'title', n: '标题块'},
   {v: 'text', n: '正文块'},
@@ -205,6 +218,63 @@ export function useGuideDocument() {
     if (type === 'image') notice.value = '图片块建好了，请在右侧填 https 图片地址，否则校验会拦（避免发出去是裂图）。'
   }
 
+  /** 插入一个内置素材（形状）。装饰元素不进阅读顺序，也不该有句子。 */
+  function addShape(preset: {kind: string; w: number; style: Row}) {
+    withHistory(() => {
+      const el: Row = {
+        id: uid('e'),
+        type: 'frame',
+        role: 'decorative',
+        name: SHAPE_PRESETS.find((x) => x.kind === preset.kind)?.n || '装饰',
+        parentId: null,
+        childIndex: elements.value.length,
+        zOrder: elements.value.length,
+        rect: {x: 0.04, y: 0.02, w: preset.w, h: null},
+        hStrategy: 'CONTENT',
+        styleRefIds: [],
+        inlineStyle: {...preset.style},
+        imageUrl: null,
+        locked: false,
+        visible: true,
+      }
+      doc.value.elements.push(el)
+      selectedId.value = el.id
+    })
+  }
+
+  function setName(el: Row, name: string) {
+    withHistory(() => {
+      const clean = name.trim().slice(0, 40)
+      if (clean) el.name = clean
+      else delete el.name
+    })
+  }
+
+  /** 隐藏只是不渲染，不删数据；正文块隐藏会被校验升为阻断（BODY_HIDDEN）。 */
+  function toggleVisible(el: Row) {
+    withHistory(() => {
+      el.visible = !(el.visible !== false)
+    })
+  }
+
+  function toggleLocked(el: Row) {
+    withHistory(() => {
+      el.locked = !el.locked
+    })
+    if (el.locked) notice.value = '这块已锁定：画布上点得中但拖不动，解锁后才能移动。'
+  }
+
+  /** 整篇套模板：确认后整体替换（可撤销）。 */
+  function applyTemplate(next: Row, name: string) {
+    if (!confirm(`套用「${name}」会替换当前整篇排版，文字需要重填。确定？`)) return
+    withHistory(() => {
+      doc.value = JSON.parse(JSON.stringify(next))
+      selection.value = []
+      ensureSelection()
+    })
+    notice.value = `已套用模板「${name}」，改文字即可发布。`
+  }
+
   function removeBlock(el: Row) {
     if (!confirm(`删除「${label(el)}」及其 ${sentencesOf(el.id).length} 句正文？`)) return
     withHistory(() => {
@@ -335,7 +405,11 @@ export function useGuideDocument() {
   }
 
   function label(el: Row) {
+    const named = String(el.name || '').trim()
+    if (named) return named
     if (el.type === 'image') return '图片块'
+    const kind = String(el.inlineStyle?.shapeKind || '')
+    if (kind) return '装饰：' + (SHAPE_PRESETS.find((x) => x.kind === kind)?.n || kind)
     const first = sentencesOf(el.id)[0]?.text || '（空）'
     return (el.type === 'title' ? '标题：' : '正文：') + first.slice(0, 12)
   }
@@ -413,7 +487,8 @@ export function useGuideDocument() {
     doc, dirty, notice, selection, selectedId, selected, current, selectedSentences, elements, canUndo, canRedo,
     rebuild, withHistory, undo, redo, ensureSelection, bindChangeHandler,
     sentencesOf, elementById, rectOf, label,
-    addBlock, removeBlock, moveBlock, reorderBlock,
+    addBlock, addShape, setName, toggleVisible, toggleLocked, applyTemplate,
+    removeBlock, moveBlock, reorderBlock,
     addSentence, removeSentence, moveSentence, setSentenceText, setStyle,
     applyRects, nudge, fixable, autoFix,
   }

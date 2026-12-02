@@ -4,10 +4,22 @@
  * 顺序写回文档由 store.reorderBlock / moveBlock 负责（子元素 childIndex 与 zOrder 一起重排）。
  */
 import {ref} from 'vue'
-import {BLOCK_TYPES, type GuideEditorStore} from '../../composables/useGuideEditor'
+import {BLOCK_TYPES, SHAPE_PRESETS, type GuideEditorStore} from '../../composables/useGuideEditor'
+import {GUIDE_TEMPLATES} from '../../composables/guideTemplates'
 
 const props = defineProps<{s: GuideEditorStore}>()
-const {elements, selection, busy, notice, guard, addBlock, removeBlock, moveBlock, reorderBlock, label, sentencesOf} = props.s
+const {elements, selection, busy, notice, guard, addBlock, addShape, removeBlock, moveBlock, reorderBlock, label, sentencesOf,
+  setName, toggleVisible, toggleLocked, applyTemplate} = props.s
+
+/** 图层命名：用 prompt 而不是内联输入框，避免在图层树里塞一个会抢焦点的 input。 */
+function rename(el: Record<string, unknown>) {
+  const next = prompt('图层名称（留空恢复默认）', String(el.name || ''))
+  if (next !== null) setName(el as never, next)
+}
+
+function useTemplate(tpl: {name: string; doc: unknown}) {
+  applyTemplate(JSON.parse(JSON.stringify(tpl.doc)) as never, tpl.name)
+}
 
 const movingId = ref('')
 
@@ -50,8 +62,12 @@ function dropOn(targetId: string) {
  <div v-for="el in elements" :key="el.id" class="layer" :class="{on: selection.includes(el.id)}" draggable="true"
    @dragstart="dragStart($event, el.id)" @dragover.prevent @drop.prevent="dropOn(el.id)" @click="pick(el.id)">
   <span class="grip">⋮⋮</span>
-  <span class="layer-name" :title="label(el)">{{ label(el) }}</span>
+  <span class="layer-name" :title="label(el)" @dblclick.stop="rename(el)">{{ label(el) }}</span>
+  <span v-if="el.visible === false" class="tag">隐</span>
+  <span v-if="el.locked" class="tag">锁</span>
   <span class="layer-type">{{ el.type }}</span>
+  <button class="quiet mini" :disabled="busy" :title="el.visible === false ? '显示' : '隐藏'" @click.stop="toggleVisible(el)">{{ el.visible === false ? '◌' : '◉' }}</button>
+  <button class="quiet mini" :disabled="busy" :title="el.locked ? '解锁' : '锁定'" @click.stop="toggleLocked(el)">{{ el.locked ? '🔒' : '🔓' }}</button>
   <button class="quiet mini" :disabled="busy" @click.stop="moveBlock(el, -1)">↑</button>
   <button class="quiet mini" :disabled="busy" @click.stop="moveBlock(el, 1)">↓</button>
   <button class="danger mini" :disabled="busy" @click.stop="del(el)">×</button>
@@ -61,6 +77,20 @@ function dropOn(targetId: string) {
 <div class="actions add-row">
  <button v-for="t in BLOCK_TYPES" :key="t.v" class="quiet" :disabled="busy" @click="addBlock(t.v)">+ {{ t.n }}</button>
 </div>
+
+<h3>素材</h3>
+<p class="muted small">内置形状，点一下进画布，不依赖外部图片。插进去可拖、可改色。</p>
+<div class="actions add-row">
+ <button v-for="p in SHAPE_PRESETS" :key="p.kind" class="quiet" :disabled="busy" @click="addShape(p)">{{ p.n }}</button>
+</div>
+
+<h3>模板</h3>
+<p class="muted small">整篇替换，套完只改文字。</p>
+<div class="tpl-list">
+ <button v-for="t in GUIDE_TEMPLATES" :key="t.id" class="quiet tpl" :disabled="busy" @click="useTemplate(t)">
+  <b>{{ t.name }}</b><span class="muted small">{{ t.hint }}</span>
+ </button>
+</div>
 </template>
 
 <style scoped>
@@ -68,10 +98,15 @@ h2{font-size:16px;margin:0 0 6px}
 .small{font-size:12px}
 .mini{padding:2px 7px;font-size:12px;border-radius:6px}
 .layer-list{display:flex;flex-direction:column;gap:6px;margin:10px 0}
-.layer{display:flex;align-items:center;gap:6px;padding:8px;border:1px solid #e2ece8;border-radius:9px;background:#fff;cursor:pointer}
+.layer{display:flex;align-items:center;gap:4px;padding:7px 8px;border:1px solid #e2ece8;border-radius:9px;background:#fff;cursor:pointer}
+.layer .mini{padding:1px 5px;font-size:11px;line-height:1.4}
 .layer.on{border-color:#176b61;box-shadow:0 0 0 2px #176b6120}
-.layer-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.layer-name{flex:1 1 auto;min-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .layer-type{display:none}
 .grip{color:#9fb3ad;cursor:grab;letter-spacing:-2px}
-.add-row{margin-top:8px}
+.add-row{margin-top:8px;flex-wrap:wrap}
+h3{font-size:14px;margin:16px 0 4px}
+.tag{font-size:11px;color:#8a6100;background:#fff7e6;border-radius:4px;padding:0 4px}
+.tpl-list{display:flex;flex-direction:column;gap:6px}
+.tpl{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.4;padding:8px 10px}
 </style>

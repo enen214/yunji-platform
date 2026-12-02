@@ -59,6 +59,9 @@ function boxStyle(block: Record<string, any>) {
   const z = Number(block.z)
   if (Number.isFinite(z) && z !== 0) out.zIndex = String(z)
   // 块级质感（需求书 A1）：plan.box 是服务端翻译好的确定值，画布与手机读同一份，所见即所得
+  // 比例锁（A3）：画布上也要按宽高比撑开，否则编辑器里是扁的、手机上是方的
+  const aspect = Number(block.aspect)
+  if (Number.isFinite(aspect) && aspect > 0) out.aspectRatio = String(aspect)
   const box = block.box as Record<string, any> | undefined
   if (box) {
     if (box.bg) out.backgroundColor = String(box.bg)
@@ -104,6 +107,48 @@ function armRelease() {
 
 watch(plan, () => pruneOverrides())
 
+/** 内置素材渲染：形状不依赖图片，用纯 CSS 画（与小程序端同一套规则）。 */
+function shapeStyle(shape: Record<string, any>) {
+  const fill = String(shape.fill || '#E8F1EC')
+  const stroke = shape.stroke ? `${Number(shape.strokeWidth || 1)}px solid ${String(shape.stroke)}` : ''
+  const kind = String(shape.kind || 'rect')
+  const out: Record<string, any> = {background: fill}
+  if (stroke) out.border = stroke
+  if (kind === 'circle') out.borderRadius = '50%'
+  if (kind === 'divider') out.height = '1px'
+  if (kind === 'line') out.width = '2px'
+  if (kind === 'triangle') out.background = 'transparent', out.borderLeft = '9999px solid transparent', out.borderRight = '9999px solid transparent', out.borderBottom = '9999px solid ' + fill, out.borderRadius = '0'
+  if (kind === 'arrow') out.background = 'transparent', out.borderTop = '9999px solid transparent', out.borderBottom = '9999px solid transparent', out.borderLeft = '9999px solid ' + fill, out.borderRadius = '0'
+  return out
+}
+
+/** 吸附参考线的位置（百分比 0~1），拖动时显示一条竖线。 */
+const snapLine = ref<number | null>(null)
+
+/** 候选吸附位：其他块的左右边缘与中线、画布两侧留白、水平居中。阈值 6px。 */
+function snapX(value: number, width: number, canvasW: number): {x: number; hit: number | null} {
+  const threshold = 6 / canvasW
+  const candidates: number[] = [0.04, 0.5 - width / 2, 0.96 - width]
+  for (const e of elements.value) {
+    if (dragState && dragState.ids.includes(String(e.id))) continue
+    const x = pct(e.rect?.x)
+    const w = pct(e.rect?.w, 1)
+    candidates.push(x, x + w / 2 - width / 2, x + w - width)
+  }
+  let best = value
+  let hit: number | null = null
+  let bestGap = threshold
+  for (const c of candidates) {
+    const gap = Math.abs(c - value)
+    if (gap < bestGap) {
+      bestGap = gap
+      best = c
+      hit = c
+    }
+  }
+  return {x: clamp(best, 0, 1 - width), hit}
+}
+
 function onCanvasDown(ev: PointerEvent) {
   if (ev.button !== 0) return
   const canvasEl = ev.currentTarget as HTMLElement
@@ -129,6 +174,8 @@ function onCanvasDown(ev: PointerEvent) {
     } else if (!selection.value.includes(bid)) {
       selection.value = [bid]
     }
+    const target = elementById(bid)
+    if (target && target.locked) return
     const ids = selection.value.slice()
     const base: Record<string, {x: number; y: number; w: number}> = {}
     ids.forEach((x: string) => {
@@ -166,7 +213,12 @@ function onCanvasMove(ev: PointerEvent) {
   for (const eid of st.ids) {
     const b = st.base[eid]
     if (!b) continue
-    if (st.mode === 'move') next[eid] = {x: clamp(b.x + dx / st.canvasW, 0, 1 - b.w), y: clamp(b.y + dy / st.canvasW, 0, 0.95), w: b.w}
+    if (st.mode === 'move') {
+      const raw = clamp(b.x + dx / st.canvasW, 0, 1 - b.w)
+      const snapped = snapX(raw, b.w, st.canvasW)
+      if (st.ids.length === 1) snapLine.value = snapped.hit
+      next[eid] = {x: snapped.x, y: clamp(b.y + dy / st.canvasW, 0, 0.95), w: b.w}
+    }
     else next[eid] = {x: b.x, y: b.y, w: clamp(b.w + dx / st.canvasW, 0.05, 1 - b.x)}
   }
   dragOverride.value = next
@@ -200,6 +252,7 @@ function onCanvasUp(ev: PointerEvent) {
     selection.value = [...new Set(hit)]
     return
   }
+  snapLine.value = null
   const next = dragOverride.value
   // 不清 override：applyRects 只是写文档，plan 要等预览接口回来（350ms 防抖 + 往返）。
   // 这一段时间如果按 plan 旧坐标渲染，就是"松手弹回原位、再闪到新位置"。
@@ -232,6 +285,7 @@ function onCanvasUp(ev: PointerEvent) {
  <div class="canvas" :style="{zoom}" @pointerdown="onCanvasDown" @pointermove="onCanvasMove" @pointerup="onCanvasUp" @pointercancel="onCanvasUp">
   <template v-for="b in planBlocks" :key="b.id">
    <img v-if="b.img !== undefined && b.img !== null" class="c-img" :data-bid="b.id" :src="b.img" :style="boxStyle(b)" :class="{on: selection.includes(b.id)}" alt=""/>
+   <div v-else-if="b.shape" class="c-shape" :data-bid="b.id" :class="{on: selection.includes(b.id)}" :style="Object.assign({}, boxStyle(b), shapeStyle(b.shape))"></div>
    <div v-else class="c-block" :data-bid="b.id" :class="{on: selection.includes(b.id)}" :style="boxStyle(b)">
     <span v-for="sid in (b.sids || [])" :key="sid" class="c-s" :style="styleForSid(sid)">{{ sentenceText[sid] }}</span>
     <span v-if="!(b.sids || []).length" class="c-ph">（空块，右侧加一句）</span>
@@ -242,6 +296,7 @@ function onCanvasUp(ev: PointerEvent) {
    <span class="c-pending-t">{{ pendingLabel(el) }}</span>
    <span v-if="selection.includes(el.id)" class="rs-handle" :data-bid="el.id"></span>
   </div>
+  <div v-if="snapLine !== null" class="snap-line" :style="{left: (snapLine * 100) + '%'}"></div>
   <div v-if="marquee" class="marquee" :style="{left: marquee.x + 'px', top: marquee.y + 'px', width: marquee.w + 'px', height: marquee.h + 'px'}"></div>
   <p v-if="!elements.length" class="empty">文档是空的，从左栏「+ 标题块 / + 正文块」开始。</p>
   <p v-else-if="!planBlocks.length" class="empty">{{ previewState === 'stale' ? '文档还有阻断项，先按右侧提示改完再编译' : '正在编译排版…' }}</p>
@@ -257,7 +312,7 @@ h2{font-size:16px;margin:0 0 6px}
 .canvas-bar .zoom{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:#6a817f}
 .canvas-bar .zoom b{font-weight:600;min-width:38px;text-align:center}
 .canvas-wrap{display:flex;justify-content:center;background:#f5f8f6;border-radius:12px;padding:16px}
-.canvas{position:relative;width:375px;background:#fff;border-radius:14px;padding:18px 16px 26px;box-shadow:0 10px 30px #1f3a2e12;min-height:360px;touch-action:none;user-select:none}
+.canvas{position:relative;flex:0 0 375px;width:375px;background:#fff;border-radius:14px;padding:18px 16px 26px;box-shadow:0 10px 30px #1f3a2e12;min-height:360px;touch-action:none;user-select:none}
 .c-block{position:relative;box-sizing:border-box;border-radius:4px;cursor:grab;padding:1px 0}
 .c-block:active{cursor:grabbing}
 .c-block.on{outline:1px dashed #176b61;outline-offset:3px}
@@ -266,6 +321,9 @@ h2{font-size:16px;margin:0 0 6px}
 .c-img{display:block;width:100%;border-radius:6px;cursor:pointer}
 .c-img.on{outline:1px dashed #176b61;outline-offset:3px}
 .rs-handle{position:absolute;right:-5px;bottom:-5px;width:11px;height:11px;border-radius:3px;background:#176b61;border:2px solid #fff;box-shadow:0 0 0 1px #176b61;cursor:nwse-resize}
+.c-shape{position:relative;box-sizing:border-box;cursor:grab;min-height:2px}
+.c-shape.on{outline:1px dashed #176b61;outline-offset:3px}
+.snap-line{position:absolute;top:0;bottom:0;width:1px;background:#e0663a;pointer-events:none;z-index:98}
 .marquee{position:absolute;border:1px dashed #176b61;background:#176b6114;pointer-events:none;z-index:99}
 .c-pending{box-sizing:border-box;border:1px dashed #c9a227;border-radius:6px;background:#fffbf0;padding:8px 10px;cursor:grab}
 .c-pending.on{outline:1px dashed #176b61;outline-offset:3px}
