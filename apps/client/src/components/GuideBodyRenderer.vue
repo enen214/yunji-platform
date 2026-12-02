@@ -85,10 +85,18 @@ function boxStyle(block: Row) {
   const ml = Number(block.ml) || 0
   const w = Number(block.w) || 100
   const mt = Number(block.mt) || 0
-  const parts = [`margin-left:${ml}%`, `width:${w}%`]
+  const parts = [`margin-left:${ml}%`, `width:${w}%`, 'box-sizing:border-box']
   if (mt > 0) parts.push(`margin-top:${mt}%`)
   const z = Number(block.z)
   if (Number.isFinite(z) && z !== 0) parts.push(`z-index:${z}`)
+  // 块级质感：plan.box 是服务端按档位翻译好的确定值，管理端画布读同一份
+  const box = (block.box || {}) as Row
+  if (box.bg) parts.push(`background-color:${String(box.bg)}`)
+  if (box.radius) parts.push(`border-radius:${Number(box.radius)}px`, 'overflow:hidden')
+  if (box.pad) parts.push(`padding:${Number(box.pad)}px`)
+  if (box.shadow) parts.push(`box-shadow:${String(box.shadow)}`)
+  if (box.borderWidth) parts.push(`border:${Number(box.borderWidth)}px solid ${String(box.borderColor || '#E6EEE9')}`)
+  if (box.opacity != null) parts.push(`opacity:${String(box.opacity)}`)
   return parts.join(';')
 }
 

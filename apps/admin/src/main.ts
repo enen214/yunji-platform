@@ -4,6 +4,7 @@ import App from './App.vue'
 import Login from './views/Login.vue'
 import Articles from './views/Articles.vue'
 import GuideEditor from './views/GuideEditor.vue'
+import GuideNew from './views/GuideNew.vue'
 import ReplacementCandidates from './views/ReplacementCandidates.vue'
 import ContentTypes from './views/ContentTypes.vue'
 import FileLibrary from './views/FileLibrary.vue'
@@ -18,7 +19,7 @@ import { token } from './api/client'
 import './styles/tokens.css'
 const router = createRouter({ history: createWebHashHistory(), routes: [
  {path:'/login',component:Login}, {path:'/',redirect:'/articles'},
- {path:'/content-types',component:ContentTypes}, {path:'/file-library',component:FileLibrary}, {path:'/articles',component:Articles}, {path:'/articles/:id/guide',component:GuideEditor}, {path:'/catalog-tree',component:CatalogTree},
+ {path:'/content-types',component:ContentTypes}, {path:'/file-library',component:FileLibrary}, {path:'/articles',component:Articles}, {path:'/guide/new',component:GuideNew,meta:{section:'articles'}}, {path:'/articles/:id/guide',component:GuideEditor,meta:{section:'articles'}}, {path:'/catalog-tree',component:CatalogTree},
  {path:'/content/replacements',component:ReplacementCandidates},
  {path:'/customers',component:Customers},
  ...['dashboard','content','behavior','profile'].map(view=>({path:'/analytics/'+view,component:Analytics,props:{view}})),

@@ -45,7 +45,13 @@ function uid(prefix: string) {
   return prefix + '_' + Math.random().toString(36).slice(2, 8)
 }
 
-/** 空白攻略的默认三段：标题 / 正文 / 提示，直接可改，比纯空画布好用。 */
+/**
+ * 空白攻略的默认三段：标题 / 正文 / 提示，直接可改，比纯空画布好用。
+ *
+ * 默认值就是「排过版的」：标题 26/600 墨绿、正文白卡片（圆角 12 + 内边距 14 + 第 2 档抬起）、
+ * 提示块浅绿底带 1px 描边。需求书 A7 的验收是「新建后什么都不改直接发布，手机上看着也像排过版的」，
+ * 所以这里不能给三行裸文字。
+ */
 export function seedDoc(): Row {
   const t = uid('e')
   const b = uid('e')
@@ -54,14 +60,14 @@ export function seedDoc(): Row {
     schema: 'guide-layout/1',
     assets: [],
     styles: {
-      st_t: {fontSize: 24, fontWeight: 600, color: '#1F3A2E', lineHeight: 1.4},
+      st_t: {fontSize: 26, fontWeight: 600, color: '#1F3A2E', lineHeight: 1.35},
       st_b: {fontSize: 16, color: '#333333', lineHeight: 1.9},
-      st_n: {fontSize: 14, color: '#5B7065', lineHeight: 1.7, backgroundColor: '#F2F7F4'},
+      st_n: {fontSize: 14, color: '#3D5A4C', lineHeight: 1.7},
     },
     elements: [
       {id: t, type: 'title', role: 'body', parentId: null, childIndex: 0, zOrder: 0, rect: {x: 0.04, y: 0, w: 0.92, h: null}, hStrategy: 'CONTENT', styleRefIds: ['st_t'], inlineStyle: {}, imageUrl: null, locked: false, visible: true},
-      {id: b, type: 'text', role: 'body', parentId: null, childIndex: 1, zOrder: 1, rect: {x: 0.04, y: 0.01, w: 0.92, h: null}, hStrategy: 'CONTENT', styleRefIds: ['st_b'], inlineStyle: {}, imageUrl: null, locked: false, visible: true},
-      {id: n, type: 'text', role: 'body', parentId: null, childIndex: 2, zOrder: 2, rect: {x: 0.08, y: 0.01, w: 0.84, h: null}, hStrategy: 'CONTENT', styleRefIds: ['st_n'], inlineStyle: {}, imageUrl: null, locked: false, visible: true},
+      {id: b, type: 'text', role: 'body', parentId: null, childIndex: 1, zOrder: 1, rect: {x: 0.04, y: 0.02, w: 0.92, h: null}, hStrategy: 'CONTENT', styleRefIds: ['st_b'], inlineStyle: {boxBg: '#FFFFFF', boxRadius: 12, boxPad: 14, boxShadow: 2, boxBorder: 1, boxBorderColor: '#EDF2EF'}, imageUrl: null, locked: false, visible: true},
+      {id: n, type: 'text', role: 'body', parentId: null, childIndex: 2, zOrder: 2, rect: {x: 0.04, y: 0.015, w: 0.92, h: null}, hStrategy: 'CONTENT', styleRefIds: ['st_n'], inlineStyle: {boxBg: '#F2F7F4', boxRadius: 8, boxPad: 12, boxBorder: 1, boxBorderColor: '#D9E7DF'}, imageUrl: null, locked: false, visible: true},
     ],
     sentences: [
       {id: uid('s'), elementId: t, order: 0, text: '标题写在这里'},

@@ -15,6 +15,30 @@ function numInput(ev: Event) {
   return Number((ev.target as HTMLInputElement).value)
 }
 
+/** 底色预设：只给几种常用的，避免运营在调色盘里乱选导致整篇花掉。 */
+const CARD_COLORS = [
+  {v: '#FFFFFF', n: '纯白'},
+  {v: '#F7FAF8', n: '浅灰绿'},
+  {v: '#F2F7F4', n: '浅绿'},
+  {v: '#FFFBF2', n: '米白'},
+  {v: '#1F3A2E', n: '墨绿（深底）'},
+]
+const RADII = [0, 4, 8, 12, 16, 20]
+const PADS = [0, 8, 12, 16, 20]
+
+/** 一键套一组档位（写的是档位值，不是 CSS；CSS 由编译器单点翻译）。 */
+function applyCardPreset(kind: 'card' | 'tip' | 'none') {
+  const sets: Record<string, string | number> =
+    kind === 'card'
+      ? {boxBg: '#FFFFFF', boxRadius: 12, boxPad: 14, boxShadow: 2, boxBorder: 1, boxBorderColor: '#EDF2EF', boxOpacity: ''}
+      : kind === 'tip'
+        ? {boxBg: '#F2F7F4', boxRadius: 8, boxPad: 12, boxShadow: '', boxBorder: 1, boxBorderColor: '#D9E7DF', boxOpacity: ''}
+        : {boxBg: '', boxRadius: '', boxPad: '', boxShadow: '', boxBorder: '', boxBorderColor: '', boxOpacity: ''}
+  const el = selected.value
+  if (!el) return
+  for (const [k, v] of Object.entries(sets)) setStyle(el, k, v)
+}
+
 /** 校验面板点了「定位」之后，高亮对应的那个输入（focusField 形如 elements[e_3].rect.x）。 */
 function hl(suffix: string) {
   return !!focusField.value && focusField.value.endsWith(suffix)
@@ -47,6 +71,23 @@ function hl(suffix: string) {
  </div>
  <div v-if="styleOf(current).backgroundColor" class="actions">
   <button class="quiet" :disabled="busy" @click="setStyle(current, 'backgroundColor', '')">去掉背景色</button>
+ </div>
+
+ <h3>质感（卡片效果）</h3>
+ <p class="muted small">只选档位，不用写 CSS。画布和手机读同一份编译结果，两边一致。</p>
+ <div class="form-grid">
+  <label>底色<select :value="String(styleOf(current).boxBg || '')" @change="setStyle(current, 'boxBg', ($event.target as HTMLSelectElement).value)"><option value="">无（透明）</option><option v-for="c in CARD_COLORS" :key="c.v" :value="c.v">{{ c.n }}</option></select></label>
+  <label>圆角<select :value="String(styleOf(current).boxRadius ?? 0)" @change="setStyle(current, 'boxRadius', Number(($event.target as HTMLSelectElement).value) || '')"><option v-for="n in RADII" :key="n" :value="n">{{ n === 0 ? '直角' : n + ' px' }}</option></select></label>
+  <label>内边距<select :value="String(styleOf(current).boxPad ?? 0)" @change="setStyle(current, 'boxPad', Number(($event.target as HTMLSelectElement).value) || '')"><option v-for="n in PADS" :key="n" :value="n">{{ n === 0 ? '无' : n + ' px' }}</option></select></label>
+  <label>抬起<select :value="String(styleOf(current).boxShadow ?? 0)" @change="setStyle(current, 'boxShadow', Number(($event.target as HTMLSelectElement).value) || '')"><option v-for="n in 5" :key="n" :value="n - 1">{{ n === 1 ? '不抬起' : '第 ' + (n - 1) + ' 档' }}</option></select></label>
+  <label>描边<select :value="String(styleOf(current).boxBorder ?? 0)" @change="setStyle(current, 'boxBorder', Number(($event.target as HTMLSelectElement).value) || '')"><option v-for="n in 3" :key="n" :value="n - 1">{{ n === 1 ? '无' : (n - 1) + ' px' }}</option></select></label>
+  <label v-if="styleOf(current).boxBorder">描边色<input type="color" :value="String(styleOf(current).boxBorderColor || '#E6EEE9')" @change="setStyle(current, 'boxBorderColor', ($event.target as HTMLInputElement).value)"/></label>
+  <label>透明度<select :value="String(styleOf(current).boxOpacity ?? 1)" @change="setStyle(current, 'boxOpacity', Number(($event.target as HTMLSelectElement).value) === 1 ? '' : Number(($event.target as HTMLSelectElement).value))"><option value="1">100%</option><option value="0.92">92%</option><option value="0.85">85%</option><option value="0.7">70%</option><option value="0.5">50%</option></select></label>
+ </div>
+ <div class="actions">
+  <button class="quiet" :disabled="busy" @click="applyCardPreset('card')">套「白卡片」</button>
+  <button class="quiet" :disabled="busy" @click="applyCardPreset('tip')">套「提示块」</button>
+  <button class="quiet" :disabled="busy" @click="applyCardPreset('none')">清掉质感</button>
  </div>
 
  <template v-if="selected.type !== 'image'">

@@ -45,6 +45,25 @@ public final class GuideStyleCompiler {
     private static final List<String> STYLE_KEYS = List.of(
         "fontSize", "color", "lineHeight", "fontWeight", "textAlign", "letterSpacing", "backgroundColor", "textDecoration");
 
+    /**
+     * 块级「质感」键（需求书 A1）。一律存**档位/数值**，不存 CSS：
+     * 运营只选档位，CSS 由这里单点翻译成 plan 里的 {@code box} 对象，两端照着渲染。
+     *
+     * <p>{@code boxShadow} 是档位 0~4（0 = 不抬起），{@code boxRadius}/{@code boxPad} 是 px 整数，
+     * {@code boxBorder} 是 0~2 的描边宽度，{@code boxOpacity} 是 0.2~1 的透明度。</p>
+     */
+    private static final List<String> BOX_KEYS = List.of(
+        "boxBg", "boxRadius", "boxPad", "boxShadow", "boxBorder", "boxBorderColor", "boxOpacity");
+
+    /** 阴影档位 → CSS。档位是给运营看的，CSS 只在这里出现一次。 */
+    private static final String[] SHADOWS = {
+        "none",
+        "0 1px 2px rgba(15,23,42,.06)",
+        "0 2px 6px rgba(15,23,42,.08)",
+        "0 4px 12px rgba(15,23,42,.10)",
+        "0 8px 24px rgba(15,23,42,.12)"
+    };
+
     private GuideStyleCompiler() {}
 
     /**
@@ -52,6 +71,9 @@ public final class GuideStyleCompiler {
      * 校验器的能力预检也读这里，避免「白名单」和「校验」两处各写一份然后漂移。
      */
     public static java.util.Set<String> supportedStyleKeys() { return java.util.Set.copyOf(STYLE_KEYS); }
+
+    /** 块级质感键（校验器读它做能力预检，避免两处各写一份）。 */
+    public static java.util.Set<String> supportedBoxKeys() { return java.util.Set.copyOf(BOX_KEYS); }
 
     /** 入参为规范化后的文档 JSON；文档结构不合法时抛 422。 */
     public static JsonNode compile(String canonicalLayout) {
@@ -154,6 +176,8 @@ public final class GuideStyleCompiler {
             block.put("w", round1(clamp01(num(rect, "w", 1)) * 100));
             block.put("mt", round1(Math.max(0, num(rect, "y", 0)) * 100));
             block.put("z", el.path("zOrder").asInt(0));
+            ObjectNode box = boxOf(el.path("inlineStyle"));
+            if (box != null) block.set("box", box);
             if ("image".equals(type) || "sticker".equals(type) || "texture".equals(type)) {
                 block.put("img", el.path("imageUrl").asText(""));
             }
@@ -197,6 +221,42 @@ public final class GuideStyleCompiler {
     private static boolean mirrorLegacyStyles() {
         return !"false".equalsIgnoreCase(System.getProperty("yunji.guide.planMirror", "true"));
     }
+
+    /**
+     * 把块级质感档位翻译成渲染值；全默认（或一个键都没有）时返回 null，不往 plan 里塞空对象——
+     * 存量攻略重编译后产物保持逐字节不变。
+     */
+    private static ObjectNode boxOf(JsonNode inline) {
+        if (inline == null || !inline.isObject()) return null;
+        String bg = trim(inline.path("boxBg"));
+        int radius = (int) clampRange(num(inline, "boxRadius", 0), 0, 24);
+        int pad = (int) clampRange(num(inline, "boxPad", 0), 0, 24);
+        int shadow = (int) clampRange(num(inline, "boxShadow", 0), 0, 4);
+        int border = (int) clampRange(num(inline, "boxBorder", 0), 0, 2);
+        String borderColor = trim(inline.path("boxBorderColor"));
+        double opacity = clampRange(num(inline, "boxOpacity", 1), 0.2, 1);
+        boolean bare = bg.isEmpty() && radius == 0 && pad == 0 && shadow == 0 && border == 0 && opacity >= 0.999;
+        if (bare) return null;
+        ObjectNode box = JsonNodeFactory.instance.objectNode();
+        if (!bg.isEmpty()) box.put("bg", bg);
+        if (radius > 0) box.put("radius", radius);
+        if (pad > 0) box.put("pad", pad);
+        if (shadow > 0) box.put("shadow", SHADOWS[shadow]);
+        if (border > 0) {
+            box.put("borderWidth", border);
+            box.put("borderColor", borderColor.isEmpty() ? "#E6EEE9" : borderColor);
+        }
+        if (opacity < 0.999) box.put("opacity", Math.round(opacity * 100d) / 100d);
+        return box;
+    }
+
+    private static String trim(JsonNode node) {
+        if (node == null || node.isNull() || node.isMissingNode()) return "";
+        String v = node.asText("").trim();
+        return v.matches("#[0-9a-fA-F]{6}") ? v.toUpperCase(java.util.Locale.ROOT) : (v.isEmpty() ? "" : "");
+    }
+
+    private static double clampRange(double v, double min, double max) { return Math.min(max, Math.max(min, v)); }
 
     /** 一句的最终样式：按固定键序写，保证相同样式得到逐字节相同的 JSON（去重靠它）。 */
     private static ObjectNode styleEntry(Map<String, Object> merged) {

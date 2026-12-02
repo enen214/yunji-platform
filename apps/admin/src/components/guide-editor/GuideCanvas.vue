@@ -6,7 +6,7 @@
  * 拖动过程只改本地 override 立即反馈，松手才调 store.applyRects() 写回并触发一次重编译，
  * 否则每个 pointermove 都会打一次预览接口，画布会明显卡。
  */
-import {computed, ref} from 'vue'
+import {computed, ref, watch} from 'vue'
 import {clamp, pct, round3, type GuideEditorStore} from '../../composables/useGuideEditor'
 
 const props = defineProps<{s: GuideEditorStore}>()
@@ -58,8 +58,51 @@ function boxStyle(block: Record<string, any>) {
   const out: Record<string, any> = {marginLeft: round3(x * 100) + '%', width: round3(w * 100) + '%', marginTop: round3(y * 100) + '%'}
   const z = Number(block.z)
   if (Number.isFinite(z) && z !== 0) out.zIndex = String(z)
+  // 块级质感（需求书 A1）：plan.box 是服务端翻译好的确定值，画布与手机读同一份，所见即所得
+  const box = block.box as Record<string, any> | undefined
+  if (box) {
+    if (box.bg) out.backgroundColor = String(box.bg)
+    if (box.radius) out.borderRadius = Number(box.radius) + 'px'
+    if (box.pad) out.padding = Number(box.pad) + 'px'
+    if (box.shadow) out.boxShadow = String(box.shadow)
+    if (box.borderWidth) out.border = Number(box.borderWidth) + 'px solid ' + String(box.borderColor || '#E6EEE9')
+    if (box.opacity != null) out.opacity = String(box.opacity)
+  }
   return out
 }
+
+/**
+ * plan 回来后逐块比对：新坐标已经等于拖动目标就撤掉 override（视觉上零变化）。
+ * 编译被拦（校验阻断）时不撤，等 5s 兜底——否则画布会显示一个文档里并不存在的坐标。
+ */
+function pruneOverrides() {
+  const list = planBlocks.value as Record<string, any>[]
+  if (!list.length) return
+  const next = {...dragOverride.value}
+  let changed = false
+  for (const id of Object.keys(next)) {
+    const b = list.find((x) => x.id === id)
+    if (!b) continue
+    const o = next[id]
+    const same = Math.abs(pct(b.ml) / 100 - o.x) < 0.003 && Math.abs(pct(b.mt) / 100 - o.y) < 0.003 && Math.abs(pct(b.w, 100) / 100 - o.w) < 0.003
+    if (same) {
+      delete next[id]
+      changed = true
+    }
+  }
+  if (changed) dragOverride.value = next
+}
+
+let releaseTimer: ReturnType<typeof setTimeout> | undefined
+function armRelease() {
+  if (releaseTimer) clearTimeout(releaseTimer)
+  if (!Object.keys(dragOverride.value).length) return
+  releaseTimer = setTimeout(() => {
+    dragOverride.value = {}
+  }, 5000)
+}
+
+watch(plan, () => pruneOverrides())
 
 function onCanvasDown(ev: PointerEvent) {
   if (ev.button !== 0) return
@@ -158,7 +201,10 @@ function onCanvasUp(ev: PointerEvent) {
     return
   }
   const next = dragOverride.value
-  dragOverride.value = {}
+  // 不清 override：applyRects 只是写文档，plan 要等预览接口回来（350ms 防抖 + 往返）。
+  // 这一段时间如果按 plan 旧坐标渲染，就是"松手弹回原位、再闪到新位置"。
+  // 交给 pruneOverrides()：等 plan 真追上新坐标再撤，另有 5s 兜底。
+  armRelease()
   const changed = st.ids.some((eid) => {
     const b = st.base[eid]
     const n = next[eid]

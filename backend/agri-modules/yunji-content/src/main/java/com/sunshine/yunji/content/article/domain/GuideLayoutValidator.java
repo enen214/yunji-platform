@@ -320,7 +320,8 @@ public final class GuideLayoutValidator {
             var keys = inline.fieldNames();
             while (keys.hasNext()) {
                 String key = keys.next();
-                if (GuideStyleCompiler.supportedStyleKeys().contains(key) || IGNORED_STYLE_KEYS.contains(key)) continue;
+                // 块级质感键（boxBg/boxRadius/…）由编译器翻译成 plan.box，不算"没实现"
+                if (GuideStyleCompiler.supportedStyleKeys().contains(key) || GuideStyleCompiler.supportedBoxKeys().contains(key) || IGNORED_STYLE_KEYS.contains(key)) continue;
                 if ("fontFamily".equals(key) || "font-family".equals(key)) {
                     warnings.add(warnAt("CAP_FONT_FAMILY", id, "elements[" + id + "].inlineStyle." + key, "不支持自定义字体（小程序字体族会漂移），这个键会被忽略"));
                 } else {

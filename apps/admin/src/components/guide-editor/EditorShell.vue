@@ -78,15 +78,24 @@ watch(saveHidden, async (hidden) => {
    <h1>自由排版 · {{ title || '攻略' }}</h1>
    <p class="muted">正文每句是独立的原生文本节点，读者可逐句长按复制。「保存草稿」只进草稿区，读者看不到；「发布」才按标点切句固化并上线。</p>
   </div>
-  <div class="actions">
-   <button class="quiet" :disabled="busy" @click="$emit('back')">返回列表</button>
+  <button class="quiet" :disabled="busy" @click="$emit('back')">返回列表</button>
+ </div>
+ <!-- 工具栏单独一行并分组：编辑动作 / 检查动作 / 提交动作，三组互不混排，1280 宽也不折行 -->
+ <div class="ge-tools" role="toolbar" aria-label="编辑器工具栏">
+  <div class="tool-group" role="group" aria-label="编辑">
    <button class="quiet" :disabled="busy || !canUndo" @click="$emit('undo')">撤销</button>
    <button class="quiet" :disabled="busy || !canRedo" @click="$emit('redo')">重做</button>
+  </div>
+  <span class="tool-sep" aria-hidden="true"></span>
+  <div class="tool-group" role="group" aria-label="检查">
    <button class="secondary" :aria-disabled="!guard('validate').ok" :title="guardHint(guard('validate'))" @click="$emit('validate')">校验</button>
    <button class="secondary" :aria-disabled="!guard('split').ok" :title="guardHint(guard('split'))" @click="$emit('split')">按标点重切</button>
    <button class="secondary" :aria-disabled="!guard('preview').ok" :title="guardHint(guard('preview'))" @click="$emit('preview')">预览</button>
+  </div>
+  <div class="tool-spacer"></div>
+  <div class="tool-group" role="group" aria-label="提交">
    <button v-if="guard('saveDraft').tier !== 'hide'" class="quiet" :aria-disabled="!guard('saveDraft').ok" :title="guardHint(guard('saveDraft'))" @click="$emit('save')">{{ draftSaved && !dirty ? '草稿已存' : '保存草稿' }}</button>
-   <button ref="publishRef" :aria-disabled="!guard('publish').ok" :title="guardHint(guard('publish'))" @click="$emit('publish')">{{ busy ? '处理中…' : '发布' }}</button>
+   <button ref="publishRef" class="primary" :aria-disabled="!guard('publish').ok" :title="guardHint(guard('publish'))" @click="$emit('publish')">{{ busy ? '处理中…' : '发布' }}</button>
   </div>
  </div>
  <p class="error" role="alert">{{ error }}<button v-if="conflict" class="quiet reload" @click="$emit('reload')">载入最新版本（放弃本地改动）</button></p>
@@ -108,7 +117,12 @@ watch(saveHidden, async (hidden) => {
 .ge-grid{display:grid;grid-template-columns:260px minmax(320px,1fr) 330px;gap:18px;align-items:start}
 .ge-col{max-height:calc(100vh - 210px);overflow:auto}
 .canvas-col{overflow:visible}
-.actions button[aria-disabled='true']{opacity:.45;cursor:not-allowed}
+.actions button[aria-disabled='true'],.ge-tools button[aria-disabled='true']{opacity:.45;cursor:not-allowed}
+.ge-tools{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;margin:2px 0 12px;padding:8px 10px;background:#fff;border:1px solid #e3ece7;border-radius:12px;overflow-x:auto}
+.tool-group{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.tool-group button{white-space:nowrap}
+.tool-sep{width:1px;height:20px;background:#e3ece7;flex:0 0 auto}
+.tool-spacer{flex:1 1 auto}
 .reload{margin-left:10px;padding:2px 8px;font-size:12px;border-radius:6px}
 .block-note{margin:2px 0 10px;padding:7px 10px;border-radius:8px;background:#fdf0f0;border:1px solid #f0c9c9;color:#8a2b2b;font-size:13px}
 .draft-hint{margin:2px 0 10px;padding:7px 10px;border-radius:8px;background:#fff7e6;border:1px solid #f0d9a8;color:#8a6100;font-size:13px}
