@@ -311,7 +311,7 @@ h2{font-size:16px;margin:0 0 6px}
 .canvas-bar{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
 .canvas-bar .zoom{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:#6a817f}
 .canvas-bar .zoom b{font-weight:600;min-width:38px;text-align:center}
-.canvas-wrap{display:flex;justify-content:center;background:#f5f8f6;border-radius:12px;padding:16px}
+.canvas-wrap{display:flex;justify-content:center;background:#f5f8f6;border-radius:12px;padding:16px;overflow-x:auto}
 .canvas{position:relative;flex:0 0 375px;width:375px;background:#fff;border-radius:14px;padding:18px 16px 26px;box-shadow:0 10px 30px #1f3a2e12;min-height:360px;touch-action:none;user-select:none}
 .c-block{position:relative;box-sizing:border-box;border-radius:4px;cursor:grab;padding:1px 0}
 .c-block:active{cursor:grabbing}

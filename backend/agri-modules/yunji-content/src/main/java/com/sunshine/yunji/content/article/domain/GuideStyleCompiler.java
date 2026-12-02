@@ -180,7 +180,8 @@ public final class GuideStyleCompiler {
             // 层级（A5）：layer 0~4，先按层再按 zOrder 排；没有 layer 的存量文档行为不变
             JsonNode layerNode = el.path("inlineStyle").path("layer");
             int layer = layerNode.isNumber() ? (int) clampRange(layerNode.asInt(), 0, 4) : 0;
-            block.put("z", layer * 100 + el.path("zOrder").asInt(0));
+            // zOrder 上限夹到 99：元素上限 300，不夹的话同层 zOrder=150 会盖过上一层的 z=100
+            block.put("z", layer * 100 + Math.min(99, Math.max(0, el.path("zOrder").asInt(0))));
             JsonNode aspectNode = el.path("inlineStyle").path("aspectRatio");
             if (aspectNode.isNumber() && aspectNode.asDouble() > 0) block.put("aspect", round3(aspectNode.asDouble()));
             ObjectNode shape = shapeOf(el.path("inlineStyle"));
