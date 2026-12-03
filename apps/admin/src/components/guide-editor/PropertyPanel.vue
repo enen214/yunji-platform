@@ -53,7 +53,12 @@ function hl(suffix: string) {
   <span>🔒 这块已锁定：画布点得中拖不动，下面的数值也改不了。</span>
   <button class="quiet mini" :disabled="busy" @click="toggleLocked(selected)">解锁</button>
  </div>
- <div :class="{lockedBody: selected.locked}" :aria-disabled="selected.locked ? 'true' : undefined">
+ <!--
+  inert 不只是"点不动"：它让子树的输入框不可聚焦、不可用键盘 Tab 进入。
+  只用 pointer-events:none 的话，Tab 键照样能聚焦到输入框并改值，绕开文档层的锁定守卫。
+  inert 是布尔属性（存在即生效），所以关闭时必须给 undefined 而不是 false。
+ -->
+ <div :class="{lockedBody: selected.locked}" :inert="selected.locked" :aria-disabled="selected.locked ? 'true' : undefined">
  <p class="badge">{{ selected.type }} · {{ selected.id }}</p>
  <p v-if="selection.length > 1" class="muted small">已选 {{ selection.length }} 个块：拖动会整体移动，下面属性只改第一个。</p>
  <div class="form-grid">
