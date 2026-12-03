@@ -93,7 +93,9 @@ public final class GuideLayoutValidator {
         // 因为样式白名单是唯一能确定的事实；三端具体差异要等真机/官方文档逐条核，不在这里编。
         new Rule("CAP_STYLE_UNSUPPORTED", "WARNING", "样式键没有实现，写了也不会生效"),
         new Rule("CAP_FONT_FAMILY", "WARNING", "自定义字体不支持（小程序字体族会漂移）"),
-        new Rule("RECT_FIXED_HEIGHT", "WARNING", "设了高度但当前版本不生效（按内容撑开）")
+        new Rule("RECT_FIXED_HEIGHT", "WARNING", "设了高度但当前版本不生效（按内容撑开）"),
+        // 内置素材（A2）的 kind 与两端渲染一一对应，写错就是「有位置没内容」的空块
+        new Rule("SHAPE_KIND_UNKNOWN", "WARNING", "装饰形状未实现，读者端只剩空块")
     );
 
     /** 规则总数（阻断 + 警告）。 */
@@ -139,6 +141,7 @@ public final class GuideLayoutValidator {
         Map.entry("PARENT_MISSING", "parentId"), Map.entry("PARENT_CYCLE", "parentId"),
         Map.entry("STYLE_REF_MISSING", "styleRefIds"),
         Map.entry("CAP_STYLE_UNSUPPORTED", "inlineStyle"), Map.entry("CAP_FONT_FAMILY", "inlineStyle"),
+        Map.entry("SHAPE_KIND_UNKNOWN", "shapeKind"),
         Map.entry("BODY_MISSING", "elements"), Map.entry("BODY_TEXT_EMPTY", "sentences"),
         Map.entry("ELEMENTS_EMPTY", "elements"), Map.entry("ELEMENTS_TOO_MANY", "elements"),
         Map.entry("SENTENCES_EMPTY", "sentences"), Map.entry("SENTENCES_TOO_MANY", "sentences"),
@@ -328,6 +331,12 @@ public final class GuideLayoutValidator {
                     warnings.add(warnAt("CAP_STYLE_UNSUPPORTED", id, "elements[" + id + "].inlineStyle." + key, "样式键 " + key + " 没有实现，写了不会生效"));
                 }
             }
+            // 内置素材：shapeKind 大小写不敏感，但必须在两端都实现的名单里。
+            // 写错（拼错、旧版本残留、手改导入）不会报错，只会渲染成一个占着位置的空块，最难查。
+            String shapeKind = inline.path("shapeKind").asText("").trim().toLowerCase(java.util.Locale.ROOT);
+            if (!shapeKind.isEmpty() && !GuideStyleCompiler.supportedShapeKinds().contains(shapeKind))
+                warnings.add(warnAt("SHAPE_KIND_UNKNOWN", id, "elements[" + id + "].inlineStyle.shapeKind",
+                    "形状 " + shapeKind + " 没有实现（可用：" + String.join("/", GuideStyleCompiler.SHAPES) + "），画布和手机上会只剩一个空块"));
         }
         // 固定高度：hStrategy / rect.h 目前不参与渲染（编译器只出 ml/w/mt/z，两端 boxStyle 也不读高度），
         // 设了既不会裁切、也不会真有固定高度。按「设了但不生效」提示，别让运营以为生效了。

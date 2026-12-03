@@ -261,21 +261,52 @@ export function useGuideDocument() {
     withHistory(() => {
       el.locked = !el.locked
     })
-    if (el.locked) notice.value = '这块已锁定：画布上点得中但拖不动，解锁后才能移动。'
+    if (el.locked) notice.value = '这块已锁定：画布拖不动、方向键不动、属性面板也改不了，点 🔒 解锁后恢复。'
   }
 
-  /** 整篇套模板：确认后整体替换（可撤销）。 */
-  function applyTemplate(next: Row, name: string) {
-    if (!confirm(`套用「${name}」会替换当前整篇排版，文字需要重填。确定？`)) return
+  /**
+   * 整篇套模板：确认后整体替换（可撤销）。
+   *
+   * <p>{@code keepText=true} 时把当前文字按阅读顺序搬进新模板：模板的句子槽位依次填旧文字，
+   * 旧文字比槽位多的，追加到第一个能装句子的正文块末尾。装饰块（形状）不参与。
+   * 这样「换个版式」不用重打一遍稿。</p>
+   */
+  function applyTemplate(next: Row, name: string, keepText = false) {
+    const tip = keepText ? '套用会替换整篇排版，文字按顺序搬过去。确定？' : `套用「${name}」会替换当前整篇排版，文字需要重填。确定？`
+    if (!confirm(tip)) return
+    const oldTexts = keepText
+      ? [...(doc.value.sentences as Row[])].sort((a, b) => Number(a.order) - Number(b.order)).map((x) => String(x.text || ''))
+      : []
     withHistory(() => {
-      doc.value = JSON.parse(JSON.stringify(next))
+      const fresh = JSON.parse(JSON.stringify(next)) as Row
+      if (keepText && oldTexts.length) {
+        const slots = (fresh.sentences as Row[]) || []
+        let cursor = 0
+        for (const slot of slots) {
+          if (cursor >= oldTexts.length) break
+          slot.text = oldTexts[cursor++]
+        }
+        if (cursor < oldTexts.length) {
+          // 模板槽位不够：把剩余句子挂到第一个正文块
+          const host = ((fresh.elements as Row[]) || []).find((e) => e.role === 'body' && e.type !== 'image')
+          if (host) {
+            let order = slots.filter((x) => x.elementId === host.id).length
+            for (; cursor < oldTexts.length; cursor++) {
+              slots.push({id: uid('s'), elementId: host.id, order: order++, text: oldTexts[cursor]})
+            }
+          }
+        }
+        fresh.sentences = slots
+      }
+      doc.value = fresh
       selection.value = []
       ensureSelection()
     })
-    notice.value = `已套用模板「${name}」，改文字即可发布。`
+    notice.value = keepText && oldTexts.length ? `已套用模板「${name}」，文字已搬过来，检查一下换行和长度。` : `已套用模板「${name}」，改文字即可发布。`
   }
 
   function removeBlock(el: Row) {
+    if (!ensureEditable(el)) return
     if (!confirm(`删除「${label(el)}」及其 ${sentencesOf(el.id).length} 句正文？`)) return
     withHistory(() => {
       doc.value.elements = doc.value.elements.filter((e: Row) => e.id !== el.id)
@@ -289,6 +320,7 @@ export function useGuideDocument() {
   }
 
   function moveBlock(el: Row, delta: number) {
+    if (!ensureEditable(el)) return
     const list = doc.value.elements as Row[]
     const from = list.findIndex((e) => e.id === el.id)
     const to = from + delta
@@ -305,6 +337,7 @@ export function useGuideDocument() {
 
   /** 图层树拖放排序：把 fromId 插到 toId 的位置（图层顺序 = 阅读顺序）。 */
   function reorderBlock(fromId: string, toId: string) {
+    if (!ensureEditable(elementById(fromId)) || !ensureEditable(elementById(toId))) return
     const list = doc.value.elements as Row[]
     const from = list.findIndex((e) => e.id === fromId)
     const to = list.findIndex((e) => e.id === toId)
@@ -322,18 +355,21 @@ export function useGuideDocument() {
   /* ---------------- 句子操作 ---------------- */
 
   function addSentence(el: Row) {
+    if (!ensureEditable(el)) return
     withHistory(() => {
       doc.value.sentences.push({id: uid('s'), elementId: el.id, order: selectedSentences.value.length, text: '新句子'})
     })
   }
 
   function removeSentence(s: Row) {
+    if (!ensureEditable(elementById(s.elementId))) return
     withHistory(() => {
       doc.value.sentences = doc.value.sentences.filter((x: Row) => x.id !== s.id)
     })
   }
 
   function moveSentence(s: Row, delta: number) {
+    if (!ensureEditable(elementById(s.elementId))) return
     const own = sentencesOf(s.elementId)
     const from = own.findIndex((x) => x.id === s.id)
     const to = from + delta
@@ -350,6 +386,7 @@ export function useGuideDocument() {
   /* ---------------- 样式写入（写进 inlineStyle，编译由服务端统一做） ---------------- */
 
   function setSentenceText(s: Row, value: string) {
+    if (!ensureEditable(elementById(s.elementId))) return
     if (String(s.text || '') === value) return
     withHistory(() => {
       s.text = value
@@ -357,6 +394,7 @@ export function useGuideDocument() {
   }
 
   function setStyle(el: Row, key: string, value: unknown) {
+    if (!ensureEditable(el)) return
     const prev = (el.inlineStyle || {})[key]
     if (String(prev ?? '') === String(value ?? '')) return
     withHistory(() => {
@@ -379,7 +417,10 @@ export function useGuideDocument() {
 
   /** 画布拖动/缩放松手时一次写回（拖动过程不写文档，避免每帧打预览接口）。 */
   function applyRects(next: Record<string, {x: number; y: number; w: number}>) {
-    const ids = Object.keys(next).filter((eid) => elementById(eid))
+    const ids = Object.keys(next).filter((eid) => {
+      const el = elementById(eid)
+      return el && ensureEditable(el)
+    })
     if (!ids.length) return
     withHistory(() => {
       for (const eid of ids) {
@@ -397,11 +438,25 @@ export function useGuideDocument() {
     withHistory(() => {
       for (const eid of selection.value) {
         const el = elementById(eid)
-        if (!el) continue
+        if (!el || !ensureEditable(el)) continue
         const r = rectOf(eid)
         el.rect = Object.assign({}, el.rect, {x: round3(clamp(r.x + dx, 0, 1 - r.w)), y: round3(clamp(r.y + dy, 0, 1))})
       }
     })
+  }
+
+  /**
+   * 锁定的元素一律不许写：拖动、微调、改样式、改文字、删、挪顺序都从这里过一遍。
+   *
+   * <p>之前只锁了画布拖动（GuideCanvas 里判 locked 就 return），属性面板改数值、方向键微调
+   * 照样能动，锁定形同虚设。解锁本身走 {@code toggleLocked}，不经这里，所以不会锁死。</p>
+   */
+  function ensureEditable(el: Row | null | undefined): boolean {
+    if (el && el.locked) {
+      notice.value = `「${label(el)}」已锁定，先在图层面板点 🔒 解锁再改。`
+      return false
+    }
+    return true
   }
 
   function label(el: Row) {

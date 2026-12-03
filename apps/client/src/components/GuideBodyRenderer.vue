@@ -116,6 +116,9 @@ function shapeStyle(shape: Row) {
   if (kind === 'line') parts.push('width:2px')
   if (kind === 'triangle') parts.push('background:transparent', 'border-left:9999px solid transparent', 'border-right:9999px solid transparent', `border-bottom:9999px solid ${fill}`)
   if (kind === 'arrow') parts.push('background:transparent', 'border-top:9999px solid transparent', 'border-bottom:9999px solid transparent', `border-left:9999px solid ${fill}`)
+  // 兜底：旧版 WebView 不认 aspect-ratio 时，圆形/三角会塌成 0 高而「整块消失」。
+  // 给一个最小高度，退化时至少还能看见一条形状，不至于让运营以为元素丢了。
+  parts.push('min-height:6px')
   return parts.join(';')
 }
 

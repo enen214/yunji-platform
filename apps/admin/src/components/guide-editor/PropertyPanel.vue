@@ -8,7 +8,7 @@ import {NUM_STYLE, pct, type GuideEditorStore} from '../../composables/useGuideE
 const props = defineProps<{s: GuideEditorStore}>()
 const {
   selected, current, selection, selectedSentences, busy, withHistory, focusField,
-  setStyle, setSentenceText, addSentence, removeSentence, moveSentence, styleOf,
+  setStyle, setSentenceText, addSentence, removeSentence, moveSentence, styleOf, toggleLocked,
 } = props.s
 
 function numInput(ev: Event) {
@@ -49,6 +49,11 @@ function hl(suffix: string) {
 <h2>属性</h2>
 <p v-if="!selected" class="muted">先在画布或图层里选中一个块。</p>
 <template v-if="selected">
+ <div v-if="selected.locked" class="lock-bar">
+  <span>🔒 这块已锁定：画布点得中拖不动，下面的数值也改不了。</span>
+  <button class="quiet mini" :disabled="busy" @click="toggleLocked(selected)">解锁</button>
+ </div>
+ <div :class="{lockedBody: selected.locked}" :aria-disabled="selected.locked ? 'true' : undefined">
  <p class="badge">{{ selected.type }} · {{ selected.id }}</p>
  <p v-if="selection.length > 1" class="muted small">已选 {{ selection.length }} 个块：拖动会整体移动，下面属性只改第一个。</p>
  <div class="form-grid">
@@ -117,10 +122,13 @@ function hl(suffix: string) {
   </div>
   <button class="quiet" :disabled="busy" @click="addSentence(current)">+ 加一句</button>
  </template>
+</div>
 </template>
 </template>
 
 <style scoped>
+.lock-bar{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 10px;margin:8px 0;background:#fff7e6;border:1px solid #f0dcb4;border-radius:9px;font-size:12px;color:#8a6100}
+.lockedBody{pointer-events:none;opacity:.55}
 h2{font-size:16px;margin:0 0 6px}
 h3{font-size:14px;margin:20px 0 6px}
 .small{font-size:12px}

@@ -17,8 +17,16 @@ function rename(el: Record<string, unknown>) {
   if (next !== null) setName(el as never, next)
 }
 
+/**
+ * 套模板时是否保留已写好的文字。
+ *
+ * <p>默认 **不勾**：模板自带示例文案，勾上会把这些示例全被当前文字覆盖，
+ * 看起来像「模板没生效」。真要换版式又不想重打，勾一下即可；丢文字也能撤销回来。</p>
+ */
+const keepText = ref(false)
+
 function useTemplate(tpl: {name: string; doc: unknown}) {
-  applyTemplate(JSON.parse(JSON.stringify(tpl.doc)) as never, tpl.name)
+  applyTemplate(JSON.parse(JSON.stringify(tpl.doc)) as never, tpl.name, keepText.value)
 }
 
 const movingId = ref('')
@@ -85,7 +93,8 @@ function dropOn(targetId: string) {
 </div>
 
 <h3>模板</h3>
-<p class="muted small">整篇替换，套完只改文字。</p>
+<p class="muted small">整篇替换版式，按顺序保留已写好的文字。</p>
+<label class="keep"><input type="checkbox" v-model="keepText"/> 保留我写的文字（默认用模板示例文案）</label>
 <div class="tpl-list">
  <button v-for="t in GUIDE_TEMPLATES" :key="t.id" class="quiet tpl" :disabled="busy" @click="useTemplate(t)">
   <b>{{ t.name }}</b><span class="muted small">{{ t.hint }}</span>
@@ -108,5 +117,6 @@ h2{font-size:16px;margin:0 0 6px}
 h3{font-size:14px;margin:16px 0 4px}
 .tag{font-size:11px;color:#8a6100;background:#fff7e6;border-radius:4px;padding:0 4px}
 .tpl-list{display:flex;flex-direction:column;gap:6px}
+.keep{display:flex;align-items:center;gap:6px;font-size:12px;color:#4a6459;margin:4px 0 6px}
 .tpl{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.4;padding:8px 10px}
 </style>

@@ -16,7 +16,7 @@ public class GuideValidatorProbe {
 
     public static void main(String[] args) {
         // ① 规则总数与接口口径一致（加删规则必须同步这里，属于有意的硬约束）
-        expect("规则总数", GuideLayoutValidator.ruleCount() == 50, "期望 50，实际 " + GuideLayoutValidator.ruleCount());
+        expect("规则总数", GuideLayoutValidator.ruleCount() == 51, "期望 51，实际 " + GuideLayoutValidator.ruleCount());
 
         // ② role=group 不再被判非法（清单第 1 条）：只该剩下"没有 body"这一类无关错误
         var r = GuideLayoutValidator.validate(doc(el("e1", "text", "group", "{\"x\":0.1,\"y\":0,\"w\":0.8}", ""), "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}", "{}"));
@@ -26,6 +26,14 @@ public class GuideValidatorProbe {
         r = GuideLayoutValidator.validate(doc(el("e1", "text", "body", "{\"x\":0.1,\"y\":0,\"w\":0.8}", "\"visible\":false,"), "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}", "{}"));
         expect("body 被隐藏报 BODY_HIDDEN", has(r, "BODY_HIDDEN"), rules(r));
         expect("BODY_HIDDEN 的 fieldPath", hasPath(r, "elements[e1].visible"), paths(r));
+
+        // ②'' 非法 shapeKind：读者端只剩空块，必须警告（A2 素材上线后新增）
+        String decorRect = "{\"x\":0.1,\"y\":0,\"w\":0.8}";
+        r = GuideLayoutValidator.validate(doc(el("e1", "frame", "decorative", decorRect, "\"inlineStyle\":{\"shapeKind\":\"star\"},"), "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}", "{}"));
+        expect("非法 shapeKind 报 SHAPE_KIND_UNKNOWN", has(r, "SHAPE_KIND_UNKNOWN"), rules(r));
+        expect("SHAPE_KIND_UNKNOWN 的 fieldPath", hasPath(r, "elements[e1].inlineStyle.shapeKind"), paths(r));
+        r = GuideLayoutValidator.validate(doc(el("e1", "frame", "decorative", decorRect, "\"inlineStyle\":{\"shapeKind\":\"circle\"},"), "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}", "{}"));
+        expect("合法 shapeKind 不报 SHAPE_KIND_UNKNOWN", !has(r, "SHAPE_KIND_UNKNOWN"), rules(r));
 
         // ③ order=-1：规则码 + 字段路径都要对（路径是前端定位的依据）
         r = GuideLayoutValidator.validate(doc(el("e1", "text", "body", "{\"x\":0.1,\"y\":0,\"w\":0.8}", ""), "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":-1,\"text\":\"一句话。\"}", "{}"));
