@@ -279,6 +279,9 @@ export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
     if (s.letterSpacing != null) out.letterSpacing = String(s.letterSpacing) + 'px'
     if (s.backgroundColor) out.backgroundColor = String(s.backgroundColor)
     if (s.textDecoration) out.textDecoration = String(s.textDecoration)
+    if (s.fontFamily) out.fontFamily = String(s.fontFamily)
+    if (s.textIndent) out.textIndent = String(s.textIndent)
+    if (s.textShadow) out.textShadow = String(s.textShadow)
     return out
   }
 

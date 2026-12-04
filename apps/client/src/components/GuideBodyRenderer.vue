@@ -6,6 +6,7 @@
         <image v-if="b.img" class="gl-img" :src="b.img" mode="widthFix" :style="boxStyle(b)" :data-eid="b.id"/>
         <view v-else-if="b.shape" class="gl-shape" :style="Object.assign({}, boxStyle(b), shapeStyle(b.shape))"/>
         <view v-else class="gl-block" :style="boxStyle(b)">
+          <text v-if="b.notice" class="gl-notice" :style="noticeStyle(b)">{{ noticeLabel(b.notice.kind) }}</text>
           <text v-for="sid in (b.sids||[])" :key="sid" class="gl-s" user-select :data-sid="sid" :data-order="orderOf(sid)"
             :style="styleForSid(sid)">{{ textOf(sid) }}</text>
         </view>
@@ -97,6 +98,8 @@ function boxStyle(block: Row) {
   if (box.pad) parts.push(`padding:${Number(box.pad)}px`)
   if (box.shadow) parts.push(`box-shadow:${String(box.shadow)}`)
   if (box.borderWidth) parts.push(`border:${Number(box.borderWidth)}px solid ${String(box.borderColor || '#E6EEE9')}`)
+  // 提示块左侧竖条：宽高和颜色都来自 plan.box，这里不按 kind 再推一遍
+  if (box.bar) parts.push(`border-left:${Number(box.barWidth) || 3}px solid ${String(box.bar)}`)
   if (box.opacity != null) parts.push(`opacity:${String(box.opacity)}`)
   // 比例锁（需求书 A3）：有 aspect 就按宽高比撑开，改宽度不会变形
   const aspect = Number(block.aspect)
@@ -145,7 +148,23 @@ function styleForSid(sid: string) {
   if (s.letterSpacing != null) out.push(`letter-spacing:${s.letterSpacing}px`)
   if (s.backgroundColor) out.push(`background-color:${String(s.backgroundColor)}`)
   if (s.textDecoration) out.push(`text-decoration:${String(s.textDecoration)}`)
+  if (s.fontFamily) out.push(`font-family:${String(s.fontFamily)}`)
+  if (s.textIndent) out.push(`text-indent:${String(s.textIndent)}`)
+  // 描边/阴影在编译器里已合成一条 text-shadow，这里原样透传
+  if (s.textShadow) out.push(`text-shadow:${String(s.textShadow)}`)
   return out.join(';')
+}
+
+/** 提示块左上角的文字标签：只用文字，不用 emoji（小程序字体差异会出豆腐块） */
+const NOTICE_LABELS: Record<string, string> = {info: '信息', warn: '注意', success: '已完成', quote: '引用'}
+
+function noticeLabel(kind: string) {
+  return NOTICE_LABELS[String(kind)] || ''
+}
+
+function noticeStyle(block: Row) {
+  const bar = String((block.box || {}).bar || '#2E6B9E')
+  return `display:block;font-size:11px;line-height:1.4;font-weight:600;letter-spacing:1px;margin-bottom:4px;color:${bar}`
 }
 
 /** 降级：只保证句子顺序与原文一致，读得出内容 */
@@ -165,5 +184,6 @@ const fallbackSentences = computed<Row[]>(() => {
 .guide-body { box-sizing: border-box; }
 .gl-block { box-sizing: border-box; }
 .gl-s { display: block; word-break: break-word; }
+.gl-notice { display: block; }
 .gl-img { display: block; width: 100%; }
 </style>

@@ -50,6 +50,18 @@ public class GuideValidatorProbe {
         expect("拼错的样式键报 CAP_STYLE_UNSUPPORTED", has(r, "CAP_STYLE_UNSUPPORTED"), rules(r));
         expect("fontFamily 报 CAP_FONT_FAMILY", has(r, "CAP_FONT_FAMILY"), rules(r));
         expect("inlineStyle 的 fieldPath", hasPath(r, "elements[e1].inlineStyle.fontsize"), paths(r));
+        expect("fontFamily 的 fieldPath", hasPath(r, "elements[e1].inlineStyle.fontFamily"), paths(r));
+
+        // ⑤' B7 内置字体：四个 key 合法不报，非法值才报（规则总数不变）
+        for (String family : new String[]{"sans", "serif", "kai", "song"}) {
+            r = GuideLayoutValidator.validate(doc(el("e1", "text", "body", "{\"x\":0.1,\"y\":0,\"w\":0.8}", "\"inlineStyle\":{\"fontFamily\":\"" + family + "\"},"), "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}", "{}"));
+            expect("内置字体 " + family + " 不报 CAP_FONT_FAMILY", !has(r, "CAP_FONT_FAMILY"), rules(r));
+        }
+        r = GuideLayoutValidator.validate(doc(el("e1", "text", "body", "{\"x\":0.1,\"y\":0,\"w\":0.8}", "\"inlineStyle\":{\"fontFamily\":\"Comic Sans\"},"), "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}", "{}"));
+        expect("非内置字体报 CAP_FONT_FAMILY", has(r, "CAP_FONT_FAMILY"), rules(r));
+        r = GuideLayoutValidator.validate(doc(el("e1", "text", "body", "{\"x\":0.1,\"y\":0,\"w\":0.8}", ""), "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}", "{\"banner\":{\"fontFamily\":\"Comic Sans\"}}"));
+        expect("命名样式里的非法字体也报 CAP_FONT_FAMILY", has(r, "CAP_FONT_FAMILY"), rules(r));
+        expect("命名样式字体的 fieldPath", hasPath(r, "styles[banner].fontFamily"), paths(r));
 
         // ⑥ 命名样式表里的未知键同样要扫（这块最容易漏）
         r = GuideLayoutValidator.validate(doc(el("e1", "text", "body", "{\"x\":0.1,\"y\":0,\"w\":0.8}", ""), "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}", "{\"banner\":{\"fontSize\":16,\"position\":\"sticky\"}}"));

@@ -323,10 +323,18 @@ public final class GuideLayoutValidator {
             var keys = inline.fieldNames();
             while (keys.hasNext()) {
                 String key = keys.next();
+                // 内置字体：键本身已实现，只有「值不在 sans/serif/kai/song 里」才提示
+                if ("fontFamily".equals(key)) {
+                    String family = inline.path(key).asText("").trim();
+                    if (!family.isEmpty() && !GuideStyleCompiler.supportedFontFamilies().contains(family))
+                        warnings.add(warnAt("CAP_FONT_FAMILY", id, "elements[" + id + "].inlineStyle." + key,
+                            "字体 " + family + " 不是内置档位（可用：" + String.join("/", GuideStyleCompiler.FONT_FAMILY_KEYS) + "），会被忽略"));
+                    continue;
+                }
                 // 块级质感键（boxBg/boxRadius/…）由编译器翻译成 plan.box，不算"没实现"
                 if (GuideStyleCompiler.supportedStyleKeys().contains(key) || GuideStyleCompiler.supportedBoxKeys().contains(key) || IGNORED_STYLE_KEYS.contains(key)) continue;
-                if ("fontFamily".equals(key) || "font-family".equals(key)) {
-                    warnings.add(warnAt("CAP_FONT_FAMILY", id, "elements[" + id + "].inlineStyle." + key, "不支持自定义字体（小程序字体族会漂移），这个键会被忽略"));
+                if ("font-family".equals(key)) {
+                    warnings.add(warnAt("CAP_FONT_FAMILY", id, "elements[" + id + "].inlineStyle." + key, "不支持直接写 font-family（小程序字体族会漂移），这个键会被忽略"));
                 } else {
                     warnings.add(warnAt("CAP_STYLE_UNSUPPORTED", id, "elements[" + id + "].inlineStyle." + key, "样式键 " + key + " 没有实现，写了不会生效"));
                 }
@@ -397,9 +405,16 @@ public final class GuideLayoutValidator {
             var styleKeys = s.fieldNames();
             while (styleKeys.hasNext()) {
                 String key = styleKeys.next();
+                if ("fontFamily".equals(key)) {
+                    String family = s.path(key).asText("").trim();
+                    if (!family.isEmpty() && !GuideStyleCompiler.supportedFontFamilies().contains(family))
+                        warnings.add(warnAt("CAP_FONT_FAMILY", null, "styles[" + entry.getKey() + "]." + key,
+                            "样式 " + entry.getKey() + " 的字体 " + family + " 不是内置档位（可用：" + String.join("/", GuideStyleCompiler.FONT_FAMILY_KEYS) + "），会被忽略"));
+                    continue;
+                }
                 if (GuideStyleCompiler.supportedStyleKeys().contains(key) || IGNORED_STYLE_KEYS.contains(key)) continue;
-                if ("fontFamily".equals(key) || "font-family".equals(key)) {
-                    warnings.add(warnAt("CAP_FONT_FAMILY", null, "styles[" + entry.getKey() + "]." + key, "样式 " + entry.getKey() + " 用了自定义字体，小程序字体族会漂移，这个键会被忽略"));
+                if ("font-family".equals(key)) {
+                    warnings.add(warnAt("CAP_FONT_FAMILY", null, "styles[" + entry.getKey() + "]." + key, "样式 " + entry.getKey() + " 直接写了 font-family，小程序字体族会漂移，这个键会被忽略"));
                 } else {
                     warnings.add(warnAt("CAP_STYLE_UNSUPPORTED", null, "styles[" + entry.getKey() + "]." + key, "样式 " + entry.getKey() + " 里的 " + key + " 没有实现，写了不会生效"));
                 }

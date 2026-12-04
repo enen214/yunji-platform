@@ -63,6 +63,37 @@ public class PlanShapeProbe {
         check("去重形状更小", json(slim).length() < json(legacy).length(),
             json(slim).length() + " < " + json(legacy).length());
 
+        // ---------- E. B7/B2/B5 新增档位：默认不落字段，设了才翻译 ----------
+        String plain = document();
+        JsonNode base = GuideStyleCompiler.compile(plain);
+        JsonNode baseStyle = base.path("styles").path("s1");
+        check("默认不加 fontFamily", !baseStyle.has("fontFamily"), baseStyle.toString());
+        check("默认不加 textShadow/textStroke", !baseStyle.has("textShadow") && !baseStyle.has("textStroke"), baseStyle.toString());
+        check("默认不加 textIndent", !baseStyle.has("textIndent"), baseStyle.toString());
+        check("默认块没有 notice", !base.path("blocks").path(0).has("notice"), base.path("blocks").path(0).toString());
+        check("默认块没有 box（全默认不输出新字段）", !base.path("blocks").path(0).has("box"), base.path("blocks").path(0).toString());
+
+        String styled = document().replace("\"inlineStyle\":{\"fontSize\":20}",
+            "\"inlineStyle\":{\"fontFamily\":\"kai\",\"textStroke\":2,\"textIndent\":1,\"noticeKind\":\"warn\"}");
+        JsonNode plan2 = GuideStyleCompiler.compile(styled);
+        JsonNode st = plan2.path("styles").path("s4");
+        check("fontFamily=kai 翻译成 Kaiti 字体族", "\"Kaiti SC\",KaiTi,serif".equals(st.path("fontFamily").asText()), st.toString());
+        check("textStroke=2 翻译成四方向 2px 描边",
+            ("-2px 0 0 #FFFFFF,2px 0 0 #FFFFFF,0 -2px 0 #FFFFFF,0 2px 0 #FFFFFF").equals(st.path("textShadow").asText()), st.toString());
+        check("textIndent=1 输出 1em", "1em".equals(st.path("textIndent").asText()), st.toString());
+        JsonNode blk = plan2.path("blocks").path(2);
+        check("notice.kind=warn", "warn".equals(blk.path("notice").path("kind").asText()), blk.toString());
+        check("warn 默认底色 #FFF7E6", "#FFF7E6".equals(blk.path("box").path("bg").asText()), blk.toString());
+        check("warn 左边框 #B5761A / 3px",
+            "#B5761A".equals(blk.path("box").path("bar").asText()) && blk.path("box").path("barWidth").asInt() == 3, blk.toString());
+        check("其它块不沾 notice", !plan2.path("blocks").path(0).has("notice"), plan2.path("blocks").path(0).toString());
+
+        String both = document().replace("\"inlineStyle\":{\"fontSize\":20}",
+            "\"inlineStyle\":{\"textStroke\":1,\"textShadow\":3}");
+        JsonNode bothStyle = GuideStyleCompiler.compile(both).path("styles").path("s4");
+        check("描边与阴影同设时描边优先",
+            bothStyle.path("textShadow").asText().contains("1px 0 0 #FFFFFF"), bothStyle.toString());
+
         System.out.println();
         System.out.println("通过 " + passed + " 项，失败 " + failed + " 项");
         if (failed > 0) System.exit(1);

@@ -32,6 +32,12 @@ function pendingLabel(el: Record<string, any>) {
   if (el.type === 'image') return '图片块：填了地址才会显示'
   return '这块暂未通过校验，先按右侧提示改'
 }
+
+/** 提示块标签：与手机端同一份文案（文字，不用 emoji） */
+const NOTICE_LABELS: Record<string, string> = {info: '信息', warn: '注意', success: '已完成', quote: '引用'}
+function noticeLabel(kind: string) {
+  return NOTICE_LABELS[String(kind)] || ''
+}
 const dragOverride = ref<Record<string, {x: number; y: number; w: number}>>({})
 const marquee = ref<{x: number; y: number; w: number; h: number} | null>(null)
 let dragState:
@@ -69,6 +75,8 @@ function boxStyle(block: Record<string, any>) {
     if (box.pad) out.padding = Number(box.pad) + 'px'
     if (box.shadow) out.boxShadow = String(box.shadow)
     if (box.borderWidth) out.border = Number(box.borderWidth) + 'px solid ' + String(box.borderColor || '#E6EEE9')
+    // 提示块竖条：颜色/宽度都来自 plan.box，跟手机端同一条规则
+    if (box.bar) out.borderLeft = (Number(box.barWidth) || 3) + 'px solid ' + String(box.bar)
     if (box.opacity != null) out.opacity = String(box.opacity)
   }
   return out
@@ -287,6 +295,7 @@ function onCanvasUp(ev: PointerEvent) {
    <img v-if="b.img !== undefined && b.img !== null" class="c-img" :data-bid="b.id" :src="b.img" :style="boxStyle(b)" :class="{on: selection.includes(b.id)}" alt=""/>
    <div v-else-if="b.shape" class="c-shape" :data-bid="b.id" :class="{on: selection.includes(b.id)}" :style="Object.assign({}, boxStyle(b), shapeStyle(b.shape))"></div>
    <div v-else class="c-block" :data-bid="b.id" :class="{on: selection.includes(b.id)}" :style="boxStyle(b)">
+    <span v-if="b.notice" class="c-notice" :style="{color: (b.box && b.box.bar) || '#2E6B9E'}">{{ noticeLabel(b.notice.kind) }}</span>
     <span v-for="sid in (b.sids || [])" :key="sid" class="c-s" :style="styleForSid(sid)">{{ sentenceText[sid] }}</span>
     <span v-if="!(b.sids || []).length" class="c-ph">（空块，右侧加一句）</span>
     <span v-if="selection.includes(b.id)" class="rs-handle" :data-bid="b.id"></span>
@@ -317,6 +326,7 @@ h2{font-size:16px;margin:0 0 6px}
 .c-block:active{cursor:grabbing}
 .c-block.on{outline:1px dashed #176b61;outline-offset:3px}
 .c-s{display:block;word-break:break-word}
+.c-notice{display:block;font-size:11px;line-height:1.4;font-weight:600;letter-spacing:1px;margin-bottom:4px}
 .c-ph{color:#b3c2bd;font-size:13px}
 .c-img{display:block;width:100%;border-radius:6px;cursor:pointer}
 .c-img.on{outline:1px dashed #176b61;outline-offset:3px}

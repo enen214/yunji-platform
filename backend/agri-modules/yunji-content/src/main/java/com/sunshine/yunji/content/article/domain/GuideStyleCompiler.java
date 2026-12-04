@@ -43,7 +43,9 @@ public final class GuideStyleCompiler {
     private static final ObjectMapper JSON = new ObjectMapper();
     /** 与前端保持一致的允许透传的样式键。 */
     private static final List<String> STYLE_KEYS = List.of(
-        "fontSize", "color", "lineHeight", "fontWeight", "textAlign", "letterSpacing", "backgroundColor", "textDecoration");
+        "fontSize", "color", "lineHeight", "fontWeight", "textAlign", "letterSpacing", "backgroundColor", "textDecoration",
+        // B7 内置字体 / B2 文字进阶：同样只存档位与数值，CSS 在 styleEntry() 里单点翻译
+        "fontFamily", "textStroke", "textShadow", "textIndent");
 
     /**
      * 块级「质感」键（需求书 A1）。一律存**档位/数值**，不存 CSS：
@@ -55,7 +57,9 @@ public final class GuideStyleCompiler {
     private static final List<String> BOX_KEYS = List.of(
         "boxBg", "boxRadius", "boxPad", "boxShadow", "boxBorder", "boxBorderColor", "boxOpacity",
         // 素材/装饰（需求书 A2/A3）与层级（A5）：同样只存档位/数值
-        "shapeKind", "shapeFill", "shapeStroke", "shapeStrokeWidth", "aspectRatio", "layer");
+        "shapeKind", "shapeFill", "shapeStroke", "shapeStrokeWidth", "aspectRatio", "layer",
+        // 提示块类型（B5）：必须是白名单成员，否则校验器会报「noticeKind 没有实现」的假警告
+        "noticeKind");
 
     /** 阴影档位 → CSS。档位是给运营看的，CSS 只在这里出现一次。 */
     private static final String[] SHADOWS = {
@@ -65,6 +69,43 @@ public final class GuideStyleCompiler {
         "0 4px 12px rgba(15,23,42,.10)",
         "0 8px 24px rgba(15,23,42,.12)"
     };
+
+    /**
+     * B7 内置字体：存 key，编译时翻成 font-family（二期换外部字体只改这张表）。
+     * serif 目前没有面板入口，先留着当兜底档，避免以后加字体时再动白名单。
+     */
+    public static final List<String> FONT_FAMILY_KEYS = List.of("sans", "serif", "kai", "song");
+
+    private static final Map<String, String> FONT_FAMILIES = Map.of(
+        "sans", "system-ui,-apple-system,\"PingFang SC\",sans-serif",
+        "serif", "\"Songti SC\",SimSun,serif",
+        "kai", "\"Kaiti SC\",KaiTi,serif",
+        "song", "\"Songti SC\",serif");
+
+    /** B2 文字阴影：0~3 档，0 = 不投影；数值档位只在这里翻译成 CSS。 */
+    private static final String[] TEXT_SHADOWS = {
+        "none",
+        "0 1px 2px rgba(0,0,0,.25)",
+        "0 2px 4px rgba(0,0,0,.28)",
+        "0 3px 8px rgba(0,0,0,.32)"
+    };
+
+    /**
+     * 描边用四方向 text-shadow 模拟（不用 -webkit-text-stroke，小程序支持不稳）。
+     * 描边色固定白色：深字浅底时是「白色描边」，深底/图上最像真正的外描边。
+     */
+    private static final String STROKE_COLOR = "#FFFFFF";
+
+    /** B5 提示块：kind → 默认底色 / 左侧竖条色。显式 boxBg 仍然优先。 */
+    public static final List<String> NOTICE_KINDS = List.of("info", "warn", "success", "quote");
+
+    private static final Map<String, String> NOTICE_BG = Map.of(
+        "info", "#EAF2FB", "warn", "#FFF7E6", "success", "#EAF6EE", "quote", "#F4F1EA");
+
+    private static final Map<String, String> NOTICE_BAR = Map.of(
+        "info", "#2E6B9E", "warn", "#B5761A", "success", "#2E7D4F", "quote", "#8A7A5C");
+
+    private static final int NOTICE_BAR_WIDTH = 3;
 
     private GuideStyleCompiler() {}
 
@@ -76,6 +117,12 @@ public final class GuideStyleCompiler {
 
     /** 块级质感键（校验器读它做能力预检，避免两处各写一份）。 */
     public static java.util.Set<String> supportedBoxKeys() { return java.util.Set.copyOf(BOX_KEYS); }
+
+    /** 内置字体档位（校验器读它判值是否合法）。 */
+    public static java.util.Set<String> supportedFontFamilies() { return java.util.Set.copyOf(FONT_FAMILY_KEYS); }
+
+    /** 提示块类型（面板与渲染端同一份名单）。 */
+    public static java.util.Set<String> supportedNoticeKinds() { return java.util.Set.copyOf(NOTICE_KINDS); }
 
     /** 入参为规范化后的文档 JSON；文档结构不合法时抛 422。 */
     public static JsonNode compile(String canonicalLayout) {
@@ -188,6 +235,9 @@ public final class GuideStyleCompiler {
             if (shape != null) block.put("shape", shape);
             ObjectNode box = boxOf(el.path("inlineStyle"));
             if (box != null) block.set("box", box);
+            // B5 提示块：类型单独出一个 notice 对象（kind 是渲染语义，不塞进 box 里）
+            ObjectNode notice = noticeOf(el.path("inlineStyle"));
+            if (notice != null) block.set("notice", notice);
             if ("image".equals(type) || "sticker".equals(type) || "texture".equals(type)) {
                 block.put("img", el.path("imageUrl").asText(""));
             }
@@ -245,10 +295,14 @@ public final class GuideStyleCompiler {
         int border = (int) clampRange(num(inline, "boxBorder", 0), 0, 2);
         String borderColor = trim(inline.path("boxBorderColor"));
         double opacity = clampRange(num(inline, "boxOpacity", 1), 0.2, 1);
-        boolean bare = bg.isEmpty() && radius == 0 && pad == 0 && shadow == 0 && border == 0 && opacity >= 0.999;
+        // B5 提示块：kind 决定默认底色与左侧竖条；显式 boxBg / boxBorder 仍然优先
+        String noticeKind = inline.path("noticeKind").asText("").trim().toLowerCase(java.util.Locale.ROOT);
+        boolean hasNotice = NOTICE_KINDS.contains(noticeKind);
+        boolean bare = bg.isEmpty() && radius == 0 && pad == 0 && shadow == 0 && border == 0 && opacity >= 0.999 && !hasNotice;
         if (bare) return null;
         ObjectNode box = JsonNodeFactory.instance.objectNode();
         if (!bg.isEmpty()) box.put("bg", bg);
+        else if (hasNotice) box.put("bg", NOTICE_BG.get(noticeKind));
         if (radius > 0) box.put("radius", radius);
         if (pad > 0) box.put("pad", pad);
         if (shadow > 0) box.put("shadow", SHADOWS[shadow]);
@@ -257,7 +311,21 @@ public final class GuideStyleCompiler {
             box.put("borderColor", borderColor.isEmpty() ? "#E6EEE9" : borderColor);
         }
         if (opacity < 0.999) box.put("opacity", Math.round(opacity * 100d) / 100d);
+        if (hasNotice) {
+            box.put("bar", NOTICE_BAR.get(noticeKind));
+            box.put("barWidth", NOTICE_BAR_WIDTH);
+        }
         return box;
+    }
+
+    /** 提示块类型：没写或写了未实现的值时返回 null（不给普通块加字段）。 */
+    private static ObjectNode noticeOf(JsonNode inline) {
+        if (inline == null || !inline.isObject()) return null;
+        String kind = inline.path("noticeKind").asText("").trim().toLowerCase(java.util.Locale.ROOT);
+        if (!NOTICE_KINDS.contains(kind)) return null;
+        ObjectNode notice = JsonNodeFactory.instance.objectNode();
+        notice.put("kind", kind);
+        return notice;
     }
 
     /**
@@ -299,14 +367,56 @@ public final class GuideStyleCompiler {
     private static ObjectNode styleEntry(Map<String, Object> merged) {
         ObjectNode node = JsonNodeFactory.instance.objectNode();
         for (String key : STYLE_KEYS) {
+            // 描边与阴影共用 text-shadow：在 textShadow 这一格合并输出，textStroke 自身不落 plan
+            if ("textStroke".equals(key)) continue;
+            if ("textShadow".equals(key)) {
+                String shadow = shadowCss(merged);
+                if (shadow != null) node.put("textShadow", shadow);
+                continue;
+            }
             if (!merged.containsKey(key)) continue;
             Object v = merged.get(key);
+            if ("fontFamily".equals(key)) {
+                String family = FONT_FAMILIES.get(String.valueOf(v).trim().toLowerCase(java.util.Locale.ROOT));
+                if (family != null) node.put("fontFamily", family);
+                continue;
+            }
+            if ("textIndent".equals(key)) {
+                int em = (int) clampRange(toDouble(v, 0), 0, 2);
+                if (em > 0) node.put("textIndent", em + "em");
+                continue;
+            }
             if (v instanceof Long l) node.put(key, l);
             else if (v instanceof Number n) node.put(key, n.doubleValue());
             else if (v instanceof Boolean b) node.put(key, b);
             else node.put(key, String.valueOf(v));
         }
         return node;
+    }
+
+    /**
+     * 描边优先于阴影：两者都设时只输出描边，避免两条 text-shadow 互相覆盖后
+     * 出现「看起来只生效了一半」的随机结果。
+     */
+    private static String shadowCss(Map<String, Object> merged) {
+        int stroke = (int) clampRange(toDouble(merged.get("textStroke"), 0), 0, 3);
+        if (stroke > 0) {
+            String px = stroke + "px";
+            return "-" + px + " 0 0 " + STROKE_COLOR + "," + px + " 0 0 " + STROKE_COLOR
+                + ",0 -" + px + " 0 " + STROKE_COLOR + ",0 " + px + " 0 " + STROKE_COLOR;
+        }
+        int shadow = (int) clampRange(toDouble(merged.get("textShadow"), 0), 0, 3);
+        return shadow > 0 ? TEXT_SHADOWS[shadow] : null;
+    }
+
+    private static double toDouble(Object v, double fallback) {
+        if (v instanceof Number n) return n.doubleValue();
+        if (v == null) return fallback;
+        try {
+            return Double.parseDouble(String.valueOf(v).trim());
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
     }
 
     /** styleRefIds 依次叠加，inlineStyle 最后覆盖——样式优先级只在这一处定义。 */
