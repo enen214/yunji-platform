@@ -40,6 +40,15 @@ function openPreview() {
 }
 
 /**
+ * 切主题：只改文档根一个字段（元素上的「主题色」token 由编译期解析成 hex）。
+ * 必须说清一句——手填的具体颜色不会跟着变，否则运营会以为主题坏了。
+ */
+function onTheme(v: string) {
+  s.setTheme(v)
+  notice.value = '主题已切换：只有选了「主题色」的颜色会跟着变，手填的具体颜色不受影响。'
+}
+
+/**
  * 方向键微调：选中块时 1% 步进，按住 shift 5%。
  *
  * 以下三种情况必须放手，否则会「悄悄改文档」：
@@ -89,7 +98,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   @back="router.push('/articles')" @undo="s.undo()" @redo="s.redo()"
   @validate="run('validate', () => s.validate())"
   @split="run('split', () => s.splitByPunctuation())" @preview="openPreview()"
-  @theme="s.setTheme"
+  @theme="onTheme"
   @save="run('saveDraft', () => s.saveDraft())" @publish="run('publish', () => s.publish())" @reload="s.reloadAfterConflict()">
   <template #layers><LayerTree :s="s"/></template>
   <template #canvas><GuideCanvas :s="s"/></template>
