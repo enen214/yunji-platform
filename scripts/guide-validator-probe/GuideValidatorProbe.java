@@ -16,7 +16,7 @@ public class GuideValidatorProbe {
 
     public static void main(String[] args) {
         // ① 规则总数与接口口径一致（加删规则必须同步这里，属于有意的硬约束）
-        expect("规则总数", GuideLayoutValidator.ruleCount() == 51, "期望 51，实际 " + GuideLayoutValidator.ruleCount());
+        expect("规则总数", GuideLayoutValidator.ruleCount() == 52, "期望 52，实际 " + GuideLayoutValidator.ruleCount());
 
         // ② role=group 不再被判非法（清单第 1 条）：只该剩下"没有 body"这一类无关错误
         var r = GuideLayoutValidator.validate(doc(el("e1", "text", "group", "{\"x\":0.1,\"y\":0,\"w\":0.8}", ""), "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}", "{}"));
@@ -99,6 +99,29 @@ public class GuideValidatorProbe {
         r = GuideLayoutValidator.validate("{\"schema\":\"guide-layout/9\",\"elements\":[],\"sentences\":[],\"styles\":{},\"readingOrder\":[]}");
         expect("坏 schema 报 SCHEMA_UNSUPPORTED", has(r, "SCHEMA_UNSUPPORTED"), rules(r));
         expect("schema 的 fieldPath", hasPath(r, "schema"), paths(r));
+
+        // ⑫ B4 主题：themeId 只认 supportedThemeIds()，非法值点名，合法值静默
+        String themeDoc = doc(el("e1", "text", "body", "{\"x\":0.1,\"y\":0,\"w\":0.8}", ""),
+            "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}", "{}");
+        r = GuideLayoutValidator.validate(themeDoc.replace("\"schema\":\"guide-layout/1\"", "\"schema\":\"guide-layout/1\",\"themeId\":\"neon\""));
+        expect("非法 themeId 报 THEME_UNKNOWN", has(r, "THEME_UNKNOWN"), rules(r));
+        expect("themeId 的 fieldPath", hasPath(r, "themeId"), paths(r));
+        r = GuideLayoutValidator.validate(themeDoc.replace("\"schema\":\"guide-layout/1\"", "\"schema\":\"guide-layout/1\",\"themeId\":\"blue\""));
+        expect("合法 themeId 不告警", !has(r, "THEME_UNKNOWN"), rules(r));
+        r = GuideLayoutValidator.validate(themeDoc);
+        expect("缺省 themeId 不告警", !has(r, "THEME_UNKNOWN"), rules(r));
+
+        // ⑬ B4 颜色 token 是合法写法，不能报 STYLE_COLOR
+        r = GuideLayoutValidator.validate(doc(el("e1", "text", "body", "{\"x\":0.1,\"y\":0,\"w\":0.8}", ""),
+            "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}",
+            "{\"banner\":{\"color\":\"accent\",\"backgroundColor\":\"bg\"}}"));
+        expect("颜色 token 不报 STYLE_COLOR", !has(r, "STYLE_COLOR"), rules(r));
+
+        // ⑭ B2/B1 新键必须在白名单里，否则会冒出「没有实现」的假警告
+        r = GuideLayoutValidator.validate(doc(
+            el("e1", "text", "body", "{\"x\":0.1,\"y\":0,\"w\":0.8}", "\"inlineStyle\":{\"listKind\":\"number\",\"listLevel\":2,\"imgFit\":\"aspectFill\",\"imgRatio\":\"4:3\"},"),
+            "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}", "{}"));
+        expect("B2/B1 新键不报 CAP_STYLE_UNSUPPORTED", !has(r, "CAP_STYLE_UNSUPPORTED"), rules(r));
 
         if (failures > 0) {
             System.out.println("\n失败 " + failures + " 项");

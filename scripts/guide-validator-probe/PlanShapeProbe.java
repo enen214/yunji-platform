@@ -94,6 +94,78 @@ public class PlanShapeProbe {
         check("描边与阴影同设时描边优先",
             bothStyle.path("textShadow").asText().contains("1px 0 0 #FFFFFF"), bothStyle.toString());
 
+        // ---------- F. B4 主题 / B2 列表 / B1 图片（本批契约） ----------
+        // 期望值来自改动前 HEAD 的编译器（同一份 document()），用来钉死「存量逐字节不变」
+        String legacyExpected = "{\"planVersion\":1,\"order\":[\"s1\",\"s3\",\"s4\",\"s2\"],"
+            + "\"blocks\":[{\"id\":\"e1\",\"type\":\"text\",\"ml\":10.0,\"w\":80.0,\"mt\":0.0,\"z\":0,\"sids\":[\"s1\",\"s2\"]},"
+            + "{\"id\":\"e2\",\"type\":\"text\",\"ml\":10.0,\"w\":80.0,\"mt\":0.0,\"z\":1,\"sids\":[\"s3\"]},"
+            + "{\"id\":\"e3\",\"type\":\"text\",\"ml\":10.0,\"w\":80.0,\"mt\":0.0,\"z\":2,\"sids\":[\"s4\"]}],"
+            + "\"styles\":{\"s1\":{\"fontSize\":16,\"color\":\"#333333\"},\"s2\":{\"fontSize\":16,\"color\":\"#333333\"},"
+            + "\"s3\":{\"fontSize\":16,\"color\":\"#333333\"},\"s4\":{\"fontSize\":20,\"color\":\"#333333\"}}}";
+        check("存量文档（无 themeId）重编译逐字节不变", json(legacy).equals(legacyExpected), json(legacy));
+
+        String themed = document()
+            .replace("\"schema\":\"guide-layout/1\"", "\"schema\":\"guide-layout/1\",\"themeId\":\"blue\"")
+            .replace("\"inlineStyle\":{\"fontSize\":20}", "\"inlineStyle\":{\"color\":\"accent\",\"boxBg\":\"accentSoft\"}");
+        JsonNode themedPlan = GuideStyleCompiler.compile(themed);
+        check("token accent 解析成主题 hex", "#2F4E8C".equals(themedPlan.path("styles").path("s4").path("color").asText()),
+            themedPlan.path("styles").path("s4").toString());
+        check("token accentSoft 解析成块底色", "#E6ECF7".equals(themedPlan.path("blocks").path(2).path("box").path("bg").asText()),
+            themedPlan.path("blocks").path(2).toString());
+
+        String badToken = document().replace("\"inlineStyle\":{\"fontSize\":20}", "\"inlineStyle\":{\"color\":\"accentDark\"}");
+        JsonNode badPlan = GuideStyleCompiler.compile(badToken);
+        check("非法 token 被丢弃、不抛异常、不原样入 plan",
+            !badPlan.path("styles").path("s4").has("color") && !json(badPlan).contains("accentDark"),
+            badPlan.path("styles").path("s4").toString());
+
+        // 回归：句子色历史上原样透传，CSS 命名色（white/transparent/rgba）不能被 token 逻辑吞掉，
+        // 否则存量文档一重编译就掉色（这条是验收时自查发现的）。
+        String namedColor = document().replace("\"inlineStyle\":{\"fontSize\":20}", "\"inlineStyle\":{\"color\":\"transparent\"}");
+        JsonNode namedPlan = GuideStyleCompiler.compile(namedColor);
+        check("CSS 命名色 transparent 原样透传，不被当非法 token 丢弃",
+            "transparent".equals(namedPlan.path("styles").path("s4").path("color").asText()),
+            namedPlan.path("styles").path("s4").toString());
+
+        String bullets = document().replace("\"inlineStyle\":{\"fontSize\":20}", "\"inlineStyle\":{\"listKind\":\"bullet\"}");
+        check("listKind=bullet → list:\"bullet\"",
+            "bullet".equals(GuideStyleCompiler.compile(bullets).path("styles").path("s4").path("list").asText()),
+            GuideStyleCompiler.compile(bullets).path("styles").path("s4").toString());
+
+        String numbered = document().replace("\"inlineStyle\":{\"fontSize\":20}",
+            "\"inlineStyle\":{\"listKind\":\"number\",\"listLevel\":2}");
+        JsonNode numberedStyle = GuideStyleCompiler.compile(numbered).path("styles").path("s4");
+        check("listKind=number → list:\"number\"", "number".equals(numberedStyle.path("list").asText()), numberedStyle.toString());
+        check("listLevel=2 输出数字 2", numberedStyle.path("listLevel").asInt() == 2, numberedStyle.toString());
+        check("list 缺省不落字段", !baseStyle.has("list") && !baseStyle.has("listLevel"), baseStyle.toString());
+
+        String imgDoc = "{\"schema\":\"guide-layout/1\",\"elements\":[{\"id\":\"i1\",\"type\":\"image\",\"role\":\"body\","
+            + "\"childIndex\":0,\"zOrder\":0,\"rect\":{\"x\":0.1,\"y\":0,\"w\":0.8},\"hStrategy\":\"CONTENT\","
+            + "\"imageUrl\":\"https://cdn.example.com/a.png\",\"inlineStyle\":{},\"styleRefIds\":[]}],"
+            + "\"sentences\":[{\"id\":\"s1\",\"elementId\":\"i1\",\"order\":0,\"text\":\"图。\"}],\"styles\":{},\"readingOrder\":[]}";
+        JsonNode imgPlain = GuideStyleCompiler.compile(imgDoc);
+        check("默认图片没有 imgBox", !imgPlain.path("blocks").path(0).has("imgBox"), imgPlain.path("blocks").path(0).toString());
+        check("默认 img 仍是字符串", imgPlain.path("blocks").path(0).path("img").isTextual(), imgPlain.path("blocks").path(0).toString());
+
+        JsonNode imgRatio = GuideStyleCompiler.compile(imgDoc.replace("\"inlineStyle\":{}", "\"inlineStyle\":{\"imgRatio\":\"4:3\"}"));
+        JsonNode ratioBox = imgRatio.path("blocks").path(0).path("imgBox");
+        check("只设比例、填充方式仍是宽度自适应 → 不裁（不输出 imgBox）",
+            !imgRatio.path("blocks").path(0).has("imgBox"),
+            imgRatio.path("blocks").path(0).toString());
+
+        JsonNode imgCrop = GuideStyleCompiler.compile(imgDoc.replace("\"inlineStyle\":{}", "\"inlineStyle\":{\"imgFit\":\"aspectFill\",\"imgRatio\":\"4:3\"}"));
+        JsonNode cropBox = imgCrop.path("blocks").path(0).path("imgBox");
+        check("aspectFill + 4:3 → imgBox 带比例",
+            "aspectFill".equals(cropBox.path("fit").asText()) && "4:3".equals(cropBox.path("ratio").asText()),
+            imgCrop.path("blocks").path(0).toString());
+        check("有 imgBox 时 img 仍是字符串", imgCrop.path("blocks").path(0).path("img").isTextual(),
+            imgCrop.path("blocks").path(0).toString());
+
+        JsonNode imgFill = GuideStyleCompiler.compile(imgDoc.replace("\"inlineStyle\":{}", "\"inlineStyle\":{\"imgFit\":\"aspectFill\"}"));
+        JsonNode fillBox = imgFill.path("blocks").path(0).path("imgBox");
+        check("imgFit=aspectFill 没给比例 → 默认 1:1（不留选了没反应的中间态）",
+            "aspectFill".equals(fillBox.path("fit").asText()) && "1:1".equals(fillBox.path("ratio").asText()), imgFill.path("blocks").path(0).toString());
+
         System.out.println();
         System.out.println("通过 " + passed + " 项，失败 " + failed + " 项");
         if (failed > 0) System.exit(1);

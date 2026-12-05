@@ -79,6 +79,8 @@ export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
             styles: parsed.styles || {},
             readingOrder: parsed.readingOrder || [],
             assets: parsed.assets || [],
+            // B4 主题必须原样带回，否则保存后重载会静默回落成墨绿
+            ...(parsed.themeId ? {themeId: parsed.themeId} : {}),
           }
         } catch (e) {
           error.value = '库里存的排版文档不是合法 JSON，已从空白开始'
@@ -282,6 +284,9 @@ export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
     if (s.fontFamily) out.fontFamily = String(s.fontFamily)
     if (s.textIndent) out.textIndent = String(s.textIndent)
     if (s.textShadow) out.textShadow = String(s.textShadow)
+    // B2 列表缩进：plan 只存 0~2 档，像素由两端各自乘 16
+    const level = Number(s.listLevel)
+    if (Number.isFinite(level) && level > 0) out.paddingLeft = level * 16 + 'px'
     return out
   }
 

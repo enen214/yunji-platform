@@ -84,10 +84,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 <EditorShell
   :title="title" :busy="busy" :dirty="dirty" :draft-saved="draftSaved" :loaded="loaded"
   :can-undo="canUndo" :can-redo="canRedo" :error="error" :notice="notice" :split-info="splitInfo" :conflict="conflict"
+  :theme-id="String(s.doc.value.themeId || 'green')"
   :guard="s.guard"
   @back="router.push('/articles')" @undo="s.undo()" @redo="s.redo()"
   @validate="run('validate', () => s.validate())"
   @split="run('split', () => s.splitByPunctuation())" @preview="openPreview()"
+  @theme="s.setTheme"
   @save="run('saveDraft', () => s.saveDraft())" @publish="run('publish', () => s.publish())" @reload="s.reloadAfterConflict()">
   <template #layers><LayerTree :s="s"/></template>
   <template #canvas><GuideCanvas :s="s"/></template>

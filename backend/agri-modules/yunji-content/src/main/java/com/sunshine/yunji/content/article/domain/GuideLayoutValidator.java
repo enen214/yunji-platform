@@ -95,7 +95,9 @@ public final class GuideLayoutValidator {
         new Rule("CAP_FONT_FAMILY", "WARNING", "自定义字体不支持（小程序字体族会漂移）"),
         new Rule("RECT_FIXED_HEIGHT", "WARNING", "设了高度但当前版本不生效（按内容撑开）"),
         // 内置素材（A2）的 kind 与两端渲染一一对应，写错就是「有位置没内容」的空块
-        new Rule("SHAPE_KIND_UNKNOWN", "WARNING", "装饰形状未实现，读者端只剩空块")
+        new Rule("SHAPE_KIND_UNKNOWN", "WARNING", "装饰形状未实现，读者端只剩空块"),
+        // 主题（B4）：写错 themeId 会静默回落到 green，运营会以为「换了主题没反应」，必须点出来
+        new Rule("THEME_UNKNOWN", "WARNING", "主题不存在，按默认墨绿渲染")
     );
 
     /** 规则总数（阻断 + 警告）。 */
@@ -142,6 +144,7 @@ public final class GuideLayoutValidator {
         Map.entry("STYLE_REF_MISSING", "styleRefIds"),
         Map.entry("CAP_STYLE_UNSUPPORTED", "inlineStyle"), Map.entry("CAP_FONT_FAMILY", "inlineStyle"),
         Map.entry("SHAPE_KIND_UNKNOWN", "shapeKind"),
+        Map.entry("THEME_UNKNOWN", "themeId"),
         Map.entry("BODY_MISSING", "elements"), Map.entry("BODY_TEXT_EMPTY", "sentences"),
         Map.entry("ELEMENTS_EMPTY", "elements"), Map.entry("ELEMENTS_TOO_MANY", "elements"),
         Map.entry("SENTENCES_EMPTY", "sentences"), Map.entry("SENTENCES_TOO_MANY", "sentences"),
@@ -173,6 +176,12 @@ public final class GuideLayoutValidator {
         String schema = root.path("schema").asText("");
         if (schema.isEmpty()) blocking.add(block("SCHEMA_MISSING", null, "排版文档缺少 schema"));
         else if (!"guide-layout/1".equals(schema)) blocking.add(block("SCHEMA_UNSUPPORTED", null, "不支持的排版版本：" + schema));
+
+        // 主题（B4）：只认 GuideStyleCompiler 的名单，缺省 = green，不写就不报
+        String themeId = root.path("themeId").asText("").trim();
+        if (!themeId.isEmpty() && !GuideStyleCompiler.supportedThemeIds().contains(themeId.toLowerCase(java.util.Locale.ROOT)))
+            warnings.add(warnAt("THEME_UNKNOWN", null, "themeId",
+                "主题 " + themeId + " 不存在（可用：" + String.join("/", GuideStyleCompiler.THEME_KEYS) + "），会按默认墨绿渲染"));
 
         // ---- 元素 ----
         JsonNode elements = root.get("elements");
@@ -398,7 +407,8 @@ public final class GuideLayoutValidator {
             for (String key : List.of("color", "backgroundColor")) {
                 if (!s.has(key)) continue;
                 String color = s.path(key).asText("");
-                if (!color.matches("#[0-9a-fA-F]{3,8}") && !color.matches("rgba?\\([^)]*\\)")) warnings.add(warnAt("STYLE_COLOR", null, "styles[" + entry.getKey() + "]." + key, "样式 " + entry.getKey() + " 的 " + key + " 不是合法颜色：" + color));
+                // 主题 token（B4）在编译期换成 hex，本身是合法写法，不能报「颜色格式不合法」
+                if (!color.matches("#[0-9a-fA-F]{3,8}") && !color.matches("rgba?\\([^)]*\\)") && !GuideStyleCompiler.supportedColorTokens().contains(color)) warnings.add(warnAt("STYLE_COLOR", null, "styles[" + entry.getKey() + "]." + key, "样式 " + entry.getKey() + " 的 " + key + " 不是合法颜色：" + color));
             }
             // 命名样式里的未知键同样会被编译器白名单过滤掉（编译器对 styles 表也按 STYLE_KEYS 筛），
             // 所以这里要跟 inlineStyle 用同一套白名单扫一遍，否则「改了命名样式没反应」查不出原因。

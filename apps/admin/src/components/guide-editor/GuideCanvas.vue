@@ -10,7 +10,7 @@ import {computed, ref, watch} from 'vue'
 import {clamp, pct, round3, type GuideEditorStore} from '../../composables/useGuideEditor'
 
 const props = defineProps<{s: GuideEditorStore}>()
-const {planBlocks, sentenceText, selection, previewState, plan, elements, styleForSid, rectOf, elementById, applyRects} = props.s
+const {planBlocks, sentenceText, selection, previewState, plan, elements, styleForSid, rawStyleOf, rectOf, elementById, applyRects} = props.s
 
 const zoom = ref(1)
 
@@ -37,6 +37,41 @@ function pendingLabel(el: Record<string, any>) {
 const NOTICE_LABELS: Record<string, string> = {info: '信息', warn: '注意', success: '已完成', quote: '引用'}
 function noticeLabel(kind: string) {
   return NOTICE_LABELS[String(kind)] || ''
+}
+
+/**
+ * B2 列表前缀：按块内 sids 顺序遍历，编号从 1 递增；
+ * 遇到非列表句子或块边界重置。plan 里只有 list/listLevel 枚举，前缀属于展示层。
+ */
+const listPrefix = computed<Record<string, string>>(() => {
+  const map: Record<string, string> = {}
+  for (const b of planBlocks.value as Record<string, any>[]) {
+    let n = 0
+    for (const sid of b.sids || []) {
+      const st = rawStyleOf(String(sid))
+      const kind = String(st.list || '')
+      if (kind === 'number') map[String(sid)] = ++n + '. '
+      else if (kind === 'bullet') map[String(sid)] = '• '
+      else n = 0
+    }
+  }
+  return map
+})
+function prefixOf(sid: string) {
+  return listPrefix.value[String(sid)] || ''
+}
+
+/**
+ * B1 图片定比容器：只有 plan 给了 imgBox 才走这里（没有 imgBox 时保持原来的宽度自适应）。
+ * 比例来自 plan.imgBox.ratio，圆角吃块级 boxRadius。
+ */
+function imgBoxStyle(block: Record<string, any>) {
+  const out: Record<string, any> = Object.assign({}, boxStyle(block), {overflow: 'hidden'})
+  const ratio = String((block.imgBox || {}).ratio || '')
+  if (ratio) out.aspectRatio = ratio.replace(':', ' / ')
+  const radius = Number((block.box || {}).radius)
+  if (Number.isFinite(radius) && radius > 0) out.borderRadius = radius + 'px'
+  return out
 }
 const dragOverride = ref<Record<string, {x: number; y: number; w: number}>>({})
 const marquee = ref<{x: number; y: number; w: number; h: number} | null>(null)
@@ -292,11 +327,15 @@ function onCanvasUp(ev: PointerEvent) {
 <div class="canvas-wrap">
  <div class="canvas" :style="{zoom}" @pointerdown="onCanvasDown" @pointermove="onCanvasMove" @pointerup="onCanvasUp" @pointercancel="onCanvasUp">
   <template v-for="b in planBlocks" :key="b.id">
-   <img v-if="b.img !== undefined && b.img !== null" class="c-img" :data-bid="b.id" :src="b.img" :style="boxStyle(b)" :class="{on: selection.includes(b.id)}" alt=""/>
+   <!-- B1：有 imgBox 才包定比容器；没有时下面这一支保持原来的宽度自适应，一行不改 -->
+   <div v-if="b.img && b.imgBox" class="c-imgbox" :data-bid="b.id" :class="{on: selection.includes(b.id)}" :style="imgBoxStyle(b)">
+    <img class="c-img-fill" :src="b.img" alt=""/>
+   </div>
+   <img v-else-if="b.img !== undefined && b.img !== null" class="c-img" :data-bid="b.id" :src="b.img" :style="boxStyle(b)" :class="{on: selection.includes(b.id)}" alt=""/>
    <div v-else-if="b.shape" class="c-shape" :data-bid="b.id" :class="{on: selection.includes(b.id)}" :style="Object.assign({}, boxStyle(b), shapeStyle(b.shape))"></div>
    <div v-else class="c-block" :data-bid="b.id" :class="{on: selection.includes(b.id)}" :style="boxStyle(b)">
     <span v-if="b.notice" class="c-notice" :style="{color: (b.box && b.box.bar) || '#2E6B9E'}">{{ noticeLabel(b.notice.kind) }}</span>
-    <span v-for="sid in (b.sids || [])" :key="sid" class="c-s" :style="styleForSid(sid)">{{ sentenceText[sid] }}</span>
+    <span v-for="sid in (b.sids || [])" :key="sid" class="c-s" :style="styleForSid(sid)">{{ prefixOf(sid) }}{{ sentenceText[sid] }}</span>
     <span v-if="!(b.sids || []).length" class="c-ph">（空块，右侧加一句）</span>
     <span v-if="selection.includes(b.id)" class="rs-handle" :data-bid="b.id"></span>
    </div>
@@ -330,6 +369,9 @@ h2{font-size:16px;margin:0 0 6px}
 .c-ph{color:#b3c2bd;font-size:13px}
 .c-img{display:block;width:100%;border-radius:6px;cursor:pointer}
 .c-img.on{outline:1px dashed #176b61;outline-offset:3px}
+.c-imgbox{box-sizing:border-box;cursor:pointer}
+.c-imgbox.on{outline:1px dashed #176b61;outline-offset:3px}
+.c-img-fill{display:block;width:100%;height:100%;object-fit:cover}
 .rs-handle{position:absolute;right:-5px;bottom:-5px;width:11px;height:11px;border-radius:3px;background:#176b61;border:2px solid #fff;box-shadow:0 0 0 1px #176b61;cursor:nwse-resize}
 .c-shape{position:relative;box-sizing:border-box;cursor:grab;min-height:2px}
 .c-shape.on{outline:1px dashed #176b61;outline-offset:3px}

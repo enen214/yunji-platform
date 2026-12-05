@@ -45,7 +45,9 @@ public final class GuideStyleCompiler {
     private static final List<String> STYLE_KEYS = List.of(
         "fontSize", "color", "lineHeight", "fontWeight", "textAlign", "letterSpacing", "backgroundColor", "textDecoration",
         // B7 内置字体 / B2 文字进阶：同样只存档位与数值，CSS 在 styleEntry() 里单点翻译
-        "fontFamily", "textStroke", "textShadow", "textIndent");
+        "fontFamily", "textStroke", "textShadow", "textIndent",
+        // B2 列表：存枚举与 0~2 档，CSS 里的缩进由两端各自乘 16，不写进 plan
+        "listKind", "listLevel");
 
     /**
      * 块级「质感」键（需求书 A1）。一律存**档位/数值**，不存 CSS：
@@ -59,7 +61,9 @@ public final class GuideStyleCompiler {
         // 素材/装饰（需求书 A2/A3）与层级（A5）：同样只存档位/数值
         "shapeKind", "shapeFill", "shapeStroke", "shapeStrokeWidth", "aspectRatio", "layer",
         // 提示块类型（B5）：必须是白名单成员，否则校验器会报「noticeKind 没有实现」的假警告
-        "noticeKind");
+        "noticeKind",
+        // 图片按比例裁切（B1）：只存枚举，plan 里原 img 仍是字符串 URL
+        "imgFit", "imgRatio");
 
     /** 阴影档位 → CSS。档位是给运营看的，CSS 只在这里出现一次。 */
     private static final String[] SHADOWS = {
@@ -107,6 +111,35 @@ public final class GuideStyleCompiler {
 
     private static final int NOTICE_BAR_WIDTH = 3;
 
+    /**
+     * B4 主题配色：文档根 {@code themeId} 缺省 green。
+     *
+     * <p>每套 6 个 token，是 token 解析的唯一事实来源；token 只允许出现在约定的 6 个颜色位：
+     * 句子 color / backgroundColor、块 boxBg / boxBorderColor、形状 shapeFill / shapeStroke。
+     * 解析在编译期完成，plan 里只出现 hex，小程序端不出现任何 token 解析逻辑。</p>
+     *
+     * <p>green 的 accent 是现行主色 #2E6B4F，其余五色取自代码里实际在用的值：
+     * accentSoft=#E8F1EC（形状默认填充）、text=#1F3A2E（标题色）、muted=#6A817F（画布辅助文字）、
+     * bg=#F7FAF8（浅灰绿底色）、surface=#FFFFFF（卡片白）。</p>
+     */
+    public static final List<String> THEME_KEYS = List.of("green", "ink", "warm", "blue");
+
+    public static final List<String> COLOR_TOKENS = List.of("accent", "accentSoft", "text", "muted", "bg", "surface");
+
+    private static final Map<String, Map<String, String>> THEMES = Map.of(
+        "green", Map.of("accent", "#2E6B4F", "accentSoft", "#E8F1EC", "text", "#1F3A2E",
+            "muted", "#6A817F", "bg", "#F7FAF8", "surface", "#FFFFFF"),
+        "ink", Map.of("accent", "#1F2937", "accentSoft", "#E9EAEC", "text", "#14181D",
+            "muted", "#5F6670", "bg", "#F5F5F3", "surface", "#FFFFFF"),
+        "warm", Map.of("accent", "#A05A2C", "accentSoft", "#F4E9DA", "text", "#3A2A1E",
+            "muted", "#86695A", "bg", "#FAF5EC", "surface", "#FFFFFF"),
+        "blue", Map.of("accent", "#2F4E8C", "accentSoft", "#E6ECF7", "text", "#1B2A41",
+            "muted", "#5F7189", "bg", "#F4F7FB", "surface", "#FFFFFF"));
+
+    /** B1 图片按比例裁切：存枚举，渲染端的容器比例与 object-fit 由两端各自固定。 */
+    private static final List<String> IMG_FITS = List.of("widthFix", "aspectFill");
+    private static final List<String> IMG_RATIOS = List.of("1:1", "4:3", "16:9", "3:4");
+
     private GuideStyleCompiler() {}
 
     /**
@@ -123,6 +156,12 @@ public final class GuideStyleCompiler {
 
     /** 提示块类型（面板与渲染端同一份名单）。 */
     public static java.util.Set<String> supportedNoticeKinds() { return java.util.Set.copyOf(NOTICE_KINDS); }
+
+    /** 主题档位（校验器读它判 themeId 是否合法）。 */
+    public static java.util.Set<String> supportedThemeIds() { return java.util.Set.copyOf(THEME_KEYS); }
+
+    /** 颜色 token 名单（校验器读它，避免把 token 当成非法颜色）。 */
+    public static java.util.Set<String> supportedColorTokens() { return java.util.Set.copyOf(COLOR_TOKENS); }
 
     /** 入参为规范化后的文档 JSON；文档结构不合法时抛 422。 */
     public static JsonNode compile(String canonicalLayout) {
@@ -150,6 +189,9 @@ public final class GuideStyleCompiler {
             throw new com.sunshine.yunji.content.shared.BusinessException(422, "攻略排版文档不是合法 JSON");
         }
         if (root == null || !root.isObject()) throw new com.sunshine.yunji.content.shared.BusinessException(422, "攻略排版文档根节点必须是对象");
+
+        // B4 主题：缺省/未识别都按 green；只影响 6 个约定颜色位上的 token，不影响其它值
+        Map<String, String> theme = themeOf(root);
 
         JsonNode stylesTable = root.path("styles");
         Map<String, JsonNode> elements = new LinkedHashMap<>();
@@ -231,21 +273,24 @@ public final class GuideStyleCompiler {
             block.put("z", layer * 100 + Math.min(99, Math.max(0, el.path("zOrder").asInt(0))));
             JsonNode aspectNode = el.path("inlineStyle").path("aspectRatio");
             if (aspectNode.isNumber() && aspectNode.asDouble() > 0) block.put("aspect", round3(aspectNode.asDouble()));
-            ObjectNode shape = shapeOf(el.path("inlineStyle"));
+            ObjectNode shape = shapeOf(el.path("inlineStyle"), theme);
             if (shape != null) block.put("shape", shape);
-            ObjectNode box = boxOf(el.path("inlineStyle"));
+            ObjectNode box = boxOf(el.path("inlineStyle"), theme);
             if (box != null) block.set("box", box);
             // B5 提示块：类型单独出一个 notice 对象（kind 是渲染语义，不塞进 box 里）
             ObjectNode notice = noticeOf(el.path("inlineStyle"));
             if (notice != null) block.set("notice", notice);
             if ("image".equals(type) || "sticker".equals(type) || "texture".equals(type)) {
                 block.put("img", el.path("imageUrl").asText(""));
+                // B1：img 保持字符串 URL 不动，裁切信息单独放 imgBox（老版本小程序只认字符串）
+                ObjectNode imgBox = imgBoxOf(el.path("inlineStyle"));
+                if (imgBox != null) block.set("imgBox", imgBox);
             }
             List<String> sids = byElement.getOrDefault(id, List.of());
             if (!sids.isEmpty()) {
                 ArrayNode sidNode = block.putArray("sids");
                 sids.forEach(sidNode::add);
-                ObjectNode entry = styleEntry(mergeStyles(el, stylesTable));
+                ObjectNode entry = styleEntry(mergeStyles(el, stylesTable), theme);
                 if (legacy) {
                     for (String sid : sids) legacyStyles.set(sid, entry.deepCopy());
                 } else {
@@ -286,14 +331,15 @@ public final class GuideStyleCompiler {
      * 把块级质感档位翻译成渲染值；全默认（或一个键都没有）时返回 null，不往 plan 里塞空对象——
      * 存量攻略重编译后产物保持逐字节不变。
      */
-    private static ObjectNode boxOf(JsonNode inline) {
+    private static ObjectNode boxOf(JsonNode inline, Map<String, String> theme) {
         if (inline == null || !inline.isObject()) return null;
-        String bg = trim(inline.path("boxBg"));
+        // B4：boxBg / boxBorderColor 是允许写 token 的两个块级颜色位，编译期换成 hex
+        String bg = resolveColor(inline.path("boxBg"), theme, true, true);
         int radius = (int) clampRange(num(inline, "boxRadius", 0), 0, 24);
         int pad = (int) clampRange(num(inline, "boxPad", 0), 0, 24);
         int shadow = (int) clampRange(num(inline, "boxShadow", 0), 0, 4);
         int border = (int) clampRange(num(inline, "boxBorder", 0), 0, 2);
-        String borderColor = trim(inline.path("boxBorderColor"));
+        String borderColor = resolveColor(inline.path("boxBorderColor"), theme, true, true);
         double opacity = clampRange(num(inline, "boxOpacity", 1), 0.2, 1);
         // B5 提示块：kind 决定默认底色与左侧竖条；显式 boxBg / boxBorder 仍然优先
         String noticeKind = inline.path("noticeKind").asText("").trim().toLowerCase(java.util.Locale.ROOT);
@@ -332,15 +378,16 @@ public final class GuideStyleCompiler {
      * 内置素材（需求书 A2）：形状不依赖外部图片，纯 CSS 渲染，所以存的是种类 + 填色/描边。
      * 没选形状时返回 null，不给普通文本块平白加字段。
      */
-    private static ObjectNode shapeOf(JsonNode inline) {
+    private static ObjectNode shapeOf(JsonNode inline, Map<String, String> theme) {
         if (inline == null || !inline.isObject()) return null;
         String kind = inline.path("shapeKind").asText("").trim().toLowerCase(java.util.Locale.ROOT);
         if (!SHAPES.contains(kind)) return null;
         ObjectNode shape = JsonNodeFactory.instance.objectNode();
         shape.put("kind", kind);
-        String fill = trim(inline.path("shapeFill"));
+        // B4：shapeFill / shapeStroke 是允许写 token 的两个形状颜色位
+        String fill = resolveColor(inline.path("shapeFill"), theme, true, true);
         shape.put("fill", fill.isEmpty() ? "#E8F1EC" : fill);
-        String stroke = trim(inline.path("shapeStroke"));
+        String stroke = resolveColor(inline.path("shapeStroke"), theme, true, true);
         if (!stroke.isEmpty()) {
             shape.put("stroke", stroke);
             shape.put("strokeWidth", (int) clampRange(num(inline, "shapeStrokeWidth", 1), 0, 6));
@@ -355,16 +402,75 @@ public final class GuideStyleCompiler {
 
     private static double round3(double v) { return Math.round(v * 1000d) / 1000d; }
 
-    private static String trim(JsonNode node) {
-        if (node == null || node.isNull() || node.isMissingNode()) return "";
-        String v = node.asText("").trim();
-        return v.matches("#[0-9a-fA-F]{6}") ? v.toUpperCase(java.util.Locale.ROOT) : (v.isEmpty() ? "" : "");
+    /** 主题色板；缺省或未识别的 themeId 一律按 green（不抛异常、不中断编译）。 */
+    private static Map<String, String> themeOf(JsonNode root) {
+        String id = root.path("themeId").asText("").trim().toLowerCase(java.util.Locale.ROOT);
+        return THEMES.getOrDefault(id, THEMES.get("green"));
+    }
+
+    /**
+     * B4 颜色位解析（只在这 6 个约定位置调用）。
+     *
+     * <p>顺序：字面 #RRGGBB → token 查主题色板 → 都查不到就丢弃。
+     * 为守住「存量逐字节不变」，做了两点收敛：</p>
+     * <ul>
+     *   <li>box/shape 的历史行为是「非 hex 一律丢」，这里保持（{@code dropOther=true}，且 hex 继续大写化）；</li>
+     *   <li>句子 color/backgroundColor 历史上原样透传，所以 rgba(...) 等旧写法继续透传，
+     *       只丢弃「形似 token 的未知标识符」（如 accentDark），避免把它原样写进 plan。</li>
+     * </ul>
+     */
+    private static String resolveColor(JsonNode value, Map<String, String> theme, boolean upperHex, boolean dropOther) {
+        if (value == null || value.isNull() || value.isMissingNode()) return "";
+        return resolveColorText(value.asText(""), theme, upperHex, dropOther);
+    }
+
+    private static String resolveColorText(String raw, Map<String, String> theme, boolean upperHex, boolean dropOther) {
+        String text = raw.trim();
+        if (text.isEmpty()) return "";
+        if (text.matches("#[0-9a-fA-F]{6}")) return upperHex ? text.toUpperCase(java.util.Locale.ROOT) : raw;
+        String token = tokenOf(theme, text);
+        if (token != null) return token;
+        // 块级/形状：历史行为就是「非 hex 一律丢」，保持不动
+        if (dropOther) return "";
+        // 句子色：历史行为是原样透传，所以 white / transparent / rgba(...) 必须留着；
+        // 只丢「形似主题 token 的未知标识符」（含大写的驼峰，如 accentDark），它进 plan 也不会生效。
+        if (text.matches("[A-Za-z][A-Za-z0-9_-]*") && text.matches(".*[A-Z].*")) return "";
+        return raw;
+    }
+
+    /** token 名按原样匹配，再退一步忽略大小写（accentSoft 这种驼峰不能被 toLowerCase 掉）。 */
+    private static String tokenOf(Map<String, String> theme, String name) {
+        String hit = theme.get(name);
+        if (hit != null) return hit;
+        for (Map.Entry<String, String> e : theme.entrySet()) {
+            if (e.getKey().equalsIgnoreCase(name)) return e.getValue();
+        }
+        return null;
+    }
+
+    /**
+     * B1 图片按比例裁切：只在 imgFit=aspectFill 或设了合法 imgRatio 时输出。
+     * 键序固定 fit → ratio；imgRatio 没设时不写该键。
+     */
+    private static ObjectNode imgBoxOf(JsonNode inline) {
+        if (inline == null || !inline.isObject()) return null;
+        String fitRaw = inline.path("imgFit").asText("").trim();
+        String fit = IMG_FITS.contains(fitRaw) ? fitRaw : "widthFix";
+        // 「宽度自适应」= 不裁：这时比例一律不生效。
+        // 否则会出现「选了宽度自适应、图却被裁」的矛盾观感（验收时实测出来的）。
+        if (!"aspectFill".equals(fit)) return null;
+        String ratio = inline.path("imgRatio").asText("").trim();
+        // 选了裁切填充却没给比例时按 1:1：保证「选了就一定看得到裁切」，不留「选了没反应」的中间态。
+        ObjectNode imgBox = JsonNodeFactory.instance.objectNode();
+        imgBox.put("fit", fit);
+        imgBox.put("ratio", IMG_RATIOS.contains(ratio) ? ratio : "1:1");
+        return imgBox;
     }
 
     private static double clampRange(double v, double min, double max) { return Math.min(max, Math.max(min, v)); }
 
     /** 一句的最终样式：按固定键序写，保证相同样式得到逐字节相同的 JSON（去重靠它）。 */
-    private static ObjectNode styleEntry(Map<String, Object> merged) {
+    private static ObjectNode styleEntry(Map<String, Object> merged, Map<String, String> theme) {
         ObjectNode node = JsonNodeFactory.instance.objectNode();
         for (String key : STYLE_KEYS) {
             // 描边与阴影共用 text-shadow：在 textShadow 这一格合并输出，textStroke 自身不落 plan
@@ -376,6 +482,12 @@ public final class GuideStyleCompiler {
             }
             if (!merged.containsKey(key)) continue;
             Object v = merged.get(key);
+            // B4：句子 color / backgroundColor 允许写 token，编译期换成 hex
+            if ("color".equals(key) || "backgroundColor".equals(key)) {
+                String hex = resolveColorText(String.valueOf(v), theme, false, false);
+                if (!hex.isEmpty()) node.put(key, hex);
+                continue;
+            }
             if ("fontFamily".equals(key)) {
                 String family = FONT_FAMILIES.get(String.valueOf(v).trim().toLowerCase(java.util.Locale.ROOT));
                 if (family != null) node.put("fontFamily", family);
@@ -384,6 +496,17 @@ public final class GuideStyleCompiler {
             if ("textIndent".equals(key)) {
                 int em = (int) clampRange(toDouble(v, 0), 0, 2);
                 if (em > 0) node.put("textIndent", em + "em");
+                continue;
+            }
+            // B2 列表：bullet/number 翻成 list 枚举，none 不输出；缩进档位 >0 才写
+            if ("listKind".equals(key)) {
+                String kind = String.valueOf(v).trim().toLowerCase(java.util.Locale.ROOT);
+                if ("bullet".equals(kind) || "number".equals(kind)) node.put("list", kind);
+                continue;
+            }
+            if ("listLevel".equals(key)) {
+                int level = (int) clampRange(toDouble(v, 0), 0, 2);
+                if (level > 0) node.put("listLevel", level);
                 continue;
             }
             if (v instanceof Long l) node.put(key, l);

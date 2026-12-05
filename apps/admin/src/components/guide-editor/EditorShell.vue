@@ -21,6 +21,8 @@ const props = defineProps<{
   notice: string
   conflict: boolean
   splitInfo: {before: number; after: number} | null
+  /** B4 主题：green/ink/warm/blue，缺省 green。切换只写文档根一个字段。 */
+  themeId: string
   /** 七个写入口共用同一个判断（差距清单第 3 条），骨架只消费结果，不自己写条件。 */
   guard: (action: GuardAction) => GuardResult
 }>()
@@ -35,6 +37,7 @@ defineEmits<{
   (e: 'save'): void
   (e: 'publish'): void
   (e: 'reload'): void
+  (e: 'theme', value: string): void
 }>()
 
 const draftHint = computed(() => {
@@ -87,6 +90,18 @@ watch(saveHidden, async (hidden) => {
    <button class="quiet" :disabled="busy || !canRedo" @click="$emit('redo')">重做</button>
   </div>
   <span class="tool-sep" aria-hidden="true"></span>
+  <!-- B4 主题：一次换色只改文档根 themeId，元素上的 token 由编译期解析成 hex -->
+  <div class="tool-group" role="group" aria-label="主题">
+   <label class="theme-pick">主题
+    <select :value="themeId" :disabled="busy" @change="$emit('theme', ($event.target as HTMLSelectElement).value)">
+     <option value="green">墨绿（默认）</option>
+     <option value="ink">墨黑</option>
+     <option value="warm">赭石</option>
+     <option value="blue">靛青</option>
+    </select>
+   </label>
+  </div>
+  <span class="tool-sep" aria-hidden="true"></span>
   <div class="tool-group" role="group" aria-label="检查">
    <button class="secondary" :aria-disabled="!guard('validate').ok" :title="guardHint(guard('validate'))" @click="$emit('validate')">校验</button>
    <button class="secondary" :aria-disabled="!guard('split').ok" :title="guardHint(guard('split'))" @click="$emit('split')">按标点重切</button>
@@ -121,6 +136,8 @@ watch(saveHidden, async (hidden) => {
 .ge-tools{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;margin:2px 0 12px;padding:8px 10px;background:#fff;border:1px solid #e3ece7;border-radius:12px;overflow-x:auto}
 .tool-group{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .tool-group button{white-space:nowrap}
+.theme-pick{display:flex;align-items:center;gap:6px;font-size:13px;color:#3d514a;white-space:nowrap}
+.theme-pick select{padding:4px 6px;border-radius:8px;border:1px solid #dbe6e0;background:#fff;font-size:13px}
 .tool-sep{width:1px;height:20px;background:#e3ece7;flex:0 0 auto}
 .tool-spacer{flex:1 1 auto}
 .reload{margin-left:10px;padding:2px 8px;font-size:12px;border-radius:6px}

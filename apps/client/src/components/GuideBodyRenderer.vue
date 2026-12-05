@@ -3,12 +3,16 @@
     <!-- 有 StylePlan：块顺序、坐标、样式全部按服务端编译结果渲染，前端不做任何样式合并 -->
     <template v-if="planBlocks.length">
       <template v-for="b in planBlocks" :key="b.id">
-        <image v-if="b.img" class="gl-img" :src="b.img" mode="widthFix" :style="boxStyle(b)" :data-eid="b.id"/>
+        <!-- B1：plan 给了 imgBox 才包定比容器；没有时下面这一支保持原来的宽度自适应 -->
+        <view v-if="b.img && b.imgBox" class="gl-imgbox" :style="imgBoxStyle(b)" :data-eid="b.id">
+          <image class="gl-img-fill" :src="b.img" mode="aspectFill" :style="'width:100%;height:100%;display:block'"/>
+        </view>
+        <image v-else-if="b.img" class="gl-img" :src="b.img" mode="widthFix" :style="boxStyle(b)" :data-eid="b.id"/>
         <view v-else-if="b.shape" class="gl-shape" :style="Object.assign({}, boxStyle(b), shapeStyle(b.shape))"/>
         <view v-else class="gl-block" :style="boxStyle(b)">
           <text v-if="b.notice" class="gl-notice" :style="noticeStyle(b)">{{ noticeLabel(b.notice.kind) }}</text>
           <text v-for="sid in (b.sids||[])" :key="sid" class="gl-s" user-select :data-sid="sid" :data-order="orderOf(sid)"
-            :style="styleForSid(sid)">{{ textOf(sid) }}</text>
+            :style="styleForSid(sid)">{{ prefixOf(sid) }}{{ textOf(sid) }}</text>
         </view>
       </template>
     </template>
@@ -131,12 +135,16 @@ function shapeStyle(shape: Row) {
  * - 新：styleTable[] + styleIndex{sid: 下标}（去重，3000 句的 plan 从 281KB 降到 88KB）
  * - 旧：styles{sid: {...}}（存量已发布攻略，不重算也能渲染）
  */
-function styleForSid(sid: string) {
+function rawOf(sid: string) {
   const p = (plan.value || {}) as Row
   const table = (p.styleTable || []) as Row[]
   const idx = Number((p.styleIndex || {})[sid])
   const picked = Number.isFinite(idx) ? table[idx] : undefined
-  const s: Row = picked || ((p.styles || {})[sid] as Row) || {}
+  return picked || ((p.styles || {})[sid] as Row) || {}
+}
+
+function styleForSid(sid: string) {
+  const s = rawOf(sid)
   const out: string[] = ['display:block']
   const size = Number(s.fontSize)
   if (Number.isFinite(size) && size > 0) out.push(`font-size:${size}px`)
@@ -152,7 +160,45 @@ function styleForSid(sid: string) {
   if (s.textIndent) out.push(`text-indent:${String(s.textIndent)}`)
   // 描边/阴影在编译器里已合成一条 text-shadow，这里原样透传
   if (s.textShadow) out.push(`text-shadow:${String(s.textShadow)}`)
+  // B2 列表缩进：plan 只存 0~2 档，像素由两端各自乘 16
+  const level = Number(s.listLevel)
+  if (Number.isFinite(level) && level > 0) out.push(`padding-left:${level * 16}px`)
   return out.join(';')
+}
+
+/**
+ * B2 列表前缀：按块内 sids 顺序遍历，编号从 1 递增；遇到非列表句子或块边界重置。
+ * 只读 plan 的 list 枚举，不参与 token/样式解析。
+ */
+const listPrefix = computed<Record<string, string>>(() => {
+  const map: Record<string, string> = {}
+  for (const b of planBlocks.value) {
+    let n = 0
+    for (const sid of b.sids || []) {
+      const kind = String(rawOf(String(sid)).list || '')
+      if (kind === 'number') map[String(sid)] = ++n + '. '
+      else if (kind === 'bullet') map[String(sid)] = '• '
+      else n = 0
+    }
+  }
+  return map
+})
+
+function prefixOf(sid: string) {
+  return listPrefix.value[String(sid)] || ''
+}
+
+/**
+ * B1 图片定比容器：只有 plan 给了 imgBox 才走这里。
+ * 比例来自 plan.imgBox.ratio，圆角吃块级 boxRadius，图片本身 cover 填满。
+ */
+function imgBoxStyle(block: Row) {
+  const parts = [boxStyle(block), 'overflow:hidden']
+  const ratio = String((block.imgBox || {}).ratio || '')
+  if (ratio) parts.push(`aspect-ratio:${ratio.replace(':', ' / ')}`)
+  const radius = Number((block.box || {}).radius)
+  if (Number.isFinite(radius) && radius > 0) parts.push(`border-radius:${radius}px`)
+  return parts.join(';')
 }
 
 /** 提示块左上角的文字标签：只用文字，不用 emoji（小程序字体差异会出豆腐块） */
@@ -186,4 +232,6 @@ const fallbackSentences = computed<Row[]>(() => {
 .gl-s { display: block; word-break: break-word; }
 .gl-notice { display: block; }
 .gl-img { display: block; width: 100%; }
+.gl-imgbox { display: block; overflow: hidden; }
+.gl-img-fill { display: block; width: 100%; height: 100%; }
 </style>

@@ -26,13 +26,32 @@ const CARD_COLORS = [
 const RADII = [0, 4, 8, 12, 16, 20]
 const PADS = [0, 8, 12, 16, 20]
 
+/**
+ * B4 主题色 token：选了它，颜色就跟着文档主题走（编译期按 themeId 换成 hex）。
+ * 这四个之外的颜色仍然是字面 hex，换主题不会动它们——这正是「自定义色」该有的行为。
+ */
+const THEME_TOKENS = [
+  {v: 'accent', n: '主题·强调'},
+  {v: 'accentSoft', n: '主题·浅底'},
+  {v: 'text', n: '主题·正文'},
+  {v: 'muted', n: '主题·次要'},
+  {v: 'bg', n: '主题·页底'},
+  {v: 'surface', n: '主题·卡片'},
+]
+
+/** 当前值若正好是某个 token，下拉回显 token；否则回显「自定义」（=字面色）。 */
+function tok(el: Record<string, any> | null, key: string) {
+  const v = String(docVal(el, key, ''))
+  return THEME_TOKENS.some(t => t.v === v) ? v : ''
+}
+
 /** 一键套一组档位（写的是档位值，不是 CSS；CSS 由编译器单点翻译）。 */
 function applyCardPreset(kind: 'card' | 'tip' | 'none') {
   const sets: Record<string, string | number> =
     kind === 'card'
-      ? {boxBg: '#FFFFFF', boxRadius: 12, boxPad: 14, boxShadow: 2, boxBorder: 1, boxBorderColor: '#EDF2EF', boxOpacity: ''}
+      ? {boxBg: 'surface', boxRadius: 12, boxPad: 14, boxShadow: 2, boxBorder: 1, boxBorderColor: 'accentSoft', boxOpacity: ''}
       : kind === 'tip'
-        ? {boxBg: '#F2F7F4', boxRadius: 8, boxPad: 12, boxShadow: '', boxBorder: 1, boxBorderColor: '#D9E7DF', boxOpacity: ''}
+        ? {boxBg: 'accentSoft', boxRadius: 8, boxPad: 12, boxShadow: '', boxBorder: 1, boxBorderColor: 'accentSoft', boxOpacity: ''}
         : {boxBg: '', boxRadius: '', boxPad: '', boxShadow: '', boxBorder: '', boxBorderColor: '', boxOpacity: ''}
   const el = selected.value
   if (!el) return
@@ -87,6 +106,11 @@ function applyOutlineTitle() {
  <label v-if="selected.type === 'image'" :class="{hl: hl('imageUrl')}">图片地址（只允许 https）
   <input type="url" :value="selected.imageUrl || ''" placeholder="https://" @change="withHistory(() => { current.imageUrl = ($event.target as HTMLInputElement).value.trim() })"/>
  </label>
+ <!-- B1 图片按比例裁切：只存枚举；plan 里的 img 仍是字符串，裁切信息走 imgBox -->
+ <div v-if="selected.type === 'image'" class="form-grid">
+  <label :class="{hl: hl('inlineStyle.imgFit')}">填充方式<select :value="String(docVal(current, 'imgFit', 'widthFix'))" @change="setStyle(current, 'imgFit', ($event.target as HTMLSelectElement).value === 'widthFix' ? '' : ($event.target as HTMLSelectElement).value)"><option value="widthFix">宽度自适应</option><option value="aspectFill">裁切填充</option></select></label>
+  <label :class="{hl: hl('inlineStyle.imgRatio')}">裁切比例<select :value="String(docVal(current, 'imgRatio', ''))" @change="setStyle(current, 'imgRatio', ($event.target as HTMLSelectElement).value)"><option value="">不裁</option><option value="1:1">1:1</option><option value="4:3">4:3</option><option value="16:9">16:9</option><option value="3:4">3:4</option></select></label>
+ </div>
  <p class="muted small">位置/宽度/上间距按画布百分比算；字号按 375 宽填写（编辑器与手机同用 px，所见即所得）。</p>
  <div class="form-grid">
   <label v-for="f in NUM_STYLE" :key="f.k" :class="{hl: hl('inlineStyle.' + f.k)}">{{ f.n }}
@@ -98,8 +122,10 @@ function applyOutlineTitle() {
   <label :class="{hl: hl('inlineStyle.textStroke')}">描边<select :value="String(docVal(current, 'textStroke', 0))" @change="setStyle(current, 'textStroke', Number(($event.target as HTMLSelectElement).value) || '')"><option v-for="n in 4" :key="n" :value="n - 1">{{ n === 1 ? '无' : (n - 1) + ' 档' }}</option></select></label>
   <label :class="{hl: hl('inlineStyle.textShadow')}">文字阴影<select :value="String(docVal(current, 'textShadow', 0))" @change="setStyle(current, 'textShadow', Number(($event.target as HTMLSelectElement).value) || '')"><option v-for="n in 4" :key="n" :value="n - 1">{{ n === 1 ? '无' : (n - 1) + ' 档' }}</option></select></label>
   <label :class="{hl: hl('inlineStyle.textIndent')}">首行缩进<select :value="String(docVal(current, 'textIndent', 0))" @change="setStyle(current, 'textIndent', Number(($event.target as HTMLSelectElement).value) || '')"><option value="0">无</option><option value="1">1 字</option><option value="2">2 字</option></select></label>
-  <label :class="{hl: hl('inlineStyle.color')}">文字颜色<input type="color" :value="String(styleOf(current).color || '#333333')" @change="setStyle(current, 'color', ($event.target as HTMLInputElement).value)"/></label>
-  <label :class="{hl: hl('inlineStyle.backgroundColor')}">背景色<input type="color" :value="String(styleOf(current).backgroundColor || '#FFFFFF')" @change="setStyle(current, 'backgroundColor', ($event.target as HTMLInputElement).value)"/></label>
+  <label :class="{hl: hl('inlineStyle.listKind')}">列表<select :value="String(docVal(current, 'listKind', 'none'))" @change="setStyle(current, 'listKind', ($event.target as HTMLSelectElement).value === 'none' ? '' : ($event.target as HTMLSelectElement).value)"><option value="none">无</option><option value="bullet">圆点</option><option value="number">编号</option></select></label>
+  <label :class="{hl: hl('inlineStyle.listLevel')}">列表缩进<select :value="String(docVal(current, 'listLevel', 0))" @change="setStyle(current, 'listLevel', Number(($event.target as HTMLSelectElement).value) || '')"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></label>
+  <label :class="{hl: hl('inlineStyle.color')}">文字颜色<input type="color" :value="String(styleOf(current).color || '#333333')" @change="setStyle(current, 'color', ($event.target as HTMLInputElement).value)"/><select class="tok" :value="tok(current, 'color')" @change="setStyle(current, 'color', ($event.target as HTMLSelectElement).value || String(styleOf(current).color || '#333333'))"><option value="">自定义</option><option v-for="t in THEME_TOKENS" :key="t.v" :value="t.v">{{ t.n }}</option></select></label>
+  <label :class="{hl: hl('inlineStyle.backgroundColor')}">背景色<input type="color" :value="String(styleOf(current).backgroundColor || '#FFFFFF')" @change="setStyle(current, 'backgroundColor', ($event.target as HTMLInputElement).value)"/><select class="tok" :value="tok(current, 'backgroundColor')" @change="setStyle(current, 'backgroundColor', ($event.target as HTMLSelectElement).value)"><option value="">自定义</option><option v-for="t in THEME_TOKENS" :key="t.v" :value="t.v">{{ t.n }}</option></select></label>
  </div>
  <div v-if="styleOf(current).backgroundColor" class="actions">
   <button class="quiet" :disabled="busy" @click="setStyle(current, 'backgroundColor', '')">去掉背景色</button>
@@ -112,18 +138,18 @@ function applyOutlineTitle() {
  <p class="muted small">只选档位，不用写 CSS。画布和手机读同一份编译结果，两边一致。</p>
  <div class="form-grid">
   <label :class="{hl: hl('inlineStyle.noticeKind')}">提示块类型<select :value="String(docVal(current, 'noticeKind', ''))" @change="setStyle(current, 'noticeKind', ($event.target as HTMLSelectElement).value)"><option value="">无</option><option value="info">信息</option><option value="warn">注意</option><option value="success">已完成</option><option value="quote">引用</option></select></label>
-  <label>底色<select :value="String(styleOf(current).boxBg || '')" @change="setStyle(current, 'boxBg', ($event.target as HTMLSelectElement).value)"><option value="">无（透明）</option><option v-for="c in CARD_COLORS" :key="c.v" :value="c.v">{{ c.n }}</option></select></label>
+  <label>底色<select :value="String(docVal(current, 'boxBg', ''))" @change="setStyle(current, 'boxBg', ($event.target as HTMLSelectElement).value)"><option value="">无（透明）</option><option v-for="c in CARD_COLORS" :key="c.v" :value="c.v">{{ c.n }}</option><option v-for="t in THEME_TOKENS" :key="t.v" :value="t.v">{{ t.n }}</option></select></label>
   <label>圆角<select :value="String(styleOf(current).boxRadius ?? 0)" @change="setStyle(current, 'boxRadius', Number(($event.target as HTMLSelectElement).value) || '')"><option v-for="n in RADII" :key="n" :value="n">{{ n === 0 ? '直角' : n + ' px' }}</option></select></label>
   <label>内边距<select :value="String(styleOf(current).boxPad ?? 0)" @change="setStyle(current, 'boxPad', Number(($event.target as HTMLSelectElement).value) || '')"><option v-for="n in PADS" :key="n" :value="n">{{ n === 0 ? '无' : n + ' px' }}</option></select></label>
   <label>抬起<select :value="String(styleOf(current).boxShadow ?? 0)" @change="setStyle(current, 'boxShadow', Number(($event.target as HTMLSelectElement).value) || '')"><option v-for="n in 5" :key="n" :value="n - 1">{{ n === 1 ? '不抬起' : '第 ' + (n - 1) + ' 档' }}</option></select></label>
   <label>描边<select :value="String(styleOf(current).boxBorder ?? 0)" @change="setStyle(current, 'boxBorder', Number(($event.target as HTMLSelectElement).value) || '')"><option v-for="n in 3" :key="n" :value="n - 1">{{ n === 1 ? '无' : (n - 1) + ' px' }}</option></select></label>
-  <label v-if="styleOf(current).boxBorder">描边色<input type="color" :value="String(styleOf(current).boxBorderColor || '#E6EEE9')" @change="setStyle(current, 'boxBorderColor', ($event.target as HTMLInputElement).value)"/></label>
+  <label v-if="styleOf(current).boxBorder">描边色<input type="color" :value="String(styleOf(current).boxBorderColor || '#E6EEE9')" @change="setStyle(current, 'boxBorderColor', ($event.target as HTMLInputElement).value)"/><select class="tok" :value="tok(current, 'boxBorderColor')" @change="setStyle(current, 'boxBorderColor', ($event.target as HTMLSelectElement).value || String(styleOf(current).boxBorderColor || '#E6EEE9'))"><option value="">自定义</option><option v-for="t in THEME_TOKENS" :key="t.v" :value="t.v">{{ t.n }}</option></select></label>
   <label>透明度<select :value="String(styleOf(current).boxOpacity ?? 1)" @change="setStyle(current, 'boxOpacity', Number(($event.target as HTMLSelectElement).value) === 1 ? '' : Number(($event.target as HTMLSelectElement).value))"><option value="1">100%</option><option value="0.92">92%</option><option value="0.85">85%</option><option value="0.7">70%</option><option value="0.5">50%</option></select></label>
  </div>
  <h3 v-if="selected.type === 'frame'">装饰（形状）</h3>
 <div v-if="selected.type === 'frame'" class="form-grid">
- <label>填充色<input type="color" :value="String(styleOf(current).shapeFill || '#E8F1EC')" @change="setStyle(current, 'shapeFill', ($event.target as HTMLInputElement).value)"/></label>
- <label>描边色<input type="color" :value="String(styleOf(current).shapeStroke || '#D9E7DF')" @change="setStyle(current, 'shapeStroke', ($event.target as HTMLInputElement).value)"/></label>
+ <label>填充色<input type="color" :value="String(styleOf(current).shapeFill || '#E8F1EC')" @change="setStyle(current, 'shapeFill', ($event.target as HTMLInputElement).value)"/><select class="tok" :value="tok(current, 'shapeFill')" @change="setStyle(current, 'shapeFill', ($event.target as HTMLSelectElement).value || String(styleOf(current).shapeFill || '#E8F1EC'))"><option value="">自定义</option><option v-for="t in THEME_TOKENS" :key="t.v" :value="t.v">{{ t.n }}</option></select></label>
+ <label>描边色<input type="color" :value="String(styleOf(current).shapeStroke || '#D9E7DF')" @change="setStyle(current, 'shapeStroke', ($event.target as HTMLInputElement).value)"/><select class="tok" :value="tok(current, 'shapeStroke')" @change="setStyle(current, 'shapeStroke', ($event.target as HTMLSelectElement).value)"><option value="">自定义</option><option v-for="t in THEME_TOKENS" :key="t.v" :value="t.v">{{ t.n }}</option></select></label>
  <label>描边宽<select :value="String(styleOf(current).shapeStrokeWidth ?? 1)" @change="setStyle(current, 'shapeStrokeWidth', Number(($event.target as HTMLSelectElement).value))"><option v-for="n in 7" :key="n - 1" :value="n - 1">{{ n - 1 }} px</option></select></label>
 </div>
 
@@ -168,6 +194,8 @@ h3{font-size:14px;margin:20px 0 6px}
 .s-row textarea{flex:1;font-size:13px;line-height:1.5}
 .s-ops{display:flex;flex-direction:column;gap:4px}
 input[type=color]{height:34px;padding:2px;border-radius:7px}
+/* 主题色下拉：跟色块并排，一窄一宽，别把 300px 的左栏撑开 */
+select.tok{margin-top:4px;width:100%;font-size:12px;padding:2px 4px;border-radius:6px;border:1px solid #dbe6e0;background:#fff;color:#3d514a}
 /* 校验面板点「定位」后闪一下对应输入：不用文字说明，眼睛直接看到是哪个字段 */
 label.hl{background:#fff7e6;border-radius:8px;box-shadow:0 0 0 2px #f0c36d inset}
 label.hl input,label.hl select{outline:2px solid #f0a500}

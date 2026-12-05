@@ -73,14 +73,15 @@ export function seedDoc(): Row {
     schema: 'guide-layout/1',
     assets: [],
     styles: {
-      st_t: {fontSize: 26, fontWeight: 600, color: '#1F3A2E', lineHeight: 1.35},
+      // B4：新文档的强调色/正文色直接写主题 token，这样「换主题」从第一篇起就真的会变色。
+      st_t: {fontSize: 26, fontWeight: 600, color: 'text', lineHeight: 1.35},
       st_b: {fontSize: 16, color: '#333333', lineHeight: 1.9},
       st_n: {fontSize: 14, color: '#3D5A4C', lineHeight: 1.7},
     },
     elements: [
       {id: t, type: 'title', role: 'body', parentId: null, childIndex: 0, zOrder: 0, rect: {x: 0.04, y: 0, w: 0.92, h: null}, hStrategy: 'CONTENT', styleRefIds: ['st_t'], inlineStyle: {}, imageUrl: null, locked: false, visible: true},
-      {id: b, type: 'text', role: 'body', parentId: null, childIndex: 1, zOrder: 1, rect: {x: 0.04, y: 0.02, w: 0.92, h: null}, hStrategy: 'CONTENT', styleRefIds: ['st_b'], inlineStyle: {boxBg: '#FFFFFF', boxRadius: 12, boxPad: 14, boxShadow: 2, boxBorder: 1, boxBorderColor: '#EDF2EF'}, imageUrl: null, locked: false, visible: true},
-      {id: n, type: 'text', role: 'body', parentId: null, childIndex: 2, zOrder: 2, rect: {x: 0.04, y: 0.015, w: 0.92, h: null}, hStrategy: 'CONTENT', styleRefIds: ['st_n'], inlineStyle: {boxBg: '#F2F7F4', boxRadius: 8, boxPad: 12, boxBorder: 1, boxBorderColor: '#D9E7DF'}, imageUrl: null, locked: false, visible: true},
+      {id: b, type: 'text', role: 'body', parentId: null, childIndex: 1, zOrder: 1, rect: {x: 0.04, y: 0.02, w: 0.92, h: null}, hStrategy: 'CONTENT', styleRefIds: ['st_b'], inlineStyle: {boxBg: 'surface', boxRadius: 12, boxPad: 14, boxShadow: 2, boxBorder: 1, boxBorderColor: '#EDF2EF'}, imageUrl: null, locked: false, visible: true},
+      {id: n, type: 'text', role: 'body', parentId: null, childIndex: 2, zOrder: 2, rect: {x: 0.04, y: 0.015, w: 0.92, h: null}, hStrategy: 'CONTENT', styleRefIds: ['st_n'], inlineStyle: {boxBg: 'accentSoft', boxRadius: 8, boxPad: 12, boxBorder: 1, boxBorderColor: '#D9E7DF'}, imageUrl: null, locked: false, visible: true},
     ],
     sentences: [
       {id: uid('s'), elementId: t, order: 0, text: '标题写在这里'},
@@ -404,6 +405,17 @@ export function useGuideDocument() {
     })
   }
 
+  /**
+   * B4 主题：只改文档根上的 themeId 一个字段，不遍历改写元素样式。
+   * 选「墨绿（默认）」时删掉该键——缺省即 green，删键能让存量文档的规范化产物与指纹完全不变。
+   */
+  function setTheme(themeId: string) {
+    withHistory(() => {
+      if (!themeId || themeId === 'green') delete doc.value.themeId
+      else doc.value.themeId = themeId
+    })
+  }
+
   /* ---------------- 画布 -> 文档的坐标写回 ---------------- */
 
   function elementById(eid: string) {
@@ -544,7 +556,7 @@ export function useGuideDocument() {
     sentencesOf, elementById, rectOf, label,
     addBlock, addShape, setName, toggleVisible, toggleLocked, applyTemplate,
     removeBlock, moveBlock, reorderBlock,
-    addSentence, removeSentence, moveSentence, setSentenceText, setStyle,
+    addSentence, removeSentence, moveSentence, setSentenceText, setStyle, setTheme,
     applyRects, nudge, fixable, autoFix,
   }
 }
