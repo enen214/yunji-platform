@@ -23,11 +23,13 @@ const props = defineProps<{
   splitInfo: {before: number; after: number} | null
   /** B4 主题：green/ink/warm/blue，缺省 green。切换只写文档根一个字段。 */
   themeId: string
+  /** B6 导出中：下拉置灰并显示「导出中…」。 */
+  exporting: boolean
   /** 七个写入口共用同一个判断（差距清单第 3 条），骨架只消费结果，不自己写条件。 */
   guard: (action: GuardAction) => GuardResult
 }>()
 
-defineEmits<{
+const emit = defineEmits<{
   (e: 'back'): void
   (e: 'undo'): void
   (e: 'redo'): void
@@ -38,7 +40,16 @@ defineEmits<{
   (e: 'publish'): void
   (e: 'reload'): void
   (e: 'theme', value: string): void
+  (e: 'export', format: 'png' | 'pdf'): void
 }>()
+
+/** 导出下拉：选完立刻回到占位项，否则同一个格式没法连点第二次。 */
+function onExport(ev: Event) {
+  const el = ev.target as HTMLSelectElement
+  const format = el.value
+  el.value = ''
+  if (format === 'png' || format === 'pdf') emit('export', format)
+}
 
 const draftHint = computed(() => {
   if (!props.draftSaved) return ''
@@ -112,6 +123,16 @@ watch(saveHidden, async (hidden) => {
    <button v-if="guard('saveDraft').tier !== 'hide'" class="quiet" :aria-disabled="!guard('saveDraft').ok" :title="guardHint(guard('saveDraft'))" @click="$emit('save')">{{ draftSaved && !dirty ? '草稿已存' : '保存草稿' }}</button>
    <button ref="publishRef" class="primary" :aria-disabled="!guard('publish').ok" :title="guardHint(guard('publish'))" @click="$emit('publish')">{{ busy ? '处理中…' : '发布' }}</button>
   </div>
+  <!-- B6 导出：放在提交组之后，自成一组，不动上面三组的结构 -->
+  <div class="tool-group" role="group" aria-label="导出">
+   <label class="export-pick">导出
+    <select :disabled="exporting || busy" @change="onExport($event)">
+     <option value="" disabled selected>{{ exporting ? '导出中…' : '选择格式' }}</option>
+     <option value="png">长图 PNG</option>
+     <option value="pdf">PDF</option>
+    </select>
+   </label>
+  </div>
  </div>
  <p class="error" role="alert">{{ error }}<button v-if="conflict" class="quiet reload" @click="$emit('reload')">载入最新版本（放弃本地改动）</button></p>
  <p role="status">{{ notice }}</p>
@@ -136,8 +157,8 @@ watch(saveHidden, async (hidden) => {
 .ge-tools{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;margin:2px 0 12px;padding:8px 10px;background:#fff;border:1px solid #e3ece7;border-radius:12px;overflow-x:auto}
 .tool-group{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .tool-group button{white-space:nowrap}
-.theme-pick{display:flex;align-items:center;gap:6px;font-size:13px;color:#3d514a;white-space:nowrap}
-.theme-pick select{padding:4px 6px;border-radius:8px;border:1px solid #dbe6e0;background:#fff;font-size:13px}
+.theme-pick,.export-pick{display:flex;align-items:center;gap:6px;font-size:13px;color:#3d514a;white-space:nowrap}
+.theme-pick select,.export-pick select{padding:4px 6px;border-radius:8px;border:1px solid #dbe6e0;background:#fff;font-size:13px}
 .tool-sep{width:1px;height:20px;background:#e3ece7;flex:0 0 auto}
 .tool-spacer{flex:1 1 auto}
 .reload{margin-left:10px;padding:2px 8px;font-size:12px;border-radius:6px}

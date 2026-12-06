@@ -19,6 +19,18 @@ export async function request<T = any>(method: string, path: string, body?: unkn
   return (data.data ?? data) as T
 }
 export const get = <T = any>(path: string, params: Record<string,string|number|undefined> = {}) => request<T>('GET', path + (Object.keys(params).length ? '?' + new URLSearchParams(Object.entries(params).filter(([,v]) => v !== undefined).map(([k,v]) => [k,String(v)])) : ''))
+/** 取二进制（导出）：带 Authorization 与 Idempotency-Key，成功返回 Blob；失败时尽量解析 JSON 里的 msg 抛出。 */
+export async function requestBinary(path: string, body: unknown): Promise<Blob> {
+  const headers: Record<string,string> = { clientid: clientId, 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID().replaceAll('-', '') }
+  if (token()) headers.Authorization = `Bearer ${token()}`
+  const res = await fetch(base + path, {method: 'POST', headers, body: JSON.stringify(body)})
+  if (!res.ok) {
+    let msg = '导出失败'
+    try { const data = await res.json(); if (data?.msg) msg = String(data.msg) } catch { /* 非 JSON 响应（如网关返回的 HTML）就留默认文案 */ }
+    throw Object.assign(new Error(msg), {status: res.status})
+  }
+  return await res.blob()
+}
 export async function login(username: string, password: string, code = '', uuid = '') { const data = await request('POST', '/auth/login', { username, password, code, uuid, tenantId: '000000', clientId, grantType: 'password' }); sessionStorage.setItem('yunji.staff.token', data.access_token) }
 export async function logout() { try { await request('POST', '/auth/logout') } finally { sessionStorage.removeItem('yunji.staff.token') } }
 export async function upload(file: File) { const data = new FormData(); data.append('file', file); return request('POST', '/api/v1/admin/files', data) }

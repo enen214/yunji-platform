@@ -18,7 +18,7 @@ import PublishPanel from '../components/guide-editor/PublishPanel.vue'
 const route = useRoute()
 const router = useRouter()
 const s = useGuideEditor(() => String(route.params.id || ''))
-const {title, busy, dirty, draftSaved, loaded, canUndo, canRedo, error, notice, splitInfo, preview, conflict} = s
+const {title, busy, dirty, draftSaved, loaded, canUndo, canRedo, error, notice, splitInfo, preview, conflict, exporting} = s
 
 /**
  * 入口只消费 guard 的结论：不放行就只写一句原因 + 替代路径，绝不执行。
@@ -94,11 +94,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   :title="title" :busy="busy" :dirty="dirty" :draft-saved="draftSaved" :loaded="loaded"
   :can-undo="canUndo" :can-redo="canRedo" :error="error" :notice="notice" :split-info="splitInfo" :conflict="conflict"
   :theme-id="String(s.doc.value.themeId || 'green')"
+  :exporting="exporting"
   :guard="s.guard"
   @back="router.push('/articles')" @undo="s.undo()" @redo="s.redo()"
   @validate="run('validate', () => s.validate())"
   @split="run('split', () => s.splitByPunctuation())" @preview="openPreview()"
   @theme="onTheme"
+  @export="s.exportGuide($event)"
   @save="run('saveDraft', () => s.saveDraft())" @publish="run('publish', () => s.publish())" @reload="s.reloadAfterConflict()">
   <template #layers><LayerTree :s="s"/></template>
   <template #canvas><GuideCanvas :s="s"/></template>

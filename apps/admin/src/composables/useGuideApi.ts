@@ -5,7 +5,7 @@
  * 编译产物（plan）留在这一层，因为它是服务端算出来的，不是文档的一部分。
  */
 import {computed, ref} from 'vue'
-import {get, request} from '../api/client'
+import {get, request, requestBinary} from '../api/client'
 import {pct, round3, seedDoc, blankDoc, type GuideDocumentStore, type Row} from './useGuideDocument'
 
 export type Finding = {rule: string; level: string; elementId?: string | null; fieldPath?: string | null; message: string}
@@ -182,6 +182,37 @@ export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
     })
   }
 
+  /* ---------------- B6 导出：长图 PNG / PDF ---------------- */
+
+  /**
+   * 导出状态单独一个，不复用 busy：busy 会把「发布」按钮文案换成「处理中…」，
+   * 而导出要的是自己的「导出中…」，两者同时发生时谁也不能顶掉谁。
+   */
+  const exporting = ref(false)
+
+  /** 导出当前文档：服务端 canonicalize → 校验 → 编译 → 渲染，浏览器直接下载。失败原因写进 notice，不弹 alert。 */
+  async function exportGuide(format: 'png' | 'pdf') {
+    if (exporting.value) return
+    exporting.value = true
+    try {
+      const blob = await requestBinary('/api/v1/admin/articles/guide-layout/export', {
+        layout: JSON.stringify(d.doc.value),
+        format,
+      })
+      const name = `攻略-${title.value || '未命名'}.${format}`
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(blob)
+      a.download = name
+      a.click()
+      URL.revokeObjectURL(a.href)
+      d.notice.value = `已导出：${name}`
+    } catch (e) {
+      d.notice.value = `导出失败：${(e as Error).message || '未知错误'}`
+    } finally {
+      exporting.value = false
+    }
+  }
+
   /* ---------------- 渲染：只吃服务端编译的 StylePlan ---------------- */
 
   /** 编辑器改动后重新编译；350ms 防抖，避免每敲一个字都打接口。 */
@@ -333,7 +364,7 @@ export function useGuideApi(articleId: () => string, d: GuideDocumentStore) {
     plan, previewState, planBlocks, sentenceText,
     load, saveDraft, publish, validate, splitByPunctuation, closeCheck, focusFinding, focusField,
     rawStyleOf, stylePath, previewShape, setPreviewShape,
-    conflict, reloadAfterConflict,
+    conflict, reloadAfterConflict, exporting, exportGuide,
     schedulePreview, boxStyle, styleForSid, styleOf,
   }
 }
