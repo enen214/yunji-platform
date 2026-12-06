@@ -1,6 +1,8 @@
 import com.fasterxml.jackson.databind.JsonNode;
 import com.sunshine.yunji.content.article.domain.GuideStyleCompiler;
 
+import java.util.List;
+
 /**
  * StylePlan 形状契约用例：不需要 Maven、不连库、不起 Spring。
  *
@@ -126,6 +128,18 @@ public class PlanShapeProbe {
         check("CSS 命名色 transparent 原样透传，不被当非法 token 丢弃",
             "transparent".equals(namedPlan.path("styles").path("s4").path("color").asText()),
             namedPlan.path("styles").path("s4").toString());
+
+        // 小写/下划线/带数字的 token 拼错同样要丢：不能只靠「含大写」判定（accentdark 会漏成无效 CSS）
+        StringBuilder leaks = new StringBuilder();
+        for (String typo : List.of("accentdark", "accent_dark", "muted2", "textColor")) {
+            JsonNode p = GuideStyleCompiler.compile(document().replace("\"inlineStyle\":{\"fontSize\":20}",
+                "\"inlineStyle\":{\"color\":\"" + typo + "\"}"));
+            if (p.path("styles").path("s4").has("color")) leaks.append(typo).append(' ');
+        }
+        check("小写/下划线拼错的 token 也被丢弃", leaks.length() == 0, leaks.length() == 0 ? "accentdark/accent_dark/muted2/textColor 均已丢弃" : "漏了：" + leaks);
+        JsonNode redPlan = GuideStyleCompiler.compile(document().replace("\"inlineStyle\":{\"fontSize\":20}", "\"inlineStyle\":{\"color\":\"red\"}"));
+        check("CSS 命名色 red 原样透传", "red".equals(redPlan.path("styles").path("s4").path("color").asText()),
+            redPlan.path("styles").path("s4").toString());
 
         String bullets = document().replace("\"inlineStyle\":{\"fontSize\":20}", "\"inlineStyle\":{\"listKind\":\"bullet\"}");
         check("listKind=bullet → list:\"bullet\"",

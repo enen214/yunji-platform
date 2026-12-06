@@ -415,8 +415,9 @@ public final class GuideStyleCompiler {
      * 为守住「存量逐字节不变」，做了两点收敛：</p>
      * <ul>
      *   <li>box/shape 的历史行为是「非 hex 一律丢」，这里保持（{@code dropOther=true}，且 hex 继续大写化）；</li>
-     *   <li>句子 color/backgroundColor 历史上原样透传，所以 rgba(...) 等旧写法继续透传，
-     *       只丢弃「形似 token 的未知标识符」（如 accentDark），避免把它原样写进 plan。</li>
+     *   <li>句子 color/backgroundColor 历史上原样透传，所以 rgba(...)、white/red/transparent 继续透传，
+     *       只丢弃「形似 token 的未知标识符」（去分隔符后以某个 token 名开头，如 accentDark / accent_dark / muted2），
+     *       避免拼错的 token 原样写进 plan 变成无效 CSS。</li>
      * </ul>
      */
     private static String resolveColor(JsonNode value, Map<String, String> theme, boolean upperHex, boolean dropOther) {
@@ -432,10 +433,19 @@ public final class GuideStyleCompiler {
         if (token != null) return token;
         // 块级/形状：历史行为就是「非 hex 一律丢」，保持不动
         if (dropOther) return "";
-        // 句子色：历史行为是原样透传，所以 white / transparent / rgba(...) 必须留着；
-        // 只丢「形似主题 token 的未知标识符」（含大写的驼峰，如 accentDark），它进 plan 也不会生效。
-        if (text.matches("[A-Za-z][A-Za-z0-9_-]*") && text.matches(".*[A-Z].*")) return "";
+        // 句子色：历史行为是原样透传，所以 white / red / transparent / rgba(...) 必须留着；
+        // 只丢「形似 token 的未知标识符」（accentdark / accent_dark / muted2），避免拼错的 token 变成无效 CSS。
+        if (text.matches("[A-Za-z][A-Za-z0-9_-]*") && looksLikeToken(text)) return "";
         return raw;
+    }
+
+    /** 去掉 _ / - 后忽略大小写，看是否以某个主题 token 名开头。 */
+    private static boolean looksLikeToken(String name) {
+        String flat = name.replace("_", "").replace("-", "").toLowerCase(java.util.Locale.ROOT);
+        for (String key : COLOR_TOKENS) {
+            if (flat.startsWith(key.toLowerCase(java.util.Locale.ROOT))) return true;
+        }
+        return false;
     }
 
     /** token 名按原样匹配，再退一步忽略大小写（accentSoft 这种驼峰不能被 toLowerCase 掉）。 */
@@ -449,8 +459,8 @@ public final class GuideStyleCompiler {
     }
 
     /**
-     * B1 图片按比例裁切：只在 imgFit=aspectFill 或设了合法 imgRatio 时输出。
-     * 键序固定 fit → ratio；imgRatio 没设时不写该键。
+     * B1 图片按比例裁切：只有 imgFit=aspectFill 才输出；宽度自适应一律不裁（imgRatio 不生效）。
+     * 键序固定 fit → ratio；选了 aspectFill 却没给比例时按 1:1，避免「选了没反应」。
      */
     private static ObjectNode imgBoxOf(JsonNode inline) {
         if (inline == null || !inline.isObject()) return null;
