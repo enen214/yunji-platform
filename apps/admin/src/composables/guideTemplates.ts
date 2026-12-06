@@ -5,7 +5,8 @@
  * 这里的 id 是固定字符串而不是随机 uid：同一套模板每次打开都是同一份结构，
  * 方便以后按模板 id 做统计（哪套被用得最多）。
  *
- * 三套覆盖三种场景：简约（正式信息）、活泼（招新/活动）、手账（生活攻略）。
+ * 五套覆盖五种场景：简约（正式信息）、活泼（招新/活动）、手账（生活攻略）、
+ * 正式（通知/须知）、夜间（深色发布）。
  */
 import type {Row} from './useGuideDocument'
 
@@ -128,8 +129,67 @@ const journal: Row = {
   readingOrder: [],
 }
 
+/** 正式：无大色块、细描边白卡片、灰色提示条，适合通知/须知。 */
+const formal: Row = {
+  schema: 'guide-layout/1',
+  assets: [],
+  styles: STYLES,
+  elements: [
+    el('t1', 'title', 'body', 0, {x: 0.07, w: 0.86}, {fontSize: 28, fontWeight: 600, color: '#2B2F36', lineHeight: 1.35}),
+    el('img1', 'image', 'decorative', 1, {x: 0.07, w: 0.86, y: 0.02}, {imgFit: 'aspectFill', imgRatio: '16:9'}, {
+      name: '图片位', imageUrl: 'https://example.invalid/replace-with-your-image.png',
+    }),
+    el('b1', 'text', 'body', 2, {x: 0.07, w: 0.86, y: 0.03}, {
+      fontSize: 16, color: '#2B2F36', lineHeight: 1.9,
+      boxBg: '#FFFFFF', boxRadius: 4, boxPad: 16, boxShadow: 1, boxBorder: 1, boxBorderColor: '#E5E7EB',
+    }),
+    el('n1', 'text', 'body', 3, {x: 0.07, w: 0.86, y: 0.02}, {
+      fontSize: 14, color: '#4B5563', lineHeight: 1.7,
+      boxBg: '#F5F6F7', boxRadius: 4, boxPad: 12, boxBorder: 1, boxBorderColor: '#E5E7EB',
+    }),
+  ],
+  sentences: [
+    sentence('s_t1', 't1', 0, '在这里写标题'),
+    sentence('s_b1', 'b1', 1, '第一段正文，写清什么时候、在哪、谁能办。'),
+    sentence('s_b2', 'b1', 2, '第二段正文，一句话一件事，读者长按就能复制。'),
+    sentence('s_n1', 'n1', 3, '提示：这里放注意事项，比如截止时间或需要带的材料。'),
+  ],
+  readingOrder: [],
+}
+
+/** 夜间：深灰底 + 冷色文字 + 深色分隔线，不跟随主题换色。 */
+const dark: Row = {
+  schema: 'guide-layout/1',
+  assets: [],
+  styles: STYLES,
+  elements: [
+    el('t1', 'title', 'body', 0, {x: 0.06, w: 0.88}, {fontSize: 30, fontWeight: 600, color: '#EDEFF2', lineHeight: 1.3}),
+    el('img1', 'image', 'decorative', 1, {x: 0.06, w: 0.88, y: 0.02}, {imgFit: 'aspectFill', imgRatio: '16:9'}, {
+      name: '图片位', imageUrl: 'https://example.invalid/replace-with-your-image.png',
+    }),
+    el('b1', 'text', 'body', 2, {x: 0.06, w: 0.88, y: 0.03}, {
+      fontSize: 16, color: '#EDEFF2', lineHeight: 1.95,
+      boxBg: '#1E2228', boxRadius: 10, boxPad: 16, boxBorder: 1, boxBorderColor: '#333A44',
+    }),
+    el('d1', 'frame', 'decorative', 3, {x: 0.06, w: 0.88, y: 0.02}, {shapeKind: 'divider', shapeFill: '#11151A'}, {name: '分隔线'}),
+    el('n1', 'text', 'body', 4, {x: 0.06, w: 0.88, y: 0.02}, {
+      fontSize: 14, color: '#C9D1DB', lineHeight: 1.7,
+      boxBg: '#262B33', boxRadius: 8, boxPad: 12, boxBorder: 1, boxBorderColor: '#3A424D',
+    }),
+  ],
+  sentences: [
+    sentence('s_t1', 't1', 0, '在这里写标题'),
+    sentence('s_b1', 'b1', 1, '第一段正文，深色版适合夜间发布的活动和提醒。'),
+    sentence('s_b2', 'b1', 2, '第二段正文，文字尽量短，深底上长段落不好读。'),
+    sentence('s_n1', 'n1', 3, '提示：这里放关键提醒，比如集合时间和地点。'),
+  ],
+  readingOrder: [],
+}
+
 export const GUIDE_TEMPLATES: Tpl[] = [
   {id: 'minimal', name: '简约', hint: '深色标题 + 白卡片正文 + 提示块，信息类攻略最稳', doc: minimal},
   {id: 'lively', name: '活泼', hint: '绿色大标题带 + 圆形贴纸，招新、活动用', doc: lively},
   {id: 'journal', name: '手账', hint: '米白细框 + 编号步骤，流程类攻略用', doc: journal},
+  {id: 'formal', name: '正式', hint: '无大色块 + 细描边白卡片 + 灰色提示条，通知、须知用', doc: formal},
+  {id: 'dark', name: '夜间', hint: '深灰底 + 冷色文字 + 深色分隔线，夜间发布用（不随主题换色）', doc: dark},
 ]

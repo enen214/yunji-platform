@@ -63,7 +63,9 @@ public final class GuideStyleCompiler {
         // 提示块类型（B5）：必须是白名单成员，否则校验器会报「noticeKind 没有实现」的假警告
         "noticeKind",
         // 图片按比例裁切（B1）：只存枚举，plan 里原 img 仍是字符串 URL
-        "imgFit", "imgRatio");
+        "imgFit", "imgRatio",
+        // 分栏（B3）与图片形状（B1）：短标识符 / 0~2 整数 / 枚举
+        "colGroup", "colOrder", "imgShape");
 
     /** 阴影档位 → CSS。档位是给运营看的，CSS 只在这里出现一次。 */
     private static final String[] SHADOWS = {
@@ -238,6 +240,9 @@ public final class GuideStyleCompiler {
             .thenComparingDouble(el -> num(el.path("rect"), "y", 0))
             .thenComparingDouble(el -> num(el.path("rect"), "x", 0)));
 
+        // B3 分栏：只认「连续且 colGroup 相同」且成员数 ≥ 2 的行；孤块不输出任何新字段
+        Map<String, RowPos> rows = rowPositions(ordered);
+
         ObjectNode plan = JsonNodeFactory.instance.objectNode();
         // 形状版本：1 = styles 逐句展开；2 = styleTable + styleIndex（去重）。
         // 加这个字段是为了让读取方能判形状，而不是靠"有 styles 就用 styles"去猜。
@@ -271,6 +276,12 @@ public final class GuideStyleCompiler {
             int layer = layerNode.isNumber() ? (int) clampRange(layerNode.asInt(), 0, 4) : 0;
             // zOrder 上限夹到 99：元素上限 300，不夹的话同层 zOrder=150 会盖过上一层的 z=100
             block.put("z", layer * 100 + Math.min(99, Math.max(0, el.path("zOrder").asInt(0))));
+            RowPos row = rows.get(id);
+            if (row != null) {
+                block.put("rowId", row.id());
+                block.put("col", row.col());
+                block.put("cols", row.cols());
+            }
             JsonNode aspectNode = el.path("inlineStyle").path("aspectRatio");
             if (aspectNode.isNumber() && aspectNode.asDouble() > 0) block.put("aspect", round3(aspectNode.asDouble()));
             ObjectNode shape = shapeOf(el.path("inlineStyle"), theme);
@@ -400,6 +411,44 @@ public final class GuideStyleCompiler {
 
     public static java.util.Set<String> supportedShapeKinds() { return java.util.Set.copyOf(SHAPES); }
 
+    /** B3 分栏：一行成员在 plan 里的位置信息（只给命中分栏的块，孤块不产出）。 */
+    private record RowPos(String id, int col, int cols) {}
+
+    /**
+     * 把「连续且 colGroup 相同」的可见块识别成一行。
+     * 成员数 &lt; 2 视为没有分栏：运营误设一个孤立 colGroup 不会改变渲染，也不往 plan 里加字段。
+     */
+    private static Map<String, RowPos> rowPositions(List<JsonNode> ordered) {
+        Map<String, RowPos> rows = new LinkedHashMap<>();
+        for (int i = 0; i < ordered.size(); ) {
+            String group = colGroupOf(ordered.get(i));
+            int end = i;
+            if (group != null) {
+                while (end < ordered.size() && group.equals(colGroupOf(ordered.get(end)))) end++;
+            }
+            int count = end - i;
+            if (group != null && count >= 2) {
+                for (int k = i; k < end; k++) {
+                    rows.put(ordered.get(k).path("id").asText(""), new RowPos(group, colOrderOf(ordered.get(k)), count));
+                }
+                i = end;
+            } else {
+                i++;
+            }
+        }
+        return rows;
+    }
+
+    /** colGroup 只认短标识符（^[A-Za-z0-9_-]{1,16}$）；非法值当没写。 */
+    private static String colGroupOf(JsonNode el) {
+        String group = el.path("inlineStyle").path("colGroup").asText("").trim();
+        return group.matches("[A-Za-z0-9_-]{1,16}") ? group : null;
+    }
+
+    private static int colOrderOf(JsonNode el) {
+        return (int) clampRange(num(el.path("inlineStyle"), "colOrder", 0), 0, 2);
+    }
+
     private static double round3(double v) { return Math.round(v * 1000d) / 1000d; }
 
     /** 主题色板；缺省或未识别的 themeId 一律按 green（不抛异常、不中断编译）。 */
@@ -464,6 +513,15 @@ public final class GuideStyleCompiler {
      */
     private static ObjectNode imgBoxOf(JsonNode inline) {
         if (inline == null || !inline.isObject()) return null;
+        // B1 圆形头像：形状优先于填充方式/比例，圆形必须 1:1（imgRatio 忽略）
+        String shape = inline.path("imgShape").asText("").trim().toLowerCase(java.util.Locale.ROOT);
+        if ("circle".equals(shape)) {
+            ObjectNode circle = JsonNodeFactory.instance.objectNode();
+            circle.put("fit", "aspectFill");
+            circle.put("ratio", "1:1");
+            circle.put("shape", "circle");
+            return circle;
+        }
         String fitRaw = inline.path("imgFit").asText("").trim();
         String fit = IMG_FITS.contains(fitRaw) ? fitRaw : "widthFix";
         // 「宽度自适应」= 不裁：这时比例一律不生效。

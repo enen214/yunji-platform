@@ -133,22 +133,64 @@ export function useGuideDocument() {
     })
   }
 
-  /** 阅读顺序恒等于「块顺序 + 块内句子顺序」，任何改动后都重算一遍，保证不会漏句。 */
+  /** 分栏组 id：与后端 GuideStyleCompiler 同一口径（^[A-Za-z0-9_-]{1,16}$），非法值当没写。 */
+  function colGroupOf(el: Row | null | undefined): string {
+    const raw = String(el?.inlineStyle?.colGroup || '').trim()
+    return /^[A-Za-z0-9_-]{1,16}$/.test(raw) ? raw : ''
+  }
+
+  function colOrderOf(el: Row): number {
+    return clamp(Number(el?.inlineStyle?.colOrder) || 0, 0, 2)
+  }
+
+  /** 从 start 开始、colGroup 相同的连续块；没有分组返回 null。 */
+  function rowRun(list: Row[], start: number): Row[] | null {
+    const group = colGroupOf(list[start])
+    if (!group) return null
+    let end = start
+    while (end < list.length && colGroupOf(list[end]) === group) end++
+    return list.slice(start, end)
+  }
+
+  /**
+   * 阅读顺序恒等于「块顺序 + 块内句子顺序」，任何改动后都重算一遍，保证不会漏句。
+   * B3 分栏例外：同一行的块按 colOrder 从左到右进阅读顺序（长按复制才会「左块…右块…」），
+   * 行与行之间仍保持原有相对顺序。
+   */
   function rebuild() {
     const els = elements.value
-    const ordered: Row[] = []
-    els.forEach((el) => {
+    const ownOf = (el: Row): Row[] => {
       const own = (doc.value.sentences || []).filter((s: Row) => s.elementId === el.id)
       own.sort((a: Row, b: Row) => Number(a.order || 0) - Number(b.order || 0))
-      own.forEach((s: Row, i: number) => {
+      return own
+    }
+    // 物理顺序：仍按块（图层）顺序，分栏只影响 readingOrder，不动 sentences 数组
+    const physical: Row[] = []
+    els.forEach((el) => {
+      ownOf(el).forEach((s: Row, i: number) => {
         s.order = i
-        ordered.push(s)
+        physical.push(s)
       })
     })
     // 没有归属元素的句子（理论上不该存在）追加在最后，避免静默丢内容
     const orphans = (doc.value.sentences || []).filter((s: Row) => !els.some((el) => el.id === s.elementId))
-    doc.value.sentences = ordered.concat(orphans)
-    doc.value.readingOrder = doc.value.sentences.map((s: Row) => s.id)
+    doc.value.sentences = physical.concat(orphans)
+
+    // 阅读顺序：同一行内按 colOrder 从左到右，行与行之间保持原有相对顺序
+    const reading: string[] = []
+    for (let i = 0; i < els.length; ) {
+      const run = rowRun(els, i)
+      if (run && run.length >= 2) {
+        run.slice().sort((a: Row, b: Row) => colOrderOf(a) - colOrderOf(b))
+          .forEach((el: Row) => ownOf(el).forEach((s: Row) => reading.push(s.id)))
+        i += run.length
+      } else {
+        ownOf(els[i]).forEach((s: Row) => reading.push(s.id))
+        i++
+      }
+    }
+    orphans.forEach((s: Row) => reading.push(s.id))
+    doc.value.readingOrder = reading
   }
 
   function withHistory(fn: () => void) {
@@ -353,6 +395,73 @@ export function useGuideDocument() {
     })
   }
 
+  /* ---------------- 分栏（B3） ---------------- */
+
+  /**
+   * 与上一块并排（一行最多两栏）。
+   * 只有当「上一块」本身不在别的行里时才允许；否则两栏变三栏，左右关系说不清。
+   * 这块原先在别的行里的话，先把旧行拆掉，避免同组被隔开。
+   */
+  function groupWithPrev(el: Row) {
+    if (!el || !ensureEditable(el)) return
+    const list = elements.value
+    const at = list.findIndex((x) => x.id === el.id)
+    if (at <= 0) {
+      notice.value = '这是第一块，没有可以并排的上一块。'
+      return
+    }
+    const prev = list[at - 1]
+    if (!ensureEditable(prev)) return
+    const prevGroup = colGroupOf(prev)
+    if (prevGroup && prevGroup === colGroupOf(el)) {
+      notice.value = '这两块已经是并排了。'
+      return
+    }
+    let start = at - 1
+    while (prevGroup && start > 0 && colGroupOf(list[start - 1]) === prevGroup) start--
+    const prevRun = prevGroup ? list.slice(start, at) : [prev]
+    if (prevRun.length >= 2) {
+      notice.value = '一行最多两栏：上一块已经和别的块并排了。'
+      return
+    }
+    const group = prevGroup || uid('g')
+    const old = colGroupOf(el)
+    withHistory(() => {
+      if (old && old !== group) {
+        list.forEach((x) => {
+          if (colGroupOf(x) === old) {
+            delete x.inlineStyle.colGroup
+            delete x.inlineStyle.colOrder
+          }
+        })
+      }
+      // 真正并排：左块 4%~50%，右块 50%~96%（canvas / 导出 / 端上同一份坐标）
+      prev.rect = Object.assign({}, prev.rect || {}, {x: 0.04, w: 0.46})
+      el.rect = Object.assign({}, el.rect || {}, {x: 0.5, w: 0.46})
+      prev.inlineStyle = Object.assign({}, prev.inlineStyle || {}, {colGroup: group, colOrder: 0})
+      el.inlineStyle = Object.assign({}, el.inlineStyle || {}, {colGroup: group, colOrder: 1})
+    })
+    notice.value = '已并排：左栏是上一块，右栏是这块。想取消点「取消本行分栏」。'
+  }
+
+  /** 清空本块与同组所有块的 colGroup/colOrder，恢复独占一行。 */
+  function ungroup(el: Row) {
+    if (!el || !ensureEditable(el)) return
+    const group = colGroupOf(el)
+    if (!group) {
+      notice.value = '这块没有并排，不用取消。'
+      return
+    }
+    withHistory(() => {
+      elements.value.forEach((x) => {
+        if (colGroupOf(x) !== group) return
+        delete x.inlineStyle.colGroup
+        delete x.inlineStyle.colOrder
+      })
+    })
+    notice.value = '已取消这一行的分栏。'
+  }
+
   /* ---------------- 句子操作 ---------------- */
 
   function addSentence(el: Row) {
@@ -555,7 +664,7 @@ export function useGuideDocument() {
     rebuild, withHistory, undo, redo, ensureSelection, bindChangeHandler,
     sentencesOf, elementById, rectOf, label,
     addBlock, addShape, setName, toggleVisible, toggleLocked, applyTemplate,
-    removeBlock, moveBlock, reorderBlock,
+    removeBlock, moveBlock, reorderBlock, groupWithPrev, ungroup,
     addSentence, removeSentence, moveSentence, setSentenceText, setStyle, setTheme,
     applyRects, nudge, fixable, autoFix,
   }

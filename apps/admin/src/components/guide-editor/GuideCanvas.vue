@@ -62,15 +62,67 @@ function prefixOf(sid: string) {
 }
 
 /**
- * B1 图片定比容器：只有 plan 给了 imgBox 才走这里（没有 imgBox 时保持原来的宽度自适应）。
- * 比例来自 plan.imgBox.ratio，圆角吃块级 boxRadius。
+ * B3 分栏：连续且 rowId 相同的块合成一行（≥2 块才算）。
+ * 单块仍包一层行容器（display:block），把 mt 挪到容器上——版式与原来一模一样。
  */
-function imgBoxStyle(block: Record<string, any>) {
-  const out: Record<string, any> = Object.assign({}, boxStyle(block), {overflow: 'hidden'})
+const planRows = computed(() => {
+  const list = planBlocks.value as Record<string, any>[]
+  const out: {key: string; blocks: Record<string, any>[]}[] = []
+  for (let i = 0; i < list.length; ) {
+    const rowId = String(list[i].rowId || '')
+    if (rowId) {
+      let end = i
+      while (end < list.length && String(list[end].rowId || '') === rowId) end++
+      if (end - i >= 2) {
+        out.push({key: 'row-' + rowId, blocks: list.slice(i, end)})
+        i = end
+        continue
+      }
+    }
+    out.push({key: String(list[i].id), blocks: [list[i]]})
+    i++
+  }
+  return out
+})
+
+/** 行内块的有效坐标：优先拖动 override，否则吃 plan 的百分比。 */
+function rectOfBlock(block: Record<string, any>) {
+  const o = dragOverride.value[block.id]
+  return {x: o ? o.x : pct(block.ml) / 100, w: o ? o.w : pct(block.w, 100) / 100}
+}
+
+/**
+ * flex 行里 margin-left 是「间隙」不是「绝对左边」：
+ * 首块用自身 x，后面的块用「自身 x − 上一块右边界」，正常布局时就是两栏贴合的间隙。
+ */
+function rowLeft(index: number, blocks: Record<string, any>[]) {
+  const cur = rectOfBlock(blocks[index])
+  if (index === 0) return cur.x
+  const prev = rectOfBlock(blocks[index - 1])
+  return Math.max(0, cur.x - (prev.x + prev.w))
+}
+
+/** 行容器：多块走 flex，行内各块 mt 统一取首块的 mt；单块保持块级流。 */
+function rowStyle(blocks: Record<string, any>[]): Record<string, any> {
+  const o = dragOverride.value[blocks[0].id]
+  const mt = o ? o.y : pct(blocks[0].mt) / 100
+  if (blocks.length < 2) return {marginTop: round3(mt * 100) + '%'}
+  return {display: 'flex', alignItems: 'flex-start', flexWrap: 'nowrap', width: '100%', marginTop: round3(mt * 100) + '%'}
+}
+
+/**
+ * B1 图片定比容器：只有 plan 给了 imgBox 才走这里（没有 imgBox 时保持原来的宽度自适应）。
+ * 比例来自 plan.imgBox.ratio，圆角吃块级 boxRadius；圆形头像用 50% 裁切。
+ */
+function imgBoxStyle(block: Record<string, any>, flat = false, left = -1) {
+  const out: Record<string, any> = Object.assign({}, boxStyle(block, flat, left), {overflow: 'hidden'})
   const ratio = String((block.imgBox || {}).ratio || '')
   if (ratio) out.aspectRatio = ratio.replace(':', ' / ')
-  const radius = Number((block.box || {}).radius)
-  if (Number.isFinite(radius) && radius > 0) out.borderRadius = radius + 'px'
+  if (String((block.imgBox || {}).shape || '') === 'circle') out.borderRadius = '50%'
+  else {
+    const radius = Number((block.box || {}).radius)
+    if (Number.isFinite(radius) && radius > 0) out.borderRadius = radius + 'px'
+  }
   return out
 }
 const dragOverride = ref<Record<string, {x: number; y: number; w: number}>>({})
@@ -83,6 +135,8 @@ let dragState:
       canvasW: number
       ids: string[]
       base: Record<string, {x: number; y: number; w: number}>
+      /** 拖动开始时块顶边相对画布的像素（含 zoom 换算），用来画纵向参考线。 */
+      startTop: number
     }
   | null = null
 
@@ -91,12 +145,13 @@ function zoomBy(delta: number) {
 }
 
 /** 块外框：编译产物给百分比；拖动过程中用本地 override，避免等接口回来才跟手。 */
-function boxStyle(block: Record<string, any>) {
+function boxStyle(block: Record<string, any>, flat = false, left = -1) {
   const o = dragOverride.value[block.id]
-  const x = o ? o.x : pct(block.ml) / 100
+  const x = left >= 0 ? left : (o ? o.x : pct(block.ml) / 100)
   const y = o ? o.y : pct(block.mt) / 100
   const w = o ? o.w : pct(block.w, 100) / 100
-  const out: Record<string, any> = {marginLeft: round3(x * 100) + '%', width: round3(w * 100) + '%', marginTop: round3(y * 100) + '%'}
+  // 分栏行内：上间距统一由行容器承担，成员自身 mt 归零
+  const out: Record<string, any> = {marginLeft: round3(x * 100) + '%', width: round3(w * 100) + '%', marginTop: flat ? '0' : round3(y * 100) + '%'}
   const z = Number(block.z)
   if (Number.isFinite(z) && z !== 0) out.zIndex = String(z)
   // 块级质感（需求书 A1）：plan.box 是服务端翻译好的确定值，画布与手机读同一份，所见即所得
@@ -167,6 +222,8 @@ function shapeStyle(shape: Record<string, any>) {
 
 /** 吸附参考线的位置（百分比 0~1），拖动时显示一条竖线。 */
 const snapLine = ref<number | null>(null)
+/** 纵向吸附参考线（像素，相对画布顶部），拖 y 时显示一条横线。 */
+const snapLineY = ref<number | null>(null)
 
 /** 候选吸附位：其他块的左右边缘与中线、画布两侧留白、水平居中。阈值 6px。 */
 function snapX(value: number, width: number, canvasW: number): {x: number; hit: number | null} {
@@ -192,6 +249,25 @@ function snapX(value: number, width: number, canvasW: number): {x: number; hit: 
   return {x: clamp(best, 0, 1 - width), hit}
 }
 
+/** 纵向候选吸附位：其他块的上间距 mt（y），阈值与横向同为 6px。 */
+function snapY(value: number, canvasW: number): {y: number; hit: boolean} {
+  const threshold = 6 / canvasW
+  let best = value
+  let hit = false
+  let bestGap = threshold
+  for (const e of elements.value) {
+    if (dragState && dragState.ids.includes(String(e.id))) continue
+    const c = pct(e.rect?.y)
+    const gap = Math.abs(c - value)
+    if (gap < bestGap) {
+      bestGap = gap
+      best = c
+      hit = true
+    }
+  }
+  return {y: clamp(best, 0, 0.95), hit}
+}
+
 function onCanvasDown(ev: PointerEvent) {
   if (ev.button !== 0) return
   const canvasEl = ev.currentTarget as HTMLElement
@@ -204,7 +280,7 @@ function onCanvasDown(ev: PointerEvent) {
   if (handle) {
     const bid = handle.dataset.bid || ''
     if (!bid) return
-    dragState = {mode: 'resize', startX: ev.clientX, startY: ev.clientY, canvasW, ids: [bid], base: {[bid]: rectOf(bid)}}
+    dragState = {mode: 'resize', startX: ev.clientX, startY: ev.clientY, canvasW, ids: [bid], base: {[bid]: rectOf(bid)}, startTop: 0}
     canvasEl.setPointerCapture(ev.pointerId)
     ev.preventDefault()
     return
@@ -225,14 +301,15 @@ function onCanvasDown(ev: PointerEvent) {
       base[x] = rectOf(x)
     })
     // 块顺序由图层（childIndex）决定，y 只是这一块的上间距，所以纵向可以自由拖、不会跳位。
-    dragState = {mode: 'move', startX: ev.clientX, startY: ev.clientY, canvasW, ids, base}
+    const startTop = (blockEl.getBoundingClientRect().top - box.top) / zoom.value
+    dragState = {mode: 'move', startX: ev.clientX, startY: ev.clientY, canvasW, ids, base, startTop}
     canvasEl.setPointerCapture(ev.pointerId)
     ev.preventDefault()
     return
   }
   // 空白处按下：框选
   if (!ev.shiftKey) selection.value = []
-  dragState = {mode: 'marquee', startX: ev.clientX, startY: ev.clientY, canvasW, ids: [], base: {}}
+  dragState = {mode: 'marquee', startX: ev.clientX, startY: ev.clientY, canvasW, ids: [], base: {}, startTop: 0}
   marquee.value = {x: ev.clientX - box.left, y: ev.clientY - box.top, w: 0, h: 0}
   canvasEl.setPointerCapture(ev.pointerId)
 }
@@ -257,10 +334,28 @@ function onCanvasMove(ev: PointerEvent) {
     const b = st.base[eid]
     if (!b) continue
     if (st.mode === 'move') {
-      const raw = clamp(b.x + dx / st.canvasW, 0, 1 - b.w)
-      const snapped = snapX(raw, b.w, st.canvasW)
-      if (st.ids.length === 1) snapLine.value = snapped.hit
-      next[eid] = {x: snapped.x, y: clamp(b.y + dy / st.canvasW, 0, 0.95), w: b.w}
+      const rawY = clamp(b.y + dy / st.canvasW, 0, 0.95)
+      let x = clamp(b.x + dx / st.canvasW, 0, 1 - b.w)
+      let y = rawY
+      if (ev.altKey) {
+        // Alt 临时不吸附：完全不改坐标，也不画参考线
+        snapLine.value = null
+        snapLineY.value = null
+      } else {
+        const sx = snapX(x, b.w, st.canvasW)
+        x = sx.x
+        const sy = snapY(rawY, st.canvasW)
+        y = sy.y
+        if (st.ids.length === 1) {
+          snapLine.value = sx.hit
+          // 横线画在被拖块的顶边：拖动只改 mt，顶边位移就等于 dy
+          snapLineY.value = sy.hit ? st.startTop + dy / zoom.value : null
+        } else {
+          snapLine.value = null
+          snapLineY.value = null
+        }
+      }
+      next[eid] = {x, y, w: b.w}
     }
     else next[eid] = {x: b.x, y: b.y, w: clamp(b.w + dx / st.canvasW, 0.05, 1 - b.x)}
   }
@@ -296,6 +391,7 @@ function onCanvasUp(ev: PointerEvent) {
     return
   }
   snapLine.value = null
+  snapLineY.value = null
   const next = dragOverride.value
   // 不清 override：applyRects 只是写文档，plan 要等预览接口回来（350ms 防抖 + 往返）。
   // 这一段时间如果按 plan 旧坐标渲染，就是"松手弹回原位、再闪到新位置"。
@@ -326,25 +422,28 @@ function onCanvasUp(ev: PointerEvent) {
 </div>
 <div class="canvas-wrap">
  <div class="canvas" :style="{zoom}" @pointerdown="onCanvasDown" @pointermove="onCanvasMove" @pointerup="onCanvasUp" @pointercancel="onCanvasUp">
-  <template v-for="b in planBlocks" :key="b.id">
-   <!-- B1：有 imgBox 才包定比容器；没有时下面这一支保持原来的宽度自适应，一行不改 -->
-   <div v-if="b.img && b.imgBox" class="c-imgbox" :data-bid="b.id" :class="{on: selection.includes(b.id)}" :style="imgBoxStyle(b)">
-    <img class="c-img-fill" :src="b.img" alt=""/>
-   </div>
-   <img v-else-if="b.img !== undefined && b.img !== null" class="c-img" :data-bid="b.id" :src="b.img" :style="boxStyle(b)" :class="{on: selection.includes(b.id)}" alt=""/>
-   <div v-else-if="b.shape" class="c-shape" :data-bid="b.id" :class="{on: selection.includes(b.id)}" :style="Object.assign({}, boxStyle(b), shapeStyle(b.shape))"></div>
-   <div v-else class="c-block" :data-bid="b.id" :class="{on: selection.includes(b.id)}" :style="boxStyle(b)">
-    <span v-if="b.notice" class="c-notice" :style="{color: (b.box && b.box.bar) || '#2E6B9E'}">{{ noticeLabel(b.notice.kind) }}</span>
-    <span v-for="sid in (b.sids || [])" :key="sid" class="c-s" :style="styleForSid(sid)">{{ prefixOf(sid) }}{{ sentenceText[sid] }}</span>
-    <span v-if="!(b.sids || []).length" class="c-ph">（空块，右侧加一句）</span>
-    <span v-if="selection.includes(b.id)" class="rs-handle" :data-bid="b.id"></span>
-   </div>
-  </template>
+  <div v-for="row in planRows" :key="row.key" class="c-row" :class="{flex: row.blocks.length > 1}" :style="rowStyle(row.blocks)">
+   <template v-for="(b, bi) in row.blocks" :key="b.id">
+    <!-- B1：有 imgBox 才包定比容器；没有时下面这一支保持原来的宽度自适应，一行不改 -->
+    <div v-if="b.img && b.imgBox" class="c-imgbox" :data-bid="b.id" :class="{on: selection.includes(b.id)}" :style="imgBoxStyle(b, true, rowLeft(bi, row.blocks))">
+     <img class="c-img-fill" :src="b.img" alt=""/>
+    </div>
+    <img v-else-if="b.img !== undefined && b.img !== null" class="c-img" :data-bid="b.id" :src="b.img" :style="boxStyle(b, true, rowLeft(bi, row.blocks))" :class="{on: selection.includes(b.id)}" alt=""/>
+    <div v-else-if="b.shape" class="c-shape" :data-bid="b.id" :class="{on: selection.includes(b.id)}" :style="Object.assign({}, boxStyle(b, true, rowLeft(bi, row.blocks)), shapeStyle(b.shape))"></div>
+    <div v-else class="c-block" :data-bid="b.id" :class="{on: selection.includes(b.id)}" :style="boxStyle(b, true, rowLeft(bi, row.blocks))">
+     <span v-if="b.notice" class="c-notice" :style="{color: (b.box && b.box.bar) || '#2E6B9E'}">{{ noticeLabel(b.notice.kind) }}</span>
+     <span v-for="sid in (b.sids || [])" :key="sid" class="c-s" :style="styleForSid(sid)">{{ prefixOf(sid) }}{{ sentenceText[sid] }}</span>
+     <span v-if="!(b.sids || []).length" class="c-ph">（空块，右侧加一句）</span>
+     <span v-if="selection.includes(b.id)" class="rs-handle" :data-bid="b.id"></span>
+    </div>
+   </template>
+  </div>
   <div v-for="el in pending" :key="'pending-' + el.id" class="c-pending" :data-bid="el.id" :class="{on: selection.includes(el.id)}" :style="pendingStyle(el)">
    <span class="c-pending-t">{{ pendingLabel(el) }}</span>
    <span v-if="selection.includes(el.id)" class="rs-handle" :data-bid="el.id"></span>
   </div>
   <div v-if="snapLine !== null" class="snap-line" :style="{left: (snapLine * 100) + '%'}"></div>
+  <div v-if="snapLineY !== null" class="snap-line-h" :style="{top: snapLineY + 'px'}"></div>
   <div v-if="marquee" class="marquee" :style="{left: marquee.x + 'px', top: marquee.y + 'px', width: marquee.w + 'px', height: marquee.h + 'px'}"></div>
   <p v-if="!elements.length" class="empty">文档是空的，从左栏「+ 标题块 / + 正文块」开始。</p>
   <p v-else-if="!planBlocks.length" class="empty">{{ previewState === 'stale' ? '文档还有阻断项，先按右侧提示改完再编译' : '正在编译排版…' }}</p>
@@ -375,7 +474,10 @@ h2{font-size:16px;margin:0 0 6px}
 .rs-handle{position:absolute;right:-5px;bottom:-5px;width:11px;height:11px;border-radius:3px;background:#176b61;border:2px solid #fff;box-shadow:0 0 0 1px #176b61;cursor:nwse-resize}
 .c-shape{position:relative;box-sizing:border-box;cursor:grab;min-height:2px}
 .c-shape.on{outline:1px dashed #176b61;outline-offset:3px}
+.c-row{box-sizing:border-box}
+.c-row.flex > *{flex:0 0 auto;min-width:0}
 .snap-line{position:absolute;top:0;bottom:0;width:1px;background:#e0663a;pointer-events:none;z-index:98}
+.snap-line-h{position:absolute;left:0;right:0;height:1px;background:#e0663a;pointer-events:none;z-index:98}
 .marquee{position:absolute;border:1px dashed #176b61;background:#176b6114;pointer-events:none;z-index:99}
 .c-pending{box-sizing:border-box;border:1px dashed #c9a227;border-radius:6px;background:#fffbf0;padding:8px 10px;cursor:grab}
 .c-pending.on{outline:1px dashed #176b61;outline-offset:3px}

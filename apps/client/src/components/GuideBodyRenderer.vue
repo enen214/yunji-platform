@@ -2,19 +2,21 @@
   <view class="guide-body">
     <!-- 有 StylePlan：块顺序、坐标、样式全部按服务端编译结果渲染，前端不做任何样式合并 -->
     <template v-if="planBlocks.length">
-      <template v-for="b in planBlocks" :key="b.id">
-        <!-- B1：plan 给了 imgBox 才包定比容器；没有时下面这一支保持原来的宽度自适应 -->
-        <view v-if="b.img && b.imgBox" class="gl-imgbox" :style="imgBoxStyle(b)" :data-eid="b.id">
-          <image class="gl-img-fill" :src="b.img" mode="aspectFill" :style="'width:100%;height:100%;display:block'"/>
-        </view>
-        <image v-else-if="b.img" class="gl-img" :src="b.img" mode="widthFix" :style="boxStyle(b)" :data-eid="b.id"/>
-        <view v-else-if="b.shape" class="gl-shape" :style="Object.assign({}, boxStyle(b), shapeStyle(b.shape))"/>
-        <view v-else class="gl-block" :style="boxStyle(b)">
-          <text v-if="b.notice" class="gl-notice" :style="noticeStyle(b)">{{ noticeLabel(b.notice.kind) }}</text>
-          <text v-for="sid in (b.sids||[])" :key="sid" class="gl-s" user-select :data-sid="sid" :data-order="orderOf(sid)"
-            :style="styleForSid(sid)">{{ prefixOf(sid) }}{{ textOf(sid) }}</text>
-        </view>
-      </template>
+      <view v-for="row in planRows" :key="row.key" class="gl-row" :class="{ flex: row.blocks.length > 1 }" :style="rowStyle(row.blocks)">
+        <template v-for="(b, bi) in row.blocks" :key="b.id">
+          <!-- B1：plan 给了 imgBox 才包定比容器；没有时下面这一支保持原来的宽度自适应 -->
+          <view v-if="b.img && b.imgBox" class="gl-imgbox" :style="imgBoxStyle(b, true, rowLeft(bi, row.blocks))" :data-eid="b.id">
+            <image class="gl-img-fill" :src="b.img" mode="aspectFill" :style="'width:100%;height:100%;display:block'"/>
+          </view>
+          <image v-else-if="b.img" class="gl-img" :src="b.img" mode="widthFix" :style="boxStyle(b, true, rowLeft(bi, row.blocks))" :data-eid="b.id"/>
+          <view v-else-if="b.shape" class="gl-shape" :style="Object.assign({}, boxStyle(b, true, rowLeft(bi, row.blocks)), shapeStyle(b.shape))"/>
+          <view v-else class="gl-block" :style="boxStyle(b, true, rowLeft(bi, row.blocks))">
+            <text v-if="b.notice" class="gl-notice" :style="noticeStyle(b)">{{ noticeLabel(b.notice.kind) }}</text>
+            <text v-for="sid in (b.sids||[])" :key="sid" class="gl-s" user-select :data-sid="sid" :data-order="orderOf(sid)"
+              :style="styleForSid(sid)">{{ prefixOf(sid) }}{{ textOf(sid) }}</text>
+          </view>
+        </template>
+      </view>
     </template>
     <!-- 老文档没有 plan（本次升级前保存的）：按阅读顺序降级成纯文本，样式交给页面默认值 -->
     <template v-else>
@@ -86,13 +88,58 @@ function orderOf(sid: string) {
   return i === undefined ? '' : String(i)
 }
 
+/** 块顺序由 plan.blocks 决定；B3 分栏时连续 rowId 相同的块合成一行（≥2 块才算）。 */
+const planRows = computed<{ key: string; blocks: Row[] }[]>(() => {
+  const list = planBlocks.value
+  const out: { key: string; blocks: Row[] }[] = []
+  for (let i = 0; i < list.length; ) {
+    const rowId = String(list[i].rowId || '')
+    if (rowId) {
+      let end = i
+      while (end < list.length && String(list[end].rowId || '') === rowId) end++
+      if (end - i >= 2) {
+        out.push({ key: 'row-' + rowId, blocks: list.slice(i, end) })
+        i = end
+        continue
+      }
+    }
+    out.push({ key: String(list[i].id), blocks: [list[i]] })
+    i++
+  }
+  return out
+})
+
+/** 行容器：多块 flex 并排，行内各块 mt 统一取首块的 mt。 */
+function rowStyle(blocks: Row[]) {
+  const mt = Number(blocks[0].mt) || 0
+  if (blocks.length < 2) return mt > 0 ? `margin-top:${mt}%` : ''
+  return `display:flex;align-items:flex-start;flex-wrap:nowrap;width:100%${mt > 0 ? `;margin-top:${mt}%` : ''}`
+}
+
+/** 行内块的有效坐标（百分比 0~100）。 */
+function rectOfBlock(block: Row) {
+  return {x: Number(block.ml) || 0, w: Number(block.w) || 100}
+}
+
+/**
+ * flex 行里 margin-left 是「间隙」不是「绝对左边」：
+ * 首块用自身 x，后面的块用「自身 x − 上一块右边界」，正常布局时就是两栏贴合的间隙。
+ */
+function rowLeft(index: number, blocks: Row[]) {
+  const cur = rectOfBlock(blocks[index])
+  if (index === 0) return cur.x
+  const prev = rectOfBlock(blocks[index - 1])
+  return Math.max(0, cur.x - (prev.x + prev.w))
+}
+
 /** 块外框：百分比直接落到 margin / width，高度由内容撑开 */
-function boxStyle(block: Row) {
-  const ml = Number(block.ml) || 0
+function boxStyle(block: Row, flat = false, left = -1) {
+  const ml = left >= 0 ? left : Number(block.ml) || 0
   const w = Number(block.w) || 100
   const mt = Number(block.mt) || 0
   const parts = [`margin-left:${ml}%`, `width:${w}%`, 'box-sizing:border-box']
-  if (mt > 0) parts.push(`margin-top:${mt}%`)
+  // 分栏行内：上间距由行容器统一承担
+  if (!flat && mt > 0) parts.push(`margin-top:${mt}%`)
   const z = Number(block.z)
   if (Number.isFinite(z) && z !== 0) parts.push(`z-index:${z}`)
   // 块级质感：plan.box 是服务端按档位翻译好的确定值，管理端画布读同一份
@@ -190,14 +237,17 @@ function prefixOf(sid: string) {
 
 /**
  * B1 图片定比容器：只有 plan 给了 imgBox 才走这里。
- * 比例来自 plan.imgBox.ratio，圆角吃块级 boxRadius，图片本身 cover 填满。
+ * 比例来自 plan.imgBox.ratio，圆角吃块级 boxRadius；圆形头像用 50% 裁切。
  */
-function imgBoxStyle(block: Row) {
-  const parts = [boxStyle(block), 'overflow:hidden']
+function imgBoxStyle(block: Row, flat = false, left = -1) {
+  const parts = [boxStyle(block, flat, left), 'overflow:hidden']
   const ratio = String((block.imgBox || {}).ratio || '')
   if (ratio) parts.push(`aspect-ratio:${ratio.replace(':', ' / ')}`)
-  const radius = Number((block.box || {}).radius)
-  if (Number.isFinite(radius) && radius > 0) parts.push(`border-radius:${radius}px`)
+  if (String((block.imgBox || {}).shape || '') === 'circle') parts.push('border-radius:50%')
+  else {
+    const radius = Number((block.box || {}).radius)
+    if (Number.isFinite(radius) && radius > 0) parts.push(`border-radius:${radius}px`)
+  }
   return parts.join(';')
 }
 
@@ -228,6 +278,9 @@ const fallbackSentences = computed<Row[]>(() => {
 
 <style lang="scss" scoped>
 .guide-body { box-sizing: border-box; }
+.gl-row { box-sizing: border-box; }
+.gl-row.flex { display: flex; align-items: flex-start; }
+.gl-row.flex > * { flex: 0 0 auto; min-width: 0; }
 .gl-block { box-sizing: border-box; }
 .gl-s { display: block; word-break: break-word; }
 .gl-notice { display: block; }

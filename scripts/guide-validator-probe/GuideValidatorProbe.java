@@ -16,7 +16,7 @@ public class GuideValidatorProbe {
 
     public static void main(String[] args) {
         // ① 规则总数与接口口径一致（加删规则必须同步这里，属于有意的硬约束）
-        expect("规则总数", GuideLayoutValidator.ruleCount() == 52, "期望 52，实际 " + GuideLayoutValidator.ruleCount());
+        expect("规则总数", GuideLayoutValidator.ruleCount() == 54, "期望 54，实际 " + GuideLayoutValidator.ruleCount());
 
         // ② role=group 不再被判非法（清单第 1 条）：只该剩下"没有 body"这一类无关错误
         var r = GuideLayoutValidator.validate(doc(el("e1", "text", "group", "{\"x\":0.1,\"y\":0,\"w\":0.8}", ""), "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}", "{}"));
@@ -119,9 +119,35 @@ public class GuideValidatorProbe {
 
         // ⑭ B2/B1 新键必须在白名单里，否则会冒出「没有实现」的假警告
         r = GuideLayoutValidator.validate(doc(
-            el("e1", "text", "body", "{\"x\":0.1,\"y\":0,\"w\":0.8}", "\"inlineStyle\":{\"listKind\":\"number\",\"listLevel\":2,\"imgFit\":\"aspectFill\",\"imgRatio\":\"4:3\"},"),
+            el("e1", "text", "body", "{\"x\":0.1,\"y\":0,\"w\":0.8}", "\"inlineStyle\":{\"listKind\":\"number\",\"listLevel\":2,\"imgFit\":\"aspectFill\",\"imgRatio\":\"4:3\",\"imgShape\":\"circle\",\"colGroup\":\"g1\",\"colOrder\":1},"),
             "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"一句话。\"}", "{}"));
         expect("B2/B1 新键不报 CAP_STYLE_UNSUPPORTED", !has(r, "CAP_STYLE_UNSUPPORTED"), rules(r));
+
+        // ⑮ B3 分栏：连续/顺序都能自洽时不打扰运营
+        String colLeft = el("e1", "text", "body", "{\"x\":0.04,\"y\":0,\"w\":0.46}", "\"childIndex\":0,\"inlineStyle\":{\"colGroup\":\"g1\",\"colOrder\":0},");
+        String colRight = el("e2", "text", "body", "{\"x\":0.5,\"y\":0,\"w\":0.46}", "\"childIndex\":2,\"inlineStyle\":{\"colGroup\":\"g1\",\"colOrder\":1},");
+        String colGap = el("e3", "text", "body", "{\"x\":0.04,\"y\":0.02,\"w\":0.92}", "\"childIndex\":1,");
+        String sLeft = "{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"左句。\"}";
+        String sRight = "{\"id\":\"s2\",\"elementId\":\"e2\",\"order\":0,\"text\":\"右句。\"}";
+        String sGap = "{\"id\":\"s3\",\"elementId\":\"e3\",\"order\":0,\"text\":\"中间句。\"}";
+        r = GuideLayoutValidator.validate(colDoc(colLeft, colRight, sLeft, sRight, "[\"s1\",\"s2\"]"));
+        expect("连续同 colGroup 不报 COLUMN_GROUP_BROKEN", !has(r, "COLUMN_GROUP_BROKEN"), rules(r));
+        expect("左→右阅读顺序不报 COLUMN_ORDER_MISMATCH", !has(r, "COLUMN_ORDER_MISMATCH"), rules(r));
+
+        // ⑮' 同组被别的块隔开 → 分栏不生效，必须告警
+        r = GuideLayoutValidator.validate(colDocRaw(colLeft + "," + colGap + "," + colRight, sLeft + "," + sRight + "," + sGap, "[\"s1\",\"s2\",\"s3\"]"));
+        expect("同组被隔开报 COLUMN_GROUP_BROKEN", has(r, "COLUMN_GROUP_BROKEN"), rules(r));
+        expect("COLUMN_GROUP_BROKEN 的 fieldPath", hasPath(r, "elements[e2].inlineStyle.colGroup"), paths(r));
+
+        // ⑮'' 阅读顺序右→左：长按复制顺序会和眼睛看到的相反
+        r = GuideLayoutValidator.validate(colDoc(colLeft, colRight, sLeft, sRight, "[\"s2\",\"s1\"]"));
+        expect("右栏句子排在左栏前报 COLUMN_ORDER_MISMATCH", has(r, "COLUMN_ORDER_MISMATCH"), rules(r));
+        expect("COLUMN_ORDER_MISMATCH 的 fieldPath", hasPath(r, "elements[e1].readingOrder"), paths(r));
+
+        // ⑮''' 同组 colOrder 重复 → 谁在左谁在右说不清，必须告警
+        String colDup = el("e2", "text", "body", "{\"x\":0.5,\"y\":0,\"w\":0.46}", "\"childIndex\":2,\"inlineStyle\":{\"colGroup\":\"g1\",\"colOrder\":0},");
+        r = GuideLayoutValidator.validate(colDoc(colLeft, colDup, sLeft, sRight, "[\"s1\",\"s2\"]"));
+        expect("同组 colOrder 重复报 COLUMN_GROUP_BROKEN", has(r, "COLUMN_GROUP_BROKEN"), rules(r));
 
         if (failures > 0) {
             System.out.println("\n失败 " + failures + " 项");
@@ -140,6 +166,16 @@ public class GuideValidatorProbe {
     private static String doc(String element, String sentence, String styles) {
         return "{\"schema\":\"guide-layout/1\",\"elements\":[" + element + "],\"sentences\":[" + sentence
             + "],\"styles\":" + styles + ",\"readingOrder\":[\"s1\"]}";
+    }
+
+    /** 分栏用例：两块 + 各自一句，readingOrder 显式给（左→右 / 右→左都要能构造）。 */
+    private static String colDoc(String left, String right, String sLeft, String sRight, String order) {
+        return colDocRaw(left + "," + right, sLeft + "," + sRight, order);
+    }
+
+    private static String colDocRaw(String elements, String sentences, String order) {
+        return "{\"schema\":\"guide-layout/1\",\"elements\":[" + elements + "],\"sentences\":[" + sentences
+            + "],\"styles\":{},\"readingOrder\":" + order + "}";
     }
 
     private static boolean has(GuideLayoutValidator.Result r, String rule) {

@@ -13,6 +13,8 @@ import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
 import java.awt.Polygon;
 import java.awt.RenderingHints;
+import java.awt.geom.Ellipse2D;
+import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
@@ -23,6 +25,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -77,10 +80,25 @@ public final class GuidePlanRenderer {
         try {
             List<Placed> placed = new ArrayList<>();
             double y = 0;
-            for (JsonNode block : ctx.plan.path("blocks")) {
-                Placed p = place(ctx, block, y);
-                placed.add(p);
-                y = p.top + p.height;
+            List<JsonNode> blocks = new ArrayList<>();
+            for (JsonNode block : ctx.plan.path("blocks")) blocks.add(block);
+            for (int i = 0; i < blocks.size(); ) {
+                String rowId = blocks.get(i).path("rowId").asText("");
+                int end = i;
+                if (!rowId.isEmpty()) {
+                    while (end < blocks.size() && rowId.equals(blocks.get(end).path("rowId").asText(""))) end++;
+                }
+                if (!rowId.isEmpty() && end - i >= 2) {
+                    // B3 分栏：行内成员并排合成，行高取成员最大高度
+                    y = placeRow(ctx, blocks.subList(i, end), y, placed);
+                    i = end;
+                } else {
+                    JsonNode block = blocks.get(i);
+                    Placed p = place(ctx, block, y + pct(block, "mt", 0) / 100d * LOGICAL_WIDTH * ctx.scale);
+                    placed.add(p);
+                    y = p.top + p.height;
+                    i++;
+                }
             }
             int width = (int) Math.round(LOGICAL_WIDTH * s);
             // 最小高度取画布宽度：默认 scale=2 时就是 375 × 2 = 750，保证最短也是一张正方形
@@ -106,14 +124,20 @@ public final class GuidePlanRenderer {
 
     /* ------------------------------ 布局 ------------------------------ */
 
-    private static Placed place(Ctx ctx, JsonNode block, double cursor) {
+    private static Placed place(Ctx ctx, JsonNode block, double top) {
+        return place(ctx, block, top, -1, -1);
+    }
+
+    /** @param leftOverride 行内成员的绝对 left；&lt; 0 表示按 ml 自己算。@param widthOverride 同理。 */
+    private static Placed place(Ctx ctx, JsonNode block, double top, double leftOverride, double widthOverride) {
         double s = ctx.scale;
         Placed p = new Placed();
         p.block = block;
         p.scale = s;
-        p.left = pct(block, "ml", 0) / 100d * LOGICAL_WIDTH * s;
-        p.width = pct(block, "w", 100) / 100d * LOGICAL_WIDTH * s;
-        p.top = cursor + pct(block, "mt", 0) / 100d * LOGICAL_WIDTH * s;
+        double naturalWidth = pct(block, "w", 100) / 100d * LOGICAL_WIDTH * s;
+        p.width = widthOverride > 0 ? widthOverride : naturalWidth;
+        p.left = leftOverride >= 0 ? leftOverride : pct(block, "ml", 0) / 100d * LOGICAL_WIDTH * s;
+        p.top = top;
         JsonNode box = block.path("box");
         p.radius = box.path("radius").asDouble(0) * s;
         p.pad = box.path("pad").asDouble(0) * s;
@@ -127,6 +151,7 @@ public final class GuidePlanRenderer {
         if (block.hasNonNull("img")) {
             p.kind = KIND_IMAGE;
             p.image = ctx.image(block.path("img").asText(""));
+            p.circle = "circle".equals(block.path("imgBox").path("shape").asText(""));
             double ratio = ratioOf(block.path("imgBox").path("ratio").asText(""));
             if (ratio > 0) p.height = p.width / ratio;
             else if (p.image != null) p.height = p.width * p.image.getHeight() / (double) Math.max(1, p.image.getWidth());
@@ -145,6 +170,37 @@ public final class GuidePlanRenderer {
         double aspect = block.path("aspect").asDouble(0);
         if (aspect > 0) p.height = p.width / aspect;
         return p;
+    }
+
+    /**
+     * B3 分栏：一行成员按 col 从左到右合成到主画布，行高取成员最大高度。
+     * <p>行内每块沿用各自 ml 作为 left（编辑器里右侧块的 x 本来就在 50% 附近）；
+     * w 之和超过 100 时才把 w 等比缩到 100；万一手填坐标仍会重叠/出界，
+     * 再按「上一块右边界」右移 / 收紧宽度——宁可窄一点也不许重叠、不许被裁。</p>
+     */
+    private static double placeRow(Ctx ctx, List<JsonNode> members, double cursor, List<Placed> out) {
+        List<JsonNode> sorted = new ArrayList<>(members);
+        sorted.sort(Comparator.comparingInt(m -> m.path("col").asInt(0)));
+        double canvasWidth = LOGICAL_WIDTH * ctx.scale;
+        double widthSum = 0;
+        for (JsonNode m : sorted) widthSum += pct(m, "w", 100) / 100d * canvasWidth;
+        double factor = widthSum > canvasWidth ? canvasWidth / widthSum : 1;
+        // 行内各块的 mt 统一取首块的 mt（与编辑器 flex 行容器一致）
+        double rowTop = cursor + pct(sorted.get(0), "mt", 0) / 100d * canvasWidth;
+        double bottom = rowTop;
+        double prevRight = -1;
+        for (JsonNode block : sorted) {
+            double left = pct(block, "ml", 0) / 100d * canvasWidth;
+            double width = pct(block, "w", 100) / 100d * canvasWidth * factor;
+            if (prevRight >= 0 && left < prevRight) left = prevRight;
+            if (left + width > canvasWidth) width = Math.max(1, canvasWidth - left);
+            if (left + width > canvasWidth) left = Math.max(0, canvasWidth - width);
+            Placed p = place(ctx, block, rowTop, left, width);
+            out.add(p);
+            prevRight = left + width;
+            bottom = Math.max(bottom, p.top + p.height);
+        }
+        return bottom;
     }
 
     /** 逐句排版：前缀、缩进、折行、行高都在这里定死，绘制阶段只按行画。 */
@@ -351,7 +407,11 @@ public final class GuidePlanRenderer {
 
     private static void drawImage(Graphics2D g, Placed p) {
         java.awt.Shape old = g.getClip();
-        if (p.radius > 0) g.setClip(new RoundRectangle2D.Double(p.left, p.top, p.width, p.height, p.radius * 2, p.radius * 2));
+        // B1 圆形头像：圆形裁切优先于圆角；其余一律裁到块框内，
+        // 否则 aspectFill 的 cover 绘制会比块宽多出来一截，分栏时会压到隔壁那一栏
+        if (p.circle) g.setClip(new Ellipse2D.Double(p.left, p.top, p.width, p.height));
+        else if (p.radius > 0) g.setClip(new RoundRectangle2D.Double(p.left, p.top, p.width, p.height, p.radius * 2, p.radius * 2));
+        else g.setClip(new Rectangle2D.Double(p.left, p.top, p.width, p.height));
         try {
             if (p.image == null) {
                 g.setColor(IMAGE_FAIL_BG);
@@ -651,6 +711,7 @@ public final class GuidePlanRenderer {
         double scale = 2;
         BufferedImage image;
         JsonNode shape;
+        boolean circle;
         final List<Line> lines = new ArrayList<>();
     }
 

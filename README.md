@@ -45,7 +45,7 @@ V28 → V29 → V30
 
 其他口径：
 
-- 校验规则条数以接口为准：`GET /api/v1/admin/articles/guide-layout/rules`（当前 52 条：阻断 35 / 警告 17），不要按方案里的「31 条」验收。溯源：`a21938e` 是 45 条（34 + 11）→ 加 `IMAGE_URL_EMPTY_PATH` 到 46 → 加能力预检与固定高度三条到 49 → 加 `BODY_HIDDEN`（隐藏的正文块）到 50 → 加 `SHAPE_KIND_UNKNOWN`（装饰形状未实现）到 51 → 加 `THEME_UNKNOWN`（主题不存在）到 52；问题清单里写的「44 条 / 33 阻断」与这些版本都对不上，属估算，别拿它当基线
+- 校验规则条数以接口为准：`GET /api/v1/admin/articles/guide-layout/rules`（当前 54 条：阻断 35 / 警告 19），不要按方案里的「31 条」验收。溯源：`a21938e` 是 45 条（34 + 11）→ 加 `IMAGE_URL_EMPTY_PATH` 到 46 → 加能力预检与固定高度三条到 49 → 加 `BODY_HIDDEN`（隐藏的正文块）到 50 → 加 `SHAPE_KIND_UNKNOWN`（装饰形状未实现）到 51 → 加 `THEME_UNKNOWN`（主题不存在）到 52 → 加 `COLUMN_GROUP_BROKEN`（分栏组不连续/顺序重复）、`COLUMN_ORDER_MISMATCH`（分栏顺序与阅读顺序相反）到 54；问题清单里写的「44 条 / 33 阻断」与这些版本都对不上，属估算，别拿它当基线
 - 字号按 **375px 画布**填写；编辑器与读者端同用 `px`，所见即所得，不要做 rpx 换算
 - 攻略写操作分两步：`PUT /{id}/guide-layout` 存草稿（线上不变），`POST /{id}/guide-layout/publish` 才上线（服务端会按标点切句固化）
 - **新建攻略不用先写正文**：`POST /api/v1/admin/articles` 对 `renderer=FREE_LAYOUT` 放开「正文/长图二选一」的必填校验，前提是
@@ -84,10 +84,10 @@ V28 → V29 → V30
   强制用去重形状编一次（不写库、不影响发布）。管理端「预览 → 真值 → 用 v2 再编一次」就是这条路径：
   能在真实文档上直接看到 `planVersion` 从 1 变 2、样式命中从 `styles[sid]` 变成 `styleTable[i]`，
   以及 plan 字节数变化。要打开开关前，先用它在一篇真实长文上过一遍
-- 方案里写的是「31 条校验」，实现按「能拦住的全拦住」做到 52 条。多出来的是这几类，不是新增需求：① 结构自洽（`SCHEMA_*`、`ELEMENTS_*`、`PARENT_*`、`STYLES_INVALID`、`READING_ORDER_*` 5 条）；② 尺寸/坐标（`RECT_*` 4 条、`BODY_ROTATED`、`DECOR_ROTATED`）；③ 正文完整性（`BODY_TEXT_EMPTY`、`BODY_MISSING`、`ELEMENT_NO_TEXT`、`SENTENCE_TEXT_*`、`SENTENCE_NOT_SPLIT`、`SENTENCE_ORDER_INVALID`）；④ 图片（`IMAGE_URL_MISSING`、`IMAGE_URL_NOT_HTTPS`、`IMAGE_URL_EMPTY_PATH`）；⑤ 样式取值（`STYLE_FONT_SIZE`、`STYLE_LINE_HEIGHT`、`STYLE_COLOR`、`STYLE_REF_MISSING`、`STYLE_INVALID`）；⑥ 能力预检（`CAP_STYLE_UNSUPPORTED` 样式键没实现、`CAP_FONT_FAMILY` 自定义字体、`RECT_FIXED_HEIGHT` 固定高度当前不生效、`SHAPE_KIND_UNKNOWN` 装饰形状未实现、`THEME_UNKNOWN` 主题不存在）。全量明细见下方折叠表
+- 方案里写的是「31 条校验」，实现按「能拦住的全拦住」做到 54 条。多出来的是这几类，不是新增需求：① 结构自洽（`SCHEMA_*`、`ELEMENTS_*`、`PARENT_*`、`STYLES_INVALID`、`READING_ORDER_*` 5 条）；② 尺寸/坐标（`RECT_*` 4 条、`BODY_ROTATED`、`DECOR_ROTATED`）；③ 正文完整性（`BODY_TEXT_EMPTY`、`BODY_MISSING`、`ELEMENT_NO_TEXT`、`SENTENCE_TEXT_*`、`SENTENCE_NOT_SPLIT`、`SENTENCE_ORDER_INVALID`）；④ 图片（`IMAGE_URL_MISSING`、`IMAGE_URL_NOT_HTTPS`、`IMAGE_URL_EMPTY_PATH`）；⑤ 样式取值（`STYLE_FONT_SIZE`、`STYLE_LINE_HEIGHT`、`STYLE_COLOR`、`STYLE_REF_MISSING`、`STYLE_INVALID`）；⑥ 能力预检（`CAP_STYLE_UNSUPPORTED` 样式键没实现、`CAP_FONT_FAMILY` 自定义字体、`RECT_FIXED_HEIGHT` 固定高度当前不生效、`SHAPE_KIND_UNKNOWN` 装饰形状未实现、`THEME_UNKNOWN` 主题不存在）；⑦ 分栏自洽（`COLUMN_GROUP_BROKEN` 同组不连续/顺序重复、`COLUMN_ORDER_MISMATCH` 分栏顺序与阅读顺序相反）。全量明细见下方折叠表
 
 <details>
-<summary>校验规则 52 条全量明细（阻断 35 / 警告 17）</summary>
+<summary>校验规则 54 条全量明细（阻断 35 / 警告 19）</summary>
 
 | 规则码 | 级别 | 含义 |
 |---|---|---|
@@ -142,6 +142,8 @@ V28 → V29 → V30
 | `CAP_STYLE_UNSUPPORTED` | 警告 | 样式键没有实现，写了也不会生效 |
 | `CAP_FONT_FAMILY` | 警告 | 自定义字体不支持（小程序字体族会漂移） |
 | `RECT_FIXED_HEIGHT` | 警告 | 设了高度（hStrategy 或 rect.h）但当前版本不生效，按内容撑开 |
+| `COLUMN_GROUP_BROKEN` | 警告 | 同组块没有挨在一起，或同组 colOrder 重复，分栏不会生效 |
+| `COLUMN_ORDER_MISMATCH` | 警告 | 左栏句子在 readingOrder 里排到了右栏后面，长按复制顺序和眼睛看到的相反 |
 
 </details>
 

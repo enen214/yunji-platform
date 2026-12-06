@@ -180,6 +180,49 @@ public class PlanShapeProbe {
         check("imgFit=aspectFill 没给比例 → 默认 1:1（不留选了没反应的中间态）",
             "aspectFill".equals(fillBox.path("fit").asText()) && "1:1".equals(fillBox.path("ratio").asText()), imgFill.path("blocks").path(0).toString());
 
+        // ---------- G. B3 分栏 / B1 圆形头像（本批契约） ----------
+        String twoCol = "{\"schema\":\"guide-layout/1\",\"elements\":["
+            + "{\"id\":\"e1\",\"type\":\"text\",\"role\":\"body\",\"childIndex\":0,\"zOrder\":0,"
+            + "\"rect\":{\"x\":0.04,\"y\":0,\"w\":0.46},\"hStrategy\":\"CONTENT\",\"inlineStyle\":{\"colGroup\":\"g1\",\"colOrder\":0},\"styleRefIds\":[]},"
+            + "{\"id\":\"e2\",\"type\":\"text\",\"role\":\"body\",\"childIndex\":1,\"zOrder\":0,"
+            + "\"rect\":{\"x\":0.5,\"y\":0,\"w\":0.46},\"hStrategy\":\"CONTENT\",\"inlineStyle\":{\"colGroup\":\"g1\",\"colOrder\":1},\"styleRefIds\":[]}],"
+            + "\"sentences\":[{\"id\":\"s1\",\"elementId\":\"e1\",\"order\":0,\"text\":\"左。\"},"
+            + "{\"id\":\"s2\",\"elementId\":\"e2\",\"order\":0,\"text\":\"右。\"}],\"styles\":{},\"readingOrder\":[\"s1\",\"s2\"]}";
+        JsonNode colPlan = GuideStyleCompiler.compile(twoCol);
+        JsonNode col0 = colPlan.path("blocks").path(0);
+        JsonNode col1 = colPlan.path("blocks").path(1);
+        check("连续同 colGroup → 两块都带 rowId/cols=2",
+            "g1".equals(col0.path("rowId").asText()) && "g1".equals(col1.path("rowId").asText())
+                && col0.path("cols").asInt() == 2 && col1.path("cols").asInt() == 2,
+            col0 + " | " + col1);
+        check("分栏块按 colOrder 输出 col=0/1", col0.path("col").asInt() == 0 && col1.path("col").asInt() == 1,
+            col0.path("col") + " / " + col1.path("col"));
+        check("colGroup/colOrder 本身不入 plan", !json(colPlan).contains("colGroup") && !json(colPlan).contains("colOrder"), json(colPlan));
+
+        String loneCol = twoCol.replace("\"colGroup\":\"g1\",\"colOrder\":1", "\"colGroup\":\"g2\"");
+        JsonNode lonePlan = GuideStyleCompiler.compile(loneCol);
+        check("孤块 colGroup → plan 一个字不多",
+            !lonePlan.path("blocks").path(1).has("rowId") && !lonePlan.path("blocks").path(0).has("rowId")
+                && !json(lonePlan).contains("cols"),
+            lonePlan.path("blocks").path(1).toString());
+        check("没有 colGroup 时存量 plan 不出现 rowId", !json(legacy).contains("rowId"), json(legacy));
+
+        JsonNode circle = GuideStyleCompiler.compile(imgDoc.replace("\"inlineStyle\":{}", "\"inlineStyle\":{\"imgShape\":\"circle\"}"));
+        JsonNode circleBox = circle.path("blocks").path(0).path("imgBox");
+        check("imgShape=circle → imgBox{aspectFill,1:1,circle}",
+            "aspectFill".equals(circleBox.path("fit").asText()) && "1:1".equals(circleBox.path("ratio").asText())
+                && "circle".equals(circleBox.path("shape").asText()),
+            circle.path("blocks").path(0).toString());
+        JsonNode circleIgnored = GuideStyleCompiler.compile(imgDoc.replace("\"inlineStyle\":{}",
+            "\"inlineStyle\":{\"imgShape\":\"circle\",\"imgFit\":\"width\",\"imgRatio\":\"4:3\"}"));
+        JsonNode circleIgnoredBox = circleIgnored.path("blocks").path(0).path("imgBox");
+        check("圆形头像忽略 imgFit/imgRatio（永远 1:1 圆形）",
+            "circle".equals(circleIgnoredBox.path("shape").asText()) && "1:1".equals(circleIgnoredBox.path("ratio").asText()),
+            circleIgnored.path("blocks").path(0).toString());
+        JsonNode square = GuideStyleCompiler.compile(imgDoc.replace("\"inlineStyle\":{}", "\"inlineStyle\":{\"imgShape\":\"none\"}"));
+        check("imgShape=none → 不输出 shape", !square.path("blocks").path(0).path("imgBox").has("shape"),
+            square.path("blocks").path(0).toString());
+
         System.out.println();
         System.out.println("通过 " + passed + " 项，失败 " + failed + " 项");
         if (failed > 0) System.exit(1);

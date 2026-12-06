@@ -4,6 +4,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -97,7 +100,10 @@ public final class GuideLayoutValidator {
         // 内置素材（A2）的 kind 与两端渲染一一对应，写错就是「有位置没内容」的空块
         new Rule("SHAPE_KIND_UNKNOWN", "WARNING", "装饰形状未实现，读者端只剩空块"),
         // 主题（B4）：写错 themeId 会静默回落到 green，运营会以为「换了主题没反应」，必须点出来
-        new Rule("THEME_UNKNOWN", "WARNING", "主题不存在，按默认墨绿渲染")
+        new Rule("THEME_UNKNOWN", "WARNING", "主题不存在，按默认墨绿渲染"),
+        // 分栏（B3）：块没挨在一起 → 分栏不生效；顺序与阅读顺序不一致 → 复制顺序和眼睛看到的相反
+        new Rule("COLUMN_GROUP_BROKEN", "WARNING", "分栏组不连续或顺序重复"),
+        new Rule("COLUMN_ORDER_MISMATCH", "WARNING", "分栏顺序与阅读顺序不一致")
     );
 
     /** 规则总数（阻断 + 警告）。 */
@@ -145,6 +151,7 @@ public final class GuideLayoutValidator {
         Map.entry("CAP_STYLE_UNSUPPORTED", "inlineStyle"), Map.entry("CAP_FONT_FAMILY", "inlineStyle"),
         Map.entry("SHAPE_KIND_UNKNOWN", "shapeKind"),
         Map.entry("THEME_UNKNOWN", "themeId"),
+        Map.entry("COLUMN_GROUP_BROKEN", "inlineStyle.colGroup"), Map.entry("COLUMN_ORDER_MISMATCH", "readingOrder"),
         Map.entry("BODY_MISSING", "elements"), Map.entry("BODY_TEXT_EMPTY", "sentences"),
         Map.entry("ELEMENTS_EMPTY", "elements"), Map.entry("ELEMENTS_TOO_MANY", "elements"),
         Map.entry("SENTENCES_EMPTY", "sentences"), Map.entry("SENTENCES_TOO_MANY", "sentences"),
@@ -282,7 +289,103 @@ public final class GuideLayoutValidator {
         checkStyles(root.get("styles"), blocking, warnings);
         checkStyleRefs(elementById, root.get("styles"), blocking, warnings);
 
+        // ---- 分栏（B3）----
+        checkColumns(root, warnings);
+
         return new Result(blocking, warnings);
+    }
+
+    /**
+     * B3 分栏自洽：同组块必须连续、同组 colOrder 不重复，且左栏句子在 readingOrder 里全部排在右栏之前。
+     * 只告警不阻断——画布仍能上下堆叠降级显示，但要让运营知道「分栏不会生效 / 复制顺序和眼睛不一致」。
+     */
+    private static void checkColumns(JsonNode root, List<Finding> warnings) {
+        JsonNode elements = root.path("elements");
+        if (!elements.isArray()) return;
+        List<JsonNode> ordered = new ArrayList<>();
+        for (JsonNode el : elements) {
+            if (el.path("id").asText("").isEmpty()) continue;
+            if (!el.path("visible").asBoolean(true)) continue;
+            ordered.add(el);
+        }
+        // 与编译器同一套块顺序：childIndex 为主，y/x 只做兜底
+        ordered.sort(Comparator
+            .comparingInt((JsonNode el) -> el.path("childIndex").asInt(0))
+            .thenComparingDouble(el -> num(el.path("rect"), "y", 0))
+            .thenComparingDouble(el -> num(el.path("rect"), "x", 0)));
+
+        Map<String, Integer> reading = new HashMap<>();
+        int cursor = 0;
+        for (JsonNode n : root.path("readingOrder")) {
+            String sid = n.asText("");
+            if (!sid.isEmpty() && !reading.containsKey(sid)) reading.put(sid, cursor++);
+        }
+        Map<String, List<Integer>> sentencePos = new LinkedHashMap<>();
+        for (JsonNode s : root.path("sentences")) {
+            String eid = s.path("elementId").asText("");
+            Integer pos = reading.get(s.path("id").asText(""));
+            if (!eid.isEmpty() && pos != null) sentencePos.computeIfAbsent(eid, k -> new ArrayList<>()).add(pos);
+        }
+
+        Set<String> seenGroups = new HashSet<>();
+        int start = 0;
+        while (start < ordered.size()) {
+            String group = colGroupOf(ordered.get(start));
+            if (group == null) { start++; continue; }
+            int end = start;
+            while (end < ordered.size() && group.equals(colGroupOf(ordered.get(end)))) end++;
+            int count = end - start;
+            String firstId = ordered.get(start).path("id").asText("");
+            if (!seenGroups.add(group)) {
+                warnings.add(warnAt("COLUMN_GROUP_BROKEN", firstId, "elements[" + firstId + "].inlineStyle.colGroup",
+                    "同一分栏组「" + group + "」的块没有挨在一起，分栏不会生效（中间隔了别的块）"));
+            }
+            if (count >= 2) {
+                Set<Integer> cols = new HashSet<>();
+                for (int k = start; k < end; k++) {
+                    int col = colOrderOf(ordered.get(k));
+                    if (!cols.add(col)) {
+                        String dupId = ordered.get(k).path("id").asText("");
+                        warnings.add(warnAt("COLUMN_GROUP_BROKEN", dupId, "elements[" + dupId + "].inlineStyle.colGroup",
+                            "同一分栏组「" + group + "」里有两块 colOrder 相同（都是 " + col + "），这几块没有挨在一起，分栏不会生效"));
+                    }
+                }
+                for (int a = start; a < end; a++) {
+                    for (int b = a + 1; b < end; b++) {
+                        JsonNode idA = ordered.get(a);
+                        JsonNode idB = ordered.get(b);
+                        int colA = colOrderOf(idA);
+                        int colB = colOrderOf(idB);
+                        if (colA == colB) continue;
+                        JsonNode left = colA < colB ? idA : idB;
+                        JsonNode right = colA < colB ? idB : idA;
+                        if (outOfOrder(sentencePos.get(left.path("id").asText("")), sentencePos.get(right.path("id").asText("")))) {
+                            String id = left.path("id").asText("");
+                            warnings.add(warnAt("COLUMN_ORDER_MISMATCH", id, "elements[" + id + "].readingOrder",
+                                "并排后复制顺序会和眼睛看到的顺序不一致：左栏的句子应全部排在右栏之前"));
+                        }
+                    }
+                }
+            }
+            start = end;
+        }
+    }
+
+    /** 左栏存在比右栏更靠后的句子 → 顺序不一致。 */
+    private static boolean outOfOrder(List<Integer> left, List<Integer> right) {
+        if (left == null || right == null || left.isEmpty() || right.isEmpty()) return false;
+        return Collections.max(left) > Collections.min(right);
+    }
+
+    /** colGroup 只认短标识符；非法值当没写（编译器同样忽略）。 */
+    private static String colGroupOf(JsonNode el) {
+        String group = el.path("inlineStyle").path("colGroup").asText("").trim();
+        return group.matches("[A-Za-z0-9_-]{1,16}") ? group : null;
+    }
+
+    private static int colOrderOf(JsonNode el) {
+        double raw = num(el.path("inlineStyle"), "colOrder", 0);
+        return (int) Math.min(2, Math.max(0, raw));
     }
 
     private static void checkElement(JsonNode el, String id, List<Finding> blocking, List<Finding> warnings, Set<String> bodyIds) {
